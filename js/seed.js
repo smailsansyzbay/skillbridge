@@ -3,14 +3,16 @@
 'use strict';
 const date=(hours=0)=>new Date(Date.now()+hours*3600e3).toISOString();
 window.SBSeed={
- schemaVersion:3,
- meta:{appName:'SkillBridge',schemaVersion:3,demoMode:true,createdAt:date(),lastModified:date()},
- settings:{language:'ru',currency:'KZT',commissionRate:0.20,serviceFeeRate:0.05,expressRate:0.30,
-  pilotDiscountRate:0.25,pilotDiscountSlots:10,targetWorkingDays:3,expressWorkingDays:1,
+ schemaVersion:4,
+ meta:{appName:'SkillBridge',schemaVersion:4,demoMode:true,createdAt:date(),lastModified:date()},
+ settings:{language:'ru',currency:'KZT',timezone:'Asia/Almaty',nonWorkingDates:[],maxInternalCorrections:2,expressConfirmHours:2,qaTargetWorkingDays:1,commissionRate:0.20,serviceFeeRate:0.05,expressRate:0.30,
+  pilotDiscountRate:0.25,pilotDiscountSlots:10,pilotReservationMinutes:15,releasePilotOnPlatformFailure:true,expressDeliveryHours:24,targetWorkingDays:3,expressWorkingDays:1,
   autoAcceptWorkingDays:3,payoutWorkingDays:2,maxRevisions:1,customQuoteHours:24,customMinPrice:12500,
   tax:{opv:0.10,vosms:0.02,ipn:0.10,so:0.05},halyk:{qr:0.009,card:0.025,payout:0.01,payoutMin:150},
   review:{full:1000,short:333,shortShare:0.5,rework:0.2},shortCheck:{minRating:4.75,minCases:5},secondActiveCase:{minRating:4.9,minCases:5},pauseBelowRating:4.0},
  users:[
+  {id:'demo-employee',role:'business',name:'DEMO · Employee',company:'DEMO · North Workshop',companyMembership:{companyId:'demo-north',role:'employee'},skills:[],available:true,demo:true},
+  {id:'demo-approver',role:'business',name:'DEMO · Manager',company:'DEMO · North Workshop',companyMembership:{companyId:'demo-north',role:'approver'},skills:[],available:true,demo:true},
   {id:'b1',role:'business',name:'Айгерим Жумабаева',company:'Aigerim Coffee',field:{"ru": "Кафе и рестораны", "kz": "Кафелер мен мейрамханалар", "en": "Cafés and restaurants"},legalForm:'ТОО',size:'8',bio:{"ru": "Владелица кафе Aigerim Coffee, 8 сотрудников", "kz": "Aigerim Coffee иесі, 8 қызметкер", "en": "Owner of Aigerim Coffee, 8 employees"},skills:[],available:true,demo:true},
   {id:'b2',role:'business',name:'Ерлан Сапаров',company:'Saparov Consulting',field:{"ru": "Профессиональные услуги", "kz": "Кәсіби қызметтер", "en": "Professional services"},legalForm:'ТОО',size:'15',bio:{"ru": "Директор консалтинговой компании, 15 сотрудников", "kz": "Консалтинг компаниясының директоры, 15 қызметкер", "en": "Consulting firm director, 15 employees"},skills:[],available:true,demo:true},
   {id:'b3',role:'business',name:'Дана Кенжебекова',company:'Dana Education',legalForm:'ТОО',size:'12',bio:{"ru": "Администратор образовательного центра, 12 сотрудников", "kz": "Білім беру орталығының әкімшісі, 12 қызметкер", "en": "Education centre administrator, 12 employees"},field:{"ru": "Образование", "kz": "Білім", "en": "Education"},skills:[],available:true,demo:true},

@@ -22,6 +22,7 @@ const info=(txt)=>`<div class="info" style="margin:12px 0">${txt}</div>`;
 const warn=(txt)=>`<div class="warn" style="margin:12px 0">${txt}</div>`;
 function toast(msg,error=false){const root=$('#toast-root');if(!root)return;const el=document.createElement('div');el.className='toast'+(error?' error':'');el.setAttribute('role',error?'alert':'status');el.textContent=(error?'⚠  ':'✓  ')+msg;root.replaceChildren(el);setTimeout(()=>el.remove(),3000);}
 function modal(title,body,wide=false){return `<div class="modal-overlay" data-modal-backdrop="true"><section class="modal${wide?' wide':''}" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="modal-head"><div><span class="eyebrow">SKILLBRIDGE · DEMO</span><h2>${esc(title)}</h2></div><button type="button" class="btn btn-line btn-icon" data-action="close-modal" aria-label="${term('Закрыть','Жабу')}">✕</button></div><div class="modal-body">${body}</div></section></div>`;}
+function getOrderScope(oid,key){return oid?getOrder(oid).structuredBrief?.[key]||'':'';}
 function modalContent(){const m=state.modal;if(!m)return '';const uid=state.uid,u=getUser();let title='',body='',wide=false;
  switch(m.type){
  case 'account':{
@@ -62,17 +63,20 @@ function modalContent(){const m=state.modal;if(!m)return '';const uid=state.uid,
   body=`<div class="service-preview"><span class="tag neutral">${esc(ui().loc(department?.title))}</span><p class="service-preview-intro">${esc(ui().loc(srv.detail))}</p><h3>${term('Что вы получите','Не аласыз','What you will receive')}</h3><p>${esc(ui().loc(srv.deliverable))}</p><h3>${term('Как принимается работа','Жұмыс қалай қабылданады','How the work is reviewed')}</h3><ul class="check-list">${ui().loc(srv.criteria).map(item=>`<li>${ui().ico('check')}<span>${esc(item)}</span></li>`).join('')}</ul><div class="service-preview-footer"><strong>${money(srv.price)}</strong><span>${term('Mini / Standard / Plus · 3 рабочих дня · Express 24 ч','Mini / Standard / Plus · 3 жұмыс күні · Express 24 сағ','Mini / Standard / Plus · 3 working days · Express 24 h')}</span></div><button class="btn btn-primary" data-action="start-order" data-sid="${esc(srv.id)}">${term('Составить заказ','Тапсырыс құрастыру','Prepare an order')} →</button></div>`;break;
  }
  case 'order':{
-  const custom=m.sid==='custom',srv=service(custom?(d().services.find(item=>item.department===state.catalogDepartment)?.id||'catalog'):m.sid);if(!srv){return '';}title=term('Новое микро-задание','Жаңа шағын тапсырма');wide=true;
+  const custom=m.custom??m.sid==='custom',srv=service(m.draftId||m.custom!==undefined?m.sid:custom?(d().services.find(item=>item.department===state.catalogDepartment)?.id||'catalog'):m.sid);if(!srv){return '';}title=term('Новое микро-задание','Жаңа шағын тапсырма');wide=true;
   body=`<div class="info"><strong>${custom?term('Свой заказ','Жеке тапсырыс'):esc(ui().loc(srv.title))}</strong> · ${custom?term('Оценка координатора за 24 часа','Үйлестіруші бағасы 24 сағатта','Coordinator quote within 24 hours'):money(srv.price)+' · '+term('срок 3 рабочих дня','мерзім 3 жұмыс күні')}</div>
   <form data-form="create-order" class="form-grid"><input type="hidden" name="repeatId" value="${esc(m.repeatId||'')}"><div class="order-form-intro span2"><span class="tag neutral">${term('Бриф заказа','Тапсырыс брифі','Order brief')}</span><h3>${term('Расскажите, какой результат вам нужен','Қандай нәтиже қажет екенін айтыңыз','Tell us what a good result looks like')}</h3><p>${custom?term('Определите задачу, бюджет и срок. Выберите услугу, которая ближе всего к нужной компетенции.','Тапсырма, бюджет пен мерзімді белгілеңіз. Қажетті дағдыға жақын қызметті таңдаңыз.','Set the task, budget and timeline. Choose the closest competency category.'):esc(ui().loc(srv.deliverable))}</p></div><input type="hidden" name="custom" value="${custom?'yes':'no'}">${custom?`<div class="field span2"><label>${term('Необходимая компетенция','Қажетті дағды')}</label><select name="sid">${d().services.map(s=>`<option value="${s.id}" ${s.id===srv.id?'selected':''}>${esc(ui().loc(s.title))}</option>`).join('')}</select><small class="hint">${term('Исполнитель подбирается по тесту выбранной категории. Результат проверяется по её критериям QA.','Орындаушы таңдалған санат тесті бойынша іріктеледі. Нәтиже сол санаттың QA талаптарымен тексеріледі.')}</small></div>`: `<input type="hidden" name="sid" value="${esc(srv.id)}">`}
   ${formField('title',term('Название задания','Тапсырма атауы'),custom?'':ui().loc(srv.title),'text','required minlength="5" maxlength="130"')}
   ${custom?`<p class="span2">${term('Мы назовём фиксированную цену в течение 24 часов — от 12 500 ₸ + 5%.','24 сағат ішінде тұрақты баға айтамыз — 12 500 ₸ + 5%-дан.','We will quote a fixed price within 24 hours, from ₸12,500 + 5%.')}</p>`:`<fieldset class="span2"><legend>${term('Уровень кейса','Кейс деңгейі','Case level')}</legend>${Object.entries(srv.levels).map(([level,details])=>`<label class="payment-option"><input type="radio" name="level" value="${level}" ${level==='Standard'?'checked':''} required><span><strong>${level} · ${money(window.SBData.quote({serviceId:srv.id,level}).base)} + 5%</strong><small>${esc(ui().loc(details.deliverable))}</small></span></label>`).join('')}</fieldset>`}
   ${custom?`<div class="span2">${ui().exclusions()}<label class="check-row"><input type="checkbox" name="scopeAccepted" required>${term('Моя задача не из этого списка','Менің тапсырмам бұл тізімде жоқ','My task is outside this list')}</label></div>`:''}
   <label class="span2 check-row"><input type="checkbox" name="express">Express — ${term('24 часа','24 сағат','24 hours')}, +30%</label>
+  <label class="span2 check-row"><input type="checkbox" name="materialsReady" required>${term('Демо-материалы готовы либо для выполнения они не нужны','Демо материалдар дайын немесе жұмысты орындау үшін қажет емес','Demo materials are ready or unnecessary for this case')}</label>
   <label class="span2 check-row"><input type="checkbox" name="materialsRights" required>${term('Подтверждаю права на материалы','Материалдарға құқығым бар','I confirm my rights to the materials')}</label>
   <label class="span2 check-row"><input type="checkbox" name="caseRules" required>${term('Принимаю правила кейса: фиксированный бриф, одна доработка, автоприёмка через 3 рабочих дня','Кейс ережелерін қабылдаймын: бекітілген бриф, бір түзету, 3 жұмыс күнінен кейін автокабылдау','I accept the case rules: fixed brief, one revision and auto-acceptance after three working days')}</label>
   ${textarea('brief',term('Подробное техническое задание','Техникалық тапсырманың толық сипаттамасы'),'', 'required minlength="25" maxlength="3500" placeholder="'+esc(term('Что нужно получить? Укажите исходные данные, состав результата и критерии приемки.','Не алу керек? Бастапқы ақпарат, нәтиже және қабылдау шарттары.'))+'"')}
   <div class="brief-section-heading span2"><h3>${term('Детали, которые помогут исполнителю','Орындаушыға көмектесетін мәліметтер','Details that help your specialist')}</h3><p>${term('Заполните то, что уже знаете. Остальное можно уточнить в чате заказа.','Білетін мәліметтерді толтырыңыз. Қалғанын тапсырыс чатында нақтылауға болады.','Share what you already know. Clarify the rest in the order conversation.')}</p></div>
+  <h3 class="span2">${term('Параметры результата','Нәтиже параметрлері','Deliverable details')}</h3>
+  ${window.SBBrief.fields[srv.id].map(([key,ru,kz,en,type])=>formField('scope-'+key,term(ru,kz,en),getOrderScope(m.repeatId,key),type||'text',type==='number'?'required min="'+(key==='charts'?0:1)+'" step="1"':'required maxlength="500"')).join('')}
   ${textarea('goal',term('Цель и контекст','Мақсат пен контекст','Goal and context'),'','maxlength="1500" placeholder="'+esc(term('Какую задачу бизнеса решаем? Что должно измениться после выполнения?','Қандай бизнес мәселесін шешеміз? Жұмыстан кейін не өзгеруі керек?','What business problem are we solving? What should change?'))+'"')}
   ${formField('audience',term('Для кого делаем','Кімге арналған','Who is this for?'),'','text','maxlength="1500" placeholder="'+esc(term('Аудитория, рынок, язык, регион','Аудитория, нарық, тіл, аймақ','Audience, market, language, region'))+'"')}
   ${formField('deliverables',term('Формат и объём результата','Нәтиженің форматы мен көлемі','Output format and scope'),'','text','maxlength="1500" placeholder="'+esc(term('Например, 10 слайдов, таблица XLSX или 5 текстов','Мысалы, 10 слайд, XLSX кестесі немесе 5 мәтін','For example, 10 slides, an XLSX spreadsheet or 5 texts'))+'"')}
@@ -80,12 +84,46 @@ function modalContent(){const m=state.modal;if(!m)return '';const uid=state.uid,
   ${textarea('acceptance',term('Критерии готовности','Дайындық өлшемдері','What does done look like?'),'','maxlength="1500" placeholder="'+esc(term('Что обязательно должно быть в результате? Как вы будете его проверять?','Нәтижеде не міндетті болуы керек? Оны қалай тексересіз?','What must be included? How will you check the result?'))+'"')}
   ${textarea('notes',term('Дополнительные условия','Қосымша шарттар'),'', 'maxlength="2000"')}
   <div class="field span2"><label>${term('Файл с исходными данными (необязательно, до 128 KB для текстовых файлов)','Бастапқы файл (міндетті емес)')}</label><input type="file" name="source" accept=".txt,.csv,.json,.md,.tsv,.xlsx,.pdf"><small class="hint">${term('Только синтетические данные. Для бинарных файлов сохраняются только метаданные.','Тек демо деректер. Кейбір файлдардың тек атауы сақталады.')}</small></div>
-  <div class="span2">${warn('<strong>DEMO ONLY.</strong> '+term('Оплата на следующем шаге — имитация; банковские карты не требуются.','Келесі төлем — имитация; карта қажет емес.'))}</div>${actions(term('Создать заказ','Тапсырыс жасау'))}</form>`;break;
+  <div class="span2">${warn('<strong>DEMO ONLY.</strong> '+term('Оплата на следующем шаге — имитация; банковские карты не требуются.','Келесі төлем — имитация; карта қажет емес.'))}</div>${actions(term('Создать заказ','Тапсырыс жасау'))}<button type="button" class="btn btn-line" data-action="save-draft">${term('Сохранить черновик','Нобайды сақтау','Save draft')}</button></form>`;break;
  }
  case 'pay':{
-  const o=getOrder(m.oid),q=window.SBData.chargeQuote(o);
+  const o=getOrder(m.oid);if(!window.SBData.canPay(o,uid))return '';
+  const q=window.SBData.chargeQuote(o);
   title='Halyk ePay (DEMO)';
-  body=`<p>${esc(ui().loc(o.title))}</p>${ui().quoteBreakdown(q)}<p class="hint">${term('Только демонстрация. Банковские данные не нужны.','Тек демо. Банк деректері қажет емес.','Demo only. No bank details required.')}</p><form data-form="pay"><input type="hidden" name="oid" value="${esc(o.id)}"><div class="actions"><button class="btn btn-primary" name="provider" value="qr">${term('Оплатить по QR (демо)','QR арқылы төлеу (демо)','Pay by QR (demo)')}</button><button class="btn btn-line" name="provider" value="card">${term('Оплатить картой (демо)','Картамен төлеу (демо)','Pay by card (demo)')}</button></div></form>`;break;
+  body=`<p>${esc(ui().loc(o.title))}</p>${ui().briefDetails(o)}<p>${esc(o.brief)}</p><h3>${ui().t('requirements')}</h3><ul>${ui().loc(window.SBData.criteriaFor(o)).map(item=>'<li>'+esc(item)+'</li>').join('')}</ul>${ui().quoteBreakdown(q)}<p>${o.express?term('Срок: 24 часа после демо-оплаты','Мерзім: демо төлемнен кейін 24 сағат','Deadline: 24 hours after demo payment'):term('Срок в рабочих днях после демо-оплаты','Демо төлемнен кейінгі жұмыс күндері','Working days after demo payment')+' · '+esc(o.targetWorkingDays)}</p><p class="hint">${term('Только демонстрация. Банковские данные не нужны.','Тек демо. Банк деректері қажет емес.','Demo only. No bank details required.')}</p><form data-form="pay"><input type="hidden" name="oid" value="${esc(o.id)}"><div class="actions"><button class="btn btn-primary" name="provider" value="qr">${term('Оплатить по QR (демо)','QR арқылы төлеу (демо)','Pay by QR (demo)')}</button><button class="btn btn-line" name="provider" value="card">${term('Оплатить картой (демо)','Картамен төлеу (демо)','Pay by card (demo)')}</button></div></form>`;break;
+ }
+ case 'reject-decision':{
+  title=term('Укажите причину решения','Шешім себебін көрсетіңіз','Explain the decision');
+  body=`<form data-form="reject-decision"><input type="hidden" name="kind" value="${esc(m.kind)}"><input type="hidden" name="target" value="${esc(m.target)}">${textarea('reason',term('Причина','Себебі','Reason'),'','required minlength="12" maxlength="1200"')}${actions(term('Сохранить решение','Шешімді сақтау','Save decision'))}</form>`;break;
+ }
+ case 'dispute-response':{
+  title=term('Ответить на спор','Дауға жауап беру','Respond to dispute');
+  body=`<form data-form="dispute-response"><input type="hidden" name="oid" value="${esc(m.oid)}">${textarea('reason',term('Опишите свою позицию','Өз ұстанымыңызды жазыңыз','Explain your response'),'','required minlength="14" maxlength="1500"')}${actions(term('Сохранить ответ','Жауапты сақтау','Save response'))}</form>`;break;
+ }
+ case 'scope-decision':{
+  title=term('Рассмотреть изменение объёма','Көлем өзгерісін қарау','Review scope change');
+  body=`<form data-form="scope-decision"><input type="hidden" name="oid" value="${esc(m.oid)}"><input type="hidden" name="index" value="${esc(m.index)}"><label class="field">${term('Решение','Шешім','Decision')}<select name="decision"><option value="new_case">${term('Предложить отдельный кейс','Бөлек кейс ұсыну','Recommend a separate case')}</option><option value="declined">${term('Отклонить запрос','Сұрауды қабылдамау','Decline request')}</option></select></label>${textarea('reason',term('Причина','Себебі','Reason'),'','required minlength="12" maxlength="1200"')}${actions(term('Сохранить решение','Шешімді сақтау','Save decision'))}</form>`;break;
+ }
+ case 'clarify':{
+  title=term('Запросить уточнение','Нақтылау сұрау','Request clarification');
+  body=`<form data-form="clarify"><input type="hidden" name="oid" value="${esc(m.oid)}">${textarea('questions',term('Вопросы: по одному на строку','Сұрақтар: әр жолға бір сұрақ','Questions, one per line'),'','required maxlength="4000"')}${actions(term('Отправить вопросы','Сұрақтарды жіберу','Send questions'))}</form>`;break;
+ }
+ case 'clarify-answer':{
+  const o=getOrder(m.oid);if(o.businessId!==uid||o.status!=='clarification_pending')return '';
+  title=term('Ответить и обновить бриф','Жауап беріп, брифті жаңарту','Answer and update the brief');
+  body=`<form data-form="clarify-answer" class="form-grid"><input type="hidden" name="oid" value="${esc(m.oid)}">${o.clarifications.at(-1).questions.map((question,index)=>textarea('answer-'+index,question,'','required maxlength="1000"')).join('')}${formField('title',term('Название','Атауы','Title'),o.title,'text','required maxlength="130"')}${textarea('brief',term('Обновлённый бриф','Жаңартылған бриф','Updated brief'),o.brief,'required maxlength="3500"')}${textarea('deliverables',term('Формат результата','Нәтиже пішімі','Deliverable format'),o.briefDetails?.deliverables||'','maxlength="1500"')}${o.structuredBrief?window.SBBrief.fields[o.serviceId].map(([key,ru,kz,en,type])=>formField('scope-'+key,term(ru,kz,en),o.structuredBrief[key]||'',type||'text','required maxlength="500"')).join(''):''}${actions(term('Отправить бриф на проверку','Брифті тексеруге жіберу','Resubmit brief'))}</form>`;break;
+ }
+ case 'brief-decision':{
+  title=term('Проверить объём брифа','Бриф көлемін тексеру','Review brief scope');
+  body=`<form data-form="brief-decision"><input type="hidden" name="oid" value="${esc(m.oid)}"><label class="field">${term('Решение','Шешім','Decision')}<select name="decision"><option value="yes">${term('Подтвердить','Растау','Approve')}</option><option value="no">${term('Отклонить','Қабылдамау','Decline')}</option></select></label>${textarea('reason',term('Причина','Себебі','Reason'),'','required minlength="12" maxlength="1200"')}${actions(term('Сохранить решение','Шешімді сақтау','Save decision'))}</form>`;break;
+ }
+ case 'deadline-extension':{
+  title=term('Предложить новый срок','Жаңа мерзімді ұсыну','Propose deadline extension');
+  body=`<form data-form="deadline-extension"><input type="hidden" name="oid" value="${esc(m.oid)}">${formField('days',term('Дополнительные рабочие дни','Қосымша жұмыс күндері','Additional working days'),'1','number','required min="1" max="30"')}${textarea('reason',term('Причина','Себебі','Reason'),'','required minlength="12" maxlength="1200"')}${actions(term('Отправить заказчику','Тапсырыс берушіге жіберу','Send to customer'))}</form>`;break;
+ }
+ case 'request-replacement':{
+  title=term('Запросить замену','Ауыстыруды сұрау','Request replacement');
+  body=`<form data-form="request-replacement"><input type="hidden" name="oid" value="${esc(m.oid)}">${textarea('reason',term('Причина','Себебі','Reason'),'','required minlength="12" maxlength="1200"')}${actions(term('Отправить координатору','Үйлестірушіге жіберу','Send to coordinator'))}</form>`;break;
  }
  case 'replacement':{
   title=term('Заменить исполнителя','Орындаушыны ауыстыру','Replace specialist');body=`<form data-form="replacement"><input type="hidden" name="oid" value="${esc(m.oid)}">${textarea('reason',term('Причина','Себебі','Reason'),'','required minlength="12" maxlength="1500"')}${actions(term('Подтвердить','Растау','Confirm'))}</form>`;break;
@@ -124,7 +162,7 @@ function modalContent(){const m=state.modal;if(!m)return '';const uid=state.uid,
  }
  case 'submit':{
   const o=getOrder(m.oid);title=term('Отправить результат работы','Нәтижені жіберу');wide=true;
-  body=`<div class="info">${esc(o.id)} · ${esc(ui().loc(o.title))}</div><form data-form="submit-work"><input type="hidden" name="oid" value="${esc(o.id)}">${textarea('text',term('Описание и результаты','Сипаттама және нәтиже'),'','required minlength="12" maxlength="16000" placeholder="'+esc(term('Укажите выполненные действия и результат, используйте только демонстрационные данные.','Жасалған әрекеттер мен нәтижені жазыңыз.'))+'"')}
+  body=`<div class="info">${esc(o.id)} · ${esc(ui().loc(o.title))}</div><form data-form="submit-work"><input type="hidden" name="oid" value="${esc(o.id)}">${textarea('changes',term('Что изменилось','Не өзгерді','Change summary'),'','maxlength="1000"')}${textarea('text',term('Описание и результаты','Сипаттама және нәтиже'),'','required minlength="12" maxlength="16000" placeholder="'+esc(term('Укажите выполненные действия и результат, используйте только демонстрационные данные.','Жасалған әрекеттер мен нәтижені жазыңыз.'))+'"')}
  <div class="field span2"><label>${term('Демо-вложение','Демо тіркеме')}</label><input name="file" type="file" accept=".txt,.csv,.json,.md,.tsv,.xlsx,.pdf"><small class="hint">${term('Содержимое небольшого текстового файла попадёт в JSON, остальное — только название и размер.','Шағын мәтіндік файл JSON-ға жазылады; қалғаны тек метадеректер.')}</small></div>${actions(term('Отправить на QA','QA тексеруге жіберу'))}</form>`;break;
  }
  case 'qa':{
@@ -134,13 +172,17 @@ function modalContent(){const m=state.modal;if(!m)return '';const uid=state.uid,
  <div class="field" style="margin-top:15px"><label>${term('Решение','Шешім')}</label><select name="verdict"><option value="pass">${term('Одобрить и отправить клиенту','Қабылдап клиентке жіберу')}</option><option value="reject">${term('Вернуть на исправление','Түзетуге қайтару')}</option></select></div><div class="field" style="margin-top:14px"><label>${term('Комментарий QA','QA пікірі')}</label><textarea name="notes" rows="3" maxlength="1200" placeholder="${term('Причина отказа: не менее 12 символов','Бас тарту себебі: 12 таңба')}"></textarea></div>${actions(term('Сохранить решение QA','QA шешімін сақтау'))}</form>`;break;
  }
  case 'revision':{
-  const o=getOrder(m.oid);title=term('Запросить исправление','Түзету сұрау');body=`<p class="muted">${term('Одна доработка в рамках исходного технического задания.','Бастапқы ТЗ аясында бір түзету.')}</p><form data-form="revision"><input type="hidden" name="oid" value="${esc(o.id)}">${textarea('reason',term('Какой пункт задания не выполнен?','Қандай талап орындалмады?'),'','required minlength="12" maxlength="1200"')}${actions(term('Отправить на доработку','Түзетуге жіберу'))}</form>`;break;
+  const criteria=ui().loc(window.SBData.criteriaFor(getOrder(m.oid)));
+  const fields=`<label class="field">${term('Критерий приёмки','Қабылдау критерийі','Acceptance criterion')}<select name="criterion" required>${criteria.map((item,index)=>'<option value="'+index+'">'+esc(item)+'</option>').join('')}</select></label><label class="field">${term('Тип запроса','Сұрау түрі','Request type')}<select name="classification"><option value="in_scope">${term('В рамках брифа','Бриф аясында','In scope')}</option><option value="new_requirement">${term('Новое требование','Жаңа талап','New requirement')}</option><option value="unclear">${term('Нужно уточнение координатора','Үйлестіруші нақтылауы қажет','Coordinator clarification')}</option></select></label>${textarea('expected',term('Ожидаемое исправление','Күтілетін түзету','Expected correction'),'','required minlength="8" maxlength="1200"')}<label class="field">${term('Демо-вложение','Демо тіркеме','Demo attachment')}<input name="evidence" type="file" accept=".txt,.csv,.pdf"></label>`;
+  const o=getOrder(m.oid);title=term('Запросить исправление','Түзету сұрау');body=`<p class="muted">${term('Одна доработка в рамках исходного технического задания.','Бастапқы ТЗ аясында бір түзету.')}</p><form data-form="revision"><input type="hidden" name="oid" value="${esc(o.id)}">${fields}${textarea('reason',term('Какой пункт задания не выполнен?','Қандай талап орындалмады?'),'','required minlength="12" maxlength="1200"')}${actions(term('Отправить на доработку','Түзетуге жіберу'))}</form>`;break;
  }
  case 'dispute':{
-  const o=getOrder(m.oid);title=term('Открыть спор','Дау ашу');body=`${warn(term('Спор рассматривает только демонстрационный оператор. Это не юридический арбитраж.','Бұл тек демо дауды қарау, құқықтық арбитраж емес.'))}<form data-form="dispute"><input type="hidden" name="oid" value="${esc(o.id)}">${textarea('reason',term('Опишите проблему','Мәселені сипаттаңыз'),'','required minlength="14" maxlength="1500"')}${actions(term('Открыть спор','Дау ашу'))}</form>`;break;
+  const kinds=[term('Пропущен срок','Мерзім өткізіліп алынды','Missed deadline'),term('Нет результата','Нәтиже жоқ','Missing deliverable'),term('Неверный формат','Қате пішім','Incorrect format'),term('Неполный результат','Толық емес нәтиже','Incomplete result'),term('Несоответствие брифу','Брифке сәйкес емес','Does not match the brief'),term('Исполнитель недоступен','Орындаушы қолжетімсіз','Specialist unavailable'),term('Другая причина','Басқа себеп','Other documented reason')];
+  const kindField=`<label class="field">${term('Причина спора','Дау себебі','Dispute reason')}<select name="kind">${window.SBData.disputeReasons.map((kind,index)=>'<option value="'+kind+'">'+esc(kinds[index])+'</option>').join('')}</select></label>`;
+  const o=getOrder(m.oid);title=term('Открыть спор','Дау ашу');body=`${warn(term('Спор рассматривает только демонстрационный оператор. Это не юридический арбитраж.','Бұл тек демо дауды қарау, құқықтық арбитраж емес.'))}<form data-form="dispute"><input type="hidden" name="oid" value="${esc(o.id)}">${kindField}${textarea('reason',term('Опишите проблему','Мәселені сипаттаңыз'),'','required minlength="14" maxlength="1500"')}${actions(term('Открыть спор','Дау ашу'))}</form>`;break;
  }
  case 'resolve':{
-  const o=getOrder(m.oid);title=term('Разрешить спор','Дауды шешу');body=`<p>${ui().refundPolicy()}</p><div class="warn">${esc(o.dispute?.reason)}</div><form data-form="resolve"><input type="hidden" name="oid" value="${esc(o.id)}"><div class="field"><label>${term('Решение оператора','Оператор шешімі')}</label><select name="resolution"><option value="accept">${term('Работа соответствует брифу — принять','Жұмыс брифке сай — қабылдау','Work meets the brief — accept')}</option><option value="refund">${term('Мы не справились — полный возврат (DEMO)','Жұмысты орындай алмадық — толық қайтарым (DEMO)','We could not deliver — full refund (DEMO)')}</option>${o.revisionCount<d().settings.maxRevisions?`<option value="revision">${term('Разрешить исправление','Түзетуге рұқсат беру')}</option>`:''}</select></div>${textarea('reason',term('Причина полного возврата','Толық қайтару себебі','Reason for full refund'),'','maxlength="1500"')}${actions(term('Применить решение','Шешімді сақтау'))}</form>`;break;
+  const o=getOrder(m.oid);title=term('Разрешить спор','Дауды шешу');body=`<p>${ui().refundPolicy()}</p><div class="warn">${esc(o.dispute?.reason)}</div><form data-form="resolve"><input type="hidden" name="oid" value="${esc(o.id)}"><div class="field"><label>${term('Решение оператора','Оператор шешімі')}</label><select name="resolution"><option value="accept">${term('Работа соответствует брифу — принять','Жұмыс брифке сай — қабылдау','Work meets the brief — accept')}</option><option value="refund">${term('Мы не справились — полный возврат (DEMO)','Жұмысты орындай алмадық — толық қайтарым (DEMO)','We could not deliver — full refund (DEMO)')}</option>${o.performerId&&(o.internalCorrectionCount||0)<d().settings.maxInternalCorrections?`<option value="correction">${term('Назначить внутреннее исправление','Ішкі түзету тағайындау','Request internal correction')}</option>`:''}${window.SBData.customerRevisions(o)<d().settings.maxRevisions?`<option value="revision">${term('Разрешить исправление','Түзетуге рұқсат беру')}</option>`:''}</select></div>${textarea('reason',term('Причина полного возврата','Толық қайтару себебі','Reason for full refund'),'','maxlength="1500"')}<label class="check-row"><input type="checkbox" name="platformFailure">${term('Полный возврат из-за сбоя исполнения со стороны платформы','Платформа тапсырманы орындай алмағандықтан толық қайтарым','Full refund due to platform delivery failure')}</label>${actions(term('Применить решение','Шешімді сақтау'))}</form>`;break;
  }
  case 'review':{
   const o=getOrder(m.oid);title=term('Оставить отзыв','Пікір қалдыру');body=`<form data-form="review"><input type="hidden" name="oid" value="${esc(o.id)}"><div class="field"><label>${term('Рейтинг','Рейтинг')}</label><select name="rating">${[5,4,3,2,1].map(i=>`<option value="${i}">${'★'.repeat(i)} (${i}/5)</option>`).join('')}</select></div><div class="field" style="margin-top:12px"><label>${term('Отзыв о результате','Нәтиже туралы пікір')}</label><textarea name="review" rows="4" required minlength="8" maxlength="1000"></textarea></div><label class="check-row"><input type="checkbox" name="consent"> ${term('Разрешить публичную демонстрацию отзыва','Пікірді демо-портфолиода көрсетуге келісемін')}</label>${actions(term('Отправить отзыв','Пікір жіберу'))}</form>`;break;
@@ -150,7 +192,26 @@ function modalContent(){const m=state.modal;if(!m)return '';const uid=state.uid,
  return modal(title,body,wide);
 }
 function scrollInbox(){const feed=$('#inbox-chat-feed');if(feed)feed.scrollTop=feed.scrollHeight;}
-function show(){const root=$('#app');if(!root)return;document.documentElement.lang=({ru:'ru',kz:'kk',en:'en'})[d().settings.language];document.title=term('SkillBridge — Микро-задания для бизнеса и исполнителей','SkillBridge — Бизнес пен орындаушыларға арналған шағын тапсырмалар');let markup='';if(state.route==='landing'||!state.uid){markup=ui().landing();}else{markup=ui().shell(ui().renderContent());}root.innerHTML=markup+(state.modal?modalContent():window.SBGuide.render());document.body.classList.toggle('modal-active',!!state.modal);document.body.dataset.guideRoute=state.route;document.body.classList.toggle('workspace-active',state.route!=='landing'&&!!state.uid);if(state.route==='messages')requestAnimationFrame(scrollInbox);if(state.modal){const focus=root.querySelector('.modal [name],.modal button');if(focus)focus.focus({preventScroll:true});}}
+function restoreDraftForm(){
+ const form=$('[data-form="create-order"]');
+ const draft=window.SBData.drafts(state.uid).find(item=>item.id===state.modal?.draftId);
+ if(!form||!draft)return;
+ for(const field of form.elements){
+  if(field.type==='checkbox')field.checked=Object.hasOwn(draft.values,field.name);
+  else if(field.type==='radio')field.checked=field.value===draft.values[field.name];
+  else if(Object.hasOwn(draft.values,field.name))field.value=draft.values[field.name];
+ }
+ if(draft.file?.name){const hint=document.createElement('p');hint.className='hint';hint.textContent=term('Демо-файл в черновике','Нобайдағы демо файл','Demo file in draft')+' · '+draft.file.name;form.elements.source.after(hint);}
+}
+function persistDraft(form,file){
+ const fields=Object.fromEntries([...new FormData(form)].filter(([,value])=>typeof value==='string'));
+ const draft=window.SBData.saveDraft(state.uid,state.modal.draftId,fields.sid,fields,fields.custom==='yes',file);
+ state.modal.draftId=draft.id;
+ state.modal.sid=draft.serviceId;
+ state.modal.custom=draft.custom;
+ return draft;
+}
+function show(){const root=$('#app');if(!root)return;document.documentElement.lang=({ru:'ru',kz:'kk',en:'en'})[d().settings.language];document.title=term('SkillBridge — Микро-задания для бизнеса и исполнителей','SkillBridge — Бизнес пен орындаушыларға арналған шағын тапсырмалар');let markup='';if(state.route==='landing'||!state.uid){markup=ui().landing();}else{markup=ui().shell(ui().renderContent());}root.innerHTML=markup+(state.modal?modalContent():window.SBGuide.render());restoreDraftForm();document.body.classList.toggle('modal-active',!!state.modal);document.body.dataset.guideRoute=state.route;document.body.classList.toggle('workspace-active',state.route!=='landing'&&!!state.uid);if(state.route==='messages')requestAnimationFrame(scrollInbox);if(state.modal){const focus=root.querySelector('.modal [name],.modal button');if(focus)focus.focus({preventScroll:true});}}
 const navigation={session:Date.now().toString(36)+Math.random().toString(36).slice(2),entries:[],index:-1,restoring:false};
 function navigationSnapshot(){
  return {uid:state.uid,route:state.route,department:state.route==='catalog'?state.catalogDepartment:null,orderId:state.route==='order-detail'?state.orderId:null};
@@ -285,10 +346,25 @@ async function submitForm(form,submitter){const fd=new FormData(form,submitter),
   choose(user.id);return;
  }
  case 'create-order':{
-  const file=await prepareFile(fd.get('source') instanceof File&&fd.get('source').size?fd.get('source'):null);
-  const o=window.SBData.createOrder(uid,{serviceId:val('sid'),repeatId:val('repeatId'),preferredPerformer:state.modal?.preferredPerformer,custom:val('custom')==='yes',level:val('level')||'Standard',express:fd.has('express'),materialsRights:fd.has('materialsRights'),caseRules:fd.has('caseRules'),scopeAccepted:fd.has('scopeAccepted'),title:val('title'),brief:val('brief'),briefDetails:Object.fromEntries(['goal','audience','deliverables','materials','acceptance'].map(key=>[key,val(key)])),notes:val('notes'),inputFile:file});state.modal=null;state.orderId=o.id;state.route='order-detail';render();success(term('Заказ создан. Следующий шаг — DEMO оплата.','Тапсырыс жасалды. Келесі қадам — DEMO төлем.'));return;
+  const modal=state.modal;
+  const file=await prepareFile(fd.get('source') instanceof File&&fd.get('source').size?fd.get('source'):null)||window.SBData.drafts(uid).find(item=>item.id===modal?.draftId)?.file;
+  const o=window.SBData.createOrder(uid,{draftId:modal?.draftId,serviceId:val('sid'),repeatId:val('repeatId'),preferredPerformer:state.modal?.preferredPerformer,custom:val('custom')==='yes',level:val('level')||'Standard',express:fd.has('express'),materialsReady:fd.has('materialsReady'),materialsRights:fd.has('materialsRights'),caseRules:fd.has('caseRules'),scopeAccepted:fd.has('scopeAccepted'),title:val('title'),brief:val('brief'),briefDetails:Object.fromEntries(['goal','audience','deliverables','materials','acceptance'].map(key=>[key,val(key)])),structuredBrief:Object.fromEntries([...fd.entries()].filter(([key])=>key.startsWith('scope-')).map(([key,value])=>[key.slice(6),value])),notes:val('notes'),inputFile:file});state.modal=null;state.orderId=o.id;state.route='order-detail';render();success(term('Заказ создан. Следующий шаг указан в карточке.','Тапсырыс жасалды. Келесі қадам карточкада көрсетілген.','Order created. Check the order for the next step.'));return;
  }
  case 'pay':window.SBData.pay(uid,val('oid'),val('provider'));break;
+ case 'reject-decision':
+  if(val('kind')==='express')window.SBData.answerExpress(uid,val('target'),false,val('reason'));
+  else window.SBData.reviewPractical(uid,val('target'),false,val('reason'));
+  break;
+ case 'dispute-response':window.SBData.respondToDispute(uid,val('oid'),val('reason'));break;
+ case 'scope-decision':window.SBData.decideScope(uid,val('oid'),Number(val('index')),val('decision'),val('reason'));break;
+ case 'clarify':window.SBData.askClarification(uid,val('oid'),val('questions').split(/\r?\n/));break;
+ case 'clarify-answer':{
+  const o=getOrder(val('oid')),scope=[...fd.entries()].filter(([key])=>key.startsWith('scope-')).map(([key,value])=>[key.slice(6),value]);
+  window.SBData.answerClarification(uid,o.id,o.clarifications.at(-1).questions.map((_,index)=>val('answer-'+index)),{title:val('title'),brief:val('brief'),deliverables:val('deliverables'),structured:scope.length?Object.fromEntries(scope):undefined});break;
+ }
+ case 'brief-decision':window.SBData.reviewBrief(uid,val('oid'),val('decision')==='yes',val('reason'));break;
+ case 'deadline-extension':window.SBData.proposeDeadline(uid,val('oid'),Number(val('days')),val('reason'));break;
+ case 'request-replacement':window.SBData.requestReplacement(uid,val('oid'),val('reason'));break;
  case 'replacement':window.SBData.replacePerformer(uid,val('oid'),val('reason'));break;
  case 'monthly-withholding':open('monthly-withholding',{month:val('month')});return;
  case 'coordinator-quote':window.SBData.sendQuote(uid,val('oid'),Number(val('price')),val('level'),Number(val('days')));break;
@@ -298,16 +374,16 @@ async function submitForm(form,submitter){const fd=new FormData(form,submitter),
  }
  case 'qa-call':window.SBData.requestQaCall(uid,{slot:val('slot'),note:val('note'),requestId:val('requestId')});open('qa-call-saved');return;
  case 'assign':window.SBData.assign(uid,val('oid'),val('performerId'));break;
- case 'submit-work':{let file=await prepareFile(fd.get('file') instanceof File&&fd.get('file').size?fd.get('file'):null);window.SBData.submit(uid,val('oid'),{text:val('text'),file});break;}
+ case 'submit-work':{let file=await prepareFile(fd.get('file') instanceof File&&fd.get('file').size?fd.get('file'):null);window.SBData.submit(uid,val('oid'),{text:val('text'),changeSummary:val('changes'),file});break;}
  case 'qa':{const sid=getOrder(val('oid')).serviceId,count=window.SBData.reviewChecklist(getOrder(val('oid'))).criteria.ru.length;let passed=val('verdict')==='pass',checks=Array.from({length:count},(_,i)=>fd.has('check'+i));window.SBData.qa(uid,val('oid'),passed,val('notes'),checks);break;}
- case 'revision':window.SBData.revision(uid,val('oid'),val('reason'));break;
- case 'dispute':window.SBData.dispute(uid,val('oid'),val('reason'));break;
- case 'resolve':window.SBData.resolve(uid,val('oid'),val('resolution'),val('reason'));break;
+ case 'revision':window.SBData.revision(uid,val('oid'),val('reason'),{criterion:Number(val('criterion')),classification:val('classification'),expected:val('expected'),file:await prepareFile(fd.get('evidence')?.size?fd.get('evidence'):null)});break;
+ case 'dispute':window.SBData.dispute(uid,val('oid'),val('reason'),val('kind'));break;
+ case 'resolve':window.SBData.resolve(uid,val('oid'),val('resolution'),val('reason'),fd.has('platformFailure'));break;
  case 'review':window.SBData.review(uid,val('oid'),val('rating'),val('review'),fd.has('consent'));break;
  case 'message':{
   window.SBData.message(uid,form.dataset.oid,val('text'));delete state.inbox.drafts[form.dataset.oid];form.reset();render(true);const box=$('#chat-box');if(box)box.scrollTop=box.scrollHeight;scrollInbox();if(state.route==='messages')$('#inbox-message-input')?.focus({preventScroll:true});toast(term('Сообщение отправлено и сохранено.','Хабарлама жіберілді және сақталды.'));return;
  }
- case 'filter':state.filters={query:val('query'),status:val('status'),category:val('category')};render(true);return;
+ case 'filter':state.filters={query:val('query'),status:val('status'),category:val('category'),sort:val('sort'),queue:val('queue')};render(true);return;
  case 'profile':window.SBData.updateProfile(uid,{name:val('name'),bio:val('bio'),available:fd.has('available'),company:val('company'),field:val('field')});break;
  default:throw Error('Unknown form: '+type);
  }
@@ -341,9 +417,21 @@ async function clicked(el){const action=el.dataset.action,oid=el.dataset.oid,sid
  case 'begin-demo':open('account',{role:el.dataset.role});break;
  case 'logout':state.uid=null;sessionStorage.removeItem('sb-current-user');navigate('landing');break;
  case 'switch-account':choose(el.dataset.uid);break;
+ case 'save-draft':{const form=$('[data-form="create-order"]');if(form){persistDraft(form);close();navigate('orders');}break;}
+ case 'resume-draft':{const draft=window.SBData.drafts(state.uid).find(item=>item.id===el.dataset.draft);if(draft)open('order',{sid:draft.serviceId,custom:draft.custom,draftId:draft.id,repeatId:draft.values.repeatId});break;}
+ case 'duplicate-draft':tryAction(()=>window.SBData.duplicateDraft(state.uid,el.dataset.draft));break;
+ case 'delete-draft':if(window.confirm(term('Удалить этот черновик?','Бұл нобайды жою керек пе?','Delete this draft?')))tryAction(()=>window.SBData.deleteDraft(state.uid,el.dataset.draft));break;
  case 'start-order':if(getUser()?.role!=='business'){open('account',{role:'business'});return;}open('order',{sid});break;
  case 'apply':open('case-contract',{oid});break;
- case 'practical-decision':tryAction(()=>window.SBData.reviewPractical(state.uid,el.dataset.test,el.dataset.accept==='yes'));break;
+ case 'practical-decision':if(el.dataset.accept==='yes')tryAction(()=>window.SBData.reviewPractical(state.uid,el.dataset.test,true));else open('reject-decision',{kind:'practical',target:el.dataset.test});break;
+ case 'dispute-response':open('dispute-response',{oid});break;
+ case 'decide-scope':open('scope-decision',{oid,index:el.dataset.index});break;
+ case 'clarify':open('clarify',{oid});break;
+ case 'clarify-answer':open('clarify-answer',{oid});break;
+ case 'review-brief':open('brief-decision',{oid});break;
+ case 'propose-deadline':open('deadline-extension',{oid});break;
+ case 'deadline-decision':tryAction(()=>window.SBData.answerDeadline(state.uid,oid,el.dataset.accept==='yes'));break;
+ case 'request-replacement':open('request-replacement',{oid});break;
  case 'replace-performer':open('replacement',{oid});break;
  case 'download-monthly':{const month=el.dataset.month,body=monthlyWithholding(month,state.uid);const url=URL.createObjectURL(new Blob([htmlDocument('DEMO · '+month,body)],{type:'text/html;charset=utf-8'}));const link=document.createElement('a');link.href=url;link.download='SkillBridge-DEMO-'+month+'.html';link.click();setTimeout(()=>URL.revokeObjectURL(url),2000);break;}
  case 'specialist-profile':open('specialist-profile',{uid:el.dataset.user});break;
@@ -352,13 +440,14 @@ async function clicked(el){const action=el.dataset.action,oid=el.dataset.oid,sid
  case 'show-policy':{const existing=document.querySelector('#policy-dialog');existing?.remove();const dialog=document.createElement('dialog');dialog.id='policy-dialog';dialog.className='surface';dialog.style.maxWidth='min(90vw, 640px)';dialog.innerHTML='<span class="eyebrow">SKILLBRIDGE · DEMO</span><h2>'+esc(ui().documentTitle(el.dataset.policy))+'</h2>'+ui().policyText(el.dataset.policy)+'<form method="dialog"><button class="btn btn-primary">'+ui().t('close')+'</button></form>';dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();break;}
  case 'case-documents':open('case-documents',{oid});break;
  case 'send-quote':open('coordinator-quote',{oid});break;
+ case 'corporate-decision':tryAction(()=>window.SBData.decideApproval(state.uid,oid,el.dataset.accept==='yes'));break;
  case 'quote-decision':tryAction(()=>window.SBData.answerQuote(state.uid,oid,el.dataset.accept==='yes'));break;
- case 'express-decision':tryAction(()=>window.SBData.answerExpress(state.uid,oid,el.dataset.accept==='yes'));break;
+ case 'express-decision':if(el.dataset.accept==='yes')tryAction(()=>window.SBData.answerExpress(state.uid,oid,true));else open('reject-decision',{kind:'express',target:oid});break;
  case 'publish-case':tryAction(()=>window.SBData.openPaid(state.uid,oid));break;
  case 'split-case':tryAction(()=>window.SBData.split(state.uid,oid));break;
  case 'schedule-payout':tryAction(()=>window.SBData.schedulePayout(state.uid,oid));break;
  case 'advance-demo':window.SBData.processDue(Date.parse(window.SBData.workingDeadline(3)));render();break;
- case 'open-pay':open('pay',{oid});break;
+ case 'open-pay':window.SBData.reservePromotion(state.uid,oid);open('pay',{oid});break;
  case 'qa-contact':open('qa-contact',{requestId:window.SBData.id('qa-request')});break;
  case 'open-test':open('test',{sid});break;
  case 'open-assign':open('assign',{oid});break;
@@ -374,6 +463,8 @@ async function clicked(el){const action=el.dataset.action,oid=el.dataset.oid,sid
  case 'client-approve':confirmAction(term('Вы действительно принимаете результат?','Нәтижені қабылдайсыз ба?'),()=>window.SBData.accept(state.uid,oid));break;
  case 'release':confirmAction(term('Зафиксировать DEMO выплату? Реальные деньги не переводятся.','Демо төлемін сақтау керек пе?'),()=>window.SBData.release(state.uid,oid));break;
  case 'read-all':tryAction(()=>window.SBData.markAllRead(state.uid));break;
+ case 'open-notification':window.SBData.markRead(state.uid,el.dataset.nid);navigate('order-detail',oid);break;
+ case 'withdraw-consent':tryAction(()=>window.SBData.withdrawConsent(state.uid,oid));break;
  case 'read-notification':tryAction(()=>window.SBData.markRead(state.uid,el.dataset.nid));break;
  case 'export':window.SBStorage.download();toast(term('JSON экспортирован.','JSON экспортталды.'));break;
  case 'save-json':{const result=await window.SBStorage.saveFile();if(result==='file')toast(term('JSON сохранён в выбранный файл.','JSON файлға сақталды.'));if(result==='download')toast(term('JSON скачан (прямое сохранение не поддерживается).','JSON жүктелді.'));break;}
@@ -389,7 +480,18 @@ async function clicked(el){const action=el.dataset.action,oid=el.dataset.oid,sid
 }
 const SBApp={catalogDepartment:()=>state.catalogDepartment,canGoBack:()=>navigation.index>0,canGoForward:()=>navigation.index<navigation.entries.length-1,uid:()=>state.uid,route:()=>state.route,orderId:()=>state.orderId,mobileOpen:()=>state.mobile,filters:()=>state.filters,inboxState:()=>state.inbox,render,navigate,choose,open,reset:()=>window.SBStorage.reset()};
 window.SBApp=SBApp;
-function initialize(){window.addEventListener('popstate',restoreNavigation);window.SBStorage.load();window.SBData.processDue();state.route='landing';render();if(window.SBStorage.consumeUpgrade())toast(term('Демо-данные обновлены до новой версии','Демо деректер жаңа нұсқаға жаңартылды','Demo data updated to the new version'));
+function initialize(){
+ document.addEventListener('input',event=>{
+  const form=event.target.closest('[data-form="create-order"]');
+  if(form&&event.target.type!=='file'&&state.modal?.type==='order'){
+   try{persistDraft(form);if(event.target.name==='sid')render(true);}catch(error){toast(error.message,true);}
+  }
+ });
+ document.addEventListener('change',async event=>{
+  const field=event.target,form=field.closest('[data-form="create-order"]');
+  if(!form||field.type!=='file'||!field.files?.length)return;
+  try{const modal=state.modal;persistDraft(form);const file=await prepareFile(field.files[0]);if(state.modal===modal)persistDraft(form,file);}catch(error){toast(error.message,true);}
+ });window.addEventListener('popstate',restoreNavigation);window.SBStorage.load();window.SBData.processDue();setInterval(()=>{const changed=window.SBData.processDue();if(changed&&!state.modal&&document.activeElement?.closest('form')===null)render(true);},60000);state.route='landing';render();if(window.SBStorage.consumeUpgrade())toast(term('Демо-данные обновлены до новой версии','Демо деректер жаңа нұсқаға жаңартылды','Demo data updated to the new version'));
  document.addEventListener('click',e=>{const act=e.target.closest('[data-action]');if(act){e.preventDefault();clicked(act);return;}if(e.target.matches('[data-modal-backdrop]'))close();});
  document.addEventListener('submit',e=>{const form=e.target.closest('form[data-form]');if(!form)return;e.preventDefault();if(form.reportValidity())submitForm(form,e.submitter);});
  const importer=$('#json-import');importer?.addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{if(f.size>3_000_000)throw Error('JSON слишком большой (максимум 3 MB).');window.SBStorage.importData(await f.text());state.modal=null;state.filters={query:'',status:'',category:''};if(!window.SBData.user(state.uid))state.uid=null;render();toast(term('JSON успешно импортирован.','JSON сәтті импортталды.'));}catch(err){toast(err.message,true);}finally{importer.value='';}});

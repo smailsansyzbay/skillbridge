@@ -8,6 +8,8 @@ The first eligible paid case receives the pilot discount. Halyk ePay QR and card
 
 A specialist passes the category quiz and coordinator-reviewed practical task, then accepts and signs a case before the coordinator confirms it. The result goes through QA before customer review. One revision within scope is included. Customers can open a dispute, and an approved full refund returns to the original simulated payment method. Only fictional data belongs in the demo. All legal and financial documents are demo samples.
 
-Russian, Kazakh, and English use the same local schema 3 dataset. Starting the app resets older stored versions to the new fictional seed. JSON import requires schema 3. The admin can export data from the JSON workspace. Bridgy's contextual guide is available in the customer and specialist workspaces.
+Russian, Kazakh, and English use the same local schema 4 dataset. A schema 3 installation is backed up and migrated in place. JSON import accepts schemas 3 and 4, and export writes schema 4. Older unsupported files can be retained as a backup but cannot be imported. The admin can export data from the JSON workspace. Bridgy's contextual guide is available in the customer and specialist workspaces.
 
 Run automated checks with `node tests/smoke.test.cjs`. See [the defense review](DEFENSE-REVIEW.md) and the [Chrome screenshots](review-screens/).
+
+Development review: [functional audit](docs/FUNCTIONAL_AUDIT.md), [business rules](docs/BUSINESS_RULES.md), [demo scenarios](docs/DEMO_SCENARIOS.md) and [functional report](docs/FUNCTIONAL_UPDATE_01_REPORT.md).
