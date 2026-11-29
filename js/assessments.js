@@ -1422,6 +1422,26 @@ const banks={
     }
   ]
 };
+const localized=(ru,kz,en)=>({ru,kz,en});
+banks.information=banks.research.map((question,index)=>index===0?{
+ ...question,
+ scenario:localized('Вы собираете справочник организаций из открытых источников. Одна ссылка устарела, а две записи относятся к одной компании.','Ашық дереккөзден ұйымдар анықтамалығын жинайсыз. Бір сілтеме ескірген, екі жазба бір компанияға қатысты.','You are compiling a directory from public sources. One link is stale and two records refer to the same company.'),
+ q:localized('Как подготовить проверяемые записи?','Тексерілетін жазбаларды қалай дайындайсыз?','How do you prepare verifiable records?'),
+ a:[localized('Проверить ссылки, объединить дубликаты и отметить непроверенные сведения.','Сілтемелерді тексеріп, қайталанған жазбаларды біріктіріп, расталмаған деректерді белгілеу.','Check links, merge duplicates, and flag unverified information.'),localized('Оставить все строки без изменений.','Барлық жолды өзгертпеу.','Keep all rows unchanged.'),localized('Заменить ссылки главной страницей поиска.','Сілтемелерді іздеу бетімен ауыстыру.','Replace links with the search homepage.')],correct:0,
+ explanation:localized('Справочник должен сохранять проверяемые источники и отделять подтверждённые сведения.','Анықтамалық тексерілетін дереккөздер мен расталған мәліметтерді сақтауы керек.','A directory needs traceable sources and should distinguish verified information.')
+}:question);
+banks.content=banks.marketing.map((question,index)=>index===0?{
+ ...question,
+ q:localized('Клиент передал шаблон. Что важно сделать перед сдачей?','Клиент үлгі берді. Тапсырар алдында не маңызды?','The customer supplied a template. What must you do before delivery?'),
+ a:[localized('Заменить фирменные элементы без согласования.','Фирмалық элементтерді келісімсіз ауыстыру.','Replace brand elements without approval.'),localized('Сохранить шаблон, проверить тексты, размеры и доступность файлов.','Үлгіні сақтап, мәтінді, өлшем мен файлдарды тексеру.','Keep the template and check copy, dimensions, and file access.'),localized('Сдать картинки без проверки.','Суреттерді тексермей тапсыру.','Submit images without checking.')],correct:1,
+ explanation:localized('Результат должен соответствовать клиентскому шаблону и согласованному формату.','Нәтиже клиент үлгісіне және келісілген форматқа сай болуы керек.','The result must match the customer template and agreed format.')
+}:question);
+banks.prices=banks.research.map((question,index)=>index===0?{
+ ...question,
+ q:localized('Как сдавать сбор цен без анализа и рекомендаций?','Баға жинағын талдаусыз және ұсыныссыз қалай тапсыру керек?','How should you deliver price collection without analysis or recommendations?'),
+ a:[localized('Для каждой цены указать ссылку и дату, отметить пропуски, исключить рекомендации.','Әр бағаға сілтеме мен күн қосып, бос мәндерді белгілеп, ұсыныс бермеу.','Cite each price and date, flag missing prices, and omit recommendations.'),localized('Заполнить пропуски средним и рекомендовать продавца.','Бос бағаны ортамен толтырып, сатушыны ұсыну.','Fill missing prices with averages and recommend a seller.'),localized('Сохранить только цены без источников.','Тек бағаны дереккөзсіз сақтау.','Keep prices without sources.')],correct:0,
+ explanation:localized('Ссылки и отметки о пропусках позволяют проверить данные. Рекомендации вне брифа.','Сілтемелер мен бос мән белгілері деректерді тексеруге көмектеседі. Ұсыныстар брифке кірмейді.','Sources and missing-value markers make the data auditable. Recommendations are outside scope.')
+}:question);
 for(const service of window.SBSeed.services){
  const key=service.skillGroup||service.id;
  if(banks[key])window.SBTestBank[service.id]=banks[key];

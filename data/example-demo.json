@@ -1,6 +1,6 @@
 {
-  "meta": {"appName": "SkillBridge", "schemaVersion": 2, "demoMode": true, "example": true},
-  "settings": {"language": "ru", "currency": "KZT", "commissionRate": 0.15, "price": 20000, "targetWorkingDays": 3, "maxRevisions": 1},
+  "meta": {"appName": "SkillBridge", "schemaVersion": 3, "demoMode": true, "example": true},
+  "settings": {"language": "ru", "currency": "KZT", "commissionRate": 0.20, "price": 20000, "targetWorkingDays": 3, "maxRevisions": 1},
   "users": [
     {"id": "p-example", "role": "performer", "name": "Меруерт К.", "company": "", "field": "Электронные таблицы", "bio": "Работаю с табличными данными.", "skills": [], "available": true, "demo": true}
   ], "services": [], "orders": [], "applications": [], "skillTests": [], "messages": [], "reviews": [], "notifications": [], "ledger": [], "activityLog": [], "profileConsent": []

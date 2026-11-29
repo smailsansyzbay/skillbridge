@@ -1,6 +1,9 @@
 (function(){
 'use strict';
 const translations={
+  "Список диалогов": "Conversations",
+  "Комиссия 20%": "Commission 20%",
+  "Контроль качества": "Quality review",
   "Администратор": "Administrator",
   "Заказчик": "Customer",
   "Исполнитель": "Specialist",
@@ -25,7 +28,7 @@ const translations={
   "ДОПОЛНИТЕЛЬНО": "MORE",
   "Новое микро-задание": "New task",
   "Свой заказ": "Custom order",
-  "Ваш срок и цена · комиссия 15%": "Your timeline and price · 15% commission",
+  "Ваш срок и цена · комиссия 20%": "Your timeline and price · 20% commission",
   "Необходимая компетенция": "Required skill",
   "Исполнитель подбирается по тесту выбранной категории. Результат проверяется по её критериям QA.": "Matching uses the skills test for the selected category. Work is reviewed against that category’s acceptance criteria.",
   "Название задания": "Task title",
@@ -56,9 +59,9 @@ const translations={
   "Тест навыков": "Skills test",
   "Четыре задания. Для прохождения нужно минимум 3 из 4 правильных ответов.": "Four questions. Answer at least three correctly to pass.",
   "Завершить тест": "Finish test",
-  "Назначить исполнителя": "Assign specialist",
+  "Подтвердить исполнителя": "Assign specialist",
   "Квалифицированный исполнитель": "Qualified specialist",
-  "Назначить": "Assign",
+  "Подтвердить": "Assign",
   "Нет доступных исполнителей с пройденным тестом по этой услуге.": "No available specialists have passed this category’s test.",
   "Отправить результат работы": "Submit your work",
   "Описание и результаты": "Description and results",
@@ -117,7 +120,7 @@ const translations={
   "Этот раздел не доступен выбранной роли.": "This section is unavailable for the selected role.",
   "Сообщение отправлено и сохранено.": "Message sent and saved.",
   "Файл больше 5 MB; выберите меньший демо-файл.": "The file exceeds 5 MB. Choose a smaller demo file.",
-  "Сертификат доступен после завершения своего задания.": "Your certificate is available after completing the assigned task.",
+  "Сертификат доступен после завершения своего задания.": "Your certificate is available after completing the confirmed task.",
   "Сертификат сохранён.": "Certificate saved.",
   "СЕРТИФИКАТ": "CERTIFICATE",
   "О ВЫПОЛНЕНИИ ДЕМО-ЗАДАНИЯ": "OF DEMO TASK COMPLETION",
@@ -135,7 +138,7 @@ const translations={
   "Это локальная демонстрация без защищенной регистрации, реальных платежей, онлайн-сервера и юридических гарантий.": "This browser demo has no server authentication, real payments or legal guarantees.",
   "Выберите стандартную услугу или создайте свой заказ.": "Choose a service or create your own task.",
   "Микро-задание": "Microtask",
-  "Опишите задачу, выберите компетенцию, задайте свою цену и срок.": "Describe your task, select a skill category, and set your price and timeline.",
+  "Опишите задачу, выберите компетенцию, мы назовём цену за 24 часа.": "Describe your task, select a skill category, and set your price and timeline.",
   "Добавить заказ": "Add order",
   "комиссия": "commission",
   "Откликнуться можно только после сдачи теста по соответствующему навыку.": "Pass the relevant skills test before applying.",
@@ -145,7 +148,7 @@ const translations={
   "В портфолио попадают только завершенные демо-заказы. Публикация результата — с разрешения клиента.": "Only completed demo orders appear here. Publishing work requires the customer’s permission.",
   "Публичный отзыв не предоставлен или нет согласия на публикацию.": "No public review is available or permission was not given.",
   "Денежные суммы ниже — только записи в локальном JSON, не настоящие выплаты.": "The amounts below are local demo records, not real payouts.",
-  "Доля исполнителя 85%": "Specialist share 85%",
+  "Доля исполнителя 80%": "Specialist share 80%",
   "Демонстрационное начисление": "Demo credit",
   "Подбор исполнителей по результатам тестов и доступности.": "Match specialists by test results and availability.",
   "Попытки тестов": "Test attempts",
@@ -216,7 +219,7 @@ const translations={
   "Нет бесследно удаленных значений": "No values removed without a record",
   "Пропуски и дубликаты помечены": "Missing and duplicate values are flagged",
   "Приложен журнал изменений": "A change log is included",
-  "Обзор конкурентов": "Competitor snapshot",
+  "Сбор цен и данных из открытых источников (без анализа и рекомендаций)": "Competitor snapshot",
   "5 компаний и ссылки на источники": "5 companies with source links",
   "Соберем публичную информацию о пяти релевантных конкурентах и подготовим сравнение.": "We compare public information about five relevant competitors, with sources.",
   "Таблица 5 конкурентов + резюме": "Five-competitor comparison and summary",
@@ -283,7 +286,14 @@ const translations={
 };
 const language=()=>window.SBStorage.state().settings.language;
 function english(value){if(Array.isArray(value))return value.map(english);return translations[value]||value;}
-function text(ru,kz,en){const lang=language();return lang==='en'?(en||english(ru)):lang==='kz'?(kz||ru):ru;}
+const missing={kz:new Set(),en:new Set()};
+function text(ru,kz,en){
+ if(!kz)missing.kz.add(ru);
+ if(!en&&!Object.hasOwn(translations,ru))missing.en.add(ru);
+ const lang=language();
+ return lang==='en'?(en||english(ru)):lang==='kz'?(kz||ru):ru;
+}
+function missingKeys(){return {kz:[...missing.kz],en:[...missing.en]};}
 function locale(){return {ru:'ru-RU',kz:'kk-KZ',en:'en-GB'}[language()]||'ru-RU';}
-window.SBI18n={text,english,locale};
+window.SBI18n={text,english,locale,missingKeys};
 })();
