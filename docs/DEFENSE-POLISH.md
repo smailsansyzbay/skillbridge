@@ -146,3 +146,23 @@ TAP TARGETS kk after {}
 Smoke suite and whitespace check passed. Chrome Playwright passed EN, RU and KK at 1440×900 and 390×844. All six had zero console errors and native dialogs, exact document width on checked routes, and reached Completed → review → reorder. The pilot total was ₸15,750 and on-card payout ₸12,672, unchanged. Coverage includes the before-payment amount, word wrapping, non-destructive method hint switches, mobile section order and guide placement. A human-timed rehearsal and native-language editorial review remain unverified.
 
 [Before and after screenshots](screenshots/round5/) covers five screens at both viewport sizes, 20 screenshots total. The customer order screenshot shows the before-payment state.
+
+## Round 6 — deck alignment
+
+| Item | Status | Evidence |
+| --- | --- | --- |
+| 3.1 Pilot acceptance | Done | Three catalog badges and case-specific acceptance standards for Excel Mini, Catalog Standard and Content Standard. Paid brief snapshots are preserved. |
+| 3.2 Proposed sizes | Done | Nine machine-readable flags, a coordinator finance note and a 15-row [tier table](TIER-TABLE.md) with [CSV](tier-table.csv). The public catalog displays the packages without making a confirmation claim. |
+| 3.3 Prototype scope | Done | About describes the current prototype, the planned Bubble version, six walkthrough steps and the extras. |
+| 3.4 Express | Done | The order form, FAQ and order status show the two-hour confirmation target and three-day fallback. |
+| 3.5 Specialist eligibility | Done | The FAQ states the same requirements for everyone who qualifies and explains the student-focused marketing. |
+| 3.6 Specialist standing | Done | The Skill Passport displays priority and short review, the second active case and access status. Smoke tests cover the three thresholds. |
+| 3.6b Quality check | Done | The order page describes the review and the large-table sample and escalation rule. |
+| 3.7 Slide entry and metadata | Done for preview | [Owner release and rollback checklist](RELEASE-CHECKLIST.md), an explicit reset link, an in-app reset confirmation and share metadata with a 1200 × 630 screenshot of the landing hero. The public production check belongs to the owner's later release. |
+| 4 Slide evidence | Done | [18 PNGs and captions](screenshots/deck/) in slide order, plus [deck edit notes](DECK-FIXES-NEEDED.md). |
+
+Smoke tests assert the deck's pricing, payout, unit economics, pilot and eligibility figures. The Chrome walkthrough starts from the explicit reset link, matches document width to viewport and checks the no-dialog, no-console-error path. Each EN, RU and KK run at 1440 × 900 and 390 × 844 reaches Completed, saves a review and opens reorder. Recorded amounts are ₸20,000 base, −₸5,000 discount, ₸750 service fee, ₸15,750 checkout, ₸4,000 commission, ₸16,000 gross and ₸12,672 on card.
+
+The browser tests scan changed EN and KK UI sections for Cyrillic in English and Russian fallbacks in Kazakh. Native Kazakh editorial review and public production verification remain pending. The source slide deck was outside the scope of this branch. The status table uses the slide references in the brief.
+
+To reproduce the captures, run the Chrome walkthrough with \`SB_DECK_EVIDENCE=1\` and the optional \`PW_MODULE\` and \`CHROME_PATH\` overrides documented in \`tests/quick-demo.browser.cjs\`.

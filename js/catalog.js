@@ -101,6 +101,7 @@ const services=[
         }
       },
       "Plus": { // PROPOSED – confirm with team
+        "proposed": true,
         "price": 35000,
         "deliverable": {
           "ru": "До 3 связанных таблиц и 3 000 строк: сводные, 5 графиков и инструкция",
@@ -172,6 +173,7 @@ const services=[
     "price": 20000,
     "levels": {
       "Mini": { // PROPOSED – confirm with team
+        "proposed": true,
         "price": 12500,
         "deliverable": {
           "ru": "20 записей из открытых источников со ссылками",
@@ -200,6 +202,7 @@ const services=[
         }
       },
       "Standard": { // PROPOSED – confirm with team
+        "proposed": true,
         "price": 20000,
         "deliverable": {
           "ru": "50 записей с проверенными ссылками и категориями",
@@ -228,6 +231,7 @@ const services=[
         }
       },
       "Plus": { // PROPOSED – confirm with team
+        "proposed": true,
         "price": 35000,
         "deliverable": {
           "ru": "100 записей, два источника на запись и фильтруемый справочник",
@@ -299,6 +303,7 @@ const services=[
     "price": 20000,
     "levels": {
       "Mini": { // PROPOSED – confirm with team
+        "proposed": true,
         "price": 12500,
         "deliverable": {
           "ru": "3 поста: текст и макет в шаблоне клиента или Canva",
@@ -355,6 +360,7 @@ const services=[
         }
       },
       "Plus": { // PROPOSED – confirm with team
+        "proposed": true,
         "price": 35000,
         "deliverable": {
           "ru": "План на месяц и 12 готовых макетов",
@@ -426,6 +432,7 @@ const services=[
     "price": 20000,
     "levels": {
       "Mini": { // PROPOSED – confirm with team
+        "proposed": true,
         "price": 12500,
         "deliverable": {
           "ru": "До 10 товаров с 3 сайтов",
@@ -454,6 +461,7 @@ const services=[
         }
       },
       "Standard": { // PROPOSED – confirm with team
+        "proposed": true,
         "price": 20000,
         "deliverable": {
           "ru": "До 20 товаров с 5 сайтов в одной таблице",
@@ -609,6 +617,7 @@ const services=[
         }
       },
       "Plus": { // PROPOSED – confirm with team
+        "proposed": true,
         "price": 35000,
         "deliverable": {
           "ru": "50 карточек с описаниями и файл импорта CSV",
@@ -639,6 +648,28 @@ const services=[
     }
   }
 ];
+const pilotCases=[
+ ['excel','Mini','01',{
+  en:'One client table up to 200 rows in one template format; 0 duplicates (automatic check); 100% of rows in the agreed format; reviewer checks a 10% sample.',
+  ru:'Одна таблица заказчика до 200 строк по единому шаблону; 0 дубликатов (автоматическая проверка); 100% строк в согласованном формате; проверяющий проверяет выборку 10%.',
+  kz:'Тапсырыс берушінің бір үлгідегі 200 жолға дейінгі бір кестесі; 0 қайталаным (автоматты тексеру); жолдардың 100%-ы келісілген пішімде; тексеруші 10% іріктемені тексереді.'
+ }],
+ ['catalog','Standard','02',{
+  en:'20 product cards for Kaspi / Wildberries from client data; all required fields filled; every card checked against client data.',
+  ru:'20 карточек товаров для Kaspi / Wildberries по данным заказчика; заполнены все обязательные поля; каждая карточка сверена с данными заказчика.',
+  kz:'Тапсырыс берушінің деректері бойынша Kaspi / Wildberries үшін 20 тауар карточкасы; барлық міндетті өріс толтырылған; әр карточка бастапқы деректермен салыстырылған.'
+ }],
+ ['content','Standard','03',{
+  en:'8 Instagram post texts from the brief; matches brief and tone; plagiarism check; 0 grammar errors.',
+  ru:'8 текстов для постов Instagram по брифу; соответствие брифу и тону; проверка на плагиат; 0 грамматических ошибок.',
+  kz:'Бриф бойынша Instagram-ға 8 пост мәтіні; бриф пен стильге сәйкес; плагиатқа тексерілген; 0 грамматикалық қате.'
+ }]
+];
+for(const [id,level,number,acceptance] of pilotCases){
+ const tier=services.find(service=>service.id===id).levels[level];
+ tier.pilotCase=number;
+ for(const lang of ['ru','kz','en'])tier.criteria[lang][0]=acceptance[lang];
+}
 for(const service of services){
  for(const level of Object.values(service.levels)){
   level.criteriaMeta=level.criteria.ru.map((_,index)=>({index,key:index===0||index===2}));

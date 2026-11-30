@@ -543,6 +543,7 @@ body.workspace-active:has(.guide-widget) .content{padding-bottom:160px}
 .chat-box.chat-box-empty{min-height:0;height:auto;padding:8px;display:block}
 .chat-box-empty .caption{margin:0;display:flex;align-items:center;gap:8px;color:#475f50}
 .tier-grid{align-items:stretch}
+.catalog-task-grid > .tier-grid{grid-column:1 / -1}
 .tier-card{display:flex;flex-direction:column;gap:8px;min-width:0}
 .tier-card h4,.tier-card p,.tier-card ul{margin:0}
 .tier-card ul{padding-left:20px}
