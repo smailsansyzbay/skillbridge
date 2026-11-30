@@ -1,7 +1,7 @@
 (function(){
 'use strict';
 // P18 — five catalog categories, each with three levels.
-const departments=[{"id": "excel", "icon": "table", "title": {"ru": "Excel и таблицы", "kz": "Excel және кестелер", "en": "Excel and spreadsheets"}, "description": {"ru": "Сводка продаж и расходов до 1 000 строк и 3 графика", "kz": "1 000 жолға дейін сату мен шығын қорытындысы және 3 график", "en": "Monthly sales and expenses summary up to 1,000 rows and 3 charts"}}, {"id": "information", "icon": "search", "title": {"ru": "Поиск и систематизация информации", "kz": "Ақпаратты іздеу және жүйелеу", "en": "Information search and organisation"}, "description": {"ru": "50 записей с проверенными ссылками и категориями", "kz": "Тексерілген сілтеме мен санаты бар 50 жазба", "en": "50 records with checked links and categories"}}, {"id": "content", "icon": "file", "title": {"ru": "Рекламные материалы и контент (по шаблону)", "kz": "Жарнама және контент (үлгі бойынша)", "en": "Advertising materials and content (from a template)"}, "description": {"ru": "6 постов и 6 сторис по шаблону", "kz": "Үлгі бойынша 6 пост және 6 сторис", "en": "6 posts and 6 stories in the template"}}, {"id": "prices", "icon": "chart", "title": {"ru": "Сбор цен и данных из открытых источников (без анализа и рекомендаций)", "kz": "Ашық дереккөздерден баға мен дерек жинау (талдаусыз және ұсыныссыз)", "en": "Public price and data collection (no analysis or recommendations)"}, "description": {"ru": "До 20 товаров с 5 сайтов в одной таблице", "kz": "5 сайттан 20 тауарға дейін бір кестеде", "en": "Up to 20 products from 5 websites in one table"}}, {"id": "catalog", "icon": "package", "title": {"ru": "Каталоги и описания товаров", "kz": "Тауар каталогтары мен сипаттамалары", "en": "Product catalogs and descriptions"}, "description": {"ru": "25 карточек товаров с описаниями", "kz": "Сипаттамасы бар 25 тауар карточкасы", "en": "25 product cards with descriptions"}}];
+const departments=[{"id": "excel", "icon": "table", "title": {"ru": "Excel и таблицы", "kz": "Excel және кестелер", "en": "Excel and spreadsheets"}, "description": {"ru": "Сводка продаж и расходов до 1 000 строк и 3 графика", "kz": "1 000 жолға дейін сату мен шығын қорытындысы және 3 график", "en": "Monthly sales and expenses summary up to 1,000 rows and 3 charts"}}, {"id": "information", "icon": "search", "title": {"ru": "Поиск и систематизация информации", "kz": "Ақпаратты іздеу және жүйелеу", "en": "Information search and organisation"}, "description": {"ru": "50 записей с проверенными ссылками и категориями", "kz": "Тексерілген сілтеме мен санаты бар 50 жазба", "en": "50 records with checked links and categories"}}, {"id": "content", "icon": "file", "title": {"ru": "Рекламные материалы и контент (по шаблону)", "kz": "Жарнама және контент (үлгі бойынша)", "en": "Advertising materials and content (from a template)"}, "description": {"ru": "8 текстов для постов Instagram по брифу", "kz": "Бриф бойынша Instagram-ға 8 пост мәтіні", "en": "8 Instagram post texts from the brief"}}, {"id": "prices", "icon": "chart", "title": {"ru": "Сбор цен и данных из открытых источников (без анализа и рекомендаций)", "kz": "Ашық дереккөздерден баға мен дерек жинау (талдаусыз және ұсыныссыз)", "en": "Public price and data collection (no analysis or recommendations)"}, "description": {"ru": "До 20 товаров с 5 сайтов в одной таблице", "kz": "5 сайттан 20 тауарға дейін бір кестеде", "en": "Up to 20 products from 5 websites in one table"}}, {"id": "catalog", "icon": "package", "title": {"ru": "Каталоги и описания товаров", "kz": "Тауар каталогтары мен сипаттамалары", "en": "Product catalogs and descriptions"}, "description": {"ru": "20 карточек для Kaspi/Wildberries из данных заказчика", "kz": "Тапсырыс беруші деректерінен Kaspi/Wildberries үшін 20 карточка", "en": "20 product cards for Kaspi/Wildberries from client data"}}];
 const services=[
   {
     "id": "excel",
@@ -100,7 +100,7 @@ const services=[
           ]
         }
       },
-      "Plus": {
+      "Plus": { // PROPOSED – confirm with team
         "price": 35000,
         "deliverable": {
           "ru": "До 3 связанных таблиц и 3 000 строк: сводные, 5 графиков и инструкция",
@@ -171,7 +171,7 @@ const services=[
     },
     "price": 20000,
     "levels": {
-      "Mini": {
+      "Mini": { // PROPOSED – confirm with team
         "price": 12500,
         "deliverable": {
           "ru": "20 записей из открытых источников со ссылками",
@@ -199,7 +199,7 @@ const services=[
           ]
         }
       },
-      "Standard": {
+      "Standard": { // PROPOSED – confirm with team
         "price": 20000,
         "deliverable": {
           "ru": "50 записей с проверенными ссылками и категориями",
@@ -227,7 +227,7 @@ const services=[
           ]
         }
       },
-      "Plus": {
+      "Plus": { // PROPOSED – confirm with team
         "price": 35000,
         "deliverable": {
           "ru": "100 записей, два источника на запись и фильтруемый справочник",
@@ -267,30 +267,30 @@ const services=[
       "en": "Advertising materials and content (from a template)"
     },
     "detail": {
-      "ru": "6 постов и 6 сторис по шаблону",
-      "kz": "Үлгі бойынша 6 пост және 6 сторис",
-      "en": "6 posts and 6 stories in the template"
+      "ru": "8 текстов для постов Instagram по брифу",
+      "kz": "Бриф бойынша Instagram-ға 8 пост мәтіні",
+      "en": "8 Instagram post texts from the brief"
     },
     "deliverable": {
-      "ru": "6 постов и 6 сторис по шаблону",
-      "kz": "Үлгі бойынша 6 пост және 6 сторис",
-      "en": "6 posts and 6 stories in the template"
+      "ru": "8 текстов для постов Instagram по брифу",
+      "kz": "Бриф бойынша Instagram-ға 8 пост мәтіні",
+      "en": "8 Instagram post texts from the brief"
     },
     "criteria": {
       "ru": [
-        "6 постов и 6 сторис по шаблону",
+        "8 текстов для постов Instagram по брифу",
         "Формат соответствует брифу",
         "Исходные данные проверены, пропуски отмечены",
         "Файлы открываются и доступны заказчику"
       ],
       "kz": [
-        "Үлгі бойынша 6 пост және 6 сторис",
+        "Бриф бойынша Instagram-ға 8 пост мәтіні",
         "Формат брифке сәйкес",
         "Деректер тексерілген, бос мәндер белгіленген",
         "Файлдар ашылады және қолжетімді"
       ],
       "en": [
-        "6 posts and 6 stories in the template",
+        "8 Instagram post texts from the brief",
         "Format matches the brief",
         "Source data checked and missing values flagged",
         "Files open and are accessible"
@@ -298,7 +298,7 @@ const services=[
     },
     "price": 20000,
     "levels": {
-      "Mini": {
+      "Mini": { // PROPOSED – confirm with team
         "price": 12500,
         "deliverable": {
           "ru": "3 поста: текст и макет в шаблоне клиента или Canva",
@@ -329,32 +329,32 @@ const services=[
       "Standard": {
         "price": 20000,
         "deliverable": {
-          "ru": "6 постов и 6 сторис по шаблону",
-          "kz": "Үлгі бойынша 6 пост және 6 сторис",
-          "en": "6 posts and 6 stories in the template"
+          "ru": "8 текстов для постов Instagram по брифу",
+          "kz": "Бриф бойынша Instagram-ға 8 пост мәтіні",
+          "en": "8 Instagram post texts from the brief"
         },
         "criteria": {
           "ru": [
-            "6 постов и 6 сторис по шаблону",
+            "8 текстов для постов Instagram по брифу",
             "Формат соответствует брифу",
             "Исходные данные проверены, пропуски отмечены",
             "Файлы открываются и доступны заказчику"
           ],
           "kz": [
-            "Үлгі бойынша 6 пост және 6 сторис",
+            "Бриф бойынша Instagram-ға 8 пост мәтіні",
             "Формат брифке сәйкес",
             "Деректер тексерілген, бос мәндер белгіленген",
             "Файлдар ашылады және қолжетімді"
           ],
           "en": [
-            "6 posts and 6 stories in the template",
+            "8 Instagram post texts from the brief",
             "Format matches the brief",
             "Source data checked and missing values flagged",
             "Files open and are accessible"
           ]
         }
       },
-      "Plus": {
+      "Plus": { // PROPOSED – confirm with team
         "price": 35000,
         "deliverable": {
           "ru": "План на месяц и 12 готовых макетов",
@@ -425,7 +425,7 @@ const services=[
     },
     "price": 20000,
     "levels": {
-      "Mini": {
+      "Mini": { // PROPOSED – confirm with team
         "price": 12500,
         "deliverable": {
           "ru": "До 10 товаров с 3 сайтов",
@@ -453,7 +453,7 @@ const services=[
           ]
         }
       },
-      "Standard": {
+      "Standard": { // PROPOSED – confirm with team
         "price": 20000,
         "deliverable": {
           "ru": "До 20 товаров с 5 сайтов в одной таблице",
@@ -521,30 +521,30 @@ const services=[
       "en": "Product catalogs and descriptions"
     },
     "detail": {
-      "ru": "25 карточек товаров с описаниями",
-      "kz": "Сипаттамасы бар 25 тауар карточкасы",
-      "en": "25 product cards with descriptions"
+      "ru": "20 карточек для Kaspi/Wildberries из данных заказчика",
+      "kz": "Тапсырыс беруші деректерінен Kaspi/Wildberries үшін 20 карточка",
+      "en": "20 product cards for Kaspi/Wildberries from client data"
     },
     "deliverable": {
-      "ru": "25 карточек товаров с описаниями",
-      "kz": "Сипаттамасы бар 25 тауар карточкасы",
-      "en": "25 product cards with descriptions"
+      "ru": "20 карточек для Kaspi/Wildberries из данных заказчика",
+      "kz": "Тапсырыс беруші деректерінен Kaspi/Wildberries үшін 20 карточка",
+      "en": "20 product cards for Kaspi/Wildberries from client data"
     },
     "criteria": {
       "ru": [
-        "25 карточек товаров с описаниями",
+        "20 карточек для Kaspi/Wildberries из данных заказчика",
         "Формат соответствует брифу",
         "Исходные данные проверены, пропуски отмечены",
         "Файлы открываются и доступны заказчику"
       ],
       "kz": [
-        "Сипаттамасы бар 25 тауар карточкасы",
+        "Тапсырыс беруші деректерінен Kaspi/Wildberries үшін 20 карточка",
         "Формат брифке сәйкес",
         "Деректер тексерілген, бос мәндер белгіленген",
         "Файлдар ашылады және қолжетімді"
       ],
       "en": [
-        "25 product cards with descriptions",
+        "20 product cards for Kaspi/Wildberries from client data",
         "Format matches the brief",
         "Source data checked and missing values flagged",
         "Files open and are accessible"
@@ -583,32 +583,32 @@ const services=[
       "Standard": {
         "price": 20000,
         "deliverable": {
-          "ru": "25 карточек товаров с описаниями",
-          "kz": "Сипаттамасы бар 25 тауар карточкасы",
-          "en": "25 product cards with descriptions"
+          "ru": "20 карточек для Kaspi/Wildberries из данных заказчика",
+          "kz": "Тапсырыс беруші деректерінен Kaspi/Wildberries үшін 20 карточка",
+          "en": "20 product cards for Kaspi/Wildberries from client data"
         },
         "criteria": {
           "ru": [
-            "25 карточек товаров с описаниями",
+            "20 карточек для Kaspi/Wildberries из данных заказчика",
             "Формат соответствует брифу",
             "Исходные данные проверены, пропуски отмечены",
             "Файлы открываются и доступны заказчику"
           ],
           "kz": [
-            "Сипаттамасы бар 25 тауар карточкасы",
+            "Тапсырыс беруші деректерінен Kaspi/Wildberries үшін 20 карточка",
             "Формат брифке сәйкес",
             "Деректер тексерілген, бос мәндер белгіленген",
             "Файлдар ашылады және қолжетімді"
           ],
           "en": [
-            "25 product cards with descriptions",
+            "20 product cards for Kaspi/Wildberries from client data",
             "Format matches the brief",
             "Source data checked and missing values flagged",
             "Files open and are accessible"
           ]
         }
       },
-      "Plus": {
+      "Plus": { // PROPOSED – confirm with team
         "price": 35000,
         "deliverable": {
           "ru": "50 карточек с описаниями и файл импорта CSV",

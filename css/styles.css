@@ -471,3 +471,22 @@ body.workspace-active:has(.guide-widget) .content{padding-bottom:160px}
 @keyframes guide-panel-in{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:700px){.guide-widget{top:auto;right:16px;bottom:calc(12px + env(safe-area-inset-bottom,0px))}.guide-launcher{width:80px;min-height:92px}.guide-launcher img{width:72px;height:72px}.guide-launcher span{display:block;font-size:10px;padding:3px 10px}.guide-panel{max-height:calc(100dvh - 196px - env(safe-area-inset-bottom,0px))}}
 @media(prefers-reduced-motion:reduce){.guide-widget *{animation:none!important;transition:none!important}.guide-widget.is-open .guide-launcher,.guide-launcher:hover{transform:none}}
+
+.defense-timeline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+.defense-timeline [aria-current="step"] {
+  font-weight: 700;
+  border: 1px solid currentColor;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

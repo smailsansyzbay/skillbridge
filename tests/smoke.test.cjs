@@ -395,3 +395,17 @@ assert.throws(()=>api.decideApproval('demo-approver',danaOrder.id,true));
 api.decideApproval('demo-dana-director',danaOrder.id,true);
 assert.equal(danaOrder.status,'awaiting_payment');
 console.log('PASS: deck personas refresh existing saves and Dana Education has its own approver.');
+
+for(const [level,fee,total,gross,net,revenue,discount] of [
+ ['Mini',625,13125,10000,7920,3125,3125],
+ ['Standard',1000,21000,16000,12672,5000,5000],
+ ['Plus',1750,36750,28000,22176,8750,8750]
+]){
+ const q=api.quote({serviceId:'excel',level});
+ assert.deepEqual([q.serviceFee,q.clientTotal,q.performerGross,q.performerNet,q.platformRevenue],[fee,total,gross,net,revenue]);
+ const pilot=api.quote({serviceId:'excel',level,pilotEligible:true});
+ assert.equal(pilot.pilotDiscount,discount);
+ assert.equal(pilot.clientTotal,total-discount);
+ assert.equal(pilot.performerNet,net);
+}
+console.log('PASS: defense deck tariff, fee, payout and pilot totals.');

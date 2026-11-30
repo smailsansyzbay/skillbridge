@@ -62,9 +62,9 @@ const fields={
 const limits={
  excel:{Mini:{rows:200,sources:1,charts:0},Standard:{rows:1000,sources:1,charts:3},Plus:{rows:3000,sources:3,charts:5}},
  information:{Mini:{records:20},Standard:{records:50},Plus:{records:100}},
- content:{Mini:{count:3},Standard:{count:12},Plus:{count:12}},
+ content:{Mini:{count:3},Standard:{count:8},Plus:{count:12}},
  prices:{Mini:{count:10,sources:3},Standard:{count:20,sources:5},Plus:{count:30,sources:10}},
- catalog:{Mini:{count:10},Standard:{count:25},Plus:{count:50}}
+ catalog:{Mini:{count:10},Standard:{count:20},Plus:{count:50}}
 };
 function validate(serviceId,level,custom,values){
  const definitions=fields[serviceId]||[];
