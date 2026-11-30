@@ -60,7 +60,7 @@ function render(){
 }
 function handle(action,dataset){
  const uid=SBApp.uid(),data=plan(uid);if(!data)return;
- if(action==='guide-toggle'){update(uid,{collapsed:!settings(uid).collapsed});SBApp.render(true);document.querySelector(settings(uid).collapsed?'#guide-launcher':'#guide-title')?.focus({preventScroll:true});return;}
+ if(action==='guide-toggle'){update(uid,{collapsed:!settings(uid).collapsed});SBApp.render(true);document.querySelector(settings(uid).collapsed?(matchMedia('(max-width:640px)').matches?'.mobile-guide-entry':'#guide-launcher'):'#guide-title')?.focus({preventScroll:true});return;}
  if(action==='guide-step'){update(uid,{selected:dataset.step});SBApp.render(true);return;}
  if(action==='guide-reset'){update(uid,{selected:data.steps[0].id});SBApp.render(true);return;}
  if(action!=='guide-go')return;

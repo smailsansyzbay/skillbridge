@@ -21,11 +21,44 @@ const { chromium } = require(process.env.PW_MODULE || 'playwright-core');
       const click = (name,suffix) => action(name,suffix).click();
       const field = name => page.locator(`.modal [name="${name}"]`);
       const submit = () => page.locator('.modal button[type=submit]').click();
+      const targets=new Map();
       const widthCheck = async label => {
+        if(width===390){
+          const controls=await page.locator('button:visible,a.btn:visible,[role=button]:visible,.chip:visible').all();
+          for(const control of controls){
+            const box=await control.boundingBox();
+            if(!box)continue;
+            const key=await control.evaluate(el=>el.dataset.action||el.getAttribute('aria-label')||el.textContent.trim().slice(0,38)||el.tagName);
+            if(box.width<43.95||box.height<43.95)targets.set(key,`${box.width.toFixed(1)}×${box.height.toFixed(1)}`);
+          }
+        }
         assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width,label+' overflow');
+      };
+      const assertStepper = async () => {
+        const issues=await page.locator('.step-label:visible,.mobile-stepper strong:visible').evaluateAll(labels=>{
+          const issues=[];
+          for(const label of labels){
+            const width=label.clientWidth;
+            if(width&&label.scrollWidth>width+1)issues.push(label.innerText+' clips');
+            const walker=document.createTreeWalker(label,NodeFilter.SHOW_TEXT);
+            while(walker.nextNode()){
+              const text=walker.currentNode;
+              for(const word of text.data.matchAll(/\S+/gu)){
+                const range=new Range();
+                range.setStart(text,word.index);
+                range.setEnd(text,word.index+word[0].length);
+                const lines=new Set([...range.getClientRects()].map(rect=>Math.round(rect.top)));
+                if(lines.size>1)issues.push(word[0]+' splits');
+              }
+            }
+          }
+          return issues;
+        });
+        assert.deepEqual(issues,[]);
       };
       const capture = async (index,label) => {
         await widthCheck(label);
+        await assertStepper();
         if (width===1440 && lang!=='kk') await page.screenshot({path:path.join(output,`quick-${lang}-${index}-${label}.png`),animations:'disabled'});
       };
       const choose = async (role,id) => {
@@ -61,6 +94,11 @@ const { chromium } = require(process.env.PW_MODULE || 'playwright-core');
       await capture('02','standard-brief');
       await submit();
       const id = await action('open-pay').getAttribute('data-oid');
+      if(width===390){
+        const position=await page.evaluate(()=>['.order-status-section','.order-payment-section','.brief-disclosure'].map(selector=>document.querySelector(selector).getBoundingClientRect().top));
+        assert.ok(position[0]<position[1]&&position[1]<position[2],'mobile status and payment precede the task brief');
+      }
+      await assertStepper();
       const orderTotal=await page.locator('#content .order-payment-breakdown').getAttribute('data-customer-total');
       await click('open-pay');
       const checkoutTotal=await page.locator('.modal .order-payment-breakdown').getAttribute('data-customer-total');
@@ -71,7 +109,16 @@ const { chromium } = require(process.env.PW_MODULE || 'playwright-core');
       assert.equal(await field('checkout-consent').isChecked(),false);
       await click('show-policy','[data-policy="offer"]');
       await page.locator('#policy-dialog button').click();
+      assert.equal(await page.locator('[data-payment-hint=invoice]').isVisible(),false);
+      assert.equal(await page.locator('[data-payment-hint=card]').isVisible(),true);
       await field('checkout-consent').check();
+      await page.locator('.checkout-option:has(input[value=invoice])').click();
+      assert.equal(await page.locator('[data-payment-hint=invoice]').isVisible(),true);
+      assert.equal(await page.locator('[data-payment-hint=card]').isVisible(),false);
+      assert.equal(await field('checkout-consent').isChecked(),true);
+      await page.locator('.checkout-option:has(input[value=qr])').click();
+      assert.equal(await page.locator('[data-payment-hint=invoice]').isVisible(),false);
+      assert.equal(await field('checkout-consent').isChecked(),true);
       await page.locator('.modal').evaluate(body=>{body.scrollTop=0;});
 
       await capture('03','pilot-checkout');
@@ -95,6 +142,16 @@ const { chromium } = require(process.env.PW_MODULE || 'playwright-core');
       assert.match(normalized,/16000₸/);assert.match(normalized,/12672₸/);
       assert.doesNotMatch(normalized,/20000₸|15750₸|5000₸/);
       await capture('05','specialist-confirmed');
+      if(width===390){
+        const guide=page.locator('.mobile-guide-entry');
+        assert.equal(await page.locator('#guide-launcher').isVisible(),false);
+        const bounds=await guide.boundingBox();
+        const primary=await action('start-work').boundingBox();
+        assert.ok(bounds&&primary&&bounds.y+bounds.height<=primary.y,'mobile guide sits outside the action bar');
+        await guide.click();
+        await page.locator('#skillbridge-guide').waitFor();
+        await page.locator('.guide-dismiss').click();
+      }
       await click('start-work');
       await state(id,'in_progress');
       await click('open-submit');
@@ -163,6 +220,7 @@ const { chromium } = require(process.env.PW_MODULE || 'playwright-core');
       assert.deepEqual(nativeDialogs,[]);
       assert.deepEqual(errors,[]);
       console.log(lang,width,'zero native dialogs and console errors');
+      if(width===390){console.log('TAP TARGETS',lang,JSON.stringify(Object.fromEntries(targets)));assert.equal(targets.size,0);}
       await page.close();
     }
   } finally {

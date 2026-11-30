@@ -95,3 +95,54 @@ The order page and checkout use the same eligibility-aware breakdown. The order 
 **Tests.** Smoke checks, JavaScript syntax checks and `git diff --check` passed. Playwright ran EN, RU and KK at 1440×900 and 390×844. Every combination reached Completed, review and reorder with zero console errors or native dialogs and exact document width on the checked routes. The paid flow printed ₸20,000 price, −₸5,000 discount, ₸750 fee, ₸15,750 total, ₸4,000 commission and ₸16,000 gross / ₸12,672 net.
 
 **Evidence.** [Before and after screenshots](screenshots/round4/) show six screens at each viewport, 24 captures total. “Before” was captured from the Round 3 tree. “After” was captured in Chrome using the same demo actions and viewport sizes. Native Kazakh copy review and a human-timed run remain unverified.
+
+## Round 5
+
+| Item | Result |
+|---|---|
+| 1. Status price | Done. “Price before discount” follows the same quote as checkout and Payment. Without a pilot discount the label is “Price”. Smoke coverage compares the label and totals at ₸15,750 and ₸21,000. |
+| 2. Stepper | Done. Shorter labels and a horizontally scrollable desktop track with whole words. Mobile keeps the compact status and progress. Playwright compared label scroll width to client width and checked line rectangles for each word. |
+| 3. Duplicate Goal | Done. The group is Context, while the field remains Goal. |
+| 4. Consent | Done. Four individually linked policies, comma separators, one checkbox. |
+| 5. Provider hints | Done. QR and card show the demo-payment hint. Invoice shows the bank-connection disclaimer. The selection switches hints in place and retains the checkbox. |
+| 6. Mobile order | Done. Status → Payment → actions → brief → review information → conversation → activity. The main action reserves its height below the content. Toasts sit above it and dismiss after four seconds. |
+| 7a. Empty states | Done for orders, messages, notifications, QA, disputes, portfolio, earnings and specialists. Removed the generic fallback, and added contextual actions to the other list fallbacks. |
+| 7b. Contrast | Done for the named CSS palette pairs below. No exhaustive WCAG conformance claim. |
+| 7c. Tap targets | Done for the Quick Demo and workspace routes audited at 390 px. Measured interactive controls by bounding box. |
+| 8. Guide | Done. The mobile floating mascot is replaced by an inline 44 px question button with no overlap against the primary action. Opening and closing the guide was exercised in Playwright. |
+
+### Contrast report
+
+Ratios use WCAG relative luminance against the indicated CSS background.
+
+```
+Field labels | #58704c → #405941 on #fbfdf9 | 5.35:1 → 7.53:1
+Muted helper | #4f6658 → #4f6658 on #edf4ee | 5.56:1 → 5.56:1
+Checkout/inbox placeholder | #8c9e76 → #53684e on #fbfdf9 | 2.82:1 → 5.93:1
+Default chip | #637d48 → #405d37 on #e6efdb | 3.89:1 → 6.25:1
+Neutral chip | #74816b → #4b6048 on #e9eee7 | 3.50:1 → 5.82:1
+Blue chip | #54796a → #3d604f on #e3eee9 | 4.09:1 → 5.92:1
+DEMO chip | #7b8346 → #515827 on #f0f2d9 | 3.56:1 → 6.63:1
+Danger chip | #ab6959 → #873f33 on #f9e7e2 | 3.59:1 → 6.29:1
+Inbox count chip | #718a55 → #425e34 on #e5efd9 | 3.23:1 → 6.13:1
+Inbox unread helper | #729448 → #425e34 on #edf4ee | 3.11:1 → 6.51:1
+Field border | #dce7dc → #778b77 on #edf4ee | 1.14:1 → 3.27:1
+Checkout option border | #a7b7aa → #778b77 on #fbfdf9 | 2.05:1 → 3.57:1
+```
+
+### Tap-target report
+
+Groups are identified by data action or accessible text. Dimensions are CSS pixels. The report lists a measured failing example per group.
+
+```
+TAP TARGETS en before {"navigate":"105.2×42.9","language":"44.7×34.0","reset-defense":"120.5×43.5","admin-entry":"68.5×32.5","show-policy":"93.0×32.0","history-back":"34.0×34.0","history-forward":"34.0×34.0","menu":"21.8×44.0","save-json":"97.4×28.5","logout":"87.2×28.5","open-department":"216.0×40.0","Search":"60.7×37.6","specialist-profile":"75.1×34.9","close-modal":"82.8×43.5","Create order":"119.3×43.5","save-draft":"318.0×43.5","cancel-order":"79.7×42.9","Pay (DEMO)":"115.0×43.5","Filter":"68.1×42.9","open-order":"119.9×37.0","apply":"58.4×34.9","request-replacement":"166.4×42.9","case-documents":"156.7×42.9","clear-filter":"110.5×42.9","open-revision":"138.2×42.9","open-dispute":"118.9×42.9","confirm-action":"123.5×43.5","withdraw-consent":"217.2×42.9","repeat-case":"222.8×42.9","Open order":"105.9×42.9","inbox-filter":"89.1×36.0","open-notification":"91.9×34.9","read-notification":"55.6×34.9","qa-contact":"168.2×43.0","advance-demo":"244.7×42.9"}
+TAP TARGETS en after {}
+TAP TARGETS ru after {}
+TAP TARGETS kk after {}
+```
+
+### Acceptance
+
+Smoke suite and whitespace check passed. Chrome Playwright passed EN, RU and KK at 1440×900 and 390×844. All six had zero console errors and native dialogs, exact document width on checked routes, and reached Completed → review → reorder. The pilot total was ₸15,750 and on-card payout ₸12,672, unchanged. Coverage includes the before-payment amount, word wrapping, non-destructive method hint switches, mobile section order and guide placement. A human-timed rehearsal and native-language editorial review remain unverified.
+
+[Before and after screenshots](screenshots/round5/) covers five screens at both viewport sizes, 20 screenshots total. The customer order screenshot shows the before-payment state.

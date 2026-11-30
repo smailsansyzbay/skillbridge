@@ -459,3 +459,12 @@ for(const [id,expectedTotal] of [['b1',15750],['b2',21000]]){
  if(id==='b1')assert.match(orderView,/−5/);
 }
 console.log('PASS: order page and checkout display the same total with pilot (15,750 ₸) and without pilot (21,000 ₸).');
+
+context.SBI18n.set?.('en');
+storage.state().settings.language='en';
+assert.match(context.SBUI.orderStatusPrice(priceCheck),/Price before discount/);
+assert.match(context.SBUI.orderStatusPrice(priceCheck),/20,000/);
+const nonPilotPrice=api.createOrder('b2',{...input,serviceId:'excel',level:'Standard'});
+assert.match(context.SBUI.orderStatusPrice(nonPilotPrice),/>Price</);
+assert.doesNotMatch(context.SBUI.orderStatusPrice(nonPilotPrice),/before discount/);
+console.log('PASS: Status price label follows the same pilot eligibility as order and checkout totals.');
