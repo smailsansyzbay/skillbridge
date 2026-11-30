@@ -449,8 +449,9 @@ function reviewPractical(actor,testId,approved,reason){return mutate(()=>{
  return attempt;
 });}
 function performerStanding(uid){
- const completed=st().orders.filter(o=>o.performerId===uid&&o.status==='completed').length;
- const reviews=st().reviews.filter(r=>r.performerId===uid),rating=reviews.length?reviews.reduce((sum,r)=>sum+r.rating,0)/reviews.length:null;
+ const completedOrders=st().orders.filter(o=>o.performerId===uid&&o.status==='completed'&&!isSample(o));
+ const completedIds=new Set(completedOrders.map(o=>o.id)),completed=completedIds.size;
+ const reviews=st().reviews.filter(r=>r.performerId===uid&&completedIds.has(r.orderId)),rating=reviews.length?reviews.reduce((sum,r)=>sum+r.rating,0)/reviews.length:null;
  const config=st().settings;
  return {rating,completed,paused:completed>=config.shortCheck.minCases&&rating!==null&&rating<config.pauseBelowRating,
  verified:completed>=config.shortCheck.minCases&&rating>=config.shortCheck.minRating,
@@ -615,9 +616,14 @@ function withdrawConsent(actor,oid){return mutate(()=>{
  if(review){review.publishedConsent=false;review.consentWithdrawnAt=now();log(o,actor,'Publication consent withdrawn');}
  return o;
 });}
+const seedOrderIds=new Set(window.SBSeed.orders.map(o=>o.id));
+const isSample=o=>o?.demoSeed===true||seedOrderIds.has(o?.id);
+const isWorkSample=o=>isSample(o)&&o?.status==='completed';
+const inPilotSession=(o,session)=>!!session&&o.pilotSession===session&&!isSample(o);
 function getPortfolio(uid){return st().orders.filter(o=>o.performerId===uid&&o.status==='completed').map(o=>({order:o,review:st().reviews.find(r=>r.orderId===o.id)}));}
 function analytics(scope=()=>true){
- const data=st(),paid=data.orders.filter(o=>o.demoPayment&&scope(o));
+ const data=st(),orders=data.orders.filter(o=>!isSample(o)&&scope(o));
+ const orderIds=new Set(orders.map(o=>o.id)),paid=orders.filter(o=>o.demoPayment);
  const paidIds=new Set(paid.map(o=>o.id));
  const reviews=data.reviews.filter(r=>paidIds.has(r.orderId));
  const completed=paid.filter(o=>o.status==='completed');
@@ -630,18 +636,18 @@ function analytics(scope=()=>true){
  const performers=data.users.filter(u=>u.role==='performer');
  const observed=paid.filter(o=>o.qaAttemptCount>0);
  const dated=completed.filter(o=>o.delivery?.at&&o.deadline);
- const offered=data.notifications.filter(n=>n.key==='eligibleCase');
+ const offered=data.notifications.filter(n=>n.key==='eligibleCase'&&orderIds.has(n.params?.orderId));
  const acceptance=offered.filter(n=>data.applications.some(a=>a.orderId===n.params.orderId&&a.performerId===n.userId)).length;
  const divide=(n,d)=>d?n/d:null;
  const sum=(orders,key)=>orders.reduce((total,o)=>total+quote(o)[key],0);
- const ledger=(type)=>data.ledger.filter(row=>row.type===type).reduce((total,row)=>total+row.amount,0);
+ const ledger=(type)=>data.ledger.filter(row=>row.type===type&&orderIds.has(row.orderId)).reduce((total,row)=>total+row.amount,0);
  return {
   registeredBusinesses:new Set(data.users.filter(u=>u.role==='business').map(u=>companyKey(u.id))).size,
   payingBusinesses:paidByCompany.size,repeatCustomers:repeat,repeatRate:divide(repeat,paidByCompany.size),
-  completed:completed.length,averageOrderValue:divide(sum(paid,'clientTotal'),paid.length),ordersPerCustomer:divide(paid.length,paidByCompany.size),
+  completed:completed.length,repeatOrders:paid.filter(o=>o.repeatOf).length,repeatOrderClients:new Set(paid.filter(o=>o.repeatOf).map(o=>companyKey(o.businessId))).size,averageOrderValue:divide(sum(paid,'clientTotal'),paid.length),ordersPerCustomer:divide(paid.length,paidByCompany.size),
   byCategory:data.services.map(service=>[service.id,paid.filter(o=>o.serviceId===service.id).length]),
   registeredPerformers:performers.length,qualified:performers.filter(u=>data.services.some(s=>qualification(u.id,s.id))).length,
-  available:performers.filter(u=>u.available).length,active:performers.filter(u=>data.orders.some(o=>o.performerId===u.id&&!['completed','cancelled','refunded'].includes(o.status))).length,
+  available:performers.filter(u=>u.available).length,active:performers.filter(u=>orders.some(o=>o.performerId===u.id&&!['completed','cancelled','refunded'].includes(o.status))).length,
   casesPerPerformer:divide(completed.length,performers.length),acceptanceRate:divide(acceptance,offered.length),
   onTime:divide(dated.filter(o=>Date.parse(o.delivery.at)<=Date.parse(o.deadline)).length,dated.length),
   qaFirstPass:divide(observed.filter(o=>o.deliveryVersions?.[0]?.qa?.passed).length,observed.filter(o=>o.deliveryVersions?.[0]?.qa).length),
@@ -652,7 +658,15 @@ function analytics(scope=()=>true){
   cash:{held:ledger('held'),refunded:ledger('demo_refund'),gross:ledger('split_performer_gross'),net:ledger('performer_net_payout')}
  };
 }
-function stats(uid){const d=st(),r=user(uid)?.role;const os=r==='admin'?d.orders:r==='business'?d.orders.filter(o=>o.businessId===uid):d.orders.filter(o=>o.performerId===uid);return {all:os.length,active:os.filter(o=>!['completed','refunded','cancelled'].includes(o.status)).length,complete:os.filter(o=>o.status==='completed').length,pending:os.filter(o=>['qa_review','client_review','disputed'].includes(o.status)).length,unread:d.notifications.filter(x=>x.userId===uid&&!x.read).length,payouts:d.ledger.filter(x=>x.type==='performer_net_payout'&&(r==='performer'?order(x.orderId).performerId===uid:true)).reduce((a,b)=>a+b.amount,0),commissions:d.ledger.filter(x=>x.type==='platform_commission').reduce((a,b)=>a+b.amount,0)};}
+function stats(uid){
+ const data=st(),role=user(uid)?.role;
+ const orders=data.orders.filter(o=>!isSample(o)&&(role==='admin'||(role==='business'?o.businessId===uid:o.performerId===uid)));
+ const ids=new Set(orders.map(o=>o.id));
+ const total=type=>data.ledger.filter(x=>x.type===type&&ids.has(x.orderId)).reduce((sum,x)=>sum+x.amount,0);
+ return {all:orders.length,active:orders.filter(o=>!['completed','refunded','cancelled'].includes(o.status)).length,
+  complete:orders.filter(o=>o.status==='completed').length,pending:orders.filter(o=>['qa_review','client_review','disputed'].includes(o.status)).length,
+  unread:data.notifications.filter(x=>x.userId===uid&&!x.read).length,payouts:total('performer_net_payout'),commissions:total('platform_commission')};
+}
 // P1 — local development checks from Financial Model v6.
 if(['localhost','127.0.0.1',''].includes(window.location?.hostname)){
  const expected={Mini:[13125,10000,7920,3125,2357,1557],Standard:[21000,16000,12672,5000,3861,3061],Plus:[36750,28000,22176,8750,6797,5998]};
@@ -662,5 +676,5 @@ if(['localhost','127.0.0.1',''].includes(window.location?.hostname)){
   fields.forEach((field,index)=>console.assert(Math.round(result[field])===values[index],level+' '+field,result[field],values[index]));
  }
 }
-window.SBData={acceptDemoContract,submitDemoDelivery,acceptDemoDelivery,requestReplacement,operations,responsible,reservePromotion,calendarDeadline,drafts,saveDraft,duplicateDraft,deleteDraft,convertDraft,askClarification,answerClarification,respondToDispute,decideScope,reviewBrief,analytics,disputeReasons,withdrawConsent,canApprove,canPay,decideApproval,companyKey,proposeDeadline,answerDeadline,sla,promotion,customerRevisions,requestQaCall,reviewChecklist,reviewPractical,performerStanding,replacePerformer,canSeeCase,quote,chargeQuote,criteriaFor,sendQuote,answerQuote,answerExpress,openPaid,split,schedulePayout,processDue,user,service,order,hasRole,visible,qualification,share,commission,priceFor,createOrder,pay,cancel,apply,assign,start,submit,qa,revision,accept,dispute,resolve,release,review,message,unreadMessages,markThreadRead,test,updateProfile,markRead,markAllRead,changeLanguage,getPortfolio,stats,id,workingDeadline};
+window.SBData={isSample,isWorkSample,inPilotSession,acceptDemoContract,submitDemoDelivery,acceptDemoDelivery,requestReplacement,operations,responsible,reservePromotion,calendarDeadline,drafts,saveDraft,duplicateDraft,deleteDraft,convertDraft,askClarification,answerClarification,respondToDispute,decideScope,reviewBrief,analytics,disputeReasons,withdrawConsent,canApprove,canPay,decideApproval,companyKey,proposeDeadline,answerDeadline,sla,promotion,customerRevisions,requestQaCall,reviewChecklist,reviewPractical,performerStanding,replacePerformer,canSeeCase,quote,chargeQuote,criteriaFor,sendQuote,answerQuote,answerExpress,openPaid,split,schedulePayout,processDue,user,service,order,hasRole,visible,qualification,share,commission,priceFor,createOrder,pay,cancel,apply,assign,start,submit,qa,revision,accept,dispute,resolve,release,review,message,unreadMessages,markThreadRead,test,updateProfile,markRead,markAllRead,changeLanguage,getPortfolio,stats,id,workingDeadline};
 })();

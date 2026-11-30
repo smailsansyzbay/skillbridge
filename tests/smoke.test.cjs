@@ -76,6 +76,19 @@ localStorage.setItem('skillbridge_demo_v1',JSON.stringify(old));
 storage.load();assert.equal(storage.consumeUpgrade(),true);
 assert.equal(storage.state().meta.schemaVersion,4);
 console.log('PASS: formula totals, schema 4, pilot, standard, custom Express, replacement, refund, automatic acceptance and practical screening.');
+// Exercise standing with authored demo cases, separately from fictional portfolio samples.
+function addStandingCases(){
+ const data=storage.state();
+ for(let index=1;index<=5;index++){
+  const id='SB-DEMO-'+index,original=api.order(id);
+  const fixture={...original,id:'standing-test-'+index,demoSeed:false};
+  data.orders.push(fixture);
+  data.reviews.push({...data.reviews.find(review=>review.orderId===id),orderId:fixture.id});
+ }
+}
+assert.equal(api.performerStanding('s3').rating,null);
+assert.equal(api.performerStanding('s3').completed,0);
+addStandingCases();
 const verified=api.performerStanding('s3');
 assert.equal(verified.verified,true);
 assert.equal(verified.limit,2);
@@ -518,6 +531,7 @@ for(const language of ['ru','kz','en']){
  if(language==='kz')assert.match(pilotCriteria.join(' '),/[әғқңөұүі]/iu,'deck p142: Kazakh acceptance standards');
 }
 api.changeLanguage('en');
+addStandingCases();
 for(const [rating,verified,limit,paused] of [[4.74,false,1,false],[4.75,true,1,false],[4.9,true,2,false],[4,false,1,false],[3.99,false,1,true]]){
  storage.state().reviews.filter(r=>r.performerId==='s3').forEach(r=>{r.rating=rating;});
  const standing=api.performerStanding('s3');
@@ -532,3 +546,40 @@ assert.match(context.SBUI.tierCards(api.service('excel'),false),/\+5% fee/,'deck
 context.SBApp={pilotSession:()=>undefined};
 assert.match(context.SBUI.pilotTargets(),/met → release MVP phase 2; missed → change and repeat once; missed twice → stop/i,'deck p40 pilot decision rule');
 console.log('PASS: deck p40, p60, p80, p94, p96, p100, p102, p141 and p142 alignment.');
+
+storage.reset();
+api.changeLanguage('en');
+const r7Session='round-seven-session';
+context.SBApp={pilotSession:()=>r7Session};
+const currentPilot=()=>api.analytics(o=>api.inPilotSession(o,r7Session));
+const pilotValues=a=>[a.payingBusinesses,a.completed,a.onTime,a.averageRating,a.repeatOrders,a.repeatOrderClients];
+assert.deepEqual(pilotValues(currentPilot()),[0,0,null,null,0,0]);
+assert.deepEqual(Object.values(api.analytics().cash),[0,0,0,0]);
+assert.equal(api.analytics().repeatRate,null);
+assert.equal(api.analytics().averageRating,null);
+assert.equal((context.SBUI.pilotTargets().match(/Not started/g)||[]).length,6);
+assert.match(context.SBUI.pilotTargets(),/Counts only orders created in this demo session. No real clients or payments/);
+console.log('PASS: pilot reset',JSON.stringify(pilotValues(currentPilot())));
+const other=api.createOrder('b1',{...input,pilotSession:'previous-session'});
+const current=api.createOrder('b1',{...input,serviceId:'excel',quickDemo:true,pilotSession:r7Session});
+api.pay('b1',current.id,'qr');
+api.acceptDemoContract('s2',current.id,true);
+api.start('s2',current.id);
+api.submitDemoDelivery('s2',current.id,{text:'DEMO results ready for review.'},'DEMO review completed.');
+api.acceptDemoDelivery('b1',current.id);
+api.review('b1',current.id,4,'DEMO: accepted the result.',true);
+api.pay('b1',other.id,'qr');
+assert.deepEqual(pilotValues(currentPilot()),[1,1,1,4,0,0]);
+assert.equal(currentPilot().cash.held,15750);
+assert.equal(currentPilot().repeatRate,0);
+assert.equal(api.performerStanding('s2').rating,4);
+console.log('PASS: pilot after one completed Quick Demo order',JSON.stringify(pilotValues(currentPilot())));
+for(const [locale,all,category] of [['en','5 categories · 15 packages','3 packages'],['ru','5 категорий · 15 пакетов','3 пакета'],['kz','5 санат · 15 пакет','3 пакет']]){
+ api.changeLanguage(locale);
+ let department=null;
+ Object.assign(context.SBApp,{route:()=> 'catalog',catalogDepartment:()=>department,filters:()=>({query:''})});
+ assert.ok(context.SBUI.renderContent().includes(all));
+ department='excel';
+ assert.match(context.SBUI.renderContent(),new RegExp('catalog-results-head[^<>]*"><h3>[^<]+</h3><span>'+category+'</span>'));
+}
+console.log('PASS: both catalog counters in EN, RU and KK.');

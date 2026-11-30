@@ -166,3 +166,24 @@ Smoke tests assert the deck's pricing, payout, unit economics, pilot and eligibi
 The browser tests scan changed EN and KK UI sections for Cyrillic in English and Russian fallbacks in Kazakh. Native Kazakh editorial review and public production verification remain pending. The source slide deck was outside the scope of this branch. The status table uses the slide references in the brief.
 
 To reproduce the captures, run the Chrome walkthrough with \`SB_DECK_EVIDENCE=1\` and the optional \`PW_MODULE\` and \`CHROME_PATH\` overrides documented in \`tests/quick-demo.browser.cjs\`.
+
+## Round 7 — defense readiness
+
+| Item | Status | Verification |
+| --- | --- | --- |
+| 1. Session-only traction | Done | Fresh reset and one-case Playwright checks. Seeded samples are excluded from pilot, finance and rating metrics, including rating-based standing. Completed examples appear as fictional portfolio work. Open workflow examples are labelled. |
+| 2. Catalog counts | Done | Smoke checks both catalog states in EN, RU and KK. The selected spreadsheet category shows three packages in the mobile capture. |
+| 3. English and Kazakh copy | Done | Coordinator name localized across workspaces and activity. Finance explains local tax abbreviations. English visible-text scan found no unmarked Cyrillic. Fictional client quotes retain their original language and attribution. |
+| 4. Unit economics | Done | Five groups, tabular numbers, sticky labels and a scrollable mobile card. The Round 6 financial-model assertions still pass. |
+| 5. Slide evidence | Done | All 18 [slide PNGs and captions](screenshots/deck/) regenerated from the English demo. The pilot screenshot follows one completed, reviewed demo order. |
+
+Chrome dashboard output, in order of paying SMEs, cases, on time, rating, repeat orders and repeat clients:
+
+```text
+pilot reset: 0 / 10 · 0 / 15 · — · — · 0 / 5 · 0 / 3
+pilot after one completed Quick Demo: 1 / 10 · 1 / 15 · 100% / 80% · 5 / 4 · 0 / 5 · 0 / 3
+caseprice 20000 ₸ | pilotDiscount 5000 ₸ | serviceFee 750 ₸ | clientTotal 15750 ₸ | commission 4000 ₸ | performerGross 16000 ₸ | performerNet 12672 ₸
+EN Cyrillic scan {}
+```
+
+Smoke tests also verify that a 4-star review is reported as 4 and that another session’s payment is excluded. Chrome EN, RU and KK at 1440 × 900 and 390 × 844 reached Completed, review and reorder with zero console errors, native dialogs and page-width overflow. `git diff --check` passed. Native Kazakh editorial review and a human-timed rehearsal are still pending.
