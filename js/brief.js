@@ -84,5 +84,5 @@ function validate(serviceId,level,custom,values){
  }
  return {brief};
 }
-window.SBBrief={fields,validate};
+window.SBBrief={fields,limits,validate};
 })();

@@ -405,7 +405,27 @@ for(const [level,fee,total,gross,net,revenue,discount] of [
  assert.deepEqual([q.serviceFee,q.clientTotal,q.performerGross,q.performerNet,q.platformRevenue],[fee,total,gross,net,revenue]);
  const pilot=api.quote({serviceId:'excel',level,pilotEligible:true});
  assert.equal(pilot.pilotDiscount,discount);
- assert.equal(pilot.clientTotal,total-discount);
+ assert.equal(pilot.serviceFee,Math.round((q.caseprice-discount)*.05));
+ assert.equal(pilot.clientTotal,q.caseprice-discount+pilot.serviceFee);
  assert.equal(pilot.performerNet,net);
 }
 console.log('PASS: defense deck tariff, fee, payout and pilot totals.');
+
+storage.reset();
+const quick=api.createOrder('b1',{...input,serviceId:'excel',level:'Standard',quickDemo:true});
+assert.equal(api.reservePromotion('b1',quick.id),true);
+api.pay('b1',quick.id);
+assert.equal(quick.status,'paid_held');
+const quickQuote=api.quote(quick);
+assert.deepEqual([quickQuote.caseprice,quickQuote.pilotDiscount,quickQuote.serviceFee,quickQuote.clientTotal,quickQuote.commission,quickQuote.performerGross,quickQuote.performerNet],[20000,5000,750,15750,4000,16000,12672]);
+assert.equal(api.promotion().remaining,9);
+assert.throws(()=>api.acceptDemoContract('s3',quick.id,true));
+api.acceptDemoContract('s2',quick.id,true);
+assert.equal(quick.status,'confirmed');
+api.start('s2',quick.id);
+api.submitDemoDelivery('s2',quick.id,{text:'DEMO monthly Excel summary completed.'},'DEMO: coordinator review simulated.');
+assert.equal(quick.status,'client_review');
+api.acceptDemoDelivery('b1',quick.id);
+assert.equal(quick.status,'completed');
+api.review('b1',quick.id,5,'DEMO case reviewed and accepted.',true);
+console.log('PASS: Quick Demo holds 15,750 ₸, confirms Aruzhan and completes the DEMO payout.');

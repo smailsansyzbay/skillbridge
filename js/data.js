@@ -14,8 +14,8 @@ function quote(order){
  const settings=st().settings,round=Math.round;
  const base=order.custom?order.price:(service(order.serviceId)?.levels[order.level||'Standard']?.price??0);
  const caseprice=order.express?round(base*(1+settings.expressRate)):base;
- const serviceFee=round(caseprice*settings.serviceFeeRate);
  const pilotDiscount=order.pilotEligible?round(caseprice*settings.pilotDiscountRate):0;
+ const serviceFee=round((caseprice-pilotDiscount)*settings.serviceFeeRate);
  const clientTotal=caseprice+serviceFee-pilotDiscount;
  const commission=round(caseprice*settings.commissionRate),performerGross=caseprice-commission;
  const opv=round(performerGross*settings.tax.opv),vosms=round(performerGross*settings.tax.vosms);
@@ -182,7 +182,7 @@ const repeat=input.repeatId?st().orders.find(previous=>previous.id===input.repea
 const draft=input.draftId&&drafts(actor).find(item=>item.id===input.draftId);
 requireThat(!input.draftId||draft,'draftUnavailable');
 const reviewWarning=/(отч[её]тность|налоговая|договор|диплом|эссе|пароль|отзывы|tax filing|password|academic essay|credentials|банк картасы|құпиясөз|дипломдық жұмыс)/iu.test([title,brief,...Object.values(result?.brief||{})].join(' '));
-const o={id:nextOrderId(),repeatOf:repeat?.id,preferredPerformer:repeat?.performerId||(hasRole(input.preferredPerformer,'performer')?input.preferredPerformer:null),serviceId:input.serviceId,custom,level,reviewWarning,materialsReady:input.materialsReady===true,keyCriteria:service(input.serviceId).levels[level].criteriaMeta,acceptances:[{doc:'materials',version:1,at:now()},{doc:'case-rules',version:1,at:now()}],criteria:service(input.serviceId).levels[level].criteria,expressRequested:input.express===true,price,targetWorkingDays:days,businessId:actor,performerId:null,title,brief,briefDetails,structuredBrief:result?.brief,notes:String(input.notes||'').slice(0,2000),inputFile:input.inputFile||null,status:custom?'quote_pending':input.express?'express_pending':'awaiting_payment',demoPayment:false,internalCorrectionCount:0,customerRevisionCount:0,qaAttemptCount:0,deliveryVersion:0,deadline:null,createdAt:now(),updatedAt:now(),delivery:null,qa:null,review:null,demoPayout:false,dispute:null};st().orders.unshift(o);
+const o={id:nextOrderId(),pilotSession:typeof input.pilotSession==='string'?input.pilotSession:undefined,quickDemo:input.quickDemo===true&&actor==='b1'&&input.serviceId==='excel'&&level==='Standard'&&!custom&&!input.express,repeatOf:repeat?.id,preferredPerformer:repeat?.performerId||(hasRole(input.preferredPerformer,'performer')?input.preferredPerformer:null),serviceId:input.serviceId,custom,level,reviewWarning,materialsReady:input.materialsReady===true,keyCriteria:service(input.serviceId).levels[level].criteriaMeta,acceptances:[{doc:'materials',version:1,at:now()},{doc:'case-rules',version:1,at:now()}],criteria:service(input.serviceId).levels[level].criteria,expressRequested:input.express===true,price,targetWorkingDays:days,businessId:actor,performerId:null,title,brief,briefDetails,structuredBrief:result?.brief,notes:String(input.notes||'').slice(0,2000),inputFile:input.inputFile||null,status:custom?'quote_pending':input.express?'express_pending':'awaiting_payment',demoPayment:false,internalCorrectionCount:0,customerRevisionCount:0,qaAttemptCount:0,deliveryVersion:0,deadline:null,createdAt:now(),updatedAt:now(),delivery:null,qa:null,review:null,demoPayout:false,dispute:null};st().orders.unshift(o);
  if(reviewWarning){
   o.afterBriefReview=o.status;
   o.status='brief_review';
@@ -461,7 +461,9 @@ function canTake(uid){
 }
 // P11 — offer repeat work to the preferred available specialist first.
 function canSeeCase(o,uid){
- if(!qualification(uid,o.serviceId)||!['open_for_performers','accepted_by_performer'].includes(o.status))return false;
+ if(!qualification(uid,o.serviceId))return false;
+ if(o.quickDemo&&o.status==='paid_held')return uid==='s2'&&o.demoPayment===true&&user(uid)?.available&&canTake(uid);
+ if(!['open_for_performers','accepted_by_performer'].includes(o.status))return false;
  if(!o.openedAt||Date.now()-Date.parse(o.openedAt)>=86400000)return true;
  const eligible=id=>user(id)?.available&&qualification(id,o.serviceId)&&canTake(id);
  if(o.preferredPerformer&&eligible(o.preferredPerformer))return uid===o.preferredPerformer;
@@ -516,6 +518,33 @@ function requestReplacement(actor,oid,reason){return mutate(()=>{
  notifyAdmin('replacementRequested',{orderId:o.id});
  return o;
 });}
+// The one-click rehearsal is limited to the fictional Aigerim → Aruzhan example.
+function rehearsalCoordinator(o){
+ if(!o.quickDemo)return null;
+ return st().users.find(account=>account.role==='admin'&&account.demo)?.id||null;
+}
+function acceptDemoContract(actor,oid,signed){
+ const o=order(oid),coordinator=rehearsalCoordinator(o);
+ if(coordinator&&o.status==='paid_held'){
+  requireThat(signed===true,'acceptContract');
+  requireThat(canSeeCase(o,actor),'activeCaseLimit');
+  openPaid(coordinator,oid);
+  apply(actor,oid,true);
+  assign(coordinator,oid,actor);
+  return o;
+ }
+ return apply(actor,oid,signed);
+}
+function submitDemoDelivery(actor,oid,input,reviewNote){
+ const o=submit(actor,oid,input),coordinator=rehearsalCoordinator(o);
+ if(coordinator)qa(coordinator,oid,true,reviewNote,reviewChecklist(o).criteria.ru.map(()=>true));
+ return o;
+}
+function acceptDemoDelivery(actor,oid){
+ const o=accept(actor,oid),coordinator=rehearsalCoordinator(o);
+ if(coordinator){split(coordinator,oid);schedulePayout(coordinator,oid);release(coordinator,oid);}
+ return o;
+}
 function operations(at=Date.now()){
  const orders=st().orders;
  const status=(...values)=>o=>values.includes(o.status);
@@ -523,7 +552,7 @@ function operations(at=Date.now()){
  const active=status('paid_held','open_for_performers','accepted_by_performer','confirmed','in_progress','qa_review','revision_requested','client_review','approved','split_done','payout_pending','disputed');
  const checks={
   briefs:status('brief_review'),clarifications:status('clarification_pending'),quotes:status('quote_pending','quote_sent'),express:status('express_pending'),
-  matching:status('paid_held','open_for_performers'),confirmation:status('accepted_by_performer'),active,
+  matching:o=>o.demoPayment===true&&['paid_held','open_for_performers'].includes(o.status),confirmation:status('accepted_by_performer'),active,
   qa:status('qa_review'),internal:o=>o.status==='revision_requested'&&o.correctionKind==='internal',
   revisions:o=>o.status==='revision_requested'&&o.correctionKind!=='internal',
   approaching:o=>sla(o,at)?.state==='approaching',overdue:o=>sla(o,at)?.state==='overdue'&&!payout(o),
@@ -586,8 +615,10 @@ function withdrawConsent(actor,oid){return mutate(()=>{
  return o;
 });}
 function getPortfolio(uid){return st().orders.filter(o=>o.performerId===uid&&o.status==='completed').map(o=>({order:o,review:st().reviews.find(r=>r.orderId===o.id)}));}
-function analytics(){
- const data=st(),paid=data.orders.filter(o=>o.demoPayment);
+function analytics(scope=()=>true){
+ const data=st(),paid=data.orders.filter(o=>o.demoPayment&&scope(o));
+ const paidIds=new Set(paid.map(o=>o.id));
+ const reviews=data.reviews.filter(r=>paidIds.has(r.orderId));
  const completed=paid.filter(o=>o.status==='completed');
  const paidByCompany=new Map();
  for(const order of paid){
@@ -616,7 +647,7 @@ function analytics(){
   corrections:divide(observed.filter(o=>o.internalCorrectionCount>0).length,observed.length),
   revisions:divide(paid.filter(o=>customerRevisions(o)>0).length,paid.length),
   refunds:divide(paid.filter(o=>o.status==='refunded').length,paid.length),disputes:divide(paid.filter(o=>o.dispute).length,paid.length),
-  averageRating:divide(data.reviews.reduce((n,r)=>n+r.rating,0),data.reviews.length),
+  averageRating:divide(reviews.reduce((n,r)=>n+r.rating,0),reviews.length),
   cash:{held:ledger('held'),refunded:ledger('demo_refund'),gross:ledger('split_performer_gross'),net:ledger('performer_net_payout')}
  };
 }
@@ -630,5 +661,5 @@ if(['localhost','127.0.0.1',''].includes(window.location?.hostname)){
   fields.forEach((field,index)=>console.assert(Math.round(result[field])===values[index],level+' '+field,result[field],values[index]));
  }
 }
-window.SBData={requestReplacement,operations,responsible,reservePromotion,calendarDeadline,drafts,saveDraft,duplicateDraft,deleteDraft,convertDraft,askClarification,answerClarification,respondToDispute,decideScope,reviewBrief,analytics,disputeReasons,withdrawConsent,canApprove,canPay,decideApproval,companyKey,proposeDeadline,answerDeadline,sla,promotion,customerRevisions,requestQaCall,reviewChecklist,reviewPractical,performerStanding,replacePerformer,canSeeCase,quote,chargeQuote,criteriaFor,sendQuote,answerQuote,answerExpress,openPaid,split,schedulePayout,processDue,user,service,order,hasRole,visible,qualification,share,commission,priceFor,createOrder,pay,cancel,apply,assign,start,submit,qa,revision,accept,dispute,resolve,release,review,message,unreadMessages,markThreadRead,test,updateProfile,markRead,markAllRead,changeLanguage,getPortfolio,stats,id,workingDeadline};
+window.SBData={acceptDemoContract,submitDemoDelivery,acceptDemoDelivery,requestReplacement,operations,responsible,reservePromotion,calendarDeadline,drafts,saveDraft,duplicateDraft,deleteDraft,convertDraft,askClarification,answerClarification,respondToDispute,decideScope,reviewBrief,analytics,disputeReasons,withdrawConsent,canApprove,canPay,decideApproval,companyKey,proposeDeadline,answerDeadline,sla,promotion,customerRevisions,requestQaCall,reviewChecklist,reviewPractical,performerStanding,replacePerformer,canSeeCase,quote,chargeQuote,criteriaFor,sendQuote,answerQuote,answerExpress,openPaid,split,schedulePayout,processDue,user,service,order,hasRole,visible,qualification,share,commission,priceFor,createOrder,pay,cancel,apply,assign,start,submit,qa,revision,accept,dispute,resolve,release,review,message,unreadMessages,markThreadRead,test,updateProfile,markRead,markAllRead,changeLanguage,getPortfolio,stats,id,workingDeadline};
 })();

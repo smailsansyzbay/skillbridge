@@ -14,13 +14,25 @@ This branch uses the supplied brief as the deck reference. A complete comparison
 
 ## Proposed sizes awaiting team confirmation
 
-Excel Plus; Information Mini, Standard and Plus; Content Mini and Plus; Public prices Mini and Standard; Product catalogs Plus. The catalog marks these nine cells with `// PROPOSED – confirm with team`.
+All nine cells retain the existing sizes and the `PROPOSED – confirm with team` code comments.
+
+| Category | Tier | PROPOSED size |
+|---|---|---|
+| Excel | Plus | Up to 3 linked tables, 3,000 rows and 5 dashboard charts; pivots and an update guide |
+| Information | Mini | 20 public-source records with links |
+| Information | Standard | 50 records with checked links and categories |
+| Information | Plus | 100 records, two sources each and a filterable directory |
+| Content | Mini | 3 posts with copy and layout in a template or Canva |
+| Content | Plus | One-month plan and 12 template layouts |
+| Public prices | Mini | Up to 10 products from 3 websites |
+| Public prices | Standard | Up to 20 products from 5 websites in one table |
+| Product catalogs | Plus | 50 cards with descriptions and a CSV import file |
 
 ## Conflicts and verification limits
 
 - Dana’s separate director approval is part of an explicitly approved earlier workflow. It stays available as an optional company role.
-- The existing coordinator gates require publishing, assignment, QA and settlement. Existing seed SB-1001 occupies Aruzhan’s only active slot at reset. Clear that case before rehearsing her next case. The submitted six-step script also places payout before customer acceptance. The guide preserves the actual order.
-- Aigerim already has the paid seed case SB-1002, so a second order is ineligible for the pilot discount. The formula and first-order discount remain covered by tests. The approved release-on-platform-failure configuration is unchanged.
+- Ordinary cases keep the coordinator workflow. Quick Demo uses the existing transitions and labels simulated assignment, QA, and payout. Payout follows customer acceptance.
+- On reset, SB-1002 belongs to Yerlan and SB-1001 is completed under Alikhan. Aigerim starts with a free pilot place and Aruzhan starts with no active cases. The discounted subtotal is ₸15,000, the 5% fee is ₸750, and the DEMO total is ₸15,750. The performer gets the same ₸12,672 net. The release-on-platform-failure rule remains unchanged.
 - QR and card have explicit Financial Model v6 provider assumptions. Invoice transfer has no approved provider fee, so it remains outside checkout. Existing printable demo invoice and act remain available inside the document flow.
 - Historical local data is preserved. Reset is required to load the updated fictional cases and persona seed. Existing paid order snapshots are left intact.
 - The repo has no package manifest or build pipeline. JavaScript syntax and the whole Node smoke suite are checked. The existing page assets are local. Lighthouse, offline refresh and an exhaustive keyboard and contrast audit were not measured.
@@ -31,3 +43,12 @@ Excel Plus; Information Mini, Standard and Plus; Content Mini and Plus; Public p
 - `node tests/smoke.test.cjs`, `node --check` for each JavaScript file and `git diff --check` passed.
 - Chrome at 1440×900, 390×844 and 412×915 captured seven screens per viewport. Empty consent blocked checkout and the reset path worked.
 - The adapted checkout-to-review walkthrough passed on desktop and iPhone after reset, including coordinator gates and clearing the seeded active Excel case. Interaction was automated with no observed runtime errors during the checked actions. A human 60-second rehearsal and full console audit remain unverified.
+
+
+## Follow-up verification
+
+- Quick Demo opens the prefilled Standard Excel brief. Checkout has one unchecked consent with three policy links.
+- Pilot targets use marked fictional seeds and orders from the current browser session. The matching queue requires the DEMO payment flag.
+- Picker and seeded order titles use localized text; user-entered case titles and conversation content remain in their original languages. Native Kazakh copy review is still open.
+- The optional invoice transfer was omitted pending approved provider assumptions. Production remains outside this branch.
+- Run `node tests/smoke.test.cjs`. Run `PW_MODULE=/path/to/playwright-core CHROME_PATH=/path/to/chrome node tests/quick-demo.browser.cjs` to replay the browser checks. The six-step EN/RU screenshots use the `quick-` prefix under `docs/screenshots/`.
