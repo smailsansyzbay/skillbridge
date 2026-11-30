@@ -52,3 +52,17 @@ All nine cells retain the existing sizes and the `PROPOSED – confirm with team
 - Picker and seeded order titles use localized text; user-entered case titles and conversation content remain in their original languages. Native Kazakh copy review is still open.
 - The optional invoice transfer was omitted pending approved provider assumptions. Production remains outside this branch.
 - Run `node tests/smoke.test.cjs`. Run `PW_MODULE=/path/to/playwright-core CHROME_PATH=/path/to/chrome node tests/quick-demo.browser.cjs` to replay the browser checks. The six-step EN/RU screenshots use the `quick-` prefix under `docs/screenshots/`.
+
+## Round 3
+
+Quick Demo presets the three editable brief confirmations, delivery, and review. Its order title is localized. Ordinary forms remain editable, with empty submissions and unchecked confirmations. Order acceptance and the other former native-confirm actions use the web app's own styled dialog. Performer order pages and task lists use payout amounts. Pilot and customer totals stay in customer and coordinator views.
+
+| Follow-up item | Result |
+|---|---|
+| 6. Counter | PASS. Five categories and 15 packages checked in EN, RU and KK. |
+| 7. Exclusions | PASS. Three distinct tier exclusions per category checked across all five categories and three languages. The nine proposed sizes above remain unchanged. |
+| 8. Locale | PASS for the named fixtures: Madina is a sole trader with 1 employee in EN, Ayaulym shows age 21, and both seeded titles are localized. The EN picker and admin order titles were scanned for Cyrillic. The two seeded titles were checked in KK. Original DEMO brief text is marked as customer input. Free-form conversation text remains in its original language. A full native KK copy review remains unverified. |
+| 9. Paid queue | PASS. Regression test rejects a case in “Finding a specialist” without the DEMO payment flag and includes a held payment. |
+| 10. Invoice | PASS. Checkout records a fictional `DEMO-INV-…` number, moves to held, and includes the invoice number in the printable DEMO document. Bank provider fees and fee-dependent margins are left unset when unknown. No bank connection. |
+
+The Playwright run used Chrome and verified the no-typing customer → performer → customer path at 1440×900 and 390×844 in EN, RU and KK. It reported zero native dialogs and console errors and checked document width on visited routes. It printed `paid_held → confirmed → in_progress → client_review → completed`, then verified review and reorder, followed by a separate invoice check. The payout view excludes the catalog price, customer total and discount. Standard amounts in ₸ were price 20,000, discount 5,000, fee 750, total 15,750, gross 16,000, on card 12,672 and commission 4,000. The human 60-second rehearsal remains unverified. Updated six-step images are the `quick-en-*` and `quick-ru-*` files.

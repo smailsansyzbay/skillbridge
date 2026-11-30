@@ -21,12 +21,12 @@ function quote(order){
  const opv=round(performerGross*settings.tax.opv),vosms=round(performerGross*settings.tax.vosms);
  const ipn=round((performerGross-opv-vosms)*settings.tax.ipn),performerNet=performerGross-opv-vosms-ipn;
  const so=performerGross*settings.tax.so;
- const halykAcceptance=clientTotal*settings.halyk[order.demoPaymentProvider==='card'?'card':'qr'];
+ const halykAcceptance=order.demoPaymentProvider==='invoice'?null:clientTotal*settings.halyk[order.demoPaymentProvider==='card'?'card':'qr'];
  const halykPayout=Math.max(settings.halyk.payoutMin,performerNet*settings.halyk.payout);
- const platformRevenue=commission+serviceFee-pilotDiscount,marginY1=platformRevenue-halykAcceptance-halykPayout-so;
+ const platformRevenue=commission+serviceFee-pilotDiscount,marginY1=halykAcceptance===null?null:platformRevenue-halykAcceptance-halykPayout-so;
  const {full,short,shortShare,rework}=settings.review;
  const reviewCost=((1-shortShare)*full+shortShare*short)*(1+rework);
- return {reviewCost,base,caseprice,serviceFee,pilotDiscount,clientTotal,commission,performerGross,opv,vosms,ipn,performerNet,so,halykAcceptance,halykPayout,platformRevenue,marginY1,marginFromM13:marginY1-reviewCost};
+ return {reviewCost,base,caseprice,serviceFee,pilotDiscount,clientTotal,commission,performerGross,opv,vosms,ipn,performerNet,so,halykAcceptance,halykPayout,platformRevenue,marginY1,marginFromM13:marginY1===null?null:marginY1-reviewCost};
 }
 const priceFor=o=>quote(o).caseprice;
 const share=o=>quote(o).performerNet;
@@ -259,7 +259,7 @@ function answerExpress(actor,oid,accepted,reason){return mutate(()=>{
 });}
 function pay(actor,oid,provider='qr'){return mutate(()=>{
  const o=order(oid);requireThat(canPay(o,actor)&&o.status==='awaiting_payment'&&!o.demoPayment&&!o.clarifications?.some(round=>!round.answers),'paymentUnavailable');
- requireThat(['qr','card'].includes(provider),'invalidPaymentMethod');
+ requireThat(['qr','card','invoice'].includes(provider),'invalidPaymentMethod');
  const paidAt=now();
  const eligible=pilotEligible(o);
  const pricing=quote({...o,pilotEligible:eligible,demoPaymentProvider:provider});
@@ -268,6 +268,7 @@ function pay(actor,oid,provider='qr'){return mutate(()=>{
  if(o.promotionReservation&&!reservationActive(o))releaseReservation(o,Date.now(),'expired');
  if(eligible){if(!o.promotionReservation)promotionEvent(o,'reserved',Date.parse(paidAt));promotionEvent(o,'redeemed',Date.parse(paidAt));delete o.promotionReservation;}
  Object.assign(o,{pilotEligible:eligible,demoPaymentProvider:provider,demoPayment:true,customerSignedAt:paidAt,paidAt,status:'paid_held',deadline,originalDeadline:deadline});
+ if(provider==='invoice')o.demoInvoice='DEMO-INV-'+o.id;
  o.financialSnapshot={version:'v6',provider,providerRates:{...st().settings.halyk},deductionRates:{...st().settings.tax},amounts:pricing};
  o.agreedBrief=structuredClone({title:o.title,brief:o.brief,details:o.briefDetails,structured:o.structuredBrief,level:o.level,criteria:criteriaFor(o),deliverable:service(o.serviceId).levels[o.level].deliverable,price:pricing.clientTotal,deadline});
  const company=companyKey(o.businessId);
@@ -275,9 +276,9 @@ function pay(actor,oid,provider='qr'){return mutate(()=>{
   if(other!==o&&other.promotionReservation&&companyKey(other.businessId)===company)releaseReservation(other,Date.parse(paidAt),'company_paid');
  }
  record(o,'held',quote(o).clientTotal);
- o.payerId=actor;log(o,actor,'Halyk ePay DEMO: payment held');notify(o.businessId,'paymentConfirmed',{orderId:o.id});notifyAdmin('paymentConfirmed',{orderId:o.id});return o;
+ o.payerId=actor;log(o,actor,provider==='invoice'?'Invoice DEMO: payment held':'Halyk ePay DEMO: payment held');notify(o.businessId,'paymentConfirmed',{orderId:o.id});notifyAdmin('paymentConfirmed',{orderId:o.id});return o;
 });}
-function record(o,type,amount){if(st().ledger.some(entry=>entry.orderId===o.id&&entry.type===type))return;st().ledger.unshift({id:id('txn'),orderId:o.id,type,amount,createdAt:now(),demo:true});}
+function record(o,type,amount){if(!Number.isFinite(amount))return;if(st().ledger.some(entry=>entry.orderId===o.id&&entry.type===type))return;st().ledger.unshift({id:id('txn'),orderId:o.id,type,amount,createdAt:now(),demo:true});}
 function openPaid(actor,oid){return mutate(()=>{
  const o=order(oid);requireThat(hasRole(actor,'admin')&&o.status==='paid_held','paymentNotHeld');
  o.status='open_for_performers';o.openedAt=now();log(o,actor,'Case opened for performers');st().users.filter(u=>u.role==='performer'&&u.available&&canTake(u.id)&&canSeeCase(o,u.id)).forEach(u=>notify(u.id,'eligibleCase',{orderId:o.id}));return o;

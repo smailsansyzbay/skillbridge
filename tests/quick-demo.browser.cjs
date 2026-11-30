@@ -15,7 +15,8 @@ const { chromium } = require(process.env.PW_MODULE || 'playwright-core');
       const errors = [];
       page.on('pageerror', e => errors.push(e.message));
       page.on('console', message => {if (message.type()==='error') errors.push(message.text());});
-      page.on('dialog', dialog => dialog.accept());
+      const nativeDialogs=[];
+      page.on('dialog', async dialog => {nativeDialogs.push(dialog.type()+': '+dialog.message());await dialog.dismiss();});
       const action = (name, suffix='') => page.locator(`[data-action="${name}"]${suffix}`).first();
       const click = (name,suffix) => action(name,suffix).click();
       const field = name => page.locator(`.modal [name="${name}"]`);
@@ -44,9 +45,19 @@ const { chromium } = require(process.env.PW_MODULE || 'playwright-core');
       const url=pathToFileURL(path.join(__dirname,'../index.html')).href;
       await page.goto(url+'?demo=reset&lang='+lang);
       await capture('01','landing');
+      if (lang==='en') {
+        await click('begin-demo','[data-role="business"]');
+        const picker=await page.locator('.modal').innerText();
+        assert.match(picker,/1 employee/);
+        assert.doesNotMatch(picker,/\p{Script=Cyrillic}/u);
+        await click('close-modal');
+        await click('begin-demo','[data-role="performer"]');
+        assert.match(await action('switch-account','[data-uid="s4"]').innerText(),/Age 21/);
+        await click('close-modal');
+      }
       await click('quick-demo');
       for (const name of ['goal','audience','deliverables']) assert.ok(await field(name).inputValue());
-      for (const name of ['materialsReady','materialsRights','caseRules']) await field(name).check();
+      for (const name of ['materialsReady','materialsRights','caseRules']) assert.equal(await field(name).isChecked(),true);
       await capture('02','standard-brief');
       await submit();
       const id = await action('open-pay').getAttribute('data-oid');
@@ -73,11 +84,16 @@ const { chromium } = require(process.env.PW_MODULE || 'playwright-core');
       await field('signed').check();
       await submit();
       await state(id,'confirmed');
+      const performerDetail=await page.locator('#content').innerText();
+      const normalized=performerDetail.replace(/[\s,]/g,'');
+      assert.match(normalized,/16000₸/);assert.match(normalized,/12672₸/);
+      assert.doesNotMatch(normalized,/20000₸|15750₸|5000₸/);
       await capture('05','specialist-confirmed');
       await click('start-work');
       await state(id,'in_progress');
       await click('open-submit');
-      await field('text').fill('DEMO: Completed the fictional monthly Excel summary.');
+      assert.match(await field('text').inputValue(),/DEMO/);
+      assert.match(await field('changes').inputValue(),/DEMO/);
       await submit();
       await state(id,'client_review');
       await click('logout');
@@ -85,9 +101,11 @@ const { chromium } = require(process.env.PW_MODULE || 'playwright-core');
       await navigate('orders');
       await detail(id);
       await click('client-approve');
+      await widthCheck('accept dialog');
+      await click('confirm-action');
       await state(id,'completed');
       await click('open-review');
-      await field('review').fill('DEMO: The fictional Excel result matches the brief.');
+      assert.match(await field('review').inputValue(),/DEMO/);
       await field('consent').check();
       await submit();
       await capture('06','review-and-reorder');
@@ -99,13 +117,46 @@ const { chromium } = require(process.env.PW_MODULE || 'playwright-core');
         for (const route of routes) await navigate(route);
       };
       await workspace();
+      await navigate('catalog');
+      assert.match(await page.locator('#content').innerText(),/5 [^·]+ · 15 /u);
+      for (const category of ['excel','information','content','prices','catalog']) {
+        await click('open-department',`[data-department="${category}"]`);
+        const exclusions=await page.locator('.catalog-task-card h4:last-of-type + p').allTextContents();
+        assert.equal(new Set(exclusions).size,3,category+' unique exclusions');
+        await widthCheck(category);
+      }
       await click('logout');
       await choose('performer','s2');
       await workspace();
       await click('logout');
       await click('admin-entry');
       await workspace();
+      await navigate('admin-orders');
+      if(lang==='en'){
+        const display=await page.locator('.order-row h4').allTextContents();
+        assert.ok(display.includes('Update the shop price list'));
+        assert.ok(display.includes('Prepare 20 product cards · DEMO'));
+        for(const title of display)assert.doesNotMatch(title,/\p{Script=Cyrillic}/u);
+      }
+      if(lang==='kk'){
+        const display=await page.locator('.order-row h4').allTextContents();
+        assert.ok(display.includes('Дүкен бағалар тізімін жаңарту'));
+        assert.ok(display.includes('20 тауар карточкасын дайындау · DEMO'));
+      }
+      await click('logout');
+      await click('quick-demo');
+      await submit();
+      const invoiceId=await action('open-pay').getAttribute('data-oid');
+      await click('open-pay');
+      await page.locator('.modal [name=provider][value=invoice]').check();
+      await field('checkout-consent').check();
+      await submit();
+      await state(invoiceId,'paid_held');
+      assert.match(await page.locator('#content').innerText(),new RegExp('DEMO-INV-'+invoiceId));
+      await widthCheck('invoice order');
+      assert.deepEqual(nativeDialogs,[]);
       assert.deepEqual(errors,[]);
+      console.log(lang,width,'zero native dialogs and console errors');
       await page.close();
     }
   } finally {
