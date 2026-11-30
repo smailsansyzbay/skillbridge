@@ -55,6 +55,8 @@ const { chromium } = require(process.env.PW_MODULE || 'playwright-core');
       await click('show-policy','[data-policy="offer"]');
       await page.locator('#policy-dialog button').click();
       await field('checkout-consent').check();
+      await page.locator('.modal').evaluate(body=>{body.scrollTop=0;});
+
       await capture('03','pilot-checkout');
       await submit();
       await state(id,'paid_held');
