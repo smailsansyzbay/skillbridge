@@ -32,6 +32,20 @@ function migrate(data){
    if(!data.users.some(user=>user.id===account.id))data.users.push(clone(account));
   }
  }
+ const seed=window.SBSeed;
+ if((data.meta.personaSeedVersion??0)<seed.meta.personaSeedVersion){
+  for(const accountId of ['b1','b2','b3','demo-dana-director']){
+   const persona=seed.users.find(account=>account.id===accountId);
+   const saved=data.users.find(account=>account.id===accountId);
+   if(!saved)data.users.push(clone(persona));
+   else if(saved.demo===true&&saved.role==='business'){
+    const {name,age,size,field,bio,companyMembership}=clone(persona);
+    Object.assign(saved,{name,age,size,field,bio});
+    if(companyMembership)saved.companyMembership=companyMembership;
+   }
+  }
+  data.meta.personaSeedVersion=seed.meta.personaSeedVersion;
+ }
  data.settings={...defaults,language:data.settings.language,releasePilotOnPlatformFailure:typeof data.settings.releasePilotOnPlatformFailure==='boolean'?data.settings.releasePilotOnPlatformFailure:defaults.releasePilotOnPlatformFailure,nonWorkingDates:(Array.isArray(data.settings.nonWorkingDates)?data.settings.nonWorkingDates:[]).filter(date=>typeof date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(date))};
  for(const order of data.orders){
   order.lastEventStatus??=order.status;
