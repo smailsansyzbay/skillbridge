@@ -7,13 +7,14 @@ const { chromium } = require(process.env.PW_MODULE || 'playwright-core');
 
 (async () => {
   const browser = await chromium.launch({executablePath: process.env.CHROME_PATH, headless: true});
-  const evidence = process.env.SB_DECK_EVIDENCE === '1';
+  const pilotOnly = process.env.SB_DECK_EVIDENCE === 'pilot';
+  const evidence = process.env.SB_DECK_EVIDENCE === '1' || pilotOnly;
   const output = path.join(__dirname, '../docs/screenshots', evidence ? 'deck' : '');
-  const url=pathToFileURL(path.join(__dirname,'../index.html')).href;
+  const url=process.env.SB_LOCAL_URL||pathToFileURL(path.join(__dirname,'../index.html')).href;
   const clearToasts = page => page.locator('#toast-root .toast').first().waitFor({state:'hidden',timeout:6500});
   fs.mkdirSync(output, {recursive: true});
   try {
-    if(evidence){
+    if(evidence&&!pilotOnly){
       const og=await browser.newPage({viewport:{width:1200,height:630},reducedMotion:'reduce'});
       await og.goto(url+'?demo=reset&lang=en');
       await clearToasts(og);
@@ -79,13 +80,16 @@ const { chromium } = require(process.env.PW_MODULE || 'playwright-core');
         });
         if(lines.length)cyrillic.set(label,lines);
       };
-      const pilotNumbers=async(expected,label)=>{
+      const pilotNumbers=async(expected,chips,label)=>{
         const values=await page.locator('.pilot-metric > p').allTextContents();
         assert.deepEqual(values,expected);
+        const visibleChips=await page.locator('.pilot-metric .tag').allTextContents();
+        assert.deepEqual(visibleChips,chips);
         console.log(lang,width,'pilot '+label+':',values.join(' · '));
+        console.log(lang,width,'pilot chips '+label+':',visibleChips.join(' | '));
       };
       const deckShot = async (label, section) => {
-        if(!evidence)return;
+        if(!evidence||(pilotOnly&&label!=='08-coordinator-pilot-dashboard'))return;
         await scanEnglish(label);
         await clearToasts(page);
         if(section)await section.evaluate(node=>{
@@ -125,13 +129,19 @@ const { chromium } = require(process.env.PW_MODULE || 'playwright-core');
       await page.goto(url+'?demo=reset&lang='+lang);
       await capture('01','landing');
       assert.equal(new URL(page.url()).searchParams.has('demo'),false);
+      assert.equal(new URL(page.url()).pathname,new URL(url).pathname);
       await deckShot('01-landing');
       await click('admin-entry');
+      const toast=page.locator('#toast-root .toast').last();
+      const coordinator={en:'SkillBridge Coordinator (demo)',ru:'Координатор SkillBridge (demo)',kk:'SkillBridge үйлестірушісі (demo)'}[lang];
+      assert.ok((await toast.innerText()).includes(coordinator));
+      if(lang==='en')assert.doesNotMatch(await toast.innerText(),/\p{Script=Cyrillic}/u);
+      await scanEnglish('admin overview');
       await navigate('finance');
-      await pilotNumbers(['0 / 10','0 / 15','—','—','0 / 5','0 / 3'],'reset');
-      assert.equal(await page.locator('.pilot-metric .tag').filter({hasText:{en:'Not started',ru:'Не начато',kk:'Басталмады'}[lang]}).count(),6);
+      const notStarted={en:'Not started',ru:'Не начато',kk:'Басталмады'}[lang];
+      await pilotNumbers(['0 / 10','0 / 15','—','—','0 / 5','0 / 3'],Array(6).fill(notStarted),'reset');
       await click('logout');
-      if(evidence){
+      if(evidence&&!pilotOnly){
         await choose('business','b1');
         await navigate('catalog');
         await click('open-department','[data-department="excel"]');
@@ -254,6 +264,7 @@ const { chromium } = require(process.env.PW_MODULE || 'playwright-core');
       };
       await workspace();
       await navigate('about');
+      assert.match(await page.locator('.about-version').innerText(),/[0-9a-f]{7} · .+ \d{4}-\d{2}-\d{2}/u);
       await checkLocale(page.locator('#content p'),'interactive prototype built by the team','команда жасаған интерактивті прототип','интерактивный прототип, созданный командой');
       await checkLocale(page.locator('#content ol > li'),'simulated Halyk payment','Halyk төлемінің симуляциясы','имитация платежа Halyk');
       await checkLocale(page.locator('#content h3'),'Prototype extras beyond the slides','Слайдтардан тыс прототип мүмкіндіктері','Возможности прототипа сверх слайдов');
@@ -283,7 +294,10 @@ const { chromium } = require(process.env.PW_MODULE || 'playwright-core');
       await click('admin-entry');
       await workspace();
       await navigate('finance');
-      await pilotNumbers(['1 / 10','1 / 15','100% / 80%','5 / 4','0 / 5','0 / 3'],'after one completed Quick Demo');
+      const early={en:'Early',ru:'Рано',kk:'Әлі ерте'}[lang]+' · n=1';
+      const missed={en:'Missed',ru:'Не выполнено',kk:'Орындалмады'}[lang];
+      await pilotNumbers(['1 / 10','1 / 15','100% / 80%','5 / 4','0 / 5','0 / 3'],[missed,missed,early,early,missed,missed],'after one completed Quick Demo');
+      assert.equal(await page.locator('.pilot-metric .tag.neutral').count(),6);
       await deckShot('08-coordinator-pilot-dashboard',width===390?page.locator('.pilot-metrics').locator('..'):undefined);
       const tableViewport=page.locator('.finance-table-scroll');
       if(width===390){
@@ -296,6 +310,10 @@ const { chromium } = require(process.env.PW_MODULE || 'playwright-core');
       const proposalNote=await page.locator('#content .caption').allTextContents();
       assert.ok(proposalNote.some(text=>/marked \* are proposed and pending|отмеченные \*, предложены|таңбасы бар көлемдер ұсынылды/u.test(text)));
 
+      await navigate('admin-orders');
+      await detail(id);
+      assert.ok((await page.locator('.order-activity-section').innerText()).includes(coordinator));
+      await scanEnglish('admin order timeline');
       await navigate('admin-orders');
       if(lang==='en'){
         const display=await page.locator('.order-row h4').allTextContents();

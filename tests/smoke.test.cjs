@@ -583,3 +583,53 @@ for(const [locale,all,category] of [['en','5 categories · 15 packages','3 packa
  assert.match(context.SBUI.renderContent(),new RegExp('catalog-results-head[^<>]*"><h3>[^<]+</h3><span>'+category+'</span>'));
 }
 console.log('PASS: both catalog counters in EN, RU and KK.');
+
+api.changeLanguage(new URLSearchParams('?lang=en').get('lang'));
+const pilotChips=()=>[...context.SBUI.pilotTargets().matchAll(/<span class="tag [^"]+">([^<]+)<\/span>/g)].map(match=>match[1]);
+assert.deepEqual(pilotChips(),['Missed','Missed','Early · n=1','Early · n=1','Missed','Missed']);
+for(let index=0;index<2;index++){
+ const one=api.createOrder('b1',{...input,serviceId:'excel',quickDemo:true,pilotSession:r7Session});
+ api.pay('b1',one.id,'qr');
+ api.acceptDemoContract('s2',one.id,true);
+ api.start('s2',one.id);
+ api.submitDemoDelivery('s2',one.id,{text:'DEMO results ready for review.'},'DEMO review completed.');
+ api.acceptDemoDelivery('b1',one.id);
+ api.review('b1',one.id,5,'DEMO: accepted the result.',true);
+}
+assert.deepEqual([currentPilot().onTimeSample,currentPilot().ratingSample],[3,3]);
+assert.deepEqual(pilotChips(),['Missed','Missed','Met','Met','Missed','Missed']);
+console.log('PASS: one measured order shows Early and three meeting the targets show Met.');
+
+const admin=api.user('a1');
+assert.equal(Object.hasOwn(admin,'name'),false,'built-in coordinator does not store a translated name in seed data');
+admin.name='Координатор SkillBridge'; // Legacy saved session.
+let adminRoute='dashboard';
+Object.assign(context.SBApp,{
+ uid:()=>admin.id,route:()=>adminRoute,orderId:()=>current.id,
+ filters:()=>({query:'',status:'',category:''}),
+ canGoBack:()=>false,canGoForward:()=>false,mobileOpen:()=>false
+});
+context.innerWidth=1440;
+for(const route of ['dashboard','admin-orders','order-detail']){
+ adminRoute=route;
+ const markup=context.SBUI.shell(context.SBUI.renderContent());
+ const visible=markup.replace(/<[^>]+>/g,' ');
+ assert.doesNotMatch(visible,/\p{Script=Cyrillic}/u,route+' English admin UI');
+ assert.match(visible,/SkillBridge Coordinator \(demo\)/,route+' localized coordinator name');
+}
+const loginToast=context.SBUI.loginNotice(admin);
+assert.equal(loginToast,'Selected SkillBridge Coordinator (demo)');
+assert.doesNotMatch(loginToast,/\p{Script=Cyrillic}/u);
+console.log('PASS: no Cyrillic in English coordinator overview, orders, timeline or login toast.');
+
+const assignment=storage.state().notifications.find(event=>event.key==='assignmentConfirmed'&&event.params.orderId===current.id);
+assert.equal(messages.notification(assignment),'SkillBridge Coordinator (demo) confirmed case '+current.id+'.');
+const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+for(const [,asset] of html.matchAll(/(?:src|href)="([^"]+)"/g)){
+ assert.doesNotMatch(asset,/^(?:\/|[a-z]+:)/i,'runtime asset uses a relative URL');
+ assert.ok(fs.existsSync(path.join(__dirname,'..',asset)),asset+' exists');
+}
+vm.runInContext(fs.readFileSync(path.join(__dirname,'../js/version.js'),'utf8'),context);
+adminRoute='about';
+assert.match(context.SBUI.renderContent(),/Version: [0-9a-f]{7} · built \d{4}-\d{2}-\d{2}/);
+console.log('PASS: coordinator notifications, relative assets and About version stamp.');

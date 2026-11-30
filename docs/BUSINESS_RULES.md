@@ -17,3 +17,5 @@ The default delivery target is three Almaty working days after demo payment. Exp
 ## Demo reporting
 
 Coordinator pilot targets, operational metrics and recorded finance activity count non-seeded orders created in the current browser session. The reset link starts a new session. Portfolio samples and their reviews contribute zero to ratings and standing, payments, revenue, GMV, repeats and pilot completion. Completed examples belong in the fictional portfolio. Open workflow examples carry a sample label. The unit-economics model remains a separate set of tier projections.
+
+On-time delivery and average rating are assessed against their targets only after at least three observed orders for that metric. Earlier observations remain visible with their sample size. The count targets and pilot discount remain the same.

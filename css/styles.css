@@ -686,3 +686,5 @@ body.workspace-active .tag.danger{color:#873f33}
   .finance-table th, .finance-table td { padding: 6px 8px; }
   .finance-table :is(thead th:first-child, th[scope="row"]) { min-width: 128px; width: 34%; }
 }
+
+.about-version { margin: 20px 0 4px; }
