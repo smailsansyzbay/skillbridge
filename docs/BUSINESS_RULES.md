@@ -13,3 +13,7 @@ The platform commission is 20% of case price. Gross performer reward is 80%. Cus
 Paid orders created in schema 4 use their recorded financial model v6 snapshot. Older paid orders retain their ledger and can lack a historical quote snapshot. Full refunds reuse the recorded held amount where available. DEMO payment fees, deductions and settlement values are illustrative.
 
 The default delivery target is three Almaty working days after demo payment. Express is a 24-hour demo window after confirmation and payment, with available qualified capacity checked at approval time. The custom quote target is 24 hours and Express decision target is two hours. A replacement needs a recorded reason and preserves the current and original deadlines. The customer must accept a proposed extension. Rejection opens a dispute for review. Payout targets are two working days from acceptance.
+
+## Demo reporting
+
+Coordinator pilot targets, operational metrics and recorded finance activity count non-seeded orders created in the current browser session. The reset link starts a new session. Portfolio samples and their reviews contribute zero to ratings and standing, payments, revenue, GMV, repeats and pilot completion. Completed examples belong in the fictional portfolio. Open workflow examples carry a sample label. The unit-economics model remains a separate set of tier projections.

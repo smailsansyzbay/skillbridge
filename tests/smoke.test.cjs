@@ -76,6 +76,19 @@ localStorage.setItem('skillbridge_demo_v1',JSON.stringify(old));
 storage.load();assert.equal(storage.consumeUpgrade(),true);
 assert.equal(storage.state().meta.schemaVersion,4);
 console.log('PASS: formula totals, schema 4, pilot, standard, custom Express, replacement, refund, automatic acceptance and practical screening.');
+// Exercise standing with authored demo cases, separately from fictional portfolio samples.
+function addStandingCases(){
+ const data=storage.state();
+ for(let index=1;index<=5;index++){
+  const id='SB-DEMO-'+index,original=api.order(id);
+  const fixture={...original,id:'standing-test-'+index,demoSeed:false};
+  data.orders.push(fixture);
+  data.reviews.push({...data.reviews.find(review=>review.orderId===id),orderId:fixture.id});
+ }
+}
+assert.equal(api.performerStanding('s3').rating,null);
+assert.equal(api.performerStanding('s3').completed,0);
+addStandingCases();
 const verified=api.performerStanding('s3');
 assert.equal(verified.verified,true);
 assert.equal(verified.limit,2);
@@ -395,3 +408,178 @@ assert.throws(()=>api.decideApproval('demo-approver',danaOrder.id,true));
 api.decideApproval('demo-dana-director',danaOrder.id,true);
 assert.equal(danaOrder.status,'awaiting_payment');
 console.log('PASS: deck personas refresh existing saves and Dana Education has its own approver.');
+
+for(const [level,fee,total,gross,net,revenue,discount] of [
+ ['Mini',625,13125,10000,7920,3125,3125],
+ ['Standard',1000,21000,16000,12672,5000,5000],
+ ['Plus',1750,36750,28000,22176,8750,8750]
+]){
+ const q=api.quote({serviceId:'excel',level});
+ assert.deepEqual([q.serviceFee,q.clientTotal,q.performerGross,q.performerNet,q.platformRevenue],[fee,total,gross,net,revenue]);
+ const pilot=api.quote({serviceId:'excel',level,pilotEligible:true});
+ assert.equal(pilot.pilotDiscount,discount);
+ assert.equal(pilot.serviceFee,Math.round((q.caseprice-discount)*.05));
+ assert.equal(pilot.clientTotal,q.caseprice-discount+pilot.serviceFee);
+ assert.equal(pilot.performerNet,net);
+}
+console.log('PASS: defense deck tariff, fee, payout and pilot totals.');
+
+storage.reset();
+const quick=api.createOrder('b1',{...input,serviceId:'excel',level:'Standard',quickDemo:true});
+assert.equal(api.reservePromotion('b1',quick.id),true);
+api.pay('b1',quick.id);
+assert.equal(quick.status,'paid_held');
+const quickQuote=api.quote(quick);
+assert.deepEqual([quickQuote.caseprice,quickQuote.pilotDiscount,quickQuote.serviceFee,quickQuote.clientTotal,quickQuote.commission,quickQuote.performerGross,quickQuote.performerNet],[20000,5000,750,15750,4000,16000,12672]);
+assert.equal(api.promotion().remaining,9);
+assert.throws(()=>api.acceptDemoContract('s3',quick.id,true));
+api.acceptDemoContract('s2',quick.id,true);
+assert.equal(quick.status,'confirmed');
+api.start('s2',quick.id);
+api.submitDemoDelivery('s2',quick.id,{text:'DEMO monthly Excel summary completed.'},'DEMO: coordinator review simulated.');
+assert.equal(quick.status,'client_review');
+api.acceptDemoDelivery('b1',quick.id);
+assert.equal(quick.status,'completed');
+api.review('b1',quick.id,5,'DEMO case reviewed and accepted.',true);
+console.log('PASS: Quick Demo holds 15,750 ₸, confirms Aruzhan and completes the DEMO payout.');
+
+storage.reset();
+const invoice=api.createOrder('b1',input);
+api.pay('b1',invoice.id,'invoice');
+assert.equal(invoice.demoInvoice,'DEMO-INV-'+invoice.id);
+assert.equal(invoice.status,'paid_held');
+assert.equal(api.quote(invoice).halykAcceptance,null);
+assert.equal(api.quote(invoice).clientTotal,15750);
+assert.equal(storage.isData(storage.state()),true);
+storage.importData(JSON.stringify(storage.state()));
+assert.equal(api.quote(api.order(invoice.id)).halykAcceptance,null);
+const unconfirmed=api.createOrder('b1',input);
+unconfirmed.status='open_for_performers';
+assert.equal(api.operations().matching.some(item=>item.id===unconfirmed.id),false);
+assert.equal(api.operations().matching.some(item=>item.id===invoice.id),true);
+console.log('PASS: Invoice DEMO preserves held status and skips unconfirmed provider fees; unpaid matching queue entries are excluded.');
+
+vm.runInContext(fs.readFileSync(path.join(__dirname,'../js/ui.js'),'utf8'),context,{filename:'ui.js'});
+storage.reset();
+const priceCheck=api.createOrder('b1',{...input,serviceId:'excel',level:'Standard'});
+const totalFromMarkup=markup=>Number(/data-customer-total="(\d+)"/.exec(markup)[1]);
+for(const [id,expectedTotal] of [['b1',15750],['b2',21000]]){
+ const item=id==='b1'?priceCheck:api.createOrder(id,{...input,serviceId:'excel',level:'Standard'});
+ const orderView=context.SBUI.orderPaymentBreakdown(item);
+ const checkoutView=context.SBUI.orderPaymentBreakdown(item,true);
+ assert.equal(totalFromMarkup(orderView),expectedTotal);
+ assert.equal(totalFromMarkup(checkoutView),totalFromMarkup(orderView));
+ if(id==='b1')assert.match(orderView,/−5/);
+}
+console.log('PASS: order page and checkout display the same total with pilot (15,750 ₸) and without pilot (21,000 ₸).');
+
+context.SBI18n.set?.('en');
+storage.state().settings.language='en';
+assert.match(context.SBUI.orderStatusPrice(priceCheck),/Price before discount/);
+assert.match(context.SBUI.orderStatusPrice(priceCheck),/20,000/);
+const nonPilotPrice=api.createOrder('b2',{...input,serviceId:'excel',level:'Standard'});
+assert.match(context.SBUI.orderStatusPrice(nonPilotPrice),/>Price</);
+assert.doesNotMatch(context.SBUI.orderStatusPrice(nonPilotPrice),/before discount/);
+console.log('PASS: Status price label follows the same pilot eligibility as order and checkout totals.');
+
+storage.reset();
+api.changeLanguage('en');
+const deckSettings=storage.state().settings;
+assert.equal(deckSettings.serviceFeeRate,.05,'deck p80, p100 SME service fee');
+assert.equal(deckSettings.commissionRate,.20,'deck p80, p102 commission');
+assert.equal(deckSettings.expressRate,.30,'deck p80, p100 Express rate');
+assert.equal(deckSettings.expressDeliveryHours,24,'deck p80 Express delivery');
+assert.equal(deckSettings.expressConfirmHours,2,'deck p80 Express confirmation');
+assert.equal(deckSettings.customQuoteHours,24,'deck p100 custom quote target');
+assert.equal(deckSettings.customMinPrice,12500,'deck p80 custom minimum');
+assert.deepEqual([deckSettings.pilotDiscountSlots,deckSettings.pilotDiscountRate],[10,.25],'deck p100, p141 pilot size and discount');
+assert.equal(deckSettings.halyk.qr,.009,'deck p60 QR rate');
+for(const [tier,...values] of [
+ ['Mini',12500,13125,10000,7920,118,150,500,3125,2357,1557],
+ ['Standard',20000,21000,16000,12672,189,150,800,5000,3861,3061],
+ ['Plus',35000,36750,28000,22176,331,222,1400,8750,6797,5998]
+]){
+ const q=api.quote({serviceId:'excel',level:tier});
+ assert.deepEqual(['base','clientTotal','performerGross','performerNet','halykAcceptance','halykPayout','so','platformRevenue','marginY1','marginFromM13'].map(key=>Math.round(q[key])),values,'deck p60, p80, p100, p102: '+tier);
+}
+const deckPilot=api.quote({serviceId:'excel',level:'Standard',pilotEligible:true});
+assert.deepEqual([deckPilot.caseprice,deckPilot.pilotDiscount,deckPilot.serviceFee,deckPilot.clientTotal],[20000,5000,750,15750],'deck p100, p141 pilot fee');
+assert.deepEqual(Object.values(context.SBUI.pilotGoals),[10,15,80,4,5,3],'deck p40 pilot targets');
+assert.deepEqual([deckSettings.maxRevisions,deckSettings.autoAcceptWorkingDays,deckSettings.payoutWorkingDays],[1,3,2],'deck p100, p102 case rules');
+for(const [id,name,age,size] of [['b1','Aigerim Zhumabayeva',36,'14'],['b2','Yerlan Saparov',41,'9'],['b3','Dana Kenzhebekova',27,'20'],['s2','Aruzhan Tulegenova',20,undefined],['s3','Alikhan Serikbayev',19,undefined]]){
+ const u=api.user(id);
+ assert.deepEqual([u.name,u.age,u.size,u.demo],[name,age,size,true],'deck p94, p96: '+id);
+}
+assert.equal(api.user('b3').companyMembership.role,'employee','deck p94, p96 director approval');
+const proposedDeck=[];
+for(const service of storage.state().services){
+ const markup=context.SBUI.tierCards(service,false);
+ assert.doesNotMatch(markup,/proposed|confirmed/i,'deck p80 public catalog must not characterize proposed tiers as confirmed');
+ for(const [tier,cell] of Object.entries(service.levels))if(cell.proposed)proposedDeck.push(service.id+' '+tier);
+}
+assert.deepEqual(proposedDeck,['excel Plus','information Mini','information Standard','information Plus','content Mini','content Plus','prices Mini','prices Standard','catalog Plus'],'deck p80, p142: nine proposed sizes');
+for(const [id,tier,pattern] of [['excel','Mini',/200 rows.*0 duplicates.*100%.*10% sample/],['catalog','Standard',/20 product cards.*all required fields.*every card/],['content','Standard',/8 Instagram post texts.*plagiarism check.*0 grammar errors/]]){
+ assert.match(api.criteriaFor({serviceId:id,level:tier}).en[0],pattern,'deck p142: '+id);
+}
+assert.match(context.SBUI.expressCapacityNote(),/within 2 hours.*3 working days/,'deck p80 Express fallback');
+assert.match(context.SBUI.statusProgress({status:'express_pending'}),/Coordinator confirms Express — target 2 h.*within 2 hours.*3 working days/,'deck p80 Express order status');
+for(const language of ['ru','kz','en']){
+ api.changeLanguage(language);
+ const pilotCriteria=storage.state().services.flatMap(service=>Object.values(service.levels).filter(tier=>tier.pilotCase).map(tier=>tier.criteria[language][0]));
+ assert.equal(pilotCriteria.length,3,'deck p142: three localized pilot acceptance standards');
+ if(language==='en')assert.doesNotMatch(pilotCriteria.join(' '),/\p{Script=Cyrillic}/u,'deck p142: no Cyrillic in EN criteria');
+ if(language==='kz')assert.match(pilotCriteria.join(' '),/[әғқңөұүі]/iu,'deck p142: Kazakh acceptance standards');
+}
+api.changeLanguage('en');
+addStandingCases();
+for(const [rating,verified,limit,paused] of [[4.74,false,1,false],[4.75,true,1,false],[4.9,true,2,false],[4,false,1,false],[3.99,false,1,true]]){
+ storage.state().reviews.filter(r=>r.performerId==='s3').forEach(r=>{r.rating=rating;});
+ const standing=api.performerStanding('s3');
+ assert.deepEqual([standing.verified,standing.limit,standing.paused],[verified,limit,paused],'deck p102: '+rating);
+}
+const deckFaq=context.SBUI.faqItems();
+assert.match(deckFaq,/quiz and a practical task, an NDA, and transactions kept on the platform/,'deck p97, p102 specialist requirements');
+assert.match(deckFaq,/refund.{0,60}(only|only if).{0,90}(fail|deliver)/i,'deck p100 refund policy');
+assert.match(context.SBUI.policyText('privacy'),/cloud in Kazakhstan.*Article 12.*only in your browser/,'deck p102 data storage');
+assert.match(context.SBUI.exclusions(),/Academic assignments, fake reviews, spam and copied content/,'deck p102 exclusions');
+assert.match(context.SBUI.tierCards(api.service('excel'),false),/\+5% fee/,'deck p80 SME fee next to tier price');
+context.SBApp={pilotSession:()=>undefined};
+assert.match(context.SBUI.pilotTargets(),/met → release MVP phase 2; missed → change and repeat once; missed twice → stop/i,'deck p40 pilot decision rule');
+console.log('PASS: deck p40, p60, p80, p94, p96, p100, p102, p141 and p142 alignment.');
+
+storage.reset();
+api.changeLanguage('en');
+const r7Session='round-seven-session';
+context.SBApp={pilotSession:()=>r7Session};
+const currentPilot=()=>api.analytics(o=>api.inPilotSession(o,r7Session));
+const pilotValues=a=>[a.payingBusinesses,a.completed,a.onTime,a.averageRating,a.repeatOrders,a.repeatOrderClients];
+assert.deepEqual(pilotValues(currentPilot()),[0,0,null,null,0,0]);
+assert.deepEqual(Object.values(api.analytics().cash),[0,0,0,0]);
+assert.equal(api.analytics().repeatRate,null);
+assert.equal(api.analytics().averageRating,null);
+assert.equal((context.SBUI.pilotTargets().match(/Not started/g)||[]).length,6);
+assert.match(context.SBUI.pilotTargets(),/Counts only orders created in this demo session. No real clients or payments/);
+console.log('PASS: pilot reset',JSON.stringify(pilotValues(currentPilot())));
+const other=api.createOrder('b1',{...input,pilotSession:'previous-session'});
+const current=api.createOrder('b1',{...input,serviceId:'excel',quickDemo:true,pilotSession:r7Session});
+api.pay('b1',current.id,'qr');
+api.acceptDemoContract('s2',current.id,true);
+api.start('s2',current.id);
+api.submitDemoDelivery('s2',current.id,{text:'DEMO results ready for review.'},'DEMO review completed.');
+api.acceptDemoDelivery('b1',current.id);
+api.review('b1',current.id,4,'DEMO: accepted the result.',true);
+api.pay('b1',other.id,'qr');
+assert.deepEqual(pilotValues(currentPilot()),[1,1,1,4,0,0]);
+assert.equal(currentPilot().cash.held,15750);
+assert.equal(currentPilot().repeatRate,0);
+assert.equal(api.performerStanding('s2').rating,4);
+console.log('PASS: pilot after one completed Quick Demo order',JSON.stringify(pilotValues(currentPilot())));
+for(const [locale,all,category] of [['en','5 categories · 15 packages','3 packages'],['ru','5 категорий · 15 пакетов','3 пакета'],['kz','5 санат · 15 пакет','3 пакет']]){
+ api.changeLanguage(locale);
+ let department=null;
+ Object.assign(context.SBApp,{route:()=> 'catalog',catalogDepartment:()=>department,filters:()=>({query:''})});
+ assert.ok(context.SBUI.renderContent().includes(all));
+ department='excel';
+ assert.match(context.SBUI.renderContent(),new RegExp('catalog-results-head[^<>]*"><h3>[^<]+</h3><span>'+category+'</span>'));
+}
+console.log('PASS: both catalog counters in EN, RU and KK.');

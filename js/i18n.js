@@ -129,7 +129,6 @@ const translations={
   "Дата завершения": "Completion date",
   "Демонстрационный сертификат · Декоративная печать · Без официальной аккредитации": "Demo certificate · Decorative seal · No official accreditation",
   "SkillBridge — Микро-задания для бизнеса и исполнителей": "SkillBridge — Small tasks. Shared opportunities.",
-  "Попробуйте создать запись или изменить фильтр.": "Create an item or adjust your filters.",
   "Управление заказами бизнеса": "Your business orders",
   "Твои профессиональные возможности": "Your professional opportunities",
   "Операционный центр SkillBridge": "SkillBridge operations",

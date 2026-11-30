@@ -19,7 +19,7 @@ function isData(data){
   &&data.orders.every(order=>isId(order.id)&&statuses.includes(order.status)&&categories.has(order.serviceId)
    &&['Mini','Standard','Plus',undefined].includes(order.level)&&(!order.financialSnapshot||
    (order.financialSnapshot.version==='v6'&&isRecord(order.financialSnapshot.amounts)
-   &&['caseprice','clientTotal','performerGross','performerNet','commission','serviceFee','pilotDiscount','opv','vosms','ipn','so','halykAcceptance','halykPayout','platformRevenue','marginY1','marginFromM13','reviewCost'].every(field=>Number.isFinite(order.financialSnapshot.amounts[field])))))
+   &&['caseprice','clientTotal','performerGross','performerNet','commission','serviceFee','pilotDiscount','opv','vosms','ipn','so','halykAcceptance','halykPayout','platformRevenue','marginY1','marginFromM13','reviewCost'].every(field=>(Number.isFinite(order.financialSnapshot.amounts[field])||order.financialSnapshot.provider==='invoice'&&['halykAcceptance','marginY1','marginFromM13'].includes(field)&&order.financialSnapshot.amounts[field]===null)))))
   &&data.ledger.every(row=>isId(row.orderId)&&typeof row.type==='string'&&Number.isFinite(row.amount));
 }
 let upgraded=false, backupPending=null;

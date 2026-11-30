@@ -36,6 +36,17 @@ function plan(uid){
  }
  return {role:user.role,steps,completed:steps.filter(step=>step.done).length};
 }
+function defenseWalkthrough(){
+ const steps=[
+  text('Откройте профиль Aigerim Zhumabayeva.','Aigerim Zhumabayeva профилін ашыңыз.','Open Aigerim Zhumabayeva’s profile.'),
+  text('Откройте каталог Excel и сравните три размера.','Excel каталогын ашып, үш көлемді салыстырыңыз.','Open Excel and compare the three sizes.'),
+  text('Выберите Standard, проверьте бриф и подтвердите оплату DEMO.','Standard таңдап, брифті тексеріп, DEMO төлемді растаңыз.','Choose Standard, review the brief and confirm DEMO payment.'),
+  text('Покажите этапы заказа, чат и расчёт. Координатор открывает кейс.','Тапсырыс кезеңдерін, чатты және есепті көрсетіңіз. Үйлестіруші кейсті ашады.','Show the timeline, chat and totals. The coordinator opens the case.'),
+  text('Исполнитель подписывает договор. После подтверждения он сдаёт работу, координатор проводит QA.','Орындаушы шартқа қол қояды. Расталғаннан кейін нәтижені тапсырады, үйлестіруші QA жүргізеді.','The specialist signs, then delivers after confirmation. The coordinator reviews the work.'),
+  text('Заказчик принимает работу. Координатор проводит демо-выплату, после чего доступен отзыв.','Тапсырыс беруші жұмысты қабылдайды. Үйлестіруші демо төлемді тіркегеннен кейін пікір қалдыруға болады.','The customer accepts. After the coordinator records DEMO payout, the customer can leave a review.')
+ ];
+ return `<details><summary>${text('Демо за 6 шагов','6 қадамдық демо','Six-step demo')}</summary><ol>${steps.map(value=>`<li>${SBUI.h(value)}</li>`).join('')}</ol></details>`;
+}
 function render(){
  const uid=SBApp.uid(),data=plan(uid);
  if(!data||SBApp.route()==='landing'||SBApp.mobileOpen())return '';
@@ -49,7 +60,7 @@ function render(){
 }
 function handle(action,dataset){
  const uid=SBApp.uid(),data=plan(uid);if(!data)return;
- if(action==='guide-toggle'){update(uid,{collapsed:!settings(uid).collapsed});SBApp.render(true);document.querySelector(settings(uid).collapsed?'#guide-launcher':'#guide-title')?.focus({preventScroll:true});return;}
+ if(action==='guide-toggle'){update(uid,{collapsed:!settings(uid).collapsed});SBApp.render(true);document.querySelector(settings(uid).collapsed?(matchMedia('(max-width:640px)').matches?'.mobile-guide-entry':'#guide-launcher'):'#guide-title')?.focus({preventScroll:true});return;}
  if(action==='guide-step'){update(uid,{selected:dataset.step});SBApp.render(true);return;}
  if(action==='guide-reset'){update(uid,{selected:data.steps[0].id});SBApp.render(true);return;}
  if(action!=='guide-go')return;
