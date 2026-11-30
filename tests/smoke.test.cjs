@@ -445,3 +445,17 @@ unconfirmed.status='open_for_performers';
 assert.equal(api.operations().matching.some(item=>item.id===unconfirmed.id),false);
 assert.equal(api.operations().matching.some(item=>item.id===invoice.id),true);
 console.log('PASS: Invoice DEMO preserves held status and skips unconfirmed provider fees; unpaid matching queue entries are excluded.');
+
+vm.runInContext(fs.readFileSync(path.join(__dirname,'../js/ui.js'),'utf8'),context,{filename:'ui.js'});
+storage.reset();
+const priceCheck=api.createOrder('b1',{...input,serviceId:'excel',level:'Standard'});
+const totalFromMarkup=markup=>Number(/data-customer-total="(\d+)"/.exec(markup)[1]);
+for(const [id,expectedTotal] of [['b1',15750],['b2',21000]]){
+ const item=id==='b1'?priceCheck:api.createOrder(id,{...input,serviceId:'excel',level:'Standard'});
+ const orderView=context.SBUI.orderPaymentBreakdown(item);
+ const checkoutView=context.SBUI.orderPaymentBreakdown(item,true);
+ assert.equal(totalFromMarkup(orderView),expectedTotal);
+ assert.equal(totalFromMarkup(checkoutView),totalFromMarkup(orderView));
+ if(id==='b1')assert.match(orderView,/−5/);
+}
+console.log('PASS: order page and checkout display the same total with pilot (15,750 ₸) and without pilot (21,000 ₸).');
