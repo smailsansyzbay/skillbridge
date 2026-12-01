@@ -22,7 +22,7 @@ window.SBSeed={
   {id:'s2',role:'performer',name:'Aruzhan Tulegenova',age:20,university:'KBTU',studentStatus:'student',company:'',field:{"ru": "Таблицы", "kz": "Кестелер", "en": "Spreadsheets"},bio:{"ru": "Студентка 3 курса, финансы, КБТУ. Excel и данные.", "kz": "ҚБТУ-дың қаржы мамандығы бойынша 3-курс студенті. Excel және деректер.", "en": "Third-year Finance student at KBTU. Excel and data."},skills:['excel'],available:true,demo:true},
   {id:'s3',role:'performer',name:'Alikhan Serikbayev',age:19,university:'IITU',studentStatus:'student',company:'',field:{"ru": "Поиск информации, сбор цен", "kz": "Ақпарат іздеу, баға жинау", "en": "Information search and price collection"},bio:{"ru": "Студент 2 курса, IT, IITU. Ввод данных, карточки товаров и простой дизайн.", "kz": "ХАТУ-дың IT мамандығы бойынша 2-курс студенті. Дерек енгізу, тауар карточкалары және қарапайым дизайн.", "en": "Second-year IT student at IITU. Data entry, product cards and simple design."},skills:['information','prices'],available:true,demo:true},
   {id:'s4',role:'performer',name:'Ayaulym',age:21,university:'KazNU',studentStatus:'student',company:'',field:{"ru": "Контент по шаблону", "kz": "Үлгі бойынша контент", "en": "Template-based content"},bio:{"ru": "Студентка вуза Алматы — КазНУ", "kz": "Алматы ЖОО студенті — ҚазҰУ", "en": "Almaty university student — KazNU"},skills:['content'],available:true,demo:true},
-  {id:'a1',role:'admin',name:'Координатор SkillBridge',company:'SkillBridge',field:'Operations',bio:'Демо-оператор платформы.',skills:[],available:true,demo:true}
+  {id:'a1',role:'admin',company:'SkillBridge',field:'Operations',bio:'Демо-оператор платформы.',skills:[],available:true,demo:true}
  ],
  services:[],
  orders:[

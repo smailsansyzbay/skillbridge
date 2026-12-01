@@ -13,3 +13,43 @@ Russian, Kazakh, and English use the same local schema 4 dataset. A schema 3 ins
 Run automated checks with `node tests/smoke.test.cjs`. See [the defense review](DEFENSE-REVIEW.md) and the [Chrome screenshots](review-screens/).
 
 Development review: [functional audit](docs/FUNCTIONAL_AUDIT.md), [business rules](docs/BUSINESS_RULES.md), [demo scenarios](docs/DEMO_SCENARIOS.md) and [functional report](docs/FUNCTIONAL_UPDATE_01_REPORT.md).
+
+## Team guide (English)
+
+### How to run locally
+
+- In WebStorm, open the project and right-click `index.html`. Choose **Open in Browser** and select Chrome. WebStorm serves it through its built-in server, usually on port 63342. Keep the project path in the URL.
+- From a terminal in this folder, run `python3 -m http.server 8000`, then open [the local demo](http://localhost:8000/?demo=reset&lang=en). You can also open `index.html` directly in Chrome.
+- Check the **About** footer to identify the source version and build date. After committing code, run `node tools/stamp.cjs` and commit the generated `js/version.js`. The stamp names the source commit that precedes the stamp commit. Vercel and local previews use the same file.
+
+### How to publish
+
+Run `node tests/smoke.test.cjs`, push your branch and open a pull request into `main`. Merge after approval. Vercel deploys `main` to production. Open the production URL and complete Quick Demo after the deploy.
+
+### How to roll back in Vercel
+
+Open **Deployments**, find the previous production deployment, open **⋮** and choose **Instant Rollback**. Confirm and check the public URL.
+
+### Demo URLs
+
+Append `?demo=reset&lang=en`, `?demo=reset&lang=ru` or `?demo=reset&lang=kk` to the site or preview URL. The reset starts a fresh fictional session in that browser. [English production demo](https://skillbridge-alpha-sooty.vercel.app/?demo=reset&lang=en)
+
+## Инструкция для команды (русский)
+
+### Как запустить локально
+
+- В WebStorm откройте проект, нажмите правой кнопкой на `index.html`, выберите **Open in Browser** и откройте Chrome. Встроенный сервер WebStorm обычно использует порт 63342. Сохраните путь к проекту в адресной строке.
+- Из папки проекта выполните `python3 -m http.server 8000` и [откройте демо](http://localhost:8000/?demo=reset&lang=ru). Можно также открыть файл `index.html` напрямую в Chrome.
+- Внизу страницы **О платформе** указаны версия исходников и дата сборки. После коммита с кодом выполните `node tools/stamp.cjs` и закоммитьте созданный `js/version.js`. В нём будет хеш коммита с исходниками. Vercel и локальное превью используют один файл.
+
+### Как опубликовать
+
+Запустите `node tests/smoke.test.cjs`, отправьте ветку на GitHub и откройте pull request в `main`. После одобрения выполните слияние. Vercel публикует `main` на рабочем сайте. После публикации откройте сайт и пройдите быстрое демо.
+
+### Как откатить версию в Vercel
+
+Откройте **Deployments**, найдите предыдущий рабочий деплой, нажмите **⋮ → Instant Rollback** и подтвердите. Проверьте публичную ссылку.
+
+### Ссылки на демо
+
+Добавьте к адресу сайта или превью `?demo=reset&lang=en`, `?demo=reset&lang=ru` или `?demo=reset&lang=kk`. Сброс начинает новую сессию с вымышленными данными. [Демо на русском](https://skillbridge-alpha-sooty.vercel.app/?demo=reset&lang=ru)

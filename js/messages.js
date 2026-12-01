@@ -117,7 +117,7 @@ const dictionary={
  qaCallSaveFailed:["Не удалось сохранить запрос на демо-звонок.", "Демо қоңырау сұрауы сақталмады.", "Could not save the demo call request."],
  orderCreated:["Создан демо-заказ {orderId}.", "{orderId} демо тапсырысы жасалды.", "Demo order {orderId} was created."],
  applicationReceived:["{name}: новый отклик на {orderId}.", "{name}: {orderId} кейсіне жаңа өтінім.", "{name} applied for {orderId}."],
- assignmentConfirmed:["Координатор подтвердил кейс {orderId}.", "Үйлестіруші {orderId} кейсін растады.", "The coordinator confirmed case {orderId}."],
+ assignmentConfirmed:["{name} подтвердил кейс {orderId}.", "{name} {orderId} кейсін растады.", "{name} confirmed case {orderId}."],
  specialistSelected:["Исполнитель для {orderId} выбран.", "{orderId} кейсіне орындаушы таңдалды.", "A specialist was selected for {orderId}."],
  workStarted:["Исполнитель начал работу над {orderId}.", "Орындаушы {orderId} кейсін бастады.", "The specialist started work on {orderId}."],
  qaPending:["Результат по {orderId} ожидает QA.", "{orderId} кейсінің нәтижесі QA тексерісін күтуде.", "The result for {orderId} is awaiting QA."],
@@ -151,6 +151,12 @@ function notification(entry){
   const lang=window.SBStorage.state().settings.language;
   const service=window.SBData.service(params.serviceId);
   params.service=service?.title?.[lang]??params.serviceId;
+ }
+ if((entry.key==='applicationReceived'||entry.key==='assignmentConfirmed')&&params.userId){
+  params.name=window.SBI18n.displayName(window.SBData.user(params.userId));
+ }
+ if(entry.key==='assignmentConfirmed'&&!params.name){
+  params.name=window.SBI18n.text('Координатор','Үйлестіруші','The coordinator');
  }
  return render(entry.key,params);
 }

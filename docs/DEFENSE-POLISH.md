@@ -187,3 +187,21 @@ EN Cyrillic scan {}
 ```
 
 Smoke tests also verify that a 4-star review is reported as 4 and that another session’s payment is excluded. Chrome EN, RU and KK at 1440 × 900 and 390 × 844 reached Completed, review and reorder with zero console errors, native dialogs and page-width overflow. `git diff --check` passed. Native Kazakh editorial review and a human-timed rehearsal are still pending.
+
+## Round 8 — final preview fixes
+
+| Item | Status | Verification |
+| --- | --- | --- |
+| 1. Coordinator name | Done | The UI resolves the built-in profile by ID in the active language. English overview, orders, timeline and login toast pass the Cyrillic checks. |
+| 2. Pilot sample size | Done | One observed order gets a neutral early label. Three measured orders meeting the targets show Met. Only timing and rating use the sample threshold. |
+| 3. Local preview and footer | Done | Chrome passed from a file URL and a nested HTTP URL with reset and English language parameters. All runtime assets use relative paths. The version footer reads the manually generated stamp. The WebStorm-specific server was not used for the test. |
+| 4. README | Done | English and Russian instructions cover local preview, publishing, rollback and reset URLs. |
+
+Chrome ran the full Quick Demo in EN, RU and KK at 1440 × 900 and 390 × 844. It reached Completed, review and reorder with zero console errors, dialogs or page overflow. The smoke suite and whitespace check passed. Only the two pilot dashboard images were regenerated.
+
+```text
+pilot chips reset: Not started | Not started | Not started | Not started | Not started | Not started
+pilot chips after one completed Quick Demo: Missed | Missed | Early · n=1 | Early · n=1 | Missed | Missed
+clientTotal 15750 ₸ | commission 4000 ₸ | performerGross 16000 ₸ | performerNet 12672 ₸
+EN Cyrillic scan {}
+```

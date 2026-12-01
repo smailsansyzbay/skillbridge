@@ -294,5 +294,9 @@ function text(ru,kz,en){
 }
 function missingKeys(){return {kz:[...missing.kz],en:[...missing.en]};}
 function locale(){return {ru:'ru-RU',kz:'kk-KZ',en:'en-GB'}[language()]||'ru-RU';}
-window.SBI18n={text,english,locale,missingKeys};
+function displayName(account){
+ if(account?.id==='a1')return text('Координатор SkillBridge (demo)','SkillBridge үйлестірушісі (demo)','SkillBridge Coordinator (demo)');
+ return account?.name??'';
+}
+window.SBI18n={text,english,locale,missingKeys,displayName};
 })();
