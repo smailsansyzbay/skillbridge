@@ -30,7 +30,44 @@ const button=(label='Сохранить')=>`<button class="btn btn-primary" type
 const actions=(submitLabel)=>`<div class="span2 modal-footer"><button type="button" class="btn btn-line" data-action="close-modal">${term('Отмена','Болдырмау')}</button>${button(submitLabel)}</div>`;
 const info=(txt)=>`<div class="info" style="margin:12px 0">${txt}</div>`;
 const warn=(txt)=>`<div class="warn" style="margin:12px 0">${txt}</div>`;
-function toast(msg,error=false){const root=$('#toast-root');if(!root)return;const el=document.createElement('div');el.className='toast'+(error?' error':'');el.setAttribute('role',error?'alert':'status');el.textContent=(error?'⚠  ':'✓  ')+msg;root.replaceChildren(el);setTimeout(()=>el.remove(),4000);}
+let dismissToast;
+function toast(msg,error=false){
+ const root=$('#toast-root');
+ if(!root)return;
+ dismissToast?.();
+ const el=document.createElement('div');
+ el.className='toast'+(error?' error':'');
+ el.setAttribute('role','status');
+ el.textContent=(error?'⚠  ':'✓  ')+msg;
+ root.replaceChildren(el);
+ function position(){
+  root.style.marginBottom='';
+  const box=el.getBoundingClientRect();
+  let bottom=box.bottom;
+  const scope=document.querySelector('.modal')||document;
+  const buttons=[...scope.querySelectorAll('.btn-primary,.order-primary button')].map(button=>button.getBoundingClientRect()).filter(r=>r.width&&r.left<box.right&&r.right>box.left).sort((a,b)=>b.bottom-a.bottom);
+  for(const r of buttons){
+   if(r.top<bottom&&r.bottom>bottom-box.height)bottom=r.top-8;
+  }
+  root.style.marginBottom=Math.max(0,box.bottom-bottom)+'px';
+ }
+ const observer=new ResizeObserver(position);
+ observer.observe(el);
+ observer.observe($('#app'));
+ document.addEventListener('scroll',position,true);
+ window.addEventListener('resize',position);
+ position();
+ const timer=setTimeout(()=>dismissToast(),4000);
+ dismissToast=()=>{
+  clearTimeout(timer);
+  observer.disconnect();
+  document.removeEventListener('scroll',position,true);
+  window.removeEventListener('resize',position);
+  el.remove();
+  root.style.marginBottom='';
+  dismissToast=null;
+ };
+}
 function modal(title,body,wide=false){return `<div class="modal-overlay" data-modal-backdrop="true"><section class="modal${wide?' wide':''}${state.modal?.type==='pay'?' checkout-modal':''}" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="modal-head"><div><span class="eyebrow">SKILLBRIDGE · DEMO</span><h2>${esc(title)}</h2></div><button type="button" class="btn btn-line btn-icon" data-action="close-modal" aria-label="${term('Закрыть','Жабу')}">✕</button></div><div class="modal-body">${body}</div></section></div>`;}
 function getOrderScope(oid,key){return oid?getOrder(oid).structuredBrief?.[key]||'':'';}
 function modalContent(){const m=state.modal;if(!m)return '';const uid=state.uid,u=getUser();let title='',body='',wide=false;

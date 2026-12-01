@@ -20,7 +20,7 @@ Development review: [functional audit](docs/FUNCTIONAL_AUDIT.md), [business rule
 
 - In WebStorm, open the project and right-click `index.html`. Choose **Open in Browser** and select Chrome. WebStorm serves it through its built-in server, usually on port 63342. Keep the project path in the URL.
 - From a terminal in this folder, run `python3 -m http.server 8000`, then open [the local demo](http://localhost:8000/?demo=reset&lang=en). You can also open `index.html` directly in Chrome.
-- Check the **About** footer to identify the source version and build date. After committing code, run `node tools/stamp.cjs` and commit the generated `js/version.js`. The stamp names the source commit that precedes the stamp commit. Vercel and local previews use the same file.
+- After editing JS or CSS, run `node tools/stamp.cjs` to refresh the checkout stamp. Run `node tools/stamp.cjs --build` after committing to build the release in `dist/`. Open `dist/index.html` in WebStorm to see its exact commit in About. Vercel runs the same release build.
 
 ### How to publish
 
@@ -40,7 +40,7 @@ Append `?demo=reset&lang=en`, `?demo=reset&lang=ru` or `?demo=reset&lang=kk` to 
 
 - В WebStorm откройте проект, нажмите правой кнопкой на `index.html`, выберите **Open in Browser** и откройте Chrome. Встроенный сервер WebStorm обычно использует порт 63342. Сохраните путь к проекту в адресной строке.
 - Из папки проекта выполните `python3 -m http.server 8000` и [откройте демо](http://localhost:8000/?demo=reset&lang=ru). Можно также открыть файл `index.html` напрямую в Chrome.
-- Внизу страницы **О платформе** указаны версия исходников и дата сборки. После коммита с кодом выполните `node tools/stamp.cjs` и закоммитьте созданный `js/version.js`. В нём будет хеш коммита с исходниками. Vercel и локальное превью используют один файл.
+- После правок JS или CSS обновите метку рабочей копии командой `node tools/stamp.cjs`. После коммита соберите версию командой `node tools/stamp.cjs --build`. Откройте `dist/index.html` в WebStorm: в разделе «О платформе» указан коммит сборки. Vercel выполняет ту же сборку.
 
 ### Как опубликовать
 

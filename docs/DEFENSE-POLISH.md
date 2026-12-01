@@ -205,3 +205,65 @@ pilot chips after one completed Quick Demo: Missed | Missed | Early · n=1 | Ear
 clientTotal 15750 ₸ | commission 4000 ₸ | performerGross 16000 ₸ | performerNet 12672 ₸
 EN Cyrillic scan {}
 ```
+
+## Round 9 — presentation identity polish
+
+Base `4a2951f`. All amounts below are fictional demo values.
+
+| Item | Status | Verification |
+| --- | --- | --- |
+| 1. Pricing | Done | All three cards have equal heights in each viewport and language. The badge shares the tier heading row. |
+| 2. Order price | Done | The customer price appears in Payment. Status retains the specialist’s gross and net payout on the performer view. |
+| 3. Toast | Done | Bottom-right desktop and above the mobile action bar, polite status, four-second dismissal. Geometry checked against header and Pay. |
+| 4. Tap areas | Done | Mobile inputs, radio options, checkboxes, disclosures, selects and buttons measured on the demo path. |
+| 5. Checkout | Done | Legend left delta 0 px and consent-to-note gap 12 px at all three checked widths. The quote’s pilot discount controls the note. |
+| 6. Audience | Done | Compact section, five exclusions in two desktop columns, collapsed disclosure on mobile. |
+| 7. Hero | Done | Added 20 px. Actual helper-to-bridge gaps were 51.92 px at 1440×900 and 36.47 px at 1280×720. |
+| 8. Guide | Done | Fixed bottom-right in a reserved gutter. Browser assertion checks the guide starts beyond the Payment card. |
+| 9. Release version | Done | Vercel and the local release build stamp the checked-out release into dist/js/version.js. The smoke suite checks the tracked source fingerprint even in a shallow checkout. |
+| 10. Evidence | Done | Regenerated 18 English PNGs (1600×900 and 390×844, 2×) after waiting for notifications to dismiss. Captions updated. |
+
+Chrome completed the click-through to Completed, review and reorder in EN, RU and KK at 1440×900 and 390×844. Each run checked checkout 15,750 ₸, gross 16,000 ₸, on card 12,672 ₸ and commission 4,000 ₸. All six reported zero native dialogs, console errors and viewport overflow. Smoke suite and whitespace check passed.
+
+### Mobile targets below 44 CSS px
+
+English baseline, grouped by control name or visible text. Each size is the measured width × height. After the fixes the scanner printed `{}` in EN, RU and KK.
+
+| Control | Before |
+| --- | --- |
+| Work we don’t take | 358.0×24.0 |
+| status | 324.0×43.0 |
+| query | 252.0×37.0 |
+| Work we do not take | 366.0×24.0 |
+| level | 13.0×13.0 |
+| express | 13.0×13.0 |
+| materialsReady | 13.0×13.0 |
+| materialsRights | 13.0×13.0 |
+| caseRules | 13.0×13.0 |
+| provider | 1.0×1.0 |
+| checkout-consent | 18.0×18.0 |
+| category | 324.0×43.0 |
+| signed | 13.0×13.0 |
+| v1 · 01 Dec, 23:45 | 324.0×22.5 |
+| rating | 316.0×42.0 |
+| consent | 13.0×13.0 |
+| month | 144.0×43.0 |
+| Search | 272.0×37.0 |
+| available | 324.0×13.0 |
+| queue | 324.0×43.0 |
+| sort | 247.5×43.0 |
+
+### Pricing measurements
+
+CSS pixels. The mobile prices have different document y coordinates because the cards are stacked. Their inset from the top of each card is the comparable baseline.
+
+| Version / locale | Width | Heights (Mini / Standard / Plus) | Price y (same order) | Price inset |
+| --- | ---: | --- | --- | --- |
+| Before en | 1440 | 413.77 / 413.77 / 413.77 | 1875.55 / 1836.55 / 1836.55 | 119.00 / 80.00 / 80.00 |
+| Before en | 390 | 461.77 / 398.77 / 422.77 | 2095.12 / 2529.89 / 2940.66 | 119.00 / 80.00 / 80.00 |
+| After en | 1440 | 384.77 / 384.77 / 384.77 | 1842.55 / 1842.55 / 1842.55 | 66.00 / 66.00 / 66.00 |
+| After en | 390 | 408.77 / 408.77 / 408.77 | 2042.12 / 2462.89 / 2883.66 | 66.00 / 66.00 / 66.00 |
+| After ru | 1440 | 408.77 / 408.77 / 408.77 | 1875.36 / 1875.36 / 1875.36 | 66.00 / 66.00 / 66.00 |
+| After ru | 390 | 408.77 / 408.77 / 408.77 | 2127.34 / 2548.11 / 2968.88 | 66.00 / 66.00 / 66.00 |
+| After kk | 1440 | 408.77 / 408.77 / 408.77 | 1908.17 / 1908.17 / 1908.17 | 66.00 / 66.00 / 66.00 |
+| After kk | 390 | 457.95 / 457.95 / 457.95 | 2181.97 / 2651.92 / 3121.88 | 66.00 / 66.00 / 66.00 |

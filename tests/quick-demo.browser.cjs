@@ -14,13 +14,6 @@ const { chromium } = require(process.env.PW_MODULE || 'playwright-core');
   const clearToasts = page => page.locator('#toast-root .toast').first().waitFor({state:'hidden',timeout:6500});
   fs.mkdirSync(output, {recursive: true});
   try {
-    if(evidence&&!pilotOnly){
-      const og=await browser.newPage({viewport:{width:1200,height:630},reducedMotion:'reduce'});
-      await og.goto(url+'?demo=reset&lang=en');
-      await clearToasts(og);
-      await og.screenshot({path:path.join(__dirname,'../assets/skillbridge-og.png'),animations:'disabled'});
-      await og.close();
-    }
     for (const lang of (process.env.SB_TEST_LANG ? [process.env.SB_TEST_LANG] : evidence ? ['en'] : ['en', 'ru', 'kk'])) for (const width of (process.env.SB_TEST_WIDTH ? [Number(process.env.SB_TEST_WIDTH)] : [evidence ? 1600 : 1440, 390])) {
       const page = await browser.newPage({viewport: {width, height: width===390?844:900}, deviceScaleFactor:evidence?2:1,reducedMotion: 'reduce'});
       const errors = [];
@@ -35,11 +28,11 @@ const { chromium } = require(process.env.PW_MODULE || 'playwright-core');
       const targets=new Map();
       const widthCheck = async label => {
         if(width===390){
-          const controls=await page.locator('button:visible,a.btn:visible,[role=button]:visible,.chip:visible').all();
+          const controls=await page.locator('button:visible,a[href]:visible,[role=button]:visible,.chip:visible,input:visible,textarea:visible,select:visible,summary:visible').all();
           for(const control of controls){
             const box=await control.boundingBox();
             if(!box)continue;
-            const key=await control.evaluate(el=>el.dataset.action||el.getAttribute('aria-label')||el.textContent.trim().slice(0,38)||el.tagName);
+            const key=await control.evaluate(el=>el.name||el.dataset.action||el.getAttribute('aria-label')||el.textContent.trim().slice(0,38)||el.tagName);
             if(box.width<43.95||box.height<43.95)targets.set(key,`${box.width.toFixed(1)}×${box.height.toFixed(1)}`);
           }
         }
@@ -127,6 +120,15 @@ const { chromium } = require(process.env.PW_MODULE || 'playwright-core');
         console.log(lang,width,expected);
       };
       await page.goto(url+'?demo=reset&lang='+lang);
+      await page.evaluate(()=>document.fonts.ready);
+      const tiers=await page.locator('.landing-pricing .tier-card').evaluateAll(cards=>cards.map(card=>{
+        const box=card.getBoundingClientRect(),price=card.querySelector('.tier-price').getBoundingClientRect();
+        return {height:box.height,priceY:price.y,offset:price.y-box.y};
+      }));
+      console.log('PRICING',lang,width,JSON.stringify(tiers));
+      assert.equal(tiers.length,3);
+      assert.equal(new Set(tiers.map(t=>t.height)).size,1);
+      assert.equal(new Set(tiers.map(t=>width===390?t.offset:t.priceY)).size,1);
       await capture('01','landing');
       assert.equal(new URL(page.url()).searchParams.has('demo'),false);
       assert.equal(new URL(page.url()).pathname,new URL(url).pathname);
@@ -170,6 +172,7 @@ const { chromium } = require(process.env.PW_MODULE || 'playwright-core');
       for (const name of ['materialsReady','materialsRights','caseRules']) assert.equal(await field(name).isChecked(),true);
       await capture('02','standard-brief');
       await deckShot('03-order-brief');
+      await widthCheck('form submit');
       await submit();
       const id = await action('open-pay').getAttribute('data-oid');
       if(width===390){
@@ -178,7 +181,14 @@ const { chromium } = require(process.env.PW_MODULE || 'playwright-core');
       }
       await assertStepper();
       await checkLocale(page.locator('#content p'),'any failure triggers a full check','сәйкессіздік болса, толық кесте тексеріледі','при любом несоответствии проверяется вся таблица');
+      assert.doesNotMatch(await page.locator('.order-status-section').innerText(),/20[ ,\u00a0\u202f]?000/);
+      if(width>640){
+        const guide=await page.locator('.guide-launcher').boundingBox();
+        const card=await page.locator('.order-payment-section').boundingBox();
+        assert.ok(guide && card && guide.x>=card.x+card.width,'guide stays in the gutter');
+      }
       const orderTotal=await page.locator('#content .order-payment-breakdown').getAttribute('data-customer-total');
+      await widthCheck('order');
       await click('open-pay');
       const checkoutTotal=await page.locator('.modal .order-payment-breakdown').getAttribute('data-customer-total');
       assert.equal(orderTotal,'15750');
@@ -190,6 +200,7 @@ const { chromium } = require(process.env.PW_MODULE || 'playwright-core');
       await page.locator('#policy-dialog button').click();
       assert.equal(await page.locator('[data-payment-hint=invoice]').isVisible(),false);
       assert.equal(await page.locator('[data-payment-hint=card]').isVisible(),true);
+      await widthCheck('checkout controls');
       await field('checkout-consent').check();
       await page.locator('.checkout-option:has(input[value=invoice])').click();
       assert.equal(await page.locator('[data-payment-hint=invoice]').isVisible(),true);
@@ -202,6 +213,7 @@ const { chromium } = require(process.env.PW_MODULE || 'playwright-core');
 
       await capture('03','pilot-checkout');
       await deckShot('04-checkout-pilot');
+      await widthCheck('form submit');
       await submit();
       await state(id,'paid_held');
       const amounts=await page.evaluate(id=>window.SBData.quote(window.SBData.order(id)),id);
@@ -217,6 +229,7 @@ const { chromium } = require(process.env.PW_MODULE || 'playwright-core');
       await click('apply',`[data-oid="${id}"]`);
       await deckShot('06-performer-contract');
       await field('signed').check();
+      await widthCheck('form submit');
       await submit();
       await state(id,'confirmed');
       const performerDetail=await page.locator('#content').innerText();
@@ -239,6 +252,7 @@ const { chromium } = require(process.env.PW_MODULE || 'playwright-core');
       await click('open-submit');
       assert.match(await field('text').inputValue(),/DEMO/);
       assert.match(await field('changes').inputValue(),/DEMO/);
+      await widthCheck('form submit');
       await submit();
       await state(id,'client_review');
       await click('logout');
@@ -253,6 +267,7 @@ const { chromium } = require(process.env.PW_MODULE || 'playwright-core');
       assert.match(await field('review').inputValue(),/DEMO/);
       await deckShot('07-client-accept-review');
       await field('consent').check();
+      await widthCheck('form submit');
       await submit();
       await capture('06','review-and-reorder');
       await click('repeat-case');
@@ -331,11 +346,15 @@ const { chromium } = require(process.env.PW_MODULE || 'playwright-core');
       }
       await click('logout');
       await click('quick-demo');
+      await widthCheck('form submit');
       await submit();
       const invoiceId=await action('open-pay').getAttribute('data-oid');
+      await widthCheck('order');
       await click('open-pay');
       await page.locator('.checkout-option:has(input[value=invoice])').click();
+      await widthCheck('checkout controls');
       await field('checkout-consent').check();
+      await widthCheck('form submit');
       await submit();
       await state(invoiceId,'paid_held');
       assert.match(await page.locator('#content').innerText(),new RegExp('DEMO-INV-'+invoiceId));
