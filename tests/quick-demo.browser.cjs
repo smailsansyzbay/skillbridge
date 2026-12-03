@@ -14,8 +14,8 @@ const { chromium } = require(process.env.PW_MODULE || 'playwright-core');
   const clearToasts = page => page.locator('#toast-root .toast').first().waitFor({state:'hidden',timeout:6500});
   fs.mkdirSync(output, {recursive: true});
   try {
-    for (const lang of (process.env.SB_TEST_LANG ? [process.env.SB_TEST_LANG] : evidence ? ['en'] : ['en', 'ru', 'kk'])) for (const width of (process.env.SB_TEST_WIDTH ? [Number(process.env.SB_TEST_WIDTH)] : [evidence ? 1600 : 1440, 390])) {
-      const page = await browser.newPage({viewport: {width, height: width===390?844:900}, deviceScaleFactor:evidence?2:1,reducedMotion: 'reduce'});
+    for (const lang of (process.env.SB_TEST_LANG ? [process.env.SB_TEST_LANG] : evidence ? ['en'] : ['en', 'ru', 'kk'])) for (const width of (process.env.SB_TEST_WIDTH ? [Number(process.env.SB_TEST_WIDTH)] : (evidence ? [1600, 390] : [1440, 1280, 1024, 390]))) {
+      const page = await browser.newPage({viewport: {width, height: ({390:844,1280:720,1024:768})[width]||900}, deviceScaleFactor:evidence?2:1,reducedMotion: 'reduce'});
       const errors = [];
       page.on('pageerror', e => errors.push(e.message));
       page.on('console', message => {if (message.type()==='error') errors.push(message.text());});
@@ -24,6 +24,10 @@ const { chromium } = require(process.env.PW_MODULE || 'playwright-core');
       const action = (name, suffix='') => page.locator(`[data-action="${name}"]${suffix}`).first();
       const click = (name,suffix) => action(name,suffix).click();
       const field = name => page.locator(`.modal [name="${name}"]`);
+      const logout = async () => {
+        await page.locator('.profile-menu > summary').click();
+        await click('logout');
+      };
       const submit = () => page.locator('.modal button[type=submit]').click();
       const targets=new Map();
       const widthCheck = async label => {
@@ -39,11 +43,19 @@ const { chromium } = require(process.env.PW_MODULE || 'playwright-core');
         assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width,label+' overflow');
       };
       const assertStepper = async () => {
-        const issues=await page.locator('.step-label:visible,.mobile-stepper strong:visible').evaluateAll(labels=>{
+        await page.evaluate(()=>document.fonts.ready);
+        const labels=page.locator('.step-label:visible,.mobile-stepper strong:visible');
+        const issues=await labels.evaluateAll(labels=>{
           const issues=[];
           for(const label of labels){
-            const width=label.clientWidth;
-            if(width&&label.scrollWidth>width+1)issues.push(label.innerText+' clips');
+            if(label.scrollWidth>label.clientWidth){
+              issues.push(label.innerText+' clips: '+label.scrollWidth+' > '+label.clientWidth);
+            }
+            const bounds=label.getBoundingClientRect();
+            const stepper=label.closest('.defense-timeline,.mobile-stepper').getBoundingClientRect();
+            if(bounds.left<stepper.left||bounds.right>stepper.right){
+              issues.push(label.innerText+' extends past the stepper');
+            }
             const walker=document.createTreeWalker(label,NodeFilter.SHOW_TEXT);
             while(walker.nextNode()){
               const text=walker.currentNode;
@@ -120,6 +132,25 @@ const { chromium } = require(process.env.PW_MODULE || 'playwright-core');
         console.log(lang,width,expected);
       };
       await page.goto(url+'?demo=reset&lang='+lang);
+      assert.equal(await action('quick-demo').count(),0);
+      for(const role of ['performer','business']){
+        await click('begin-demo',`[data-role="${role}"]`);
+        assert.ok(await action('switch-account').isVisible());
+        assert.doesNotMatch(await page.locator('.modal').innerText(),/Illustrative demo profile|Вымышленный демо-профиль|Ойдан алынған демо-профиль/);
+        await click('close-modal');
+      }
+      const iconsCentered=await page.locator('.role-entry-icon').evaluateAll(tiles=>tiles.every(tile=>{
+        const box=tile.getBoundingClientRect();
+        const icon=tile.querySelector('svg').getBoundingClientRect();
+        return Math.abs((box.left+box.right)-(icon.left+icon.right))<1
+          && Math.abs((box.top+box.bottom)-(icon.top+icon.bottom))<1;
+      }));
+      assert.equal(iconsCentered,true);
+      const faq=page.locator('#faq-land summary').first();
+      assert.ok(await faq.evaluate(el=>parseFloat(getComputedStyle(el).paddingInlineStart)>=16));
+      await faq.click();
+      assert.equal(await faq.locator('..').getAttribute('open'),'');
+      await page.goto(url+'?demo=reset&qa=1&lang='+lang);
       await page.evaluate(()=>document.fonts.ready);
       const tiers=await page.locator('.landing-pricing .tier-card').evaluateAll(cards=>cards.map(card=>{
         const box=card.getBoundingClientRect(),price=card.querySelector('.tier-price').getBoundingClientRect();
@@ -142,27 +173,31 @@ const { chromium } = require(process.env.PW_MODULE || 'playwright-core');
       await navigate('finance');
       const notStarted={en:'Not started',ru:'Не начато',kk:'Басталмады'}[lang];
       await pilotNumbers(['0 / 10','0 / 15','—','—','0 / 5','0 / 3'],Array(6).fill(notStarted),'reset');
-      await click('logout');
+      assert.equal(await action('save-json').isVisible(),false);
+      await page.locator('.profile-menu > summary').click();
+      assert.equal(await page.locator('.profile-menu [data-action="save-json"]').isVisible(),true);
+      await page.locator('.profile-menu > summary').click();
+      await logout();
       if(evidence&&!pilotOnly){
         await choose('business','b1');
         await navigate('catalog');
         await click('open-department','[data-department="excel"]');
         assert.equal(await page.locator('.catalog-results-head span').innerText(),'3 packages');
         await deckShot('02-catalog-tiers',width===390?page.locator('#content > .info').first():undefined);
-        await click('logout');
+        await logout();
       }
       if (lang==='en') {
         await click('begin-demo','[data-role="business"]');
         const picker=await page.locator('.modal').innerText();
         assert.match(picker,/1 employee/);
-        for(const uid of ['b1','b2','b3'])assert.match(await action('switch-account','[data-uid="'+uid+'"]').innerText(),/Illustrative demo profile/);
+        for(const uid of ['b1','b2','b3'])assert.doesNotMatch(await action('switch-account','[data-uid="'+uid+'"]').innerText(),/Illustrative demo profile/);
         assert.doesNotMatch(picker,/\p{Script=Cyrillic}/u);
         await click('add-demo-user','[data-role="business"]');
         await scanEnglish('business profile form');
         await click('close-modal');
         await click('begin-demo','[data-role="performer"]');
         assert.match(await action('switch-account','[data-uid="s4"]').innerText(),/Age 21/);
-        for(const uid of ['s2','s3'])assert.match(await action('switch-account','[data-uid="'+uid+'"]').innerText(),/Illustrative demo profile/);
+        for(const uid of ['s2','s3'])assert.doesNotMatch(await action('switch-account','[data-uid="'+uid+'"]').innerText(),/Illustrative demo profile/);
         await click('close-modal');
       }
       await checkLocale(page.locator('#faq-land details p'),'everyone who meets the requirements can register','Талаптарға сай кез келген адам тіркеле алады','Зарегистрироваться может любой, кто соответствует требованиям');
@@ -178,6 +213,11 @@ const { chromium } = require(process.env.PW_MODULE || 'playwright-core');
       if(width===390){
         const position=await page.evaluate(()=>['.order-status-section','.order-payment-section','.brief-disclosure'].map(selector=>document.querySelector(selector).getBoundingClientRect().top));
         assert.ok(position[0]<position[1]&&position[1]<position[2],'mobile status and payment precede the task brief');
+      }
+      const stepperLabels=page.locator('.step-label:visible,.mobile-stepper strong:visible');
+      assert.equal(await stepperLabels.count(),width===390?1:9);
+      if(width!==390){
+        assert.ok((await stepperLabels.allTextContents()).includes({en:'Accept',ru:'Приёмка',kk:'Қабылдау'}[lang]));
       }
       await assertStepper();
       await checkLocale(page.locator('#content p'),'any failure triggers a full check','сәйкессіздік болса, толық кесте тексеріледі','при любом несоответствии проверяется вся таблица');
@@ -223,7 +263,7 @@ const { chromium } = require(process.env.PW_MODULE || 'playwright-core');
       assert.equal(await page.evaluate(()=>window.SBData.promotion().remaining),9);
       await capture('04','payment-held');
       await deckShot('05-order-status-paid');
-      await click('logout');
+      await logout();
       await choose('performer','s2');
       await navigate('opportunities');
       await click('apply',`[data-oid="${id}"]`);
@@ -255,7 +295,7 @@ const { chromium } = require(process.env.PW_MODULE || 'playwright-core');
       await widthCheck('form submit');
       await submit();
       await state(id,'client_review');
-      await click('logout');
+      await logout();
       await choose('business','b1');
       await navigate('orders');
       await detail(id);
@@ -296,7 +336,7 @@ const { chromium } = require(process.env.PW_MODULE || 'playwright-core');
         await widthCheck(category);
         await scanEnglish('catalog '+category);
       }
-      await click('logout');
+      await logout();
       await choose('performer','s2');
       await workspace();
       await navigate('profile');
@@ -305,7 +345,7 @@ const { chromium } = require(process.env.PW_MODULE || 'playwright-core');
       assert.ok(await page.getByText({en:'Work samples · fictional',ru:'Примеры работ · вымышленные',kk:'Жұмыс үлгілері · ойдан алынған'}[lang],{exact:true}).isVisible());
       await navigate('profile');
       await checkLocale(page.locator('#content li'),'priority and short check','басымдығы және қысқа тексеріс','и короткая проверка');
-      await click('logout');
+      await logout();
       await click('admin-entry');
       await workspace();
       await navigate('finance');
@@ -344,7 +384,7 @@ const { chromium } = require(process.env.PW_MODULE || 'playwright-core');
         assert.ok(!display.some(title=>title.startsWith('Дүкен бағалар тізімін жаңарту')));
         assert.ok(display.includes('20 тауар карточкасын дайындау · DEMO (үлгі)'));
       }
-      await click('logout');
+      await logout();
       await click('quick-demo');
       await widthCheck('form submit');
       await submit();
