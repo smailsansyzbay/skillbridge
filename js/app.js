@@ -99,14 +99,26 @@ function modalContent(){const m=state.modal;if(!m)return '';const uid=state.uid,
   title=specialist.name;wide=true;body=ui().specialistProfile(specialist.id);break;
  }
  case 'monthly-withholding':{
-  const invoice=monthlyWithholding(m.month,uid);wide=true;
-  title=term('Месячная справка об удержаниях · DEMO','Айлық ұсталым анықтамасы · DEMO','Monthly withholding statement · DEMO');
-  body=`<p class="warn">${documentWarning()}</p>${invoice}<button class="btn btn-line" data-action="download-monthly" data-month="${esc(m.month)}">HTML ↓</button>`;break;
+  title=term('Месячная справка об удержаниях','Айлық ұсталым анықтамасы','Monthly withholding statement');
+  wide=true;
+  body=documentSheet(monthlyWithholding(m.month,uid));
+  break;
  }
  case 'case-documents':{
-  const o=getOrder(m.oid);if(!window.SBData.visible(o,uid))throw Error('Access denied.');
-  title=term('Документы (DEMO)','Құжаттар (DEMO)','Documents (DEMO)');
-  body=caseDocuments(o).map(([key,label])=>{const url=documentUrl(o,key,label);return `<p><a class="btn btn-line" href="${url}" target="_blank" rel="noopener">${label}</a> <a class="btn btn-line" href="${url}" download="${esc(o.id)}-${key}.html">HTML ↓</a></p>`;}).join('');break;
+  const o=getOrder(m.oid);
+  if(!window.SBData.visible(o,uid))throw Error('Access denied.');
+  title=term('Документы','Құжаттар','Documents');
+  const entries=caseDocuments(o);
+  const selected=entries.find(([key])=>key===m.key);
+  if(selected){
+   const [key,label]=selected;
+   title=label;
+   wide=true;
+   body=documentSheet(caseDocument(o,key))+`<div class="document-actions"><button class="btn btn-line" data-action="case-documents" data-oid="${esc(o.id)}">${term('К документам','Құжаттарға','Back to documents')}</button></div>`;
+  }else{
+   body=`<div class="document-list">${entries.map(([key,label])=>`<button type="button" class="document-entry" data-action="view-case-document" data-oid="${esc(o.id)}" data-key="${esc(key)}"><span class="document-entry-icon">${ui().ico('book')}</span><strong>${esc(label)}</strong>${ui().ico('chevron')}</button>`).join('')||`<p>${term('Документы появятся после обработки заказа.','Құжаттар тапсырыс өңделгеннен кейін қолжетімді болады.','Documents will be available after the order is processed.')}</p>`}</div>`;
+  }
+  break;
  }
  case 'service-info':{
   const srv=service(m.sid);if(!srv)return '';
@@ -331,16 +343,26 @@ function monthlyWithholding(month,uid){
  const entries=d().orders.filter(o=>!window.SBData.isSample(o)&&o.businessId===uid&&o.paidOutAt?.slice(0,7)===month);
  const columns=['performerGross','ipn','opv','vosms','so'],totals=columns.map(()=>0);
  const labels=[term('До удержаний','Ұсталымға дейін','Gross'),...['ipn','opv','vosms','so'].map(ui().taxLabel)];
- const rows=entries.map(o=>{const q=window.SBData.quote(o);return `<tr><th scope="row">${esc(o.id)} · ${esc(window.SBData.user(o.performerId)?.name)}</th>${columns.map((key,index)=>{totals[index]+=q[key];return '<td>'+money(q[key])+'</td>';}).join('')}</tr>`;}).join('');
- return `<p>${esc(month)} · ${esc(getUser()?.company)} · ${term('БИН','БСН','BIN')}: 000000000000</p><p>${term('Удержано и уплачено от имени заказчика в сценарии DEMO.','Тапсырыс беруші атынан DEMO сценарийінде ұсталды және төленді.','Withheld and paid on the customer’s behalf in the demo scenario.')}</p><div style="overflow:auto"><table><thead><tr><th>${ui().t('performer')}</th>${labels.map(label=>'<th>'+label+'</th>').join('')}</tr></thead><tbody>${rows||'<tr><td colspan="6">—</td></tr>'}</tbody><tfoot><tr><th>${ui().t('total')}</th>${totals.map(amount=>'<td>'+money(amount)+'</td>').join('')}</tr></tfoot></table></div>`;
+ const rows=entries.map(o=>{const q=window.SBData.quote(o);return `<tr><th scope="row">${esc(window.SBI18n.displayName(window.SBData.user(o.performerId)))}</th>${columns.map((key,index)=>{totals[index]+=q[key];return '<td>'+money(q[key])+'</td>';}).join('')}</tr>`;}).join('');
+ const period=new Intl.DateTimeFormat(window.SBI18n.locale(),{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(month+'-01T00:00:00Z'));
+ const metadata=documentMetadata([
+  [term('Период','Кезең','Period'),period],
+  [ui().t('company'),ui().loc(getUser()?.companyLabel)||getUser()?.company],
+  [term('БИН','БСН','BIN'),'000000000000']
+ ]);
+ const empty=term('За этот месяц удержаний нет.','Бұл айда ұсталымдар жоқ.','No withholding recorded for this month.');
+ return `${metadata}<div class="document-table-wrap" tabindex="0" role="region" aria-label="${term('Таблица удержаний','Ұсталымдар кестесі','Withholding table')}"><table class="document-table"><thead><tr><th scope="col">${ui().t('performer')}</th>${labels.map(label=>'<th scope="col">'+esc(label)+'</th>').join('')}</tr></thead><tbody>${rows||`<tr><td class="document-empty" colspan="6">${empty}</td></tr>`}</tbody><tfoot><tr><th scope="row">${ui().t('total')}</th>${totals.map(amount=>'<td>'+money(amount)+'</td>').join('')}</tr></tfoot></table></div><p class="document-legend">${ui().taxLegend()}</p>`;
 }
-function htmlDocument(label,body){
- return `<!doctype html><html lang="${document.documentElement.lang}"><meta charset="utf-8"><title>${esc(label)}</title><style>body{max-width:48rem;margin:3rem auto;padding:1rem;font:16px system-ui}strong{color:#884525}th,td{padding:.5rem;text-align:left}p{white-space:pre-wrap}</style><strong>${documentWarning()}</strong><h1>${esc(label)}</h1>${body}</html>`;
+function documentMetadata(items){
+ return `<dl class="document-meta">${items.map(([label,value])=>`<div><dt>${esc(label)}</dt><dd>${esc(value||'—')}</dd></div>`).join('')}</dl>`;
+}
+function documentSheet(content){
+ return `<article class="document-sheet"><div class="document-sheet-head"><img src="./assets/favicon.svg" width="32" height="32" alt=""><strong>SkillBridge</strong><span class="document-badge">DEMO</span></div>${content}<footer class="document-note">${documentWarning().replace(/^DEMO — /,'')}</footer></article>`;
 }
 function contractClauses(o){
  return `<p>${term('Одна доработка в пределах брифа. Автоприёмка через 3 рабочих дня.','Бриф шегінде бір түзету. 3 жұмыс күнінде автоқабылдау.','One revision within the brief. Automatic acceptance after three working days.')}</p><p>${term('NDA: материалы конфиденциальны. Используйте ИИ как инструмент и проверяйте результат; передача файлов в публичные ИИ-сервисы требует согласия.','NDA: материалдар құпия. ЖИ нәтижесін тексеріңіз; файлдарды ашық ЖИ қызметіне тек рұқсатпен жүктеңіз.','NDA: materials are confidential. Verify AI output; customer files require consent before upload to public AI services.')}</p><p>${term('Налоги и взносы удерживает налоговый агент — Заказчик; расчёт, уплату и сдачу отчётности (ф. 200.00) от имени Заказчика выполняет SkillBridge как представитель (НК РК, ст. 38–40).','Салықтар мен жарналарды салық агенті — Тапсырыс беруші ұстайды; SkillBridge оның өкілі ретінде есептеуді, төлемді және есепті (200.00 н.) тапсырады (ҚР СК, 38–40-баптар).','The customer is the withholding agent; SkillBridge calculates, pays and files form 200.00 as the customer’s representative (Kazakhstan Tax Code, Articles 38–40).')}</p><p>${term('Подпись заказчика (DEMO)','Тапсырыс беруші қолы (DEMO)','Customer signature (DEMO)')} · ${esc(ui().date(o.customerSignedAt))}<br>${term('Подпись исполнителя (DEMO)','Орындаушы қолы (DEMO)','Specialist signature (DEMO)')} · ${esc(ui().date(o.performerSignedAt))}</p>`;
 }
-function documentUrl(o,key,label){
+function caseDocument(o,key){
  const q=window.SBData.quote(o),taxes=[[ui().taxLabel('opv'),q.opv],[ui().taxLabel('vosms'),q.vosms],[ui().taxLabel('ipn'),q.ipn]];
  const rows={
   contract:[[term('Цена договора до удержаний','Ұсталымға дейінгі шарт бағасы','Contract gross amount'),q.performerGross]],
@@ -351,11 +373,19 @@ function documentUrl(o,key,label){
  }[key];
  const facts=rows.map(([name,amount])=>`<tr><th scope="row">${esc(name)}</th><td>${money(amount)}</td></tr>`).join('');
  const extra=key==='contract'?contractClauses(o):key==='invoice'?(o.demoInvoice?'<p>'+esc(o.demoInvoice)+'</p>':'')+'<p>'+term('ЭСФ выписывается через ИС ЭСФ (в продакшене)','ЭШФ ЭШФ АЖ арқылы жазылады (өндірісте)','Electronic invoices are issued through the national system in production')+'</p>':'';
- const html=htmlDocument(label,`<h2>${esc(o.id)} · ${esc(ui().orderTitle(o))}</h2><p>${esc(window.SBData.user(o.businessId)?.company)} · ${term('БИН','БСН','BIN')}: 000000000000<br>${esc(window.SBData.user(o.performerId)?.name||'')} · ИИН: 000000000000</p><p>${ui().clientCopy(o.brief,window.SBData.isSample(o))}</p><p>${esc(ui().loc(service(o.serviceId).levels[o.level||'Standard'].deliverable))}</p><p>${ui().t('deadline')} · ${esc(ui().date(o.deadline))}</p><table>${facts}</table>${extra}`);
- const url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
- setTimeout(()=>URL.revokeObjectURL(url),120000);
- return url;
+ const business=window.SBData.user(o.businessId);
+ const specialist=window.SBData.user(o.performerId);
+ const tier=service(o.serviceId)?.levels?.[o.level||'Standard'];
+ const metadata=documentMetadata([
+  [ui().t('client'),ui().loc(business?.companyLabel)||business?.company],
+  ...(specialist?[[ui().t('performer'),window.SBI18n.displayName(specialist)]]:[]),
+  [ui().t('deadline'),ui().date(o.deadline)]
+ ]);
+ return `<h3 class="document-order">${esc(ui().orderTitle(o))}</h3>${metadata}
+  <div class="document-table-wrap"><table class="document-table document-amounts"><thead><tr><th scope="col">${term('Позиция','Атауы','Item')}</th><th scope="col">${term('Сумма','Сома','Amount')}</th></tr></thead><tbody>${facts}</tbody></table></div>
+  <section class="document-details"><h4>${ui().t('brief')}</h4><p>${ui().clientCopy(o.brief,window.SBData.isSample(o))}</p>${tier?'<p>'+esc(ui().loc(tier.deliverable))+'</p>':''}${extra}</section>`;
 }
+
 function certificate(oid){
  const o=getOrder(oid);
  if(o.status!=='completed'||o.performerId!==state.uid)throw Error(term('Сертификат доступен после завершения своего задания.','Сертификат өз тапсырмаңыз аяқталғаннан кейін қолжетімді.'));
@@ -494,12 +524,12 @@ async function clicked(el){const action=el.dataset.action,oid=el.dataset.oid,sid
  case 'deadline-decision':tryAction(()=>window.SBData.answerDeadline(state.uid,oid,el.dataset.accept==='yes'));break;
  case 'request-replacement':open('request-replacement',{oid});break;
  case 'replace-performer':open('replacement',{oid});break;
- case 'download-monthly':{const month=el.dataset.month,body=monthlyWithholding(month,state.uid);const url=URL.createObjectURL(new Blob([htmlDocument('DEMO · '+month,body)],{type:'text/html;charset=utf-8'}));const link=document.createElement('a');link.href=url;link.download='SkillBridge-DEMO-'+month+'.html';link.click();setTimeout(()=>URL.revokeObjectURL(url),2000);break;}
  case 'specialist-profile':open('specialist-profile',{uid:el.dataset.user});break;
  case 'preferred-order':if(getUser()?.role==='business')open('order',{sid,preferredPerformer:el.dataset.user});break;
  case 'repeat-case':{const previous=getOrder(oid);if(previous.businessId===state.uid&&previous.status==='completed')open('order',{sid:previous.custom?'custom':previous.serviceId,repeatId:oid});break;}
- case 'show-policy':{const existing=document.querySelector('#policy-dialog');existing?.remove();const dialog=document.createElement('dialog');dialog.id='policy-dialog';dialog.className='surface';dialog.style.maxWidth='min(90vw, 640px)';dialog.innerHTML='<span class="eyebrow">SKILLBRIDGE</span><h2>'+esc(ui().documentTitle(el.dataset.policy))+'</h2>'+ui().policyText(el.dataset.policy)+'<form method="dialog"><button class="btn btn-primary">'+ui().t('close')+'</button></form>';dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();break;}
+ case 'show-policy':{const existing=document.querySelector('#policy-dialog');existing?.remove();const dialog=document.createElement('dialog');dialog.id='policy-dialog';dialog.className='surface policy-document';dialog.innerHTML='<span class="eyebrow">SKILLBRIDGE</span><h2>'+esc(ui().documentTitle(el.dataset.policy))+'</h2>'+ui().policyText(el.dataset.policy)+'<form method="dialog"><button class="btn btn-primary">'+ui().t('close')+'</button></form>';dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();break;}
  case 'case-documents':open('case-documents',{oid});break;
+ case 'view-case-document':open('case-documents',{oid,key:el.dataset.key});break;
  case 'send-quote':open('coordinator-quote',{oid});break;
  case 'corporate-decision':tryAction(()=>window.SBData.decideApproval(state.uid,oid,el.dataset.accept==='yes'));break;
  case 'quote-decision':tryAction(()=>window.SBData.answerQuote(state.uid,oid,el.dataset.accept==='yes'));break;
