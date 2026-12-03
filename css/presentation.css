@@ -73,7 +73,7 @@ button, input, select, textarea { font-family: inherit; }
   margin: 0;
   color: var(--deck-forest);
   font: 700 clamp(55px, 6.1vw, 104px)/.98 var(--deck-detail);
-  letter-spacing: -.057em;
+  letter-spacing: -.04em;
 }
 .hero-left h1 em {
   color: var(--deck-forest);
@@ -116,6 +116,8 @@ button, input, select, textarea { font-family: inherit; }
 }
 .landing-editorial .role-entry-card .role-entry-icon {
   position: static;
+  display: grid;
+  place-items: center;
   grid-column: 1;
   grid-row: 1 / span 2;
   width: 40px;
@@ -125,6 +127,7 @@ button, input, select, textarea { font-family: inherit; }
   background: var(--deck-sage);
   color: var(--deck-forest);
 }
+.landing-editorial .role-entry-icon .ic { width: 22px; height: 22px; margin: 0; }
 .landing-editorial .role-entry-card strong { grid-column: 2; align-self: end; font-size: 1.03rem; }
 .landing-editorial .role-entry-card > span:not(.role-entry-icon):not(.role-entry-arrow) {
   grid-column: 2;
@@ -134,10 +137,6 @@ button, input, select, textarea { font-family: inherit; }
   opacity: 1;
 }
 .landing-editorial .role-entry-arrow { grid-column: 3; grid-row: 1 / span 2; position: static; }
-.quick-demo-entry > .btn { background: var(--deck-forest); color: white; border-color: var(--deck-forest); border-radius: 10px; box-shadow: 0 7px 14px #143d3226; }
-.quick-demo-entry > .btn:hover { background: #245d49; }
-.quick-demo-entry > p { color: var(--deck-muted); }
-
 .landing-bridge { display: flex; justify-content: center; margin-top: -6px; pointer-events: none; }
 .landing-bridge img { display: block; flex: none; width: max(100%, 640px); max-width: none; height: auto; }
 
@@ -176,8 +175,6 @@ button, input, select, textarea { font-family: inherit; }
 .app-shell .nav-item.active { background: var(--deck-mint); color: var(--deck-forest); }
 .app-shell .sidebar .brand { font-family: Cabin, sans-serif; font-weight: 700; }
 .app-shell .app-header { background: #f7faf4f2; border-color: var(--deck-line); }
-.app-shell .demo-banner { background: var(--deck-sage); color: var(--deck-muted); border-color: var(--deck-line); }
-.app-shell .demo-banner button { color: var(--deck-forest); }
 .app-shell .page-top { border-bottom: 1px solid var(--deck-rule); padding-bottom: 17px; }
 .app-shell .page-top h1, .app-shell .inbox-page-top h1 { color: var(--deck-forest); font-weight: 700; font-size: clamp(27px, 3.4vw, 45px); text-wrap: pretty; }
 .app-shell .page-top p, .app-shell .inbox-page-top p, .app-shell .stat .topline,
@@ -234,4 +231,112 @@ button, input, select, textarea { font-family: inherit; }
 }
 @media (prefers-reduced-motion: reduce) {
   .landing-editorial .role-entry-card:hover { transform: none; }
+}
+
+/* Keep the price directly below the tier, whether or not it has a pilot badge. */
+.tier-grid { grid-auto-rows: 1fr; }
+.tier-heading { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.tier-heading .tier-pill { margin: 0; }
+
+.landing-editorial .landing-audience { padding-block: clamp(26px, 3vw, 44px); }
+.landing-audience .surface { margin: 0; }
+.landing-audience ul { margin-bottom: 0; }
+.audience-mobile { display: none; }
+@media (min-width: 761px) {
+  .landing-editorial .hero-grid { padding-bottom: 28px; }
+  .landing-audience ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 32px; }
+}
+@media (max-width: 760px) {
+  .audience-desktop { display: none; }
+  .audience-mobile { display: block; }
+}
+#toast-root { top: auto; bottom: calc(var(--mobile-action-height, 0px) + 12px + env(safe-area-inset-bottom, 0px)); }
+@media (min-width: 641px) {
+  body[data-guide-route="order-detail"] .content { padding-right: 76px; }
+  .guide-widget { right: 12px; bottom: 12px; }
+  body:has(.guide-launcher) #toast-root { right: 72px; }
+}
+.checkout-methods legend { padding-inline: 0; }
+.checkout-consent + .info { margin-top: 12px; }
+@media (max-width: 640px) {
+  body input:is([type="checkbox"], [type="radio"]) {
+    appearance: none;
+    display: inline-grid;
+    place-content: center;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    margin: 0;
+    cursor: pointer;
+  }
+  input:is([type="checkbox"], [type="radio"])::before {
+    content: "";
+    display: grid;
+    place-content: center;
+    box-sizing: border-box;
+    width: 18px;
+    height: 18px;
+    border: 1px solid var(--deck-muted);
+    border-radius: 4px;
+    background: white;
+  }
+  input[type="radio"]::before { border-radius: 50%; }
+  input:is([type="checkbox"], [type="radio"]):checked::before {
+    content: "✓";
+    background: var(--deck-forest);
+    color: white;
+  }
+  .checkout-option input[type="radio"] { inset: 0; width: 100%; height: 100%; }
+  .checkout-consent { align-items: center; }
+  input:not([type="hidden"]), select, textarea, summary { min-height: 44px; }
+  #toast-root { bottom: calc(77px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* Keep the public demo identity in the header and account actions in the profile menu. */
+:is(.topnav,.app-header) .header-demo {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #78a16b;
+  border-radius: 50%;
+  background: #d5f1ac;
+  color: #173f2d;
+  box-shadow: inset 0 0 0 3px #eff9e3;
+  font: 700 10px/1 Cabin, sans-serif;
+  letter-spacing: .06em;
+}
+.profile-menu { position: relative; flex: none; }
+.profile-menu > summary { display: inline-flex; list-style: none; }
+.profile-menu > summary::-webkit-details-marker { display: none; }
+.profile-menu-actions {
+  position: absolute;
+  z-index: 5;
+  inset: calc(100% + 8px) 0 auto auto;
+  display: grid;
+  width: max-content;
+  padding: 6px;
+  background: var(--deck-white);
+  border: 1px solid var(--deck-rule);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+.profile-menu-actions .btn { justify-content: start; text-align: start; }
+.modal .demo-account-group { background: var(--deck-sage); border-color: var(--deck-line); }
+.modal .select-account { background: var(--deck-white); }
+.modal .select-account .avatar { background: var(--deck-forest); color: white; }
+
+.faq-editorial .faq { display: grid; gap: 8px; }
+.landing-editorial .faq details { border: 1px solid var(--deck-line); }
+.landing-editorial .faq summary { padding: 14px 22px; line-height: 1.4; }
+.landing-editorial .faq details > p { padding-inline: 22px; }
+
+@media (max-width: 640px) {
+  .app-header .mobile-guide-entry { display: inline-flex; }
+  .profile-menu > summary.btn-icon { min-width: 44px; }
+  .landing-editorial .faq summary { padding-inline: 16px; }
+  .landing-editorial .faq details > p { padding-inline: 16px; }
 }

@@ -475,12 +475,12 @@ console.log('PASS: order page and checkout display the same total with pilot (15
 
 context.SBI18n.set?.('en');
 storage.state().settings.language='en';
-assert.match(context.SBUI.orderStatusPrice(priceCheck),/Price before discount/);
-assert.match(context.SBUI.orderStatusPrice(priceCheck),/20,000/);
+assert.match(context.SBUI.orderPaymentBreakdown(priceCheck),/Price before discount/);
+assert.match(context.SBUI.orderPaymentBreakdown(priceCheck),/20,000/);
 const nonPilotPrice=api.createOrder('b2',{...input,serviceId:'excel',level:'Standard'});
-assert.match(context.SBUI.orderStatusPrice(nonPilotPrice),/>Price</);
-assert.doesNotMatch(context.SBUI.orderStatusPrice(nonPilotPrice),/before discount/);
-console.log('PASS: Status price label follows the same pilot eligibility as order and checkout totals.');
+assert.match(context.SBUI.orderPaymentBreakdown(nonPilotPrice),/>Price</);
+assert.doesNotMatch(context.SBUI.orderPaymentBreakdown(nonPilotPrice),/before discount/);
+console.log('PASS: Payment price label follows the same pilot eligibility as order and checkout totals.');
 
 storage.reset();
 api.changeLanguage('en');
@@ -633,3 +633,12 @@ vm.runInContext(fs.readFileSync(path.join(__dirname,'../js/version.js'),'utf8'),
 adminRoute='about';
 assert.match(context.SBUI.renderContent(),/Version: [0-9a-f]{7} · built \d{4}-\d{2}-\d{2}/);
 console.log('PASS: coordinator notifications, relative assets and About version stamp.');
+const {sourceDigest}=require('../tools/stamp.cjs');
+assert.equal(context.SBVersion.sourceDigest,sourceDigest(),'js/version.js must cover the latest JS and CSS contents');
+console.log('PASS: version stamp matches every current JS and CSS source.');
+const git=(...args)=>require('node:child_process').execFileSync('git',args,{cwd:path.join(__dirname,'..'),encoding:'utf8'}).trim();
+if(git('rev-parse','--is-shallow-repository')==='false'){
+ const latestSource=git('log','-1','--format=%H','--','js','css',':(exclude)js/version.js');
+ git('merge-base','--is-ancestor',latestSource,context.SBVersion.revision);
+ console.log('PASS: checkout stamp includes the latest committed JS and CSS revision.');
+}
