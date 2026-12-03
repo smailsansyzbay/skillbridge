@@ -222,11 +222,7 @@ const { chromium } = require(process.env.PW_MODULE || 'playwright-core');
       await assertStepper();
       await checkLocale(page.locator('#content p'),'any failure triggers a full check','сәйкессіздік болса, толық кесте тексеріледі','при любом несоответствии проверяется вся таблица');
       assert.doesNotMatch(await page.locator('.order-status-section').innerText(),/20[ ,\u00a0\u202f]?000/);
-      if(width>640){
-        const guide=await page.locator('.guide-launcher').boundingBox();
-        const card=await page.locator('.order-payment-section').boundingBox();
-        assert.ok(guide && card && guide.x>=card.x+card.width,'guide stays in the gutter');
-      }
+      assert.equal(await page.locator('.guide-widget,.mobile-guide-entry').count(),0);
       const orderTotal=await page.locator('#content .order-payment-breakdown').getAttribute('data-customer-total');
       await widthCheck('order');
       await click('open-pay');
@@ -277,16 +273,7 @@ const { chromium } = require(process.env.PW_MODULE || 'playwright-core');
       assert.match(normalized,/16000₸/);assert.match(normalized,/12672₸/);
       assert.doesNotMatch(normalized,/20000₸|15750₸|5000₸/);
       await capture('05','specialist-confirmed');
-      if(width===390){
-        const guide=page.locator('.mobile-guide-entry');
-        assert.equal(await page.locator('#guide-launcher').isVisible(),false);
-        const bounds=await guide.boundingBox();
-        const primary=await action('start-work').boundingBox();
-        assert.ok(bounds&&primary&&bounds.y+bounds.height<=primary.y,'mobile guide sits outside the action bar');
-        await guide.click();
-        await page.locator('#skillbridge-guide').waitFor();
-        await page.locator('.guide-dismiss').click();
-      }
+      assert.equal(await page.locator('.guide-widget,.mobile-guide-entry').count(),0);
       await click('start-work');
       await state(id,'in_progress');
       await click('open-submit');

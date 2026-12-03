@@ -257,7 +257,19 @@ function modalContent(){const m=state.modal;if(!m)return '';const uid=state.uid,
   const o=getOrder(m.oid);title=term('Разрешить спор','Дауды шешу');body=`<p>${ui().refundPolicy()}</p><div class="warn">${esc(o.dispute?.reason)}</div><form data-form="resolve"><input type="hidden" name="oid" value="${esc(o.id)}"><div class="field"><label>${term('Решение оператора','Оператор шешімі')}</label><select name="resolution"><option value="accept">${term('Работа соответствует брифу — принять','Жұмыс брифке сай — қабылдау','Work meets the brief — accept')}</option><option value="refund">${term('Мы не справились — полный возврат (DEMO)','Жұмысты орындай алмадық — толық қайтарым (DEMO)','We could not deliver — full refund (DEMO)')}</option>${o.performerId&&(o.internalCorrectionCount||0)<d().settings.maxInternalCorrections?`<option value="correction">${term('Назначить внутреннее исправление','Ішкі түзету тағайындау','Request internal correction')}</option>`:''}${window.SBData.customerRevisions(o)<d().settings.maxRevisions?`<option value="revision">${term('Разрешить исправление','Түзетуге рұқсат беру')}</option>`:''}</select></div>${textarea('reason',term('Причина полного возврата','Толық қайтару себебі','Reason for full refund'),'','maxlength="1500"')}<label class="check-row"><input type="checkbox" name="platformFailure">${term('Полный возврат из-за сбоя исполнения со стороны платформы','Платформа тапсырманы орындай алмағандықтан толық қайтарым','Full refund due to platform delivery failure')}</label>${actions(term('Применить решение','Шешімді сақтау'))}</form>`;break;
  }
  case 'review':{
-  const o=getOrder(m.oid);title=term('Оставить отзыв','Пікір қалдыру');body=`<form data-form="review"><input type="hidden" name="oid" value="${esc(o.id)}"><div class="field"><label>${term('Рейтинг','Рейтинг')}</label><select name="rating">${[5,4,3,2,1].map(i=>`<option value="${i}">${'★'.repeat(i)} (${i}/5)</option>`).join('')}</select></div><div class="field" style="margin-top:12px"><label>${term('Отзыв о результате','Нәтиже туралы пікір')}</label><textarea name="review" rows="4" required minlength="8" maxlength="1000">${o.quickDemo?esc(term('DEMO: сводка и диаграммы соответствуют брифу.','DEMO: есеп пен диаграммалар брифке сай.','DEMO: the summary and charts match the brief.')):''}</textarea></div><label class="check-row"><input type="checkbox" name="consent"> ${term('Разрешить публичную демонстрацию отзыва','Пікірді демо-портфолиода көрсетуге келісемін')}</label>${actions(term('Отправить отзыв','Пікір жіберу'))}</form>`;break;
+  const o=getOrder(m.oid),specialist=window.SBData.user(o.performerId);
+  title=term('Оставить отзыв','Пікір қалдыру','Leave a review');
+  wide=true;
+  const rating=term('Как вы оцениваете результат?','Нәтижені қалай бағалайсыз?','How would you rate the result?');
+  const text=o.quickDemo?term('DEMO: сводка и диаграммы соответствуют брифу.','DEMO: есеп пен диаграммалар брифке сай.','DEMO: the summary and charts match the brief.'):'';
+  body=`<form class="review-form" data-form="review"><input type="hidden" name="oid" value="${esc(o.id)}">
+   <div class="review-order"><span aria-hidden="true">${ui().ico('check')}</span><div><strong>${esc(ui().orderTitle(o))}</strong>${specialist?`<p>${esc(window.SBI18n.displayName(specialist))}</p>`:''}</div></div>
+   <fieldset class="review-rating"><legend>${rating}</legend><div class="review-rating-grid">${[1,2,3,4,5].map(i=>`<label><input type="radio" name="rating" value="${i}" aria-label="${i} / 5" ${i===5?'checked':''}><span aria-hidden="true">★ <strong>${i}</strong></span></label>`).join('')}</div></fieldset>
+   <div class="field"><label for="review-text">${term('Отзыв о результате','Нәтиже туралы пікір','Review the result')}</label><textarea id="review-text" name="review" rows="5" required minlength="8" maxlength="1000" aria-describedby="review-hint">${esc(text)}</textarea><small id="review-hint" class="hint">${term('Что получилось хорошо? Что можно улучшить?','Не жақсы шықты? Нені жақсартуға болады?','What worked well? What could be improved?')}</small></div>
+   <label class="check-row"><input type="checkbox" name="consent"> ${term('Разрешить показ отзыва в демо-портфолио','Пікірді демо-портфолиода көрсетуге рұқсат беремін','Allow this review to appear in the demo portfolio')}</label>
+   ${actions(term('Отправить отзыв','Пікір жіберу','Submit review'))}
+  </form>`;
+  break;
  }
  default:return '';
  }
@@ -283,7 +295,7 @@ function persistDraft(form,file){
  state.modal.custom=draft.custom;
  return draft;
 }
-function show(){const root=$('#app');if(!root)return;document.documentElement.lang=({ru:'ru',kz:'kk',en:'en'})[d().settings.language];document.title=term('SkillBridge — интерактивный прототип (DEMO)','SkillBridge — интерактивті прототип (DEMO)','SkillBridge — interactive prototype (DEMO)');let markup='';if(state.route==='landing'||!state.uid){markup=ui().landing();}else{markup=ui().shell(ui().renderContent());}root.innerHTML=markup+(state.modal?modalContent():window.SBGuide.render());restoreDraftForm();document.body.classList.toggle('modal-active',!!state.modal);document.body.dataset.guideRoute=state.route;document.body.classList.toggle('workspace-active',state.route!=='landing'&&!!state.uid);if(state.route==='messages')requestAnimationFrame(scrollInbox);if(state.modal){const focus=root.querySelector('.modal [name],.modal button');if(focus)focus.focus({preventScroll:true});}}
+function show(){const root=$('#app');if(!root)return;document.documentElement.lang=({ru:'ru',kz:'kk',en:'en'})[d().settings.language];document.title=term('SkillBridge — интерактивный прототип (DEMO)','SkillBridge — интерактивті прототип (DEMO)','SkillBridge — interactive prototype (DEMO)');let markup='';if(state.route==='landing'||!state.uid){markup=ui().landing();}else{markup=ui().shell(ui().renderContent());}root.innerHTML=markup+(state.modal?modalContent():'');restoreDraftForm();document.body.classList.toggle('modal-active',!!state.modal);document.body.classList.toggle('workspace-active',state.route!=='landing'&&!!state.uid);if(state.route==='messages')requestAnimationFrame(scrollInbox);if(state.modal){const focus=root.querySelector('.modal [name],.modal button');if(focus)focus.focus({preventScroll:true});}}
 const navigation={session:Date.now().toString(36)+Math.random().toString(36).slice(2),entries:[],index:-1,restoring:false};
 function navigationSnapshot(){
  return {uid:state.uid,route:state.route,department:state.route==='catalog'?state.catalogDepartment:null,orderId:state.route==='order-detail'?state.orderId:null};
@@ -480,7 +492,7 @@ async function submitForm(form,submitter){const fd=new FormData(form,submitter),
  state.modal=null;render(true);success();
  }catch(e){toast(e.message||'Form error',true);}
 }
-async function clicked(el){const action=el.dataset.action,oid=el.dataset.oid,sid=el.dataset.sid,target=el.dataset.target;if(action?.startsWith('guide-')){window.SBGuide.handle(action,el.dataset);return;}
+async function clicked(el){const action=el.dataset.action,oid=el.dataset.oid,sid=el.dataset.sid,target=el.dataset.target;
  try{
  switch(action){
  case 'history-back':if(navigation.index>0)history.back();break;
@@ -627,7 +639,7 @@ function initialize(){
  });
  document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&document.querySelector('#policy-dialog[open]'))return;
-  if(e.key==='Escape'&&state.modal)close();else if(e.key==='Escape'&&document.querySelector('.guide-panel'))window.SBGuide.handle('guide-toggle',{});
+  if(e.key==='Escape'&&state.modal)close();
   if(e.target.matches('[data-inbox-composer]')&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(e.target.value.trim())e.target.form?.requestSubmit();}
  });
 }
