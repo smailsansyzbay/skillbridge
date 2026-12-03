@@ -152,8 +152,6 @@ button, input, select, textarea { font-family: inherit; }
   opacity: 1;
 }
 .landing-editorial .role-entry-arrow { grid-column: 3; grid-row: 1 / span 2; position: static; }
-.landing-bridge { display: flex; justify-content: center; margin-top: -6px; pointer-events: none; }
-.landing-bridge img { display: block; flex: none; width: max(100%, 640px); max-width: none; height: auto; }
 
 .hero-facts { padding-block: 21px 34px; }
 .hero-facts ul { gap: 0; border-block: 1px solid var(--deck-rule); }
@@ -228,7 +226,6 @@ button, input, select, textarea { font-family: inherit; }
   .landing-editorial .hero-grid { grid-template-columns: minmax(0,1fr); gap: 26px; padding-block: 32px 4px; }
   .hero-left h1 { font-size: clamp(44px, 10.8vw, 70px); }
   .landing-editorial .hero-desc { font-size: 17px; margin-top: 14px; }
-  .landing-bridge { margin-top: 5px; }
   .hero-facts ul { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .hero-facts li:nth-child(odd) { border-inline-start: 0; }
   .hero-facts li:nth-child(n + 3) { border-top: 1px solid var(--deck-line); }
@@ -483,3 +480,68 @@ body.workspace-active select {
 .withholding-form { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
 .withholding-form .field { flex: 0 1 220px; }
 .withholding-form :is(input,.btn) { min-height: 44px; }
+
+/* Compact role entry and workspace surfaces in the presentation palette. */
+.landing-editorial .hero-grid { padding-block: clamp(32px,6vw,82px); }
+.landing-editorial .hero-left h1 { font-size: clamp(44px,5.3vw,86px); }
+.landing-editorial .hero-left h1 em { font-size: 1em; }
+.workspace-overview .overview-banner {
+  padding: clamp(20px,4vw,42px);
+  margin-bottom: 22px;
+  border-radius: 18px;
+  background: linear-gradient(115deg,var(--deck-forest),#235441);
+  color: var(--deck-white);
+}
+.workspace-overview .overview-banner .page-top {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.workspace-overview .overview-banner :is(h1,p,.eyebrow) { color: var(--deck-white); }
+.workspace-overview .overview-banner .btn { background: #d5f1ac; border-color: #d5f1ac; color: var(--deck-forest); }
+.workspace-overview .overview-banner .btn:hover { background: #e7f8cf; border-color: #e7f8cf; }
+.workspace-overview .dashboard-stats .stat { border-top: 3px solid var(--deck-green); background: var(--deck-white); }
+.workspace-overview .dashboard-stats .topline .ic { box-sizing: content-box; padding: 7px; border-radius: 8px; background: var(--deck-sage); }
+.workspace-overview .order-row .tag { max-width: 100%; white-space: normal; }
+.workspace-overview .split > div { min-width: 0; }
+
+.specialist-sheet { display: grid; gap: 18px; }
+.specialist-intro { display: flex; align-items: center; gap: 16px; padding: 16px; border-radius: 12px; background: var(--deck-sage); }
+.specialist-intro .avatar { background: var(--deck-forest); color: var(--deck-white); width: 50px; height: 50px; }
+.specialist-intro p { margin: 0 0 8px; overflow-wrap: anywhere; }
+.specialist-intro .tag { margin-inline-start: 6px; }
+.specialist-metrics { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; margin: 0; }
+.specialist-metrics > div { min-width: 0; padding: 12px; border: 1px solid var(--deck-line); border-radius: 10px; }
+.specialist-metrics dt { color: var(--deck-muted); overflow-wrap: anywhere; font-size: .8rem; }
+.specialist-metrics dd { margin: 3px 0 0; color: var(--deck-forest); font-size: 1.6rem; font-weight: 700; }
+.specialist-sheet h3 { margin: 0 0 8px; }
+.specialist-skills { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0; }
+.specialist-skills li { display: inline-flex; align-items: center; gap: 6px; border-radius: 9px; padding: 7px 9px; background: var(--deck-sage); color: var(--deck-forest); font-size: .88rem; }
+.specialist-skills .ic { flex: none; width: 15px; height: 15px; }
+.specialist-empty,.specialist-work { padding: 12px; margin: 0; border: 1px solid var(--deck-line); border-radius: 10px; }
+.specialist-empty { color: var(--deck-muted); }
+.specialist-work + .specialist-work { margin-top: 8px; }
+.specialist-work-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.specialist-work-head span { white-space: nowrap; color: var(--deck-forest); font-weight: 700; }
+.specialist-work p { margin: 4px 0 0; overflow-wrap: anywhere; }
+.specialist-actions { display: flex; justify-content: flex-end; border-top: 1px solid var(--deck-line); padding-top: 14px; }
+
+.review-form { display: grid; gap: 16px; }
+.review-order { display: flex; align-items: center; gap: 12px; border-radius: 12px; padding: 14px; background: var(--deck-sage); color: var(--deck-forest); }
+.review-order > span { display: grid; place-items: center; width: 34px; height: 34px; flex: none; border-radius: 8px; background: var(--deck-white); }
+.review-order p { margin: 3px 0 0; color: var(--deck-muted); }
+.review-rating { min-inline-size: 0; border: 0; padding: 0; margin: 0; }
+.review-rating legend { padding: 0; margin-bottom: 8px; font-weight: 700; }
+.review-rating-grid { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 5px; }
+.review-rating-grid label { position: relative; min-width: 0; }
+.review-rating-grid input[type="radio"] { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.review-rating-grid label > span { display: grid; place-content: center; text-align: center; min-height: 54px; border: 1px solid var(--deck-rule); border-radius: 9px; color: var(--deck-forest); background: var(--deck-white); line-height: 1.15; }
+.review-rating-grid input:checked + span { background: #d5f1ac; border-color: #658855; }
+.review-rating-grid input:focus-visible + span { outline: 2px solid var(--deck-forest); outline-offset: 2px; }
+.review-rating-grid label:hover > span { box-shadow: inset 0 0 0 1px var(--deck-forest); }
+.review-form .modal-footer { margin-top: 0; flex-wrap: wrap; }
+@media (max-width: 640px) {
+  .workspace-overview .overview-banner { padding: 18px; }
+  .specialist-metrics > div { padding: 8px; }
+  .specialist-actions .btn { width: 100%; }
+}
