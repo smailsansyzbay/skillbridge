@@ -329,6 +329,90 @@ button, input, select, textarea { font-family: inherit; }
 .modal .select-account { background: var(--deck-white); }
 .modal .select-account .avatar { background: var(--deck-forest); color: white; }
 
+/* Aligned filter controls and a shared, inset select chevron. */
+body.workspace-active select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 46px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23143d32' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  background-size: 17px;
+  cursor: pointer;
+}
+.task-filter-toolbar,
+.order-filter-toolbar {
+  display: grid;
+  align-items: end;
+  gap: 12px;
+}
+.task-filter-toolbar { grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto; }
+.order-filter-toolbar { grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto auto; }
+.task-filter-toolbar .field,
+.order-filter-toolbar .field { min-width: 0; }
+.task-filter-toolbar .field input,
+.task-filter-toolbar .field select,
+.order-filter-toolbar .field input,
+.order-filter-toolbar .field select { height: 48px; }
+.task-filter-toolbar > .btn,
+.order-filter-toolbar > .btn { min-height: 48px; white-space: nowrap; }
+.task-filter-toolbar > .btn { padding-inline: 22px; }
+.order-filter-toolbar > .btn:last-child { padding-inline: 18px; }
+
+.skill-passport { position: relative; overflow: hidden; border-color: #cfddcc; }
+.skill-passport::before { content: ""; position: absolute; inset: 0 0 auto; height: 5px; background: linear-gradient(90deg,#143d32,#699780,#c5d9ca); }
+.passport-head { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 5px 0 19px; border-bottom: 1px solid var(--deck-line); }
+.passport-head .eyebrow { display: block; color: var(--deck-green); font-size: 10px; font-weight: 700; letter-spacing: .14em; margin-bottom: 5px; }
+.passport-head h3 { margin: 0 0 4px; color: var(--deck-forest); font: 700 26px/1.15 var(--deck-detail); }
+.passport-head p { margin: 0; color: var(--deck-muted); font-size: 13px; }
+.passport-state,.passport-rule-state { flex: none; display: inline-flex; align-items: center; gap: 6px; border: 1px solid #d6e3d2; border-radius: 999px; padding: 7px 11px; background: #f2f6eb; color: #647c4c; font-size: 11px; font-weight: 700; }
+.passport-state::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #9a9c67; }
+.passport-state.is-ready::before { background: #65966e; }
+.passport-state.is-paused { background: #f6eee6; color: #8a6b53; }
+.passport-state.is-paused::before { background: #ad7a5b; }
+.passport-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; margin: 17px 0 13px; }
+.passport-stats > div { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-width: 0; padding: 12px 14px; border: 1px solid var(--deck-line); border-radius: 11px; background: #f7f9f3; }
+.passport-stats > div > span { color: var(--deck-muted); font-size: 11px; }
+.passport-stats strong { color: var(--deck-forest); font: 700 20px/1 Cabin, sans-serif; white-space: nowrap; }
+.passport-stats strong small { color: #a9874e; font-size: 15px; }
+.passport-access { margin: 0 0 17px; padding: 11px 13px; border-radius: 9px; background: #edf4e5; color: #556f48; font-size: 12px; }
+.passport-standing { margin: 0 0 18px; }
+.passport-standing h4 { margin: 0 0 10px; color: var(--deck-forest); font-size: 14px; }
+.passport-standing-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; }
+.passport-standing-grid article { min-width: 0; padding: 12px; border: 1px solid var(--deck-line); border-radius: 10px; background: var(--deck-white); }
+.passport-standing-grid article > div { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.passport-standing-grid article strong { color: #294c3e; font-size: 11px; line-height: 1.4; }
+.passport-rule-state { padding: 4px 7px; background: #f3f2e8; color: #817b56; font-size: 9px; }
+.passport-rule-state.is-ready { background: #e8f1df; color: #52764c; }
+.passport-standing-grid article p { margin: 8px 0 0; color: var(--deck-muted); font-size: 10px; line-height: 1.45; }
+.passport-skills { display: grid; gap: 8px; }
+.passport-skill { display: grid; grid-template-columns: 35px minmax(0,1fr) auto; align-items: center; gap: 11px; padding: 10px 12px; border: 1px solid var(--deck-line); border-radius: 10px; background: #fbfcf8; }
+.passport-skill-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; background: #e9f0e1; color: #668254; }
+.passport-skill-icon .ic { width: 17px; height: 17px; }
+.passport-skill strong { display: block; color: #243d32; font-size: 12px; }
+.passport-skill p { margin: 3px 0 0; color: var(--deck-muted); font-size: 10px; }
+.passport-skill-count { color: #56724d; font-size: 10px; font-weight: 700; }
+
+@media (max-width: 900px) {
+  .order-filter-toolbar { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+  .order-filter-toolbar > .btn { width: 100%; }
+  .passport-standing-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 600px) {
+  .task-filter-toolbar,.order-filter-toolbar { grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 11px; }
+  .task-filter-toolbar .field:first-child,.order-filter-toolbar .field:first-child { grid-column: 1/-1; }
+  .task-filter-toolbar > .btn,.order-filter-toolbar > .btn { width: 100%; padding-inline: 10px; }
+  .passport-head { align-items: flex-start; }
+  .passport-head h3 { font-size: 22px; }
+  .passport-head p { max-width: 25ch; }
+  .passport-stats { grid-template-columns: 1fr; gap: 7px; }
+  .passport-stats > div { padding: 9px 11px; }
+  .passport-stats strong { font-size: 17px; }
+  .passport-standing-grid { grid-template-columns: 1fr; }
+  .passport-skill { grid-template-columns: 32px minmax(0,1fr); }
+  .passport-skill-count { grid-column: 2; }
+}
+
 .faq-editorial .faq { display: grid; gap: 8px; }
 .landing-editorial .faq details { border: 1px solid var(--deck-line); }
 .landing-editorial .faq summary { padding: 14px 22px; line-height: 1.4; }
