@@ -222,6 +222,9 @@ button, input, select, textarea { font-family: inherit; }
 .app-shell .inbox-thread-preview, .app-shell .inbox-thread-top time { color: var(--deck-muted); }
 .app-shell .mine .inbox-message-bubble { background: var(--deck-mint); }
 .app-shell .btn-primary, .modal .btn-primary { background: var(--deck-forest); }
+.app-shell .order-secondary .btn-primary:is([data-action="request-replacement"], [data-action="case-documents"]) {
+  color: #fff;
+}
 
 .modal-overlay { background: #11352cc0; }
 .modal { background: var(--deck-white); border: 1px solid var(--deck-line); border-radius: 15px; }
