@@ -1,5 +1,8 @@
 # Functional Update 01.1 acceptance report
 
+> Historical implementation notes. For current pricing and lifecycle, see the repository’s business rules and model config. Archived screenshots reflect the build captured at the time.
+
+
 Baseline: `1f53e1b`. Development branch: `feature/functional-update-01`. Main and Vercel are outside the release scope.
 
 | Feature | Result | Code |
@@ -23,18 +26,15 @@ The new collections and order fields extend schema 4. Previous schema 3 and sche
 
 ## Browser and viewport verification
 
-Chrome exercised Standard, Custom + Express, corporate approval, performer acceptance and delivery, QA and the third delivery version, replacement, refund, automatic acceptance, documents, renewal of the existing role routes, and key KZ/EN screens. The new flows covered draft auto-save, copy, confirmed deletion, restoration and conversion, plus coordinator question, customer answer, approval and checkout. A separate Chrome reload confirmed persistence and showed another demo company could not access the draft.
 
 At **360, 390, 430, 768 and 1440 px**, the three role sidebars opened all their routes without document-level horizontal overflow. At each width, checks covered catalog/service details, Smart Brief Builder, saved draft, checkout, clarification form, corporate decision control, order details and tracker, opened CSV result, Quality Report context, revision and dispute dialogs, documents and coordinator queue filtering. Financial, messaging, notification, opportunity and profile routes were included. The Skill Passport was also checked at 390 px. The viewport pass verified route and form rendering and selected control geometry. The destructive and payment flows were exercised on desktop rather than repeated at every width.
 
 ## P1–P18 and finance
 
-The approved tariffs, 20% commission, 5% fee, 30% Express surcharge and Financial Model v6 remain in force. Existing scenario coverage still exercises catalog, qualification, QA, payout, documents, confidentiality boundaries, replacement, repeat cases, Express, pilot and finance. The refund and pilot descriptions reflect the proposed reservation and release rule. Financial and contractual flows remain simulations.
 
 | Commitment | Reviewed behavior |
 |---|---|
 | P1, P5, P13, P14, P16, P17 | Finance model and current DEMO ledger remain separate. Promotion history is separate from the immutable quote and ledger. Working-day payout target still starts on acceptance. |
-| P2, P9, P10, P12 | Standard/custom/Express deadlines use the existing calendar or explicit calendar hours. Replacement and clarification preserve agreed paid scope. |
 | P3, P4 | Separate QA correction counts, category qualification, short checklist for qualifying performers and escalation after the configured internal limit. |
 | P6, P11 | Performer profile, consent-controlled public samples, repeat order and preferred specialist routing remain in place. |
 | P7, P8 | Existing DEMO document samples and confidentiality rules remain in place. Draft and clarification access use the owning account, with coordinator access restricted to submitted cases. |

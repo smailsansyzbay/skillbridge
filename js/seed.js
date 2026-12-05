@@ -3,13 +3,9 @@
 'use strict';
 const date=(hours=0)=>new Date(Date.now()+hours*3600e3).toISOString();
 window.SBSeed={
- schemaVersion:5,
- meta:{appName:'SkillBridge',schemaVersion:5,personaSeedVersion:1,demoMode:true,createdAt:date(),lastModified:date()},
- settings:{language:'ru',currency:'KZT',timezone:'Asia/Almaty',nonWorkingDates:[],maxInternalCorrections:2,expressConfirmHours:2,qaTargetWorkingDays:1,commissionRate:0.20,serviceFeeRate:0.05,expressRate:0.30,
-  pilotDiscountRate:0.25,pilotDiscountSlots:10,pilotReservationMinutes:15,releasePilotOnPlatformFailure:true,expressDeliveryHours:24,targetWorkingDays:3,expressWorkingDays:1,
-  autoAcceptWorkingDays:3,payoutWorkingDays:2,maxRevisions:1,customQuoteHours:24,customMinPrice:12500,
-  tax:{opv:0.10,vosms:0.02,ipn:0.10,so:0.05},freedom:{qr:0.009,card:0.025,payout:0.01,payoutMin:150},
-  review:{full:1000,short:333,shortShare:0.5,rework:0.2},shortCheck:{minRating:4.75,minCases:5},secondActiveCase:{minRating:4.9,minCases:5},pauseBelowRating:4.0},
+ schemaVersion:6,
+ meta:{appName:'SkillBridge',schemaVersion:6,personaSeedVersion:1,demoMode:true,createdAt:date(),lastModified:date()},
+ settings:{language:'ru',currency:'KZT',timezone:'Asia/Almaty',nonWorkingDates:[],model:window.SBModel.config},
  users:[
   {id:'demo-employee',role:'business',name:'DEMO · Employee',company:'DEMO · North Workshop',companyMembership:{companyId:'demo-north',role:'employee'},skills:[],available:true,demo:true},
   {id:'demo-approver',role:'business',name:'DEMO · Manager',company:'DEMO · North Workshop',companyMembership:{companyId:'demo-north',role:'approver'},skills:[],available:true,demo:true},
@@ -26,8 +22,8 @@ window.SBSeed={
  ],
  services:[],
  orders:[
-  {id:'SB-1001',serviceId:'excel',level:'Standard',businessId:'b2',performerId:'s3',title:{ru:'Обновить прайс-лист магазина',kz:'Дүкен бағалар тізімін жаңарту',en:'Update the shop price list'},brief:'Выровнять 60 демонстрационных строк прайса; отметить пропуски и дубликаты.',notes:'Формат результата: CSV + изменения.',inputFile:null,status:'completed',demoPaymentProvider:'qr',demoPayment:true,revisionCount:0,deadline:date(48),createdAt:date(-15),updatedAt:date(-4),delivery:null,qa:null,review:null,demoPayout:true,paidOutAt:date(-4),dispute:null},
-  {id:'SB-1002',serviceId:'catalog',level:'Standard',businessId:'b2',performerId:null,title:{ru:'Подготовить 20 товарных карточек · DEMO',kz:'20 тауар карточкасын дайындау · DEMO',en:'Prepare 20 product cards · DEMO'},brief:'Подготовьте 20 карточек для Kaspi/Wildberries. Заполните все обязательные поля и сверьте каждую карточку с данными заказчика.',notes:'Без доступа к реальным системам магазина.',inputFile:null,status:'open_for_performers',demoPaymentProvider:'qr',demoPayment:true,revisionCount:0,deadline:date(72),createdAt:date(-7),updatedAt:date(-5),delivery:null,qa:null,review:null,demoPayout:false,dispute:null}
+  {id:'SB-1001',serviceId:'excel',level:'M',businessId:'b2',performerId:'s2',title:{ru:'Обновить прайс-лист магазина',kz:'Дүкен бағалар тізімін жаңарту',en:'Update the shop price list'},brief:'Выровнять 60 демонстрационных строк прайса; отметить пропуски и дубликаты.',notes:'Формат результата: CSV + изменения.',inputFile:null,status:'completed',demoPaymentProvider:'card',demoPayment:true,revisionCount:0,deadline:date(48),createdAt:date(-15),updatedAt:date(-4),delivery:null,qa:null,review:null,demoPayout:true,paidOutAt:date(-4),dispute:null},
+  {id:'SB-1002',serviceId:'catalog',level:'M',businessId:'b2',performerId:null,title:{ru:'Подготовить 30 товарных карточек · DEMO',kz:'30 тауар карточкасын дайындау · DEMO',en:'Prepare 30 product cards · DEMO'},brief:'Подготовьте 30 карточек для Kaspi/Wildberries. Заполните все обязательные поля и сверьте каждую карточку с данными заказчика.',notes:'Без доступа к реальным системам магазина.',inputFile:null,status:'open_for_performers',demoPaymentProvider:'card',demoPayment:true,revisionCount:0,deadline:date(72),createdAt:date(-7),updatedAt:date(-5),delivery:null,qa:null,review:null,demoPayout:false,dispute:null}
  ],
  applications:[],
  skillTests:[['s1','catalog'],['s2','excel'],['s3','information'],['s3','prices'],['s4','content']].map(([userId,serviceId])=>({id:'test-'+userId+'-'+serviceId,userId,serviceId,score:4,total:4,passed:true,practicalApproved:true,createdAt:date(-25)})),
@@ -35,35 +31,51 @@ window.SBSeed={
  messages:[{id:'msg-seed-1',orderId:'SB-1001',authorId:'b2',text:'Пожалуйста, сохраните исходные цены без округления.',createdAt:date(-9),readBy:['b2']},{id:'msg-seed-2',orderId:'SB-1001',authorId:'s3',text:'Принято, отмечу изменения отдельным списком.',createdAt:date(-8),readBy:['s2']},{id:'msg-seed-3',orderId:'SB-1002',authorId:'b1',text:'Здравствуйте! Подскажите, когда исполнитель сможет начать подготовку карточек?',createdAt:date(-5.5),readBy:['b1']},{id:'msg-seed-4',orderId:'SB-1002',authorId:'a1',text:'Здравствуйте! Мы подбираем исполнителя с пройденным тестом по каталогам. Все обновления будут в этом чате.',createdAt:date(-5),readBy:['a1']}],
  reviews:[],
  notifications:[{id:'nt-1',userId:'a1',type:'order',key:'orderAwaitingConfirmation',params:{orderId:'SB-1002'},createdAt:date(-5),read:false}],
- ledger:[{id:'txn-1',orderId:'SB-1001',type:'held',amount:21000,createdAt:date(-13),demo:true},{id:'txn-2',orderId:'SB-1002',type:'held',amount:21000,createdAt:date(-6),demo:true}],
+ ledger:[],
  activityLog:[{id:'evt-1',orderId:'SB-1001',actorId:'a1',action:'Demo order created',createdAt:date(-15)},{id:'evt-2',orderId:'SB-1001',actorId:'s3',action:'Completed · DEMO',createdAt:date(-4)},{id:'evt-3',orderId:'SB-1002',actorId:'b1',action:'Demo order created',createdAt:date(-7)}],
  profileConsent:[]
 };
 // P4/P6 — explicitly fictional, consented examples with a verified specialist.
 for(let index=0;index<5;index++){
  const when=date(-48-index*24),id='SB-DEMO-'+(index+1),serviceId=index%2?'information':'prices';
- window.SBSeed.orders.push({id,serviceId,level:'Standard',businessId:'b2',performerId:'s3',status:'completed',title:{ru:'Пример работы · DEMO',kz:'Жұмыс үлгісі · DEMO',en:'Work sample · DEMO'},brief:'DEMO',demoPayment:true,demoPaymentProvider:'qr',demoPayout:true,customerSignedAt:date(-96-index*24),performerSignedAt:date(-95-index*24),deadline:when,createdAt:date(-96-index*24),updatedAt:when,paidOutAt:when,delivery:{at:when,text:'DEMO'},qa:{passed:true,type:'full',note:'DEMO'}});
+ window.SBSeed.orders.push({id,serviceId,level:'M',businessId:'b2',performerId:'s3',status:'completed',title:{ru:'Пример работы · DEMO',kz:'Жұмыс үлгісі · DEMO',en:'Work sample · DEMO'},brief:'DEMO',demoPayment:true,demoPaymentProvider:'card',demoPayout:true,customerSignedAt:date(-96-index*24),performerSignedAt:date(-95-index*24),deadline:when,createdAt:date(-96-index*24),updatedAt:when,paidOutAt:when,delivery:{at:when,text:'DEMO'},qa:{passed:true,type:'full',note:'DEMO'}});
  window.SBSeed.reviews.push({orderId:id,authorId:'b2',performerId:'s3',rating:5,publishedConsent:true,demo:true,text:{ru:'Демо-отзыв: источники перечислены, пропуски отмечены.',kz:'Демо пікір: дереккөздер көрсетілді, бос мәндер белгіленді.',en:'Demo review: sources listed and missing values flagged.'}});
 }
 // Fictional examples for defense walkthroughs. IDs are disjoint from user-created cases.
 const defenseOrders=[
- ['EX-1','excel','Mini','Очистка таблицы','Кестені тазалау','Clean one spreadsheet'],
- ['EX-2','excel','Standard','Сводка продаж','Сату қорытындысы','Monthly sales summary'],
- ['CAT-1','catalog','Mini','Карточки товаров','Тауар карточкалары','Product cards'],
- ['PRICE-1','prices','Plus','Сбор открытых цен','Ашық бағаларды жинау','Collect public prices'],
- ['CONTENT-1','content','Mini','Посты по шаблону','Үлгі бойынша посттар','Template-based posts'],
- ['CONTENT-2','content','Standard','Тексты для Instagram','Instagram мәтіндері','Instagram post copy']
+ ['EX-1','excel','S','Очистка таблицы','Кестені тазалау','Clean one spreadsheet'],
+ ['EX-2','excel','M','Сводка продаж','Сату қорытындысы','Monthly sales summary'],
+ ['CAT-1','catalog','S','Карточки товаров','Тауар карточкалары','Product cards'],
+ ['PRICE-1','prices','L','Сбор открытых цен','Ашық бағаларды жинау','Collect public prices'],
+ ['CONTENT-1','content','S','Посты по шаблону','Үлгі бойынша посттар','Template-based posts'],
+ ['CONTENT-2','content','M','Тексты для Instagram','Instagram мәтіндері','Instagram post copy']
 ];
 for(const [key,serviceId,level,ru,kz,en] of defenseOrders){
- window.SBSeed.orders.push({id:'SB-DEF-'+key,serviceId,level,businessId:'b2',performerId:null,status:'open_for_performers',title:{ru:ru+' · DEMO',kz:kz+' · DEMO',en:en+' · DEMO'},brief:'DEMO',demoPayment:true,demoPaymentProvider:'qr',customerSignedAt:date(-3),openedAt:date(-26),createdAt:date(-48),deadline:date(48),updatedAt:date(-3),revisionCount:0});
+ window.SBSeed.orders.push({id:'SB-DEF-'+key,serviceId,level,businessId:'b2',performerId:null,status:'open_for_performers',title:{ru:ru+' · DEMO',kz:kz+' · DEMO',en:en+' · DEMO'},brief:'DEMO',demoPayment:true,demoPaymentProvider:'card',customerSignedAt:date(-3),openedAt:date(-26),createdAt:date(-48),deadline:date(48),updatedAt:date(-3),revisionCount:0});
 }
 {
  const id='SB-DEF-EX-COMPLETE',when=date(-24);
- window.SBSeed.orders.push({id,serviceId:'excel',level:'Standard',businessId:'b2',performerId:'s2',status:'completed',title:{ru:'Сводка продаж · DEMO',kz:'Сату қорытындысы · DEMO',en:'Sales summary · DEMO'},brief:'DEMO',demoPayment:true,demoPaymentProvider:'qr',demoPayout:true,customerSignedAt:date(-96),deadline:when,createdAt:date(-96),updatedAt:when,paidOutAt:when,delivery:{version:1,at:date(-48),by:'s2',customerVisible:true,text:'DEMO · XLSX'},qa:{passed:true,type:'full',note:'DEMO'}});
+ window.SBSeed.orders.push({id,serviceId:'excel',level:'M',businessId:'b2',performerId:'s2',status:'completed',title:{ru:'Сводка продаж · DEMO',kz:'Сату қорытындысы · DEMO',en:'Sales summary · DEMO'},brief:'DEMO',demoPayment:true,demoPaymentProvider:'card',demoPayout:true,customerSignedAt:date(-96),deadline:when,createdAt:date(-96),updatedAt:when,paidOutAt:when,delivery:{version:1,at:date(-48),by:'s2',customerVisible:true,text:'DEMO · XLSX'},qa:{passed:true,type:'full',note:'DEMO'}});
  window.SBSeed.reviews.push({orderId:id,authorId:'b2',performerId:'s2',rating:4.8,publishedConsent:true,demo:true,text:{ru:'DEMO: строки сверены, пропуски отмечены.',kz:'DEMO: жолдар тексеріліп, бос мәндер белгіленген.',en:'DEMO: rows were checked and missing values flagged.'}});
- window.SBSeed.ledger.push({id:'txn-'+id,orderId:id,type:'performer_net_payout',amount:12672,createdAt:when,demo:true});
 }
-for(const order of window.SBSeed.orders)order.demoSeed=true;
+for(const account of window.SBSeed.users)if(account.role==='performer')account.selfEmployed=true;
+for(const order of window.SBSeed.orders){
+ order.demoSeed=true;
+ if(!order.demoPayment)continue;
+ const {config,calculate}=window.SBModel;
+ const amounts=calculate(config.packages[order.serviceId][order.level].price);
+ order.financialSnapshot={version:config.modelVersion,provider:order.demoPaymentProvider,amounts};
+ const entries={held:amounts.clientTotal,freedom_card_fee:amounts.cardFee};
+ if(order.demoPayout)Object.assign(entries,{
+  split_performer_gross:amounts.performerGross,social_payment:amounts.socialPayment,
+  platform_commission:amounts.commission,freedom_payout_fee:amounts.payoutFee,
+  simplified_tax:amounts.tax,platform_contribution:amounts.contribution,performer_net_payout:amounts.performerNet
+ });
+ for(const [type,amount] of Object.entries(entries))window.SBSeed.ledger.push({
+  id:'txn-'+order.id+'-'+type,orderId:order.id,type,amount,createdAt:order.updatedAt,demo:true
+ });
+}
+
 window.SBTestBank={
  excel:[{q:{ru:'Как найти дубликаты?',kz:'Қайталанатын мәндерді қалай табуға болады?'},a:[{ru:'Условное форматирование или COUNTIF',kz:'Шартты пішімдеу немесе COUNTIF'},{ru:'Изменить цвет всей таблицы',kz:'Бүкіл кесте түсін өзгерту'},{ru:'Удалить все строки',kz:'Барлық жолды жою'}],correct:0},{q:{ru:'В ячейке пустое значение. Как поступить?',kz:'Ұяшықта бос мән бар. Не істейсіз?'},a:[{ru:'Придумать значение',kz:'Мәнді ойдан шығару'},{ru:'Отметить пропуск и уточнить',kz:'Бос орынды белгілеп, нақтылау'},{ru:'Скрыть строку',kz:'Жолды жасыру'}],correct:1},{q:{ru:'Как сохранить таблицу для импорта?',kz:'Импорт үшін кестені қалай сақтау керек?'},a:[{ru:'В формате CSV при согласовании',kz:'Келісілген CSV пішімінде'},{ru:'Только скриншотом',kz:'Тек скриншот түрінде'},{ru:'Только устно',kz:'Тек ауызша'}],correct:0},{q:{ru:'Можно ли молча удалить подозрительные строки?',kz:'Күмәнді жолдарды ескертусіз жоюға бола ма?'},a:[{ru:'Да, всегда',kz:'Иә, әрқашан'},{ru:'Только при дедлайне',kz:'Тек мерзім қысқанда'},{ru:'Нет, нужны пометки и журнал',kz:'Жоқ, белгі мен журнал қажет'}],correct:2}],
  catalog:[{q:{ru:'Что делать, если цена не указана?',kz:'Баға көрсетілмесе не істеу керек?'},a:[{ru:'Угадать ее',kz:'Болжап жазу'},{ru:'Отметить и запросить уточнение',kz:'Белгілеп, нақтылау сұрау'},{ru:'Скопировать у конкурента',kz:'Бәсекелестен алу'}],correct:1},{q:{ru:'Зачем нужен SKU?',kz:'SKU не үшін қажет?'},a:[{ru:'Для идентификации товара',kz:'Тауарды сәйкестендіру үшін'},{ru:'Только для дизайна',kz:'Тек дизайн үшін'},{ru:'Это название компании',kz:'Бұл компания атауы'}],correct:0},{q:{ru:'Что проверить перед сдачей каталога?',kz:'Каталогты тапсырар алдында не тексеру керек?'},a:[{ru:'Только цвет таблицы',kz:'Тек кесте түсін'},{ru:'Только количество файлов',kz:'Тек файл санын'},{ru:'Обязательные поля и цены',kz:'Міндетті өрістер мен бағаларды'}],correct:2},{q:{ru:'Исходные данные содержат 20 товаров. Можно добавить случайные товары?',kz:'20 тауар берілсе, кездейсоқ тауарларды қосуға бола ма?'},a:[{ru:'Нет, строго по брифу',kz:'Жоқ, тек бриф бойынша'},{ru:'Да, чтобы казалось больше',kz:'Иә, көбірек көрінуі үшін'},{ru:'Да, без согласования',kz:'Иә, келісімсіз'}],correct:0}],

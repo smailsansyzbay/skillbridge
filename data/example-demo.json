@@ -1,7 +1,10 @@
 {
-  "meta": {"appName": "SkillBridge", "schemaVersion": 3, "demoMode": true, "example": true},
-  "settings": {"language": "ru", "currency": "KZT", "commissionRate": 0.20, "price": 20000, "targetWorkingDays": 3, "maxRevisions": 1},
+  "meta": {"appName": "SkillBridge", "schemaVersion": 6, "demoMode": true, "example": true},
+  "settings": {"language": "ru"},
   "users": [
-    {"id": "p-example", "role": "performer", "name": "Меруерт К.", "company": "", "field": "Электронные таблицы", "bio": "Работаю с табличными данными.", "skills": [], "available": true, "demo": true}
-  ], "services": [], "orders": [], "applications": [], "skillTests": [], "messages": [], "reviews": [], "notifications": [], "ledger": [], "activityLog": [], "profileConsent": []
+    {"id": "p-example", "role": "performer", "name": "Меруерт К.", "company": "", "field": "Электронные таблицы", "bio": "Работаю с табличными данными.", "skills": [], "available": true, "selfEmployed": true, "demo": true}
+  ],
+  "services": [], "orders": [], "drafts": [], "applications": [], "skillTests": [],
+  "messages": [], "reviews": [], "notifications": [], "ledger": [],
+  "activityLog": [], "profileConsent": []
 }
