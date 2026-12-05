@@ -20,4 +20,4 @@ Schema 6 archives older local data at `skillbridge_demo_before_schema_6_v1` befo
 
 Use the Vercel branch preview for review. Production is deployed from `main`.
 
-The build detects the optional official Freedom Pay · DEMO logo at `public/brand/freedom-logo.svg` or `public/brand/freedom-logo.png` (SVG first). It displays at 18 px tall. Use a transparent PNG at least 36 px tall and keep the original aspect ratio.
+The build detects the optional official Freedom Pay · DEMO logo at `public/brand/freedom-logo.svg` or `public/brand/freedom-logo.png` (SVG first). It displays at 24 px tall. Use a transparent PNG at least 48 px tall and keep the original aspect ratio.
