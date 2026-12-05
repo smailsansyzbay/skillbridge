@@ -21,3 +21,9 @@ Schema 6 archives older local data at `skillbridge_demo_before_schema_6_v1` befo
 Use the Vercel branch preview for review. Production is deployed from `main`.
 
 The build detects the optional official Freedom Pay · DEMO logo at `public/brand/freedom-logo.svg` or `public/brand/freedom-logo.png` (SVG first). It displays at 24 px tall. Use a transparent PNG at least 48 px tall and keep the original aspect ratio.
+
+## Presenter mode
+
+Open the root URL to start on the landing page. Add `?fresh=1` to a presenter bookmark to reset the demo before each run. The in-app restart asks for confirmation and keeps the current interface language.
+
+The landing packages include the market benchmarks from *Прайс v3* and illustrative work samples with the applicable acceptance checklist. In a customer order, **Documents** opens the printable demo invoice and, after acceptance, the act of completed work. The specialist workspace displays estimated hourly earnings based on the existing net payout and package effort.
