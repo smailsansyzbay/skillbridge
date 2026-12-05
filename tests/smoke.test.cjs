@@ -11,7 +11,7 @@ vm.createContext(context);
 for(const name of ['model','seed','catalog','assessments','storage','messages','brief','data','i18n','ui']){
  vm.runInContext(fs.readFileSync(path.join(__dirname,'../js',name+'.js'),'utf8'),context,{filename:name+'.js'});
 }
-const {SBStorage:storage,SBData:api,SBModel:{config,calculate},SBBrief:brief,SBUI:ui}=context;
+const {SBStorage:storage,SBData:api,SBModel:{config,calculate,marketSaving,hourlyNet,hourlyRange},SBBrief:brief,SBUI:ui}=context;
 const moneyFields=['commission','performerGross','socialPayment','performerNet','cardFee','payoutFee','tax','contribution'];
 const values=q=>moneyFields.map(key=>q[key]);
 const round=q=>values(q).map(Math.round);
@@ -26,6 +26,26 @@ const ledger=(o,type)=>storage.state().ledger.find(row=>row.orderId===o.id&&row.
 const settle=o=>{api.accept(o.businessId,o.id);api.split('a1',o.id);api.schedulePayout('a1',o.id);api.release('a1',o.id);};
 
 storage.load();
+const expectedSavings={
+ excel:[19,6,12],information:[19,6,12],content:[10,20,20],prices:[20,20,20],catalog:[19,20,20]
+};
+const estimatedPackages=[];
+for(const [service,percentages] of Object.entries(expectedSavings)){
+ for(const [index,level] of config.levels.entries()){
+  const tier=config.packages[service][level],saving=marketSaving(tier);
+  assert.equal(saving.amount,tier.marketPrice-tier.price);
+  assert.equal(saving.percent,percentages[index]);
+  if(tier.estimated)estimatedPackages.push(service+' '+level);
+  assert.equal(api.service(service).levels[level].marketPrice,tier.marketPrice);
+ }
+}
+assert.deepEqual(estimatedPackages,['information S','information L','prices S','catalog M','catalog L']);
+for(const [service,level,expected] of [['excel','S',2652],['excel','M',2448],['content','L',2448],['catalog','L',3627]]){
+ const {price,hours}=config.packages[service][level];
+ assert.equal(hourlyNet(price,hours),expected);
+}
+assert.deepEqual([...hourlyRange()],[2403,3627]);
+console.log('PASS: market savings and performer hourly estimates.');
 assert.deepEqual(round(calculate(6500)),[975,5525,221,5304,163,37,29,746]);
 assert.deepEqual(round(calculate(15000)),[2250,12750,510,12240,375,86,68,1722]);
 assert.equal(calculate(6500).cardFee,162.5);
