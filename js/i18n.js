@@ -288,9 +288,20 @@ function text(ru,kz,en){
 }
 function missingKeys(){return {kz:[...missing.kz],en:[...missing.en]};}
 function locale(){return {ru:'ru-RU',kz:'kk-KZ',en:'en-GB'}[language()]||'ru-RU';}
+const kazakhMonths=['қаңтар','ақпан','наурыз','сәуір','мамыр','маусым','шілде','тамыз','қыркүйек','қазан','қараша','желтоқсан'];
+function calendarDate(value,{timeZone,includeDay=true}={}){
+ if(language()==='kz'){
+  // Use localized month names even when the browser ships abbreviated Kazakh calendar data.
+  const formatter=new Intl.DateTimeFormat('en-GB',{timeZone,day:'numeric',month:'numeric',year:'numeric'});
+  const {year,month,day}=Object.fromEntries(formatter.formatToParts(value).map(({type,value})=>[type,value]));
+  return `${year} жылғы ${includeDay?day+' ':''}${kazakhMonths[Number(month)-1]}`;
+ }
+ const options=includeDay?{dateStyle:'long'}:{month:'long',year:'numeric'};
+ return new Intl.DateTimeFormat(locale(),{...options,timeZone}).format(value);
+}
 function displayName(account){
  if(account?.id==='a1')return text('Координатор SkillBridge (demo)','SkillBridge үйлестірушісі (demo)','SkillBridge Coordinator (demo)');
  return account?.name??'';
 }
-window.SBI18n={text,english,locale,missingKeys,displayName};
+window.SBI18n={text,english,locale,calendarDate,missingKeys,displayName};
 })();
