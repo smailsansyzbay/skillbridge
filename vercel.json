@@ -1,5 +1,9 @@
 {
   "buildCommand": "node tools/stamp.cjs --build",
   "outputDirectory": "dist",
+  "headers": [{
+    "source": "/((?!assets/|css/|js/|data/|public/).*)",
+    "headers": [{"key": "Cache-Control", "value": "no-cache"}]
+  }],
   "rewrites": [{"source": "/((?!assets/|css/|js/|data/|public/).*)", "destination": "/index.html"}]
 }

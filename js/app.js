@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 const $=s=>document.querySelector(s);
-const state={uid:null,route:'landing',catalogDepartment:null,orderId:null,mobile:false,filters:{query:'',status:'',category:''},modal:null,inbox:{threadId:null,query:'',filter:'all',mobileChat:false,drafts:{}}};
+const state={uid:null,route:'landing',catalogDepartment:null,orderId:null,restricted:null,mobile:false,filters:{query:'',status:'',category:''},modal:null,inbox:{threadId:null,query:'',filter:'all',mobileChat:false,drafts:{}}};
 const d=()=>window.SBStorage.state();
 function startPilotSession(reset=false){
  const fresh=crypto.randomUUID?.()||String(Date.now());
@@ -303,7 +303,7 @@ function persistDraft(form,file){
  state.modal.custom=draft.custom;
  return draft;
 }
-function show(){const root=$('#app');if(!root)return;document.documentElement.lang=({ru:'ru',kz:'kk',en:'en'})[d().settings.language];document.title=term('SkillBridge — интерактивный прототип (DEMO)','SkillBridge — интерактивті прототип (DEMO)','SkillBridge — interactive prototype (DEMO)');let markup='';if(state.route==='not-found'){markup=ui().notFound();}else if(!state.uid&&['faq','about'].includes(state.route)){markup=ui().publicPage(state.route);}else if(state.route==='landing'||!state.uid){markup=ui().landing();}else{markup=ui().shell(ui().renderContent());}root.innerHTML=markup+(state.modal?modalContent():'');restoreDraftForm();showBrandImages(root);if(state.modal?.type==='order'){const form=root.querySelector('[data-form="create-order"]');if(form)refreshOrderTier(form);}document.body.classList.toggle('modal-active',!!state.modal);document.body.classList.toggle('workspace-active',state.route!=='landing'&&!!state.uid);if(state.route==='messages')requestAnimationFrame(scrollInbox);if(state.modal){const focus=root.querySelector('.modal :is(button, input:not([type=hidden]), select,textarea)');if(focus)focus.focus({preventScroll:true});}}
+function show(){const root=$('#app');if(!root)return;document.documentElement.lang=({ru:'ru',kz:'kk',en:'en'})[d().settings.language];document.title=term('SkillBridge — интерактивный прототип (DEMO)','SkillBridge — интерактивті прототип (DEMO)','SkillBridge — interactive prototype (DEMO)');let markup='';if(state.route==='not-found'){markup=ui().notFound();}else if(state.restricted){const {role}=state.restricted;markup=ui().shell(ui().restrictedRoute(role,demoActor(role)));}else if(!state.uid&&['faq','about'].includes(state.route)){markup=ui().publicPage(state.route);}else if(state.route==='landing'||!state.uid){markup=ui().landing();}else{markup=ui().shell(ui().renderContent());}root.innerHTML=markup+(state.modal?modalContent():'');restoreDraftForm();showBrandImages(root);if(state.modal?.type==='order'){const form=root.querySelector('[data-form="create-order"]');if(form)refreshOrderTier(form);}document.body.classList.toggle('modal-active',!!state.modal);document.body.classList.toggle('workspace-active',state.route!=='landing'&&!!state.uid);if(state.route==='messages')requestAnimationFrame(scrollInbox);if(state.modal){const focus=root.querySelector('.modal :is(button, input:not([type=hidden]), select,textarea)');if(focus)focus.focus({preventScroll:true});}}
 const navigation={index:0,latest:0,restoring:false};
 try{navigation.latest=Number(sessionStorage.getItem('sb-route-latest'))||0;}catch{}
 const routes=new Set('landing dashboard catalog customer-finance orders messages notifications profile order-detail faq about opportunities mytasks screening portfolio earnings admin-orders admin-performers admin-screening qa disputes finance data'.split(' '));
@@ -343,7 +343,7 @@ function restoreNavigation(event){
  navigation.latest=Math.max(navigation.latest,navigation.index);
  const entry=readRoute();
  if(saved?.skillbridgeRoute)state.uid=window.SBData.user(saved.skillbridgeRoute.uid)?saved.skillbridgeRoute.uid:null;
- state.resumeRoute=null;state.modal=null;state.mobile=false;state.inbox.mobileChat=false;
+ state.resumeRoute=null;state.modal=null;state.restricted=null;state.mobile=false;state.inbox.mobileChat=false;
  navigation.restoring=true;
  try{
   if(entry.route==='not-found'){state.route='not-found';render();return;}
@@ -351,18 +351,21 @@ function restoreNavigation(event){
  }finally{navigation.restoring=false;savePersona();}
 }
 function render(keepScroll=false){let scroll=window.scrollY;rememberNavigation();show();if(!keepScroll)window.scrollTo(0,0);else window.scrollTo(0,scroll);}
-function navigate(route,oid=null,department=null){if(route==='catalog')state.catalogDepartment=department;state.modal=null;if(route==='landing'){state.resumeRoute=null;state.route='landing';state.orderId=null;state.mobile=false;render();return;}
+const roleRoutes={business:['dashboard','catalog','customer-finance','orders','messages','notifications','profile','order-detail','faq','about'],performer:['dashboard','opportunities','mytasks','screening','portfolio','earnings','messages','notifications','profile','order-detail','faq','about'],admin:['dashboard','admin-orders','admin-performers','admin-screening','qa','disputes','finance','messages','notifications','profile','order-detail','faq','about','data']};
+const demoActor=role=>{
+ const actors=d().users.filter(user=>user.role===role&&user.demo);
+ return actors.find(user=>!user.companyMembership)||actors[0];
+};
+function navigate(route,oid=null,department=null){state.restricted=null;if(route==='catalog')state.catalogDepartment=department;state.modal=null;if(route==='landing'){state.resumeRoute=null;state.route='landing';state.orderId=null;state.mobile=false;render();return;}
  if(!getUser()&&['faq','about'].includes(route)){state.route=route;state.resumeRoute=null;render();return;}
  if(!getUser()){state.resumeRoute={route,oid,department};state.modal={type:'account'};state.route='landing';render();return;}
  const role=getUser().role;
- const allowed={business:['dashboard','catalog','customer-finance','orders','messages','notifications','profile','order-detail','faq','about'],performer:['dashboard','opportunities','mytasks','screening','portfolio','earnings','messages','notifications','profile','order-detail','faq','about'],admin:['dashboard','admin-orders','admin-performers','admin-screening','qa','disputes','finance','messages','notifications','profile','order-detail','faq','about','data']};
- if(!allowed[role].includes(route)){
-  if(route==='orders'&&role!=='business')return navigate(role==='admin'?'admin-orders':'mytasks');
-  if(route==='finance'||route==='customer-finance')return navigate(role==='admin'?'finance':role==='business'?'customer-finance':'earnings');
-  if(navigation.restoring){state.route='not-found';render();return;}
-  toast(term('Этот раздел не доступен выбранной роли.','Бұл бөлім осы рөлге қолжетімсіз.'),true);return;}
+ const requiredRole=Object.keys(roleRoutes).find(candidate=>roleRoutes[candidate].includes(route));
+ if(!roleRoutes[role].includes(route)&&requiredRole){
+  state.restricted={role:requiredRole,route,oid,department};
+ }
  state.route=route;state.orderId=oid||state.orderId;state.mobile=false;state.filters={query:'',status:'',category:''};if(route==='messages'){const available=d().orders.filter(o=>window.SBData.visible(o,state.uid)).sort((a,b)=>new Date(b.updatedAt||b.createdAt)-new Date(a.updatedAt||a.createdAt));if(!available.some(o=>o.id===state.inbox.threadId))state.inbox.threadId=available[0]?.id||null;if(state.inbox.threadId)window.SBData.markThreadRead(state.uid,state.inbox.threadId);}render();}
-function choose(uid,target=state.resumeRoute){state.resumeRoute=null;const u=window.SBData.user(uid);if(!u){toast('Account not found.',true);return;}state.uid=uid;state.modal=null;state.route='dashboard';state.orderId=null;state.filters={query:'',status:'',category:''};state.inbox={threadId:null,query:'',filter:'all',mobileChat:false,drafts:{}};state.mobile=false;savePersona();if(target)navigate(target.route,target.oid,target.department);else render();toast(ui().loginNotice(u));}
+function choose(uid,target=state.resumeRoute){state.resumeRoute=null;state.restricted=null;const u=window.SBData.user(uid);if(!u){toast('Account not found.',true);return;}state.uid=uid;state.modal=null;state.route='dashboard';state.orderId=null;state.filters={query:'',status:'',category:''};state.inbox={threadId:null,query:'',filter:'all',mobileChat:false,drafts:{}};state.mobile=false;savePersona();if(target)navigate(target.route,target.oid,target.department);else render();toast(ui().loginNotice(u));}
 function open(type,meta={}){state.modal={type,...meta};render(true);}
 function close(){state.modal=null;render(true);}
 function tryAction(fn,success){try{let x=fn();if(success)toast(success);render(true);return x;}catch(e){toast(e.message||term('Операция не выполнена.','Әрекет орындалмады.'),true);}}
@@ -544,6 +547,12 @@ async function clicked(el){const action=el.dataset.action,oid=el.dataset.oid,sid
  case 'begin-demo':open('account',{role:el.dataset.role});break;
  case 'logout':state.uid=null;sessionStorage.removeItem('sb-current-user');navigate('landing');break;
  case 'switch-account':choose(el.dataset.uid);break;
+ case 'continue-as-route':{
+  const target=state.restricted;
+  const actor=target&&demoActor(target.role);
+  if(actor)choose(actor.id,target);
+  break;
+ }
  case 'continue-as':{
   const o=getOrder(oid),candidate=ui().nextDemoActor(o);
   if(candidate&&candidate.id===el.dataset.uid)choose(candidate.id,{route:'order-detail',oid});
@@ -657,9 +666,10 @@ function checkScope(form){
  first?.focus({preventScroll:true});first?.scrollIntoView({block:'center'});return false;
 }
 function showBrandImages(root){
- for(const image of root.querySelectorAll('.payment-brand-logo')){
-  image.addEventListener('load',()=>{image.hidden=false;},{once:true});
-  if(image.complete&&image.naturalWidth)image.hidden=false;
+ for(const badge of root.querySelectorAll('.payment-brand-badge')){
+  const image=badge.querySelector('img');
+  image.addEventListener('load',()=>{badge.hidden=false;},{once:true});
+  if(image.complete&&image.naturalWidth)badge.hidden=false;
  }
 }
 function initialize(){
