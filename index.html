@@ -4,18 +4,26 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101a2b">
-  <meta name="description" content="SkillBridge — интерактивный frontend-прототип управляемого маркетплейса микро-заданий. Только демонстрация, без реальных платежей.">
+  <meta name="description" content="SkillBridge — демо микрозаданий для бизнеса Алматы. Пакеты S, M и L с полной ценой в каталоге, проверка результата и демо-оплата.">
   <title>SkillBridge — interactive prototype (DEMO)</title>
   <meta name="robots" content="noindex">
   <meta property="og:type" content="website">
   <meta property="og:title" content="SkillBridge — interactive prototype (DEMO)">
-  <meta property="og:description" content="Try a fictional micro-case from brief to simulated payout. No real payments.">
+  <meta property="og:description" content="Order a fixed-price S, M or L case, review the result, and try a simulated Freedom Pay checkout. DEMO only.">
   <meta property="og:image" content="https://skillbridge-alpha-sooty.vercel.app/assets/skillbridge-og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
+  <script>
+    if (/\.vercel\.app$/i.test(location.hostname) || /^\/(?:orders|catalog)\//.test(location.pathname)) {
+      const base = document.createElement('base');
+      base.href = '/';
+      document.head.append(base);
+    }
+  </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/presentation.css">
+  <script src="js/model.js" defer></script>
   <script src="js/seed.js" defer></script>
   <script src="js/catalog.js" defer></script>
   <script src="js/assessments.js" defer></script>

@@ -8,72 +8,20 @@ const user=(uid)=>st().users.find(x=>x.id===uid);
 const service=(sid)=>st().services.find(x=>x.id===sid);
 const order=(oid)=>{const o=st().orders.find(x=>x.id===oid);requireThat(o,'orderMissing');return o;};
 const hasRole=(uid,r)=>user(uid)?.role===r;
-// P1, P5, P12, P13, P14, P17 — all case amounts use this calculation.
+const {config,calculate}=window.SBModel;
 function quote(order){
  if(order.financialSnapshot)return {...order.financialSnapshot.amounts};
- const settings=st().settings,round=Math.round;
- const base=order.custom?order.price:(service(order.serviceId)?.levels[order.level||'Standard']?.price??0);
- const caseprice=order.express?round(base*(1+settings.expressRate)):base;
- const pilotDiscount=order.pilotEligible?round(caseprice*settings.pilotDiscountRate):0;
- const serviceFee=round((caseprice-pilotDiscount)*settings.serviceFeeRate);
- const clientTotal=caseprice+serviceFee-pilotDiscount;
- const commission=round(caseprice*settings.commissionRate),performerGross=caseprice-commission;
- const opv=round(performerGross*settings.tax.opv),vosms=round(performerGross*settings.tax.vosms);
- const ipn=round((performerGross-opv-vosms)*settings.tax.ipn),performerNet=performerGross-opv-vosms-ipn;
- const so=performerGross*settings.tax.so;
- const halykAcceptance=order.demoPaymentProvider==='invoice'?null:clientTotal*settings.halyk[order.demoPaymentProvider==='card'?'card':'qr'];
- const halykPayout=Math.max(settings.halyk.payoutMin,performerNet*settings.halyk.payout);
- const platformRevenue=commission+serviceFee-pilotDiscount,marginY1=halykAcceptance===null?null:platformRevenue-halykAcceptance-halykPayout-so;
- const {full,short,shortShare,rework}=settings.review;
- const reviewCost=((1-shortShare)*full+shortShare*short)*(1+rework);
- return {reviewCost,base,caseprice,serviceFee,pilotDiscount,clientTotal,commission,performerGross,opv,vosms,ipn,performerNet,so,halykAcceptance,halykPayout,platformRevenue,marginY1,marginFromM13:marginY1===null?null:marginY1-reviewCost};
+ return calculate(order.custom?order.price:(service(order.serviceId)?.levels[order.level||'M']?.price??0));
 }
 const priceFor=o=>quote(o).caseprice;
 const share=o=>quote(o).performerNet;
 const commission=o=>quote(o).commission;
-function criteriaFor(o){return o.criteria||service(o.serviceId).levels[o.level||'Standard'].criteria;}
-function reservationActive(o,at=Date.now()){
- return o.status==='awaiting_payment'&&Date.parse(o.promotionReservation?.expiresAt)>at;
-}
-function releasedPromotion(o){
- return o.promotionEvents?.some(event=>event.type==='released'&&event.reason==='platform_delivery_failure');
-}
-function promotion(at=Date.now()){
- const paid=st().orders.filter(o=>o.demoPayment&&o.pilotEligible&&!releasedPromotion(o));
- const reserved=st().orders.filter(o=>reservationActive(o,at)).length;
- const total=st().settings.pilotDiscountSlots;
- return {total,redeemed:paid.length,reserved,remaining:Math.max(0,total-paid.length-reserved),redemptions:paid.map(o=>({companyId:companyKey(o.businessId),orderId:o.id,at:o.paidAt||o.customerSignedAt}))};
-}
-function pilotEligible(o,at=Date.now()){
- const company=companyKey(o.businessId);
- if(!company)return false;
- const otherOrders=st().orders.filter(other=>other.id!==o.id&&companyKey(other.businessId)===company);
- if(otherOrders.some(other=>other.demoPayment&&!releasedPromotion(other)))return false;
- return reservationActive(o,at)||!otherOrders.some(other=>reservationActive(other,at))&&promotion(at).remaining>0;
-}
-function promotionEvent(o,type,at,reason){
- (o.promotionEvents??=[]).push({type,at:new Date(at).toISOString(),companyId:companyKey(o.businessId),orderId:o.id,reason});
-}
-function reservePromotion(actor,oid,at=Date.now()){return mutate(()=>{
- const o=order(oid);
- requireThat(canPay(o,actor)&&o.status==='awaiting_payment'&&!o.demoPayment,'paymentUnavailable');
- if(reservationActive(o,at))return true;
- if(o.promotionReservation)releaseReservation(o,at,'expired');
- if(!pilotEligible(o,at))return false;
- o.promotionReservation={expiresAt:calendarDeadline(st().settings.pilotReservationMinutes/60,at)};
- promotionEvent(o,'reserved',at);
- return true;
-});}
-function releaseReservation(o,at,reason){
- if(!o.promotionReservation)return;
- promotionEvent(o,'released',at,reason);
- delete o.promotionReservation;
-}
-function chargeQuote(o){return quote({...o,pilotEligible:o.demoPayment?o.pilotEligible:pilotEligible(o)});}
+const criteriaFor=o=>o.criteria||service(o.serviceId).levels[o.level||'M'].criteria;
+const chargeQuote=quote;
 function log(o,actor,action,reason,previousStatus=o.lastEventStatus??null){
  const createdAt=now();
- const type=previousStatus!==o.status?'stage_changed':action==='Sent a message'?'message_sent':action.startsWith('Rated ')?'review_left':'order_updated';
- st().activityLog.unshift({id:id('evt'),orderId:o.id,actorId:actor,actorRole:user(actor)?.role||'system',type,previousStatus,newStatus:o.status,reason,visibility:o.status==='qa_review'||action.startsWith('QA ')&&!o.qa?.passed?'internal':'participants',createdAt});
+ const type=o.status==='qa_review'&&previousStatus!==o.status?'delivery_submitted':previousStatus!==o.status?'stage_changed':action==='Sent a message'?'message_sent':action.startsWith('Rated ')?'review_left':'order_updated';
+ st().activityLog.unshift({id:id('evt'),orderId:o.id,actorId:actor,actorRole:user(actor)?.role||'system',type,previousStatus,newStatus:o.status,reason,visibility:action.startsWith('QA ')&&!o.qa?.passed?'internal':'participants',createdAt});
  o.lastEventStatus=o.status;
  o.updatedAt=createdAt;
 }
@@ -126,6 +74,7 @@ function decideApproval(actor,oid,approved){return mutate(()=>{
  return o;
 });}
 function qualification(uid,sid){
+ if(!user(uid)?.selfEmployed)return false;
  const group=service(sid)?.skillGroup;
  return st().skillTests.some(test=>test.userId===uid&&test.passed&&test.practicalApproved&&(test.serviceId===sid||(group&&service(test.serviceId)?.skillGroup===group)));
 }
@@ -138,7 +87,7 @@ function saveDraft(actor,draftId,serviceId,fields,custom=false,file){
   requireThat(hasRole(actor,'business')&&service(serviceId),'draftUnavailable');
   const previous=draftId&&drafts(actor).find(item=>item.id===draftId);
   requireThat(!draftId||previous,'draftUnavailable');
-  const allowed=new Set(['title','brief','repeatId','level','express','materialsReady','materialsRights','caseRules','scopeAccepted','goal','audience','deliverables','materials','acceptance','notes',...window.SBBrief.fields[serviceId].map(([key])=>'scope-'+key)]);
+  const allowed=new Set(['title','brief','repeatId','level','materialsReady','materialsRights','caseRules','scopeAccepted','goal','audience','deliverables','materials','acceptance','notes',...window.SBBrief.fields[serviceId].map(([key])=>'scope-'+key)]);
   const values=Object.fromEntries(Object.entries(fields||{}).filter(([key,value])=>allowed.has(key)&&typeof value==='string').map(([key,value])=>[key,value.slice(0,3500)]));
   const item={id:previous?.id||id('draft'),ownerId:actor,serviceId,custom,values,updatedAt:now(),file:file??previous?.file};
   const list=st().drafts??=[];
@@ -162,14 +111,14 @@ function convertDraft(actor,draftId,input){
 }
 function createOrder(actor,input){return mutate(()=>{requireThat(hasRole(actor,'business'),'createCustomerOnly');requireThat(service(input.serviceId),'serviceMissing');const title=String(input.title||'').trim(),brief=String(input.brief||'').trim();requireThat(title.length>=5&&title.length<=130,'titleLength');requireThat(brief.length>=25&&brief.length<=3500,'briefLength');requireThat(input.materialsRights===true&&input.caseRules===true,'acceptTerms');const custom=input.custom===true;
 requireThat(!custom||input.scopeAccepted===true,'acceptScope');
-const level=input.level||'Standard';
+const level=input.level||'M';
 requireThat(service(input.serviceId).levels[level],'invalidLevel');
 requireThat(!input.structuredBrief||input.materialsReady===true,'materialsNotReady');
 const result=input.structuredBrief&&window.SBBrief.validate(input.serviceId,level,custom,input.structuredBrief);
 if(result?.error==='structuredBriefRequired')throw Error(window.SBMessages.render('structuredBriefRequired'));
 if(result?.error==='structuredScopeExceeded')throw Error(window.SBMessages.render('structuredScopeExceeded',{level:result.recommendation||({ru:'Свой кейс',kz:'Жеке кейс',en:'Custom Case'})[st().settings.language]}));
 const price=custom?0:service(input.serviceId).levels[level].price;
-const days=st().settings.targetWorkingDays;
+const days=config.deliveryWorkingDays;
 
 requireThat(Number.isInteger(days)&&days>=1&&days<=365,'deadlineRange');
 const briefDetails={};
@@ -182,7 +131,7 @@ const repeat=input.repeatId?st().orders.find(previous=>previous.id===input.repea
 const draft=input.draftId&&drafts(actor).find(item=>item.id===input.draftId);
 requireThat(!input.draftId||draft,'draftUnavailable');
 const reviewWarning=/(отч[её]тность|налоговая|договор|диплом|эссе|пароль|отзывы|tax filing|password|academic essay|credentials|банк картасы|құпиясөз|дипломдық жұмыс)/iu.test([title,brief,...Object.values(result?.brief||{})].join(' '));
-const o={id:nextOrderId(),pilotSession:typeof input.pilotSession==='string'?input.pilotSession:undefined,quickDemo:input.quickDemo===true&&actor==='b1'&&input.serviceId==='excel'&&level==='Standard'&&!custom&&!input.express,repeatOf:repeat?.id,preferredPerformer:repeat?.performerId||(hasRole(input.preferredPerformer,'performer')?input.preferredPerformer:null),serviceId:input.serviceId,custom,level,reviewWarning,materialsReady:input.materialsReady===true,keyCriteria:service(input.serviceId).levels[level].criteriaMeta,acceptances:[{doc:'materials',version:1,at:now()},{doc:'case-rules',version:1,at:now()}],criteria:service(input.serviceId).levels[level].criteria,expressRequested:input.express===true,price,targetWorkingDays:days,businessId:actor,performerId:null,title,brief,briefDetails,structuredBrief:result?.brief,notes:String(input.notes||'').slice(0,2000),inputFile:input.inputFile||null,status:custom?'quote_pending':input.express?'express_pending':'awaiting_payment',demoPayment:false,internalCorrectionCount:0,customerRevisionCount:0,qaAttemptCount:0,deliveryVersion:0,deadline:null,createdAt:now(),updatedAt:now(),delivery:null,qa:null,review:null,demoPayout:false,dispute:null};st().orders.unshift(o);
+const o={id:nextOrderId(),pilotSession:typeof input.pilotSession==='string'?input.pilotSession:undefined,quickDemo:input.quickDemo===true&&actor==='b1'&&input.serviceId==='excel'&&level==='M'&&!custom,repeatOf:repeat?.id,preferredPerformer:repeat?.performerId||(hasRole(input.preferredPerformer,'performer')?input.preferredPerformer:null),serviceId:input.serviceId,custom,level,reviewWarning,materialsReady:input.materialsReady===true,keyCriteria:service(input.serviceId).levels[level].criteriaMeta,acceptances:[{doc:'materials',version:1,at:now()},{doc:'case-rules',version:1,at:now()}],criteria:service(input.serviceId).levels[level].criteria,price,targetWorkingDays:days,businessId:actor,performerId:null,title,brief,briefDetails,structuredBrief:result?.brief,notes:String(input.notes||'').slice(0,2000),inputFile:input.inputFile||null,status:custom?'quote_pending':'awaiting_payment',demoPayment:false,internalCorrectionCount:0,customerRevisionCount:0,qaAttemptCount:0,deliveryVersion:0,deadline:null,createdAt:now(),updatedAt:now(),delivery:null,qa:null,review:null,demoPayout:false,dispute:null};st().orders.unshift(o);
  if(reviewWarning){
   o.afterBriefReview=o.status;
   o.status='brief_review';
@@ -194,7 +143,7 @@ const o={id:nextOrderId(),pilotSession:typeof input.pilotSession==='string'?inpu
 // P10 — the coordinator supplies the custom quote; the customer decides before paying.
 function askClarification(actor,oid,questions){return mutate(()=>{
  const o=order(oid);
- requireThat(hasRole(actor,'admin')&&!o.demoPayment&&['brief_review','quote_pending','express_pending','awaiting_payment'].includes(o.status),'clarificationUnavailable');
+ requireThat(hasRole(actor,'admin')&&!o.demoPayment&&['brief_review','quote_pending','awaiting_payment'].includes(o.status),'clarificationUnavailable');
  const items=Array.isArray(questions)?questions.map(value=>String(value).trim()).filter(Boolean):[];
  requireThat(items.length>0&&items.length<=8&&items.every(text=>text.length>=5&&text.length<=500),'clarificationRequired');
  releaseReservation(o,Date.now(),'brief_review');
@@ -241,67 +190,90 @@ function reviewBrief(actor,oid,approved,reason){return mutate(()=>{
 });}
 function sendQuote(actor,oid,price,level,days){return mutate(()=>{
  const o=order(oid);requireThat(hasRole(actor,'admin')&&o.status==='quote_pending','quoteUnavailable');
- requireThat(Number.isSafeInteger(price)&&price>=st().settings.customMinPrice&&Number.isSafeInteger(days)&&days>0&&days<=365&&service(o.serviceId).levels[level],'invalidQuote');
- const tier=service(o.serviceId).levels[level];
- Object.assign(o,{price,level,criteria:tier.criteria,keyCriteria:tier.criteriaMeta,targetWorkingDays:days,status:'quote_sent'});
+ requireThat(Number.isSafeInteger(price)&&price>=config.customCaseMinPrice&&Number.isSafeInteger(days)&&days>0&&days<=365&&service(o.serviceId).levels[level],'invalidQuote');
+ if(days<config.deliveryWorkingDays){
+  requireThat(user(actor).available&&st().users.some(u=>u.role==='performer'&&u.available&&qualification(u.id,o.serviceId)&&canTake(u.id)),'urgentUnavailable');
+ }
+ const checks={
+  ru:['Результат и объём соответствуют индивидуальному брифу','Формат и источники соответствуют договорённости','Файлы или ссылки доступны заказчику'],
+  kz:['Нәтиже мен көлем жеке брифке сәйкес','Пішім мен дереккөздер келісімге сәйкес','Файлдар немесе сілтемелер тапсырыс берушіге қолжетімді'],
+  en:['Result and scope match the custom brief','Format and sources match the agreement','Files or links are accessible to the customer']
+ };
+ const keyCriteria=checks.ru.map((_,index)=>({index,key:index<2}));
+ Object.assign(o,{price,level,criteria:checks,keyCriteria,targetWorkingDays:days,status:'quote_sent'});
  log(o,actor,'Custom quote sent');notify(o.businessId,'quoteSubmitted',{orderId:o.id});return o;
 });}
 function answerQuote(actor,oid,accepted){return mutate(()=>{
  const o=order(oid);requireThat(o.businessId===actor&&o.status==='quote_sent','quoteUnavailable');
- o.status=accepted?(o.expressRequested?'express_pending':'awaiting_payment'):'cancelled';if(o.status==='express_pending')o.expressRequestedAt=now();else if(o.status==='awaiting_payment')requestPayment(o);log(o,actor,'Custom quote decision');notifyAdmin(accepted?'quoteAccepted':'quoteRejected',{orderId:o.id});return o;
+ if(accepted)requestPayment(o);else o.status='cancelled';log(o,actor,'Custom quote decision');notifyAdmin(accepted?'quoteAccepted':'quoteRejected',{orderId:o.id});return o;
 });}
-// P12 — Express is confirmed by the coordinator before payment.
-function answerExpress(actor,oid,accepted,reason){return mutate(()=>{
- const o=order(oid);requireThat(hasRole(actor,'admin')&&o.status==='express_pending','expressUnavailable');
- requireThat(accepted||String(reason||'').trim().length>=12,'decisionReasonRequired');
- requireThat(!accepted||st().users.some(u=>u.role==='performer'&&u.available&&qualification(u.id,o.serviceId)&&canTake(u.id)),'expressNoCapacity');
- o.express=!!accepted;requestPayment(o);o.expressDecision={approved:accepted,at:now(),by:actor,reason:String(reason||'').trim().slice(0,1200)};log(o,actor,'Express decision',o.expressDecision.reason);notify(o.businessId,accepted?'expressApproved':'expressRejected',{orderId:o.id});return o;
-});}
-function pay(actor,oid,provider='qr'){return mutate(()=>{
- const o=order(oid);requireThat(canPay(o,actor)&&o.status==='awaiting_payment'&&!o.demoPayment&&!o.clarifications?.some(round=>!round.answers),'paymentUnavailable');
- requireThat(['qr','card','invoice'].includes(provider),'invalidPaymentMethod');
+function pay(actor,oid,provider='card'){return mutate(()=>{
+ const o=order(oid);
+ requireThat(canPay(o,actor)&&o.status==='awaiting_payment'&&!o.demoPayment&&!o.clarifications?.some(round=>!round.answers),'paymentUnavailable');
+ requireThat(['card','invoice'].includes(provider),'invalidPaymentMethod');
+ const pricing=quote(o);
  const paidAt=now();
- const eligible=pilotEligible(o);
- const pricing=quote({...o,pilotEligible:eligible,demoPaymentProvider:provider});
- if(o.approval&&pricing.clientTotal!==o.approval.amount){releaseReservation(o,Date.now(),'approval_changed');requestPayment(o);log(o,actor,'Corporate purchase price changed');return o;}
- const deadline=o.express?calendarDeadline(st().settings.expressDeliveryHours,Date.parse(paidAt)):workingDeadline(o.targetWorkingDays,Date.parse(paidAt));
- if(o.promotionReservation&&!reservationActive(o))releaseReservation(o,Date.now(),'expired');
- if(eligible){if(!o.promotionReservation)promotionEvent(o,'reserved',Date.parse(paidAt));promotionEvent(o,'redeemed',Date.parse(paidAt));delete o.promotionReservation;}
- Object.assign(o,{pilotEligible:eligible,demoPaymentProvider:provider,demoPayment:true,customerSignedAt:paidAt,paidAt,status:'paid_held',deadline,originalDeadline:deadline});
+ const deadline=workingDeadline(o.targetWorkingDays,Date.parse(paidAt));
+ Object.assign(o,{demoPaymentProvider:provider,demoPayment:true,customerSignedAt:paidAt,paidAt,status:'paid_held',deadline,originalDeadline:deadline});
  if(provider==='invoice')o.demoInvoice='DEMO-INV-'+o.id;
- o.financialSnapshot={version:'v6',provider,providerRates:{...st().settings.halyk},deductionRates:{...st().settings.tax},amounts:pricing};
- o.agreedBrief=structuredClone({title:o.title,brief:o.brief,details:o.briefDetails,structured:o.structuredBrief,level:o.level,criteria:criteriaFor(o),deliverable:service(o.serviceId).levels[o.level].deliverable,price:pricing.clientTotal,deadline});
- const company=companyKey(o.businessId);
- for(const other of st().orders){
-  if(other!==o&&other.promotionReservation&&companyKey(other.businessId)===company)releaseReservation(other,Date.parse(paidAt),'company_paid');
- }
- record(o,'held',quote(o).clientTotal);
- o.payerId=actor;log(o,actor,provider==='invoice'?'Invoice DEMO: payment held':'Halyk ePay DEMO: payment held');notify(o.businessId,'paymentConfirmed',{orderId:o.id});notifyAdmin('paymentConfirmed',{orderId:o.id});return o;
+ o.financialSnapshot={version:config.modelVersion,provider,amounts:pricing};
+ o.agreedBrief=structuredClone({title:o.title,brief:o.brief,details:o.briefDetails,structured:o.structuredBrief,level:o.level,criteria:criteriaFor(o),deliverable:o.custom?o.brief:service(o.serviceId).levels[o.level].deliverable,price:pricing.clientTotal,deadline});
+ record(o,'held',pricing.clientTotal);
+ record(o,'freedom_card_fee',pricing.cardFee);
+ o.payerId=actor;
+ log(o,actor,provider==='invoice'?'Invoice DEMO: payment held':'Freedom Pay DEMO: payment held');
+ notify(o.businessId,'paymentConfirmed',{orderId:o.id});
+ notifyAdmin('paymentConfirmed',{orderId:o.id});
+ return o;
 });}
 function record(o,type,amount){if(!Number.isFinite(amount))return;if(st().ledger.some(entry=>entry.orderId===o.id&&entry.type===type))return;st().ledger.unshift({id:id('txn'),orderId:o.id,type,amount,createdAt:now(),demo:true});}
 function openPaid(actor,oid){return mutate(()=>{
  const o=order(oid);requireThat(hasRole(actor,'admin')&&o.status==='paid_held','paymentNotHeld');
  o.status='open_for_performers';o.openedAt=now();log(o,actor,'Case opened for performers');st().users.filter(u=>u.role==='performer'&&u.available&&canTake(u.id)&&canSeeCase(o,u.id)).forEach(u=>notify(u.id,'eligibleCase',{orderId:o.id}));return o;
 });}
-function cancel(actor,oid){return mutate(()=>{const o=order(oid);requireThat(o.businessId===actor||hasRole(actor,'admin'),'insufficientPermissions');requireThat(['brief_review','clarification_pending','quote_pending','quote_sent','express_pending','approval_pending','awaiting_payment'].includes(o.status),'unpaidCancellationOnly');releaseReservation(o,Date.now(),'cancelled');o.status='cancelled';log(o,actor,'Cancelled unpaid order');return o;});}
+function cancel(actor,oid){return mutate(()=>{const o=order(oid);requireThat(o.businessId===actor||hasRole(actor,'admin'),'insufficientPermissions');requireThat(['brief_review','clarification_pending','quote_pending','quote_sent','approval_pending','awaiting_payment'].includes(o.status),'unpaidCancellationOnly');o.status='cancelled';log(o,actor,'Cancelled unpaid order');return o;});}
 function apply(actor,oid,signed){return mutate(()=>{const o=order(oid);requireThat(hasRole(actor,'performer'),'applySpecialistOnly');requireThat(['open_for_performers','accepted_by_performer'].includes(o.status),'applicationsClosed');requireThat(canTake(actor)&&user(actor).available,'activeCaseLimit');requireThat(signed===true,'acceptContract');requireThat(canSeeCase(o,actor),'categoryTestRequired');requireThat(!st().applications.some(a=>a.orderId===oid&&a.performerId===actor),'alreadyApplied');st().applications.unshift({id:id('app'),orderId:oid,performerId:actor,signedAt:now(),createdAt:now()});o.status='accepted_by_performer';log(o,actor,'Performer applied');notifyAdmin('applicationReceived',{orderId:o.id,userId:actor});return o;});}
-function assign(actor,oid,performerId){return mutate(()=>{const o=order(oid);requireThat(hasRole(actor,'admin'),'assignCoordinatorOnly');requireThat(['open_for_performers','accepted_by_performer'].includes(o.status)&&o.demoPayment&&st().applications.some(a=>a.orderId===oid&&a.performerId===performerId&&a.signedAt),'matchingUnavailable');requireThat(hasRole(performerId,'performer')&&qualification(performerId,o.serviceId),'qualifiedSpecialistRequired');requireThat(canTake(performerId)&&user(performerId).available,'specialistUnavailable');o.performerId=performerId;o.confirmedAt=now();o.performerSignedAt=st().applications.find(a=>a.orderId===oid&&a.performerId===performerId).signedAt;o.status='confirmed';log(o,actor,`Coordinator confirmed ${user(performerId).name}`);notify(performerId,'assignmentConfirmed',{orderId:o.id,userId:actor});notify(o.businessId,'specialistSelected',{orderId:o.id});return o;});}
+function decline(actor,oid){return mutate(()=>{
+ const o=order(oid);
+ requireThat(hasRole(actor,'performer')&&canSeeCase(o,actor)&&!st().applications.some(item=>item.orderId===oid&&item.performerId===actor),'applicationsClosed');
+ (o.declinedBy??=[]).push(actor);
+ return o;
+});}
+function assign(actor,oid,performerId){return mutate(()=>{const o=order(oid);requireThat(hasRole(actor,'admin'),'assignCoordinatorOnly');requireThat(['open_for_performers','accepted_by_performer'].includes(o.status)&&o.demoPayment&&st().applications.some(a=>a.orderId===oid&&a.performerId===performerId&&a.signedAt),'matchingUnavailable');requireThat(hasRole(performerId,'performer')&&qualification(performerId,o.serviceId),'qualifiedSpecialistRequired');requireThat(canTake(performerId,oid)&&user(performerId).available,'specialistUnavailable');o.performerId=performerId;o.confirmedAt=now();o.performerSignedAt=st().applications.find(a=>a.orderId===oid&&a.performerId===performerId).signedAt;o.status='confirmed';log(o,actor,`Coordinator confirmed ${user(performerId).name}`);notify(performerId,'assignmentConfirmed',{orderId:o.id,userId:actor});notify(o.businessId,'specialistSelected',{orderId:o.id});return o;});}
 function start(actor,oid){return mutate(()=>{const o=order(oid);requireThat(o.performerId===actor,'taskOwnership');requireThat(o.status==='confirmed'&&o.demoPayment&&o.performerSignedAt,'startUnavailable');o.status='in_progress';log(o,actor,'Performer started work');notify(o.businessId,'workStarted',{orderId:o.id});return o;});}
 const customerRevisions=o=>o.customerRevisionCount??o.revisionCount??0;
-function submit(actor,oid,input){return mutate(()=>{const o=order(oid);requireThat(o.performerId===actor,'taskOwnership');requireThat(['in_progress','revision_requested'].includes(o.status),'submitUnavailable');const body=String(input.text||'').trim();requireThat(body.length>=12,'deliveryLength');const versions=o.deliveryVersions??=(o.delivery?[o.delivery]:[]);o.deliveryVersion=(o.deliveryVersion??o.delivery?.version??0)+1;
+function deliveryFileKind(name){
+ if(typeof name!=='string')return '';
+ if(/\.(txt|csv|tsv|md)$/i.test(name))return 'text';
+ return /\.(xlsx|xls|pdf|docx|pptx|png|jpe?g)$/i.test(name)?'metadata':'';
+}
+function deliveryLink(value){
+ try{
+  const url=new URL(String(value||'').trim());
+  return url.protocol==='https:'||url.protocol==='http:'?url.href:'';
+ }catch{return '';}
+}
+function submit(actor,oid,input){return mutate(()=>{const o=order(oid);requireThat(o.performerId===actor,'taskOwnership');requireThat(['in_progress','revision_requested'].includes(o.status),'submitUnavailable');const body=String(input.text||'').trim();requireThat(body.length>=12,'deliveryLength');const resultLink=deliveryLink(input.link);
+ const file=input.file;
+ const kind=deliveryFileKind(file?.name);
+ const textFile=kind==='text'&&typeof file.content==='string'&&file.content.length>0&&file.content.length<=131072;
+ const metadata=kind==='metadata'&&Number.isSafeInteger(file.size)&&file.size>0;
+ const attachment=textFile?file:metadata?{name:file.name,size:file.size,type:String(file.type||'application/octet-stream')}:null;
+ requireThat(attachment||resultLink,'deliveryArtifactRequired');
+ const versions=o.deliveryVersions??=(o.delivery?[o.delivery]:[]);o.deliveryVersion=(o.deliveryVersion??o.delivery?.version??0)+1;
  if(o.delivery)o.delivery.superseded=true;
- o.delivery={text:body,file:input.file||null,at:now(),by:actor,version:o.deliveryVersion,changeSummary:String(input.changeSummary||'').slice(0,1000),customerVisible:false,superseded:false};versions.push(o.delivery);o.qa=null;o.status='qa_review';log(o,actor,`Submitted version ${o.delivery.version} for QA`);notifyAdmin('qaPending',{orderId:o.id});return o;});}
+ o.delivery={text:body,link:resultLink,file:attachment,at:now(),by:actor,version:o.deliveryVersion,changeSummary:String(input.changeSummary||'').slice(0,1000),customerVisible:false,superseded:false};versions.push(o.delivery);o.qa=null;o.status='qa_review';log(o,actor,`Submitted version ${o.delivery.version} for QA`);notifyAdmin('qaPending',{orderId:o.id});return o;});}
 // P3/P4 — a verified specialist is checked against two key criteria.
 function reviewChecklist(o){
  const short=performerStanding(o.performerId).verified;
  const criteria=criteriaFor(o);
- return {type:short?'short':'full',criteria:Object.fromEntries(Object.entries(criteria).map(([lang,items])=>[lang,short?items.filter((_,index)=>(o.keyCriteria||service(o.serviceId).levels[o.level||'Standard'].criteriaMeta).some(item=>item.key&&item.index===index)):items]))};
+ return {type:short?'short':'full',criteria:Object.fromEntries(Object.entries(criteria).map(([lang,items])=>[lang,short?items.filter((_,index)=>(o.keyCriteria||service(o.serviceId).levels[o.level||'M'].criteriaMeta).some(item=>item.key&&item.index===index)):items]))};
 }
-function qa(actor,oid,passed,notes,checks){return mutate(()=>{const o=order(oid);requireThat(hasRole(actor,'admin'),'qaCoordinatorOnly');requireThat(o.status==='qa_review'&&o.delivery,'noDelivery');const checklist=reviewChecklist(o);const note=String(notes||'').trim().slice(0,1200);requireThat(note.length>0,'qaFeedbackRequired');if(passed)requireThat(Array.isArray(checks)&&checks.length===checklist.criteria.ru.length&&checks.every(x=>x===true),'qaChecklistRequired');else requireThat(note.length>=12,'qaRejectionReason');o.qaAttemptCount=(o.qaAttemptCount||0)+1;
+function qa(actor,oid,passed,notes,checks){return mutate(()=>{const o=order(oid);requireThat(hasRole(actor,'admin'),'qaCoordinatorOnly');requireThat(o.status==='qa_review'&&o.delivery,'noDelivery');const checklist=reviewChecklist(o);const note=String(notes||'').trim().slice(0,1200);if(passed)requireThat(Array.isArray(checks)&&checks.length===checklist.criteria.ru.length&&checks.every(x=>x===true),'qaChecklistRequired');else requireThat(note.length>=12,'qaRejectionReason');o.qaAttemptCount=(o.qaAttemptCount||0)+1;
  o.qa={type:checklist.type,passed,note,checks:checks||[],at:now(),by:actor};
  o.delivery.qa={...o.qa};
  if(passed){o.delivery.customerVisible=true;
- o.qualityReport={orderId:o.id,version:o.delivery.version,reviewedAt:o.qa.at,reviewerId:actor,type:checklist.type,criteria:checklist.criteria,checks:[...checks],approved:true,internalCorrections:o.internalCorrectionCount||0,customerRevisions:customerRevisions(o)};o.status='client_review';o.autoAcceptAt=workingDeadline(st().settings.autoAcceptWorkingDays);o.reminderAt=workingDeadline(st().settings.autoAcceptWorkingDays-1);o.reminded=false;notify(o.businessId,'qaPassed',{orderId:o.id});}else if((o.internalCorrectionCount||0)<st().settings.maxInternalCorrections){o.internalCorrectionCount=(o.internalCorrectionCount||0)+1;o.correctionKind='internal';o.status='revision_requested';notify(o.performerId,'qaCorrection',{orderId:o.id,note});}else{o.status='disputed';o.dispute={reason:'Повторный отказ QA: '+note,by:actor,createdAt:now(),resolved:false};notify(o.businessId,'qaDispute',{orderId:o.id});}log(o,actor,'QA '+checklist.type+(passed?' accepted':' rejected'));return o;});}
+ o.qualityReport={orderId:o.id,version:o.delivery.version,reviewedAt:o.qa.at,reviewerId:actor,type:checklist.type,criteria:checklist.criteria,checks:[...checks],approved:true,internalCorrections:o.internalCorrectionCount||0,customerRevisions:customerRevisions(o)};o.status='client_review';o.autoAcceptAt=workingDeadline(config.autoAcceptWorkingDays);o.reminderAt=workingDeadline(config.autoAcceptWorkingDays-1);o.reminded=false;notify(o.businessId,'qaPassed',{orderId:o.id});}else if(customerRevisions(o)<config.freeRevisions){o.customerRevisionCount=customerRevisions(o)+1;o.internalCorrectionCount=(o.internalCorrectionCount||0)+1;o.correctionKind='internal';o.status='revision_requested';notify(o.performerId,'qaCorrection',{orderId:o.id,note});}else{o.status='disputed';o.dispute={reason:note,by:actor,createdAt:now(),resolved:false};notify(o.businessId,'qaDispute',{orderId:o.id});}log(o,actor,'QA '+checklist.type+(passed?' accepted':' rejected'));return o;});}
 const disputeReasons=['deadline','missing','format','incomplete','scope','unavailable','other'];
 function revision(actor,oid,reason,details){return mutate(()=>{
  const o=order(oid);
@@ -318,7 +290,7 @@ function revision(actor,oid,reason,details){return mutate(()=>{
   notifyAdmin('scopeReviewRequested',{orderId:o.id});
   return o;
  }
- requireThat(customerRevisions(o)<st().settings.maxRevisions,'revisionQuota');
+ requireThat(customerRevisions(o)<config.freeRevisions,'revisionQuota');
  o.customerRevisionCount=customerRevisions(o)+1;
  o.customerRevision=request;
  o.correctionKind='customer';
@@ -339,10 +311,10 @@ function decideScope(actor,oid,index,decision,reason){return mutate(()=>{
 function acceptAt(o,at){
  o.status='approved';
  o.acceptedAt=new Date(at).toISOString();
- o.payoutDueAt=workingDeadline(st().settings.payoutWorkingDays,at);
+ o.payoutDueAt=workingDeadline(config.payoutWorkingDays,at);
 }
 function accept(actor,oid){return mutate(()=>{const o=order(oid);requireThat(o.businessId===actor,'acceptCustomerOnly');requireThat(o.status==='client_review'&&o.qa?.passed,'qaApprovalRequired');acceptAt(o,Date.now());log(o,actor,'SME accepted deliverable');notifyAdmin('readyForPayout',{orderId:o.id});notify(o.performerId,'clientAccepted',{orderId:o.id});return o;});}
-function dispute(actor,oid,reason,kind='other'){return mutate(()=>{const o=order(oid);requireThat(o.businessId===actor,'disputeCustomerOnly');requireThat(['client_review','revision_requested'].includes(o.status),'disputeUnavailable');requireThat(disputeReasons.includes(kind)&&String(reason||'').trim().length>=14,'disputeReason');o.dispute={kind,reason:String(reason).slice(0,1500),by:actor,createdAt:now(),resolved:false};o.status='disputed';log(o,actor,'SME opened dispute');notifyAdmin('disputeOpened',{orderId:o.id});return o;});}
+function dispute(actor,oid,reason,kind='other'){return mutate(()=>{const o=order(oid);requireThat(o.businessId===actor,'disputeCustomerOnly');requireThat((['client_review','revision_requested'].includes(o.status)||kind==='deadline'&&['paid_held','open_for_performers','accepted_by_performer','confirmed','in_progress'].includes(o.status)&&Date.parse(o.deadline)<=Date.now()),'disputeUnavailable');requireThat(disputeReasons.includes(kind)&&String(reason||'').trim().length>=14,'disputeReason');o.dispute={kind,reason:String(reason).slice(0,1500),by:actor,createdAt:now(),resolved:false};o.status='disputed';log(o,actor,'SME opened dispute');notifyAdmin('disputeOpened',{orderId:o.id});return o;});}
 function respondToDispute(actor,oid,response){return mutate(()=>{
  const o=order(oid);
  requireThat(o.performerId===actor&&hasRole(actor,'performer')&&o.status==='disputed'&&o.dispute&&!o.dispute.response,'disputeResponseUnavailable');
@@ -351,50 +323,46 @@ function respondToDispute(actor,oid,response){return mutate(()=>{
  log(o,actor,'Specialist responded to dispute');
  return o;
 });}
-function resolve(actor,oid,resolution,reason,platformFailure=false){return mutate(()=>{
+function resolve(actor,oid,resolution,reason){return mutate(()=>{
  const o=order(oid);
  requireThat(hasRole(actor,'admin'),'resolveCoordinatorOnly');
  requireThat(o.status==='disputed'&&o.dispute&&!o.dispute.resolved,'noOpenDispute');
- requireThat(['refund','revision','correction','accept'].includes(resolution),'invalidResolution');
+ requireThat(['refund','revision','replacement','accept'].includes(resolution),'invalidResolution');
  const detail=String(reason||'').trim().slice(0,1200);
+ if(resolution==='replacement')return replacePerformer(actor,oid,detail);
  if(resolution==='revision'){
-  requireThat(customerRevisions(o)<st().settings.maxRevisions,'revisionLimitRefund');
+  requireThat(o.performerId&&customerRevisions(o)<config.freeRevisions,'revisionQuota');
   o.customerRevisionCount=customerRevisions(o)+1;o.correctionKind='customer';o.status='revision_requested';
- }else if(resolution==='correction'){
-  requireThat(o.performerId&&(o.internalCorrectionCount||0)<st().settings.maxInternalCorrections,'correctionUnavailable');
-  requireThat(detail.length>=12,'decisionReasonRequired');
-  o.internalCorrectionCount=(o.internalCorrectionCount||0)+1;o.correctionKind='internal';o.status='revision_requested';
  }else if(resolution==='accept'){
-  requireThat(o.qa?.passed,'qaApprovalRequired');acceptAt(o,Date.now());
+  requireThat(o.qa?.passed&&o.delivery?.customerVisible,'qaApprovalRequired');acceptAt(o,Date.now());
  }else{
+  requireThat(o.demoPayment&&!st().ledger.some(row=>row.orderId===oid&&row.type==='platform_commission'),'noOpenDispute');
   requireThat(detail.length>=12,'refundReason');
-  o.status='refunded';o.dispute.refundReason=detail;o.dispute.platformDeliveryFailure=platformFailure===true;
-  if(platformFailure===true&&st().settings.releasePilotOnPlatformFailure)promotionEvent(o,'released',Date.now(),'platform_delivery_failure');
-  record(o,'demo_refund',st().ledger.find(entry=>entry.orderId===o.id&&entry.type==='held')?.amount??quote(o).clientTotal);
+  o.status='refunded';o.dispute.refundReason=detail;
+  record(o,'demo_refund',quote(o).clientTotal);
  }
  Object.assign(o.dispute,{resolved:true,resolution,resolvedAt:now(),decisionReason:detail});
  log(o,actor,'Dispute resolved',detail);
- notify(o.businessId,({refund:'disputeRefund',revision:'disputeRevision',accept:'disputeAccept',correction:'disputeCorrection'})[resolution],{orderId:o.id});
- notify(o.performerId,({refund:'disputeRefund',revision:'disputeRevision',accept:'disputeAccept',correction:'disputeCorrection'})[resolution],{orderId:o.id});
+ const notification={refund:'disputeRefund',revision:'disputeRevision',accept:'disputeAccept'}[resolution];
+ notify(o.businessId,notification,{orderId:o.id});
+ if(o.performerId)notify(o.performerId,notification,{orderId:o.id});
  return o;
 });}
-// P5/P14 — acceptance, settlement and payout are separate demo events.
 function split(actor,oid){return mutate(()=>{
  const o=order(oid);requireThat(hasRole(actor,'admin')&&o.status==='approved','settlementUnavailable');
  const q=quote(o);
- for(const [type,amount] of Object.entries({split_performer_gross:q.performerGross,tax_opv:q.opv,tax_vosms:q.vosms,tax_ipn:q.ipn,platform_commission:q.commission,platform_service_fee:q.serviceFee,so_contribution:q.so,halyk_acceptance_fee:q.halykAcceptance,halyk_payout_fee:q.halykPayout}))record(o,type,amount);
- if(q.pilotDiscount)record(o,'pilot_discount',q.pilotDiscount);
- o.status='split_done';log(o,actor,'Halyk DEMO split');return o;
+ for(const [type,amount] of Object.entries({split_performer_gross:q.performerGross,social_payment:q.socialPayment,platform_commission:q.commission,freedom_card_fee:q.cardFee,freedom_payout_fee:q.payoutFee,simplified_tax:q.tax,platform_contribution:q.contribution}))record(o,type,amount);
+ o.status='split_done';log(o,actor,'Freedom Pay · Split DEMO');return o;
 });}
 function schedulePayout(actor,oid){return mutate(()=>{
  const o=order(oid);requireThat(hasRole(actor,'admin')&&o.status==='split_done','payoutScheduleUnavailable');
- o.payoutDueAt??=workingDeadline(st().settings.payoutWorkingDays,Date.parse(o.acceptedAt||o.updatedAt));
+ o.payoutDueAt??=workingDeadline(config.payoutWorkingDays,Date.parse(o.acceptedAt||o.updatedAt));
  o.status='payout_pending';log(o,actor,'Demo payout scheduled');notify(o.performerId,'payoutScheduled',{orderId:o.id});return o;
 });}
 function completePayout(o,actor){
  o.demoPayout=true;o.status='completed';o.paidOutAt=now();
  if(o.inputFile){delete o.inputFile.content;o.inputFile.removed=true;o.inputFile.removedAt=now();}
- record(o,'performer_net_payout',quote(o).performerNet);log(o,actor,'Halyk DEMO payout complete');notify(o.performerId,'payoutCompleted',{orderId:o.id});return o;
+ record(o,'performer_net_payout',quote(o).performerNet);log(o,actor,'Freedom Pay DEMO payout complete');notify(o.performerId,'payoutCompleted',{orderId:o.id});return o;
 }
 function release(actor,oid){return mutate(()=>{
  const o=order(oid);requireThat(hasRole(actor,'admin')&&o.status==='payout_pending','payoutUnavailable');
@@ -403,7 +371,6 @@ function release(actor,oid){return mutate(()=>{
 function processDue(at=Date.now()){
  let changed=false;
  for(const o of st().orders){
-  if(o.promotionReservation&&!reservationActive(o,at)){releaseReservation(o,at,'expired');changed=true;}
   if(['approved','split_done'].includes(o.status)&&o.payoutDueAt&&Date.parse(o.payoutDueAt)<at&&!o.payoutOverdueNotified){
    notifyAdmin('payoutOverdue',{orderId:o.id});notify(o.performerId,'payoutOverdue',{orderId:o.id});o.payoutOverdueNotified=true;changed=true;
   }
@@ -452,38 +419,48 @@ function performerStanding(uid){
  const completedOrders=st().orders.filter(o=>o.performerId===uid&&o.status==='completed'&&!isSample(o));
  const completedIds=new Set(completedOrders.map(o=>o.id)),completed=completedIds.size;
  const reviews=st().reviews.filter(r=>r.performerId===uid&&completedIds.has(r.orderId)),rating=reviews.length?reviews.reduce((sum,r)=>sum+r.rating,0)/reviews.length:null;
- const config=st().settings;
- return {rating,completed,paused:completed>=config.shortCheck.minCases&&rating!==null&&rating<config.pauseBelowRating,
+ return {rating,completed,paused:rating!==null&&rating<config.pauseBelowRating,
  verified:completed>=config.shortCheck.minCases&&rating>=config.shortCheck.minRating,
- limit:completed>=config.secondActiveCase.minCases&&rating>=config.secondActiveCase.minRating?2:1};
+ limit:rating>=config.secondActiveCase.minRating?config.verifiedCaseLimit:config.activeCaseLimit};
 }
-function canTake(uid){
+function canTake(uid,orderBeingAssigned){
  const standing=performerStanding(uid);
- return !standing.paused&&st().orders.filter(o=>o.performerId===uid&&['confirmed','in_progress','qa_review','client_review','revision_requested','disputed'].includes(o.status)).length<standing.limit;
+ const active=['confirmed','in_progress','qa_review','revision_requested','client_review','disputed'];
+ const pendingIds=new Set(st().applications.filter(a=>a.performerId===uid&&a.signedAt).map(a=>a.orderId));
+ const commitments=st().orders.filter(o=>o.id!==orderBeingAssigned&&(
+  o.performerId===uid&&active.includes(o.status)||o.status==='accepted_by_performer'&&pendingIds.has(o.id)
+ ));
+ return !standing.paused&&commitments.length<standing.limit;
 }
 // P11 — offer repeat work to the preferred available specialist first.
 function canSeeCase(o,uid){
- if(!qualification(uid,o.serviceId))return false;
+ if(!qualification(uid,o.serviceId)||o.declinedBy?.includes(uid)||o.replacements?.some(item=>item.performerId===uid))return false;
  if(o.quickDemo&&o.status==='paid_held')return uid==='s2'&&o.demoPayment===true&&user(uid)?.available&&canTake(uid);
  if(!['open_for_performers','accepted_by_performer'].includes(o.status))return false;
- if(!o.openedAt||Date.now()-Date.parse(o.openedAt)>=86400000)return true;
- const eligible=id=>user(id)?.available&&qualification(id,o.serviceId)&&canTake(id);
+ if(!o.openedAt||Date.now()-Date.parse(o.openedAt)>=config.priorityHours*3600000)return true;
+ const eligible=id=>user(id)?.available&&qualification(id,o.serviceId)&&canTake(id)&&!o.declinedBy?.includes(id)&&!o.replacements?.some(item=>item.performerId===id);
  if(o.preferredPerformer&&eligible(o.preferredPerformer))return uid===o.preferredPerformer;
- if(o.level==='Plus'||o.custom||o.express||o.preferredPerformer){
+ if(o.level==='L'||o.custom||o.preferredPerformer){
   const preferred=st().users.some(u=>u.role==='performer'&&eligible(u.id)&&performerStanding(u.id).verified);
   return !preferred||performerStanding(uid).verified;
  }
  return true;
 }
-// P9 — keep the original payment held while reopening the case.
+function canReplace(o){
+ const missed=Date.parse(o.deadline)<=Date.now();
+ const unsuccessfulRevision=customerRevisions(o)>=config.freeRevisions&&o.deliveryVersion>1&&o.status==='disputed';
+ return !!o.performerId&&o.demoPayment&&['confirmed','in_progress','disputed'].includes(o.status)
+  &&(o.replacementRequest?.pending||missed||unsuccessfulRevision);
+}
 function replacePerformer(actor,oid,reason){return mutate(()=>{
  const o=order(oid);
- requireThat(hasRole(actor,'admin')&&o.demoPayment&&o.performerId&&['confirmed','in_progress','disputed'].includes(o.status)&&String(reason||'').trim().length>=12,'replacementReason');
+ requireThat(hasRole(actor,'admin')&&canReplace(o)&&String(reason||'').trim().length>=12,'replacementReason');
  if(o.status==='disputed'&&o.dispute)Object.assign(o.dispute,{resolved:true,resolution:'replacement',resolvedAt:now(),decisionReason:String(reason).slice(0,1200)});
  if(o.replacementRequest?.pending)Object.assign(o.replacementRequest,{pending:false,resolvedAt:now()});
  o.originalDeadline??=o.deadline;
  (o.replacements??=[]).push({performerId:o.performerId,reason:String(reason).slice(0,1200),replacedAt:now(),originalDeadline:o.originalDeadline,previousDeadline:o.deadline});
- o.status='open_for_performers';o.performerId=null;delete o.performerSignedAt;o.preferredPerformer=null;o.openedAt=now();
+ o.deadline=workingDeadline(config.replacementExtraWorkingDays,Math.max(Date.now(),Date.parse(o.deadline)));
+ o.status='open_for_performers';o.performerId=null;o.qa=null;o.delivery=null;o.qualityReport=null;delete o.autoAcceptAt;delete o.reminderAt;delete o.performerSignedAt;o.preferredPerformer=null;o.openedAt=now();
  st().applications=st().applications.filter(a=>a.orderId!==oid);
  log(o,actor,'Coordinator reopened case',String(reason).slice(0,1200));
  notify(o.businessId,'specialistReplacement',{orderId:o.id});return o;
@@ -553,7 +530,7 @@ function operations(at=Date.now()){
  const payout=status('approved','split_done','payout_pending');
  const active=status('paid_held','open_for_performers','accepted_by_performer','confirmed','in_progress','qa_review','revision_requested','client_review','approved','split_done','payout_pending','disputed');
  const checks={
-  briefs:status('brief_review'),clarifications:status('clarification_pending'),quotes:status('quote_pending','quote_sent'),express:status('express_pending'),
+  briefs:status('brief_review'),clarifications:status('clarification_pending'),quotes:status('quote_pending','quote_sent'),
   matching:o=>o.demoPayment===true&&['paid_held','open_for_performers'].includes(o.status),confirmation:status('accepted_by_performer'),active,
   qa:status('qa_review'),internal:o=>o.status==='revision_requested'&&o.correctionKind==='internal',
   revisions:o=>o.status==='revision_requested'&&o.correctionKind!=='internal',
@@ -571,14 +548,12 @@ function responsible(o){
  return 'coordinator';
 }
 function sla(o,at=Date.now()){
- const settings=st().settings;
  const terminal=['completed','cancelled','refunded'];
  if(terminal.includes(o.status))return null;
  const hours=(value,n)=>calendarDeadline(n,Date.parse(value));
  const target={
-  quote_pending:()=>hours(o.createdAt,settings.customQuoteHours),
-  express_pending:()=>hours(o.expressRequestedAt||o.createdAt,settings.expressConfirmHours),
-  qa_review:()=>workingDeadline(settings.qaTargetWorkingDays,Date.parse(o.delivery.at)),
+  quote_pending:()=>hours(o.createdAt,config.customQuoteHours),
+  qa_review:()=>workingDeadline(config.qaTargetWorkingDays,Date.parse(o.delivery.at)),
   client_review:()=>o.autoAcceptAt,
   approved:()=>o.payoutDueAt,
   split_done:()=>o.payoutDueAt,
@@ -660,21 +635,12 @@ function analytics(scope=()=>true){
 }
 function stats(uid){
  const data=st(),role=user(uid)?.role;
- const orders=data.orders.filter(o=>!isSample(o)&&(role==='admin'||(role==='business'?o.businessId===uid:o.performerId===uid)));
+ const orders=data.orders.filter(o=>role==='admin'?!isWorkSample(o):!isSample(o)&&(role==='business'?o.businessId===uid:o.performerId===uid));
  const ids=new Set(orders.map(o=>o.id));
  const total=type=>data.ledger.filter(x=>x.type===type&&ids.has(x.orderId)).reduce((sum,x)=>sum+x.amount,0);
  return {all:orders.length,active:orders.filter(o=>!['completed','refunded','cancelled'].includes(o.status)).length,
   complete:orders.filter(o=>o.status==='completed').length,pending:orders.filter(o=>['qa_review','client_review','disputed'].includes(o.status)).length,
   unread:data.notifications.filter(x=>x.userId===uid&&!x.read).length,payouts:total('performer_net_payout'),commissions:total('platform_commission')};
 }
-// P1 — local development checks from Financial Model v6.
-if(['localhost','127.0.0.1',''].includes(window.location?.hostname)){
- const expected={Mini:[13125,10000,7920,3125,2357,1557],Standard:[21000,16000,12672,5000,3861,3061],Plus:[36750,28000,22176,8750,6797,5998]};
- const fields=['clientTotal','performerGross','performerNet','platformRevenue','marginY1','marginFromM13'];
- for(const [level,values] of Object.entries(expected)){
-  const result=quote({serviceId:'excel',level});
-  fields.forEach((field,index)=>console.assert(Math.round(result[field])===values[index],level+' '+field,result[field],values[index]));
- }
-}
-window.SBData={isSample,isWorkSample,inPilotSession,acceptDemoContract,submitDemoDelivery,acceptDemoDelivery,requestReplacement,operations,responsible,reservePromotion,calendarDeadline,drafts,saveDraft,duplicateDraft,deleteDraft,convertDraft,askClarification,answerClarification,respondToDispute,decideScope,reviewBrief,analytics,disputeReasons,withdrawConsent,canApprove,canPay,decideApproval,companyKey,proposeDeadline,answerDeadline,sla,promotion,customerRevisions,requestQaCall,reviewChecklist,reviewPractical,performerStanding,replacePerformer,canSeeCase,quote,chargeQuote,criteriaFor,sendQuote,answerQuote,answerExpress,openPaid,split,schedulePayout,processDue,user,service,order,hasRole,visible,qualification,share,commission,priceFor,createOrder,pay,cancel,apply,assign,start,submit,qa,revision,accept,dispute,resolve,release,review,message,unreadMessages,markThreadRead,test,updateProfile,markRead,markAllRead,changeLanguage,getPortfolio,stats,id,workingDeadline};
+window.SBData={canTake,canReplace,deliveryFileKind,deliveryLink,isSample,isWorkSample,inPilotSession,acceptDemoContract,submitDemoDelivery,acceptDemoDelivery,requestReplacement,operations,responsible,calendarDeadline,drafts,saveDraft,duplicateDraft,deleteDraft,convertDraft,askClarification,answerClarification,respondToDispute,decideScope,reviewBrief,analytics,disputeReasons,withdrawConsent,canApprove,canPay,decideApproval,companyKey,proposeDeadline,answerDeadline,sla,customerRevisions,requestQaCall,reviewChecklist,reviewPractical,performerStanding,replacePerformer,canSeeCase,quote,chargeQuote,criteriaFor,sendQuote,answerQuote,openPaid,decline,split,schedulePayout,processDue,user,service,order,hasRole,visible,qualification,share,commission,priceFor,createOrder,pay,cancel,apply,assign,start,submit,qa,revision,accept,dispute,resolve,release,review,message,unreadMessages,markThreadRead,test,updateProfile,markRead,markAllRead,changeLanguage,getPortfolio,stats,id,workingDeadline};
 })();

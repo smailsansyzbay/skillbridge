@@ -504,7 +504,6 @@ body.workspace-active:has(.guide-widget) .content{padding-bottom:160px}
 .order-payment-breakdown .metric-line strong{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .order-payment-breakdown .pricing-total{border-top:1px solid var(--line);color:#173f31;font-weight:750}
 .order-payment-breakdown .pricing-total strong{font-size:24px}
-.pilot-pill{display:inline-flex;margin:12px 0 8px;padding:4px 10px;border-radius:999px;background:#dcead8;color:#214c37;font-size:14px}
 .checkout-methods{min-inline-size:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0;margin:8px 0;border:0}
 .checkout-methods legend{font-weight:700;margin-bottom:8px}
 .checkout-methods small{grid-column:1/-1;color:#495f53}

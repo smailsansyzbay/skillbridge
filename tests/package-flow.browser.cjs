@@ -1,0 +1,116 @@
+// PW_MODULE and CHROME_PATH can point to local Playwright Core and Chrome installations.
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const {pathToFileURL} = require('node:url');
+const timer = {timeout:6500};
+const {chromium} = require(process.env.PW_MODULE || 'playwright-core');
+
+(async () => {
+ const browser = await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true});
+ const base = process.env.SB_LOCAL_URL || pathToFileURL(path.join(__dirname,'../index.html')).href;
+ try {
+  for (const lang of (process.env.SB_TEST_LANG?[process.env.SB_TEST_LANG]:['ru','kk','en'])) for(const width of (process.env.SB_TEST_WIDTH?[Number(process.env.SB_TEST_WIDTH)]:[375,1024])) {
+   const page = await browser.newPage({viewport:{width,height:812},reducedMotion:'reduce'});
+   page.setDefaultTimeout(6500);
+   const errors=[];
+   page.on('pageerror',error=>errors.push(error.message));
+   page.on('console',message=>{if(message.type()==='error')errors.push(message.text());});
+   page.on('dialog',async dialog=>{errors.push(dialog.type());await dialog.dismiss();});
+   const click=(action,extra='')=>page.locator(`[data-action="${action}"]${extra}`).first().click();
+   const field=name=>page.locator(`.modal [name="${name}"]`);
+   const submit=()=>page.locator('.modal [type="submit"]').click();
+   const noOverflow=async()=>assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
+   await page.goto(base+'?demo=reset&lang='+lang);
+   await noOverflow();
+   if(await page.locator('.landing-menu > summary').isVisible()){
+    await page.locator('.landing-menu > summary').click();
+    await page.locator('.landing-menu [data-action="account-picker"]').click();
+   }else await page.locator('.nav-actions [data-action="account-picker"]').click();
+   assert.equal(await page.locator('.modal [data-uid="a1"]').count(),1);
+   await click('switch-account','[data-uid="b1"]');
+   await page.locator('#content [data-route="catalog"]').first().click();
+   await click('open-department','[data-department="excel"]');
+   await click('start-order','[data-level="S"]');
+   assert.match(await page.locator('[data-order-tier-price]').innerText(),/^S/);
+   assert.equal(await field('scope-charts').isVisible(),false);
+   await field('level').filter({visible:true}).evaluateAll(radios=>radios.find(r=>r.value==='L').click());
+   assert.match(await page.locator('[data-order-tier-price]').innerText(),/^L/);
+   await field('level').filter({visible:true}).evaluateAll(radios=>radios.find(r=>r.value==='S').click());
+   await field('brief').fill('Соберите и очистите одну вымышленную таблицу продаж.');
+   await field('scope-sheets').fill('2');
+   await field('scope-sources').fill('1');
+   for(const flag of ['materialsReady','materialsRights','caseRules'])await field(flag).check();
+   await submit();
+   assert.equal(await field('scope-sheets').getAttribute('aria-invalid'),'true');
+   assert.match(await page.locator('[data-scope-key="sheets"] .scope-error').innerText(),/1/);
+   await field('scope-sheets').fill('1');
+   await submit();
+   const oid=await page.locator('[data-action="open-pay"]').getAttribute('data-oid');
+   const status=async expected=>{
+    await page.waitForFunction(([id,value])=>window.SBData.order(id).status===value,[oid,expected]);
+    await noOverflow();
+   };
+   const handoff=()=>click('continue-as');
+   await status('awaiting_payment');
+   assert.equal(await page.locator('[data-customer-total]').getAttribute('data-customer-total'),'6500');
+   await click('open-pay');
+   assert.equal(await page.locator('.modal [data-customer-total]').getAttribute('data-customer-total'),'6500');
+   await field('checkout-consent').check();
+   await submit(); await status('paid_held');
+   await page.reload(); await status('paid_held');
+   assert.match(page.url(),new RegExp('#/orders/'+oid+'$'));
+   assert.equal(await page.evaluate(()=>SBApp.uid()),'b1');
+   await handoff(); await click('publish-case'); await status('open_for_performers');
+   await handoff(); await click('apply');
+   assert.equal(await page.locator('.contract-preview').isVisible(),true);
+   await field('signed').check(); await submit(); await status('accepted_by_performer');
+   await handoff(); await click('open-assign'); await submit(); await status('confirmed');
+   await handoff(); await click('start-work'); await status('in_progress');
+   await click('open-submit');
+   await field('text').fill('DEMO: a fictional table checked for duplicate entries.');
+   await submit();
+   assert.equal(await page.evaluate(id=>SBData.order(id).status,oid),'in_progress');
+   if(lang==='kk')await field('file').setInputFiles({name:'result.csv',mimeType:'text/csv',buffer:Buffer.from('Month,Sales\nJanuary,120000')});
+   else await field('result-link').fill('https://example.com/');
+   await submit(); await status('qa_review');
+   await handoff(); await click('open-qa');
+   for(const checkbox of await page.locator('.modal input[type="checkbox"]').all())await checkbox.check();
+   await submit(); await status('client_review');
+   await handoff();
+   const artifact=lang==='kk'?'#content a[download="result.txt"]':'#content a[href="https://example.com/"]';
+   assert.ok(await page.locator(artifact).first().isVisible());
+   await click('client-approve'); await click('confirm-action'); await status('approved');
+   await handoff(); await click('split-case'); await status('split_done');
+   await click('schedule-payout'); await status('payout_pending');
+   await click('release'); await click('confirm-action'); await status('completed');
+   const amounts=await page.evaluate(id=>{
+    const order=SBData.order(id),q=SBData.quote(order);
+    const ledger=SBStorage.state().ledger.find(entry=>entry.orderId===id&&entry.type==='platform_contribution');
+    return [q.clientTotal,q.performerGross,q.performerNet,q.commission,Math.round(ledger?.amount)];
+   },oid);
+   assert.deepEqual(amounts,[6500,5525,5304,975,746]);
+   await click('history-back');
+   await page.waitForFunction(()=>SBApp.uid()==='b1');
+   await page.goForward();
+   await page.waitForFunction(()=>SBApp.uid()==='a1');
+   await page.goBack();
+   await page.waitForFunction(()=>SBApp.uid()==='b1');
+   await click('history-forward');
+   await page.waitForFunction(()=>SBApp.uid()==='a1');
+   assert.match(page.url(),new RegExp('#/orders/'+oid+'$'));
+   if(new URL(base).protocol!=='file:'){
+    await page.goto(new URL('/orders/'+oid,base).href);
+    await status('completed');
+    assert.equal(await page.evaluate(()=>SBApp.orderId()),oid);
+    assert.equal(await page.evaluate(()=>SBApp.uid()),'a1');
+    await page.goto(new URL('/missing',base).href);
+    await page.locator('.not-found').waitFor(timer);
+   }
+   await page.goto(base+'?lang='+lang+'#/missing');
+   await page.locator('.not-found').waitFor();
+   assert.deepEqual(errors,[]);
+   console.log(lang, 'Excel S completed',width,JSON.stringify(amounts));
+   await page.close();
+  }
+ } finally { await browser.close(); }
+})().catch(error=>{console.error(error);process.exitCode=1;});
