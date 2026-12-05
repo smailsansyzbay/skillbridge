@@ -13,6 +13,7 @@ const context = {
   console,
   Date,
   Blob,
+  URL,
   structuredClone,
   localStorage,
   setTimeout,
@@ -35,7 +36,7 @@ assert.equal(storage.state().services.length,5);
 const input={serviceId:'catalog',level:'Standard',title:'New catalog case',brief:'Prepare product listings from the supplied fictional materials.',materialsRights:true,caseRules:true,inputFile:{name:'demo.txt',content:'example'}};
 const create=(extra={})=>api.createOrder('b1',{...input,...extra});
 const ready=o=>{api.pay('b1',o.id,'qr');assert.equal(o.status,'paid_held');api.openPaid('a1',o.id);api.apply('s1',o.id,true);api.assign('a1',o.id,'s1');api.start('s1',o.id);};
-const submit=o=>{api.submit('s1',o.id,{text:'The complete fictional output is ready for review.'});api.qa('a1',o.id,true,'Reviewed every criterion.',[true,true,true,true]);};
+const submit=o=>{api.submit('s1',o.id,{text:'The complete fictional output is ready for review.',link:'https://example.com/demo-result'});api.qa('a1',o.id,true,'Reviewed every criterion.',[true,true,true,true]);};
 const finish=o=>{api.split('a1',o.id);api.schedulePayout('a1',o.id);api.release('a1',o.id);assert.equal(o.status,'completed');};
 const fresh={id:'b-fresh',role:'business',name:'Demo',company:'Demo',skills:[],available:true};
 storage.state().users.push(fresh);
@@ -69,13 +70,13 @@ assert.ok(attempt.passed);assert.equal(api.qualification('s4','excel'),false);
 api.reviewPractical('a1',storage.state().skillTests[0].id,true);
 assert.equal(api.qualification('s4','excel'),true);
 const exported=JSON.stringify(storage.state());storage.importData(exported);
-assert.equal(storage.state().meta.schemaVersion,4);
+assert.equal(storage.state().meta.schemaVersion,5);
 const old=JSON.parse(exported);old.meta.schemaVersion=2;
 assert.throws(()=>storage.importData(JSON.stringify(old)),/schema 3/);
 localStorage.setItem('skillbridge_demo_v1',JSON.stringify(old));
 storage.load();assert.equal(storage.consumeUpgrade(),true);
-assert.equal(storage.state().meta.schemaVersion,4);
-console.log('PASS: formula totals, schema 4, pilot, standard, custom Express, replacement, refund, automatic acceptance and practical screening.');
+assert.equal(storage.state().meta.schemaVersion,5);
+console.log('PASS: formula totals, schema 5, pilot, standard, custom Express, replacement, refund, automatic acceptance and practical screening.');
 // Exercise standing with authored demo cases, separately from fictional portfolio samples.
 function addStandingCases(){
  const data=storage.state();
@@ -97,13 +98,13 @@ assert.equal(short.type,'short');
 assert.equal(short.criteria.ru.length,2);
 assert.equal(api.reviewChecklist({serviceId:'catalog',level:'Standard',performerId:'s1'}).criteria.ru.length,4);
 const live=storage.state().settings;
-const originalFee=live.halyk.qr;
-live.halyk.qr=0.01;
-assert.equal(api.quote({serviceId:'catalog',level:'Plus'}).halykAcceptance,367.5);
-live.halyk.qr=originalFee;
+const originalFee=live.freedom.qr;
+live.freedom.qr=0.01;
+assert.equal(api.quote({serviceId:'catalog',level:'Plus'}).freedomAcceptance,367.5);
+live.freedom.qr=originalFee;
 const plus=api.quote({serviceId:'catalog',level:'Plus'});
-assert.ok(Math.abs(plus.halykAcceptance-330.75)<1e-8);
-assert.ok(Math.abs(plus.halykPayout-221.76)<1e-8);
+assert.ok(Math.abs(plus.freedomAcceptance-330.75)<1e-8);
+assert.ok(Math.abs(plus.freedomPayout-221.76)<1e-8);
 assert.ok(Math.abs(plus.reviewCost-799.8)<1e-8);
 
 vm.runInContext(fs.readFileSync(path.join(__dirname,'../js/i18n.js'),'utf8'),context);
@@ -178,6 +179,17 @@ rated.forEach((review,index)=>{review.rating=originalRatings[index];});
 console.log('PASS: priority window, two-case limit and pause below threshold.');
 
 storage.reset();
+const pendingCases=[create(),create()];
+for(const item of pendingCases){
+ api.pay('b1',item.id);api.openPaid('a1',item.id);
+}
+api.apply('s1',pendingCases[0].id,true);
+assert.equal(api.canTake('s1'),false);
+assert.throws(()=>api.apply('s1',pendingCases[1].id,true),/лимит активных кейсов|Active case limit/);
+api.assign('a1',pendingCases[0].id,'s1');
+assert.equal(pendingCases[0].status,'confirmed');
+
+storage.reset();
 const lifecycle=create();
 ready(lifecycle);
 const initialDeadline=lifecycle.deadline;
@@ -185,7 +197,7 @@ api.replacePerformer('a1',lifecycle.id,'Record an unavailable specialist.');
 assert.equal(lifecycle.deadline,initialDeadline);
 assert.equal(lifecycle.replacements[0].performerId,'s1');
 api.apply('s1',lifecycle.id,true);api.assign('a1',lifecycle.id,'s1');api.start('s1',lifecycle.id);
-api.submit('s1',lifecycle.id,{text:'An internally reviewed first version.'});
+api.submit('s1',lifecycle.id,{text:'An internally reviewed first version.',link:'https://example.com/demo-result'});
 api.qa('a1',lifecycle.id,false,'A criterion requires correction.',[]);
 assert.equal(lifecycle.internalCorrectionCount,1);
 assert.equal(api.customerRevisions(lifecycle),0);
@@ -204,7 +216,7 @@ assert.throws(()=>api.split('a1',lifecycle.id));
 api.resolve('a1',lifecycle.id,'accept');
 const acceptedDeadline=lifecycle.payoutDueAt;
 const amounts=api.quote(lifecycle);
-storage.state().settings.halyk.qr=0.5;
+storage.state().settings.freedom.qr=0.5;
 assert.deepEqual(api.quote(lifecycle),amounts);
 assert.equal(lifecycle.agreedBrief.deadline,initialDeadline);
 assert.throws(()=>api.pay('b1',lifecycle.id));
@@ -261,7 +273,7 @@ schema3.settings.language='kz';
 const counts=['orders','ledger','reviews','messages','users'].map(key=>schema3[key].length);
 localStorage.setItem('skillbridge_demo_v1',JSON.stringify(schema3));
 storage.load();
-assert.equal(storage.state().meta.schemaVersion,4);
+assert.equal(storage.state().meta.schemaVersion,5);
 assert.equal(storage.state().settings.language,'kz');
 assert.equal(JSON.parse(localStorage.getItem('skillbridge_demo_previous_snapshot_v1')).meta.schemaVersion,3);
 assert.deepEqual(['orders','ledger','reviews','messages','users'].map(key=>storage.state()[key].length),counts);
@@ -366,7 +378,7 @@ assert.equal(api.promotion().reserved,0);
 assert.equal(storage.state().orders.filter(o=>o.promotionEvents?.some(event=>event.reason==='expired')).length,10);
 const escalated=create();ready(escalated);
 for(let attempt=0;attempt<3;attempt++){
- api.submit('s1',escalated.id,{text:'A fictional result requiring internal correction.'});
+ api.submit('s1',escalated.id,{text:'A fictional result requiring internal correction.',link:'https://example.com/demo-result'});
  api.qa('a1',escalated.id,false,'Required information is incomplete.',[]);
 }
 assert.equal(escalated.status,'disputed');
@@ -375,10 +387,43 @@ assert.equal(api.customerRevisions(escalated),0);
 assert.equal(api.operations().disputes[0].id,escalated.id);
 console.log('PASS: persisted drafts, clarification and payment gate, promotion capacity and release, QA escalation and live queue counts.');
 storage.reset();
+const migratedOrder=create();
+ready(migratedOrder);submit(migratedOrder);api.accept('b1',migratedOrder.id);finish(migratedOrder);
 const existingV4=JSON.parse(JSON.stringify(storage.state()));
+existingV4.meta.schemaVersion=4;
+existingV4.schemaVersion=4;
 delete existingV4.drafts;
-storage.importData(JSON.stringify(existingV4));
+const formerName=['hal','yk'].join('');
+const frozen=existingV4.orders.find(order=>order.id===migratedOrder.id).financialSnapshot.amounts;
+for(const suffix of ['Acceptance','Payout']){
+ frozen[formerName+suffix]=frozen['freedom'+suffix];
+ delete frozen['freedom'+suffix];
+}
+existingV4.ledger=existingV4.ledger.filter(row=>row.type!=='platform_net_revenue');
+for(const row of existingV4.ledger){
+ if(row.type.startsWith('freedom_'))row.type=formerName+row.type.slice(7);
+}
+const formerBrand=formerName[0].toUpperCase()+formerName.slice(1);
+const oldOrder=existingV4.orders.find(order=>order.id===migratedOrder.id);
+oldOrder.paymentLabel={ru:formerBrand+' QR · DEMO',kz:formerBrand+' QR · DEMO',en:formerBrand+' QR · DEMO'};
+oldOrder.demoPaymentProvider=formerBrand+' QR';
+oldOrder.financialSnapshot.provider=formerBrand+' QR';
+existingV4.activityLog.find(event=>event.orderId===oldOrder.id).action=formerBrand+' ePay DEMO: payment held';
+const oldArmanNote='(рады, но не целевой сегмент)';
+existingV4.users.find(account=>account.id==='s1').bio.ru='Работающий выпускник, 23 года '+oldArmanNote;
+localStorage.setItem('skillbridge_demo_v1',JSON.stringify(existingV4));
+storage.load();
+const savedV5=localStorage.getItem('skillbridge_demo_v1');
+assert.ok(!savedV5.toLowerCase().includes(formerName));
+assert.ok(!savedV5.includes(oldArmanNote));
+assert.equal(api.order(oldOrder.id).paymentLabel.en,'Freedom QR · DEMO');
+assert.equal(api.order(oldOrder.id).demoPaymentProvider,'qr');
+assert.ok(storage.state().activityLog.some(event=>event.action==='Freedom Pay DEMO: payment held'));
 assert.equal(api.drafts('b4').length,0);
+assert.equal(storage.state().meta.schemaVersion,5);
+assert.deepEqual(api.quote(api.order(migratedOrder.id)),migratedOrder.financialSnapshot.amounts);
+assert.equal(storage.state().ledger.find(row=>row.orderId===migratedOrder.id&&row.type==='platform_net_revenue').amount,migratedOrder.financialSnapshot.amounts.platformRevenue);
+assert.ok(storage.state().ledger.some(row=>row.orderId===migratedOrder.id&&row.type==='freedom_payout_fee'));
 const firstHold=api.createOrder('b4',input);
 const competing=api.createOrder('b4',input);
 assert.equal(api.reservePromotion('b4',firstHold.id),true);
@@ -436,7 +481,7 @@ assert.throws(()=>api.acceptDemoContract('s3',quick.id,true));
 api.acceptDemoContract('s2',quick.id,true);
 assert.equal(quick.status,'confirmed');
 api.start('s2',quick.id);
-api.submitDemoDelivery('s2',quick.id,{text:'DEMO monthly Excel summary completed.'},'DEMO: coordinator review simulated.');
+api.submitDemoDelivery('s2',quick.id,{text:'DEMO monthly Excel summary completed.',link:'https://example.com/demo-result'},'DEMO: coordinator review simulated.');
 assert.equal(quick.status,'client_review');
 api.acceptDemoDelivery('b1',quick.id);
 assert.equal(quick.status,'completed');
@@ -448,11 +493,11 @@ const invoice=api.createOrder('b1',input);
 api.pay('b1',invoice.id,'invoice');
 assert.equal(invoice.demoInvoice,'DEMO-INV-'+invoice.id);
 assert.equal(invoice.status,'paid_held');
-assert.equal(api.quote(invoice).halykAcceptance,null);
+assert.equal(api.quote(invoice).freedomAcceptance,null);
 assert.equal(api.quote(invoice).clientTotal,15750);
 assert.equal(storage.isData(storage.state()),true);
 storage.importData(JSON.stringify(storage.state()));
-assert.equal(api.quote(api.order(invoice.id)).halykAcceptance,null);
+assert.equal(api.quote(api.order(invoice.id)).freedomAcceptance,null);
 const unconfirmed=api.createOrder('b1',input);
 unconfirmed.status='open_for_performers';
 assert.equal(api.operations().matching.some(item=>item.id===unconfirmed.id),false);
@@ -493,14 +538,14 @@ assert.equal(deckSettings.expressConfirmHours,2,'deck p80 Express confirmation')
 assert.equal(deckSettings.customQuoteHours,24,'deck p100 custom quote target');
 assert.equal(deckSettings.customMinPrice,12500,'deck p80 custom minimum');
 assert.deepEqual([deckSettings.pilotDiscountSlots,deckSettings.pilotDiscountRate],[10,.25],'deck p100, p141 pilot size and discount');
-assert.equal(deckSettings.halyk.qr,.009,'deck p60 QR rate');
+assert.equal(deckSettings.freedom.qr,.009,'deck p60 QR rate');
 for(const [tier,...values] of [
  ['Mini',12500,13125,10000,7920,118,150,500,3125,2357,1557],
  ['Standard',20000,21000,16000,12672,189,150,800,5000,3861,3061],
  ['Plus',35000,36750,28000,22176,331,222,1400,8750,6797,5998]
 ]){
  const q=api.quote({serviceId:'excel',level:tier});
- assert.deepEqual(['base','clientTotal','performerGross','performerNet','halykAcceptance','halykPayout','so','platformRevenue','marginY1','marginFromM13'].map(key=>Math.round(q[key])),values,'deck p60, p80, p100, p102: '+tier);
+ assert.deepEqual(['base','clientTotal','performerGross','performerNet','freedomAcceptance','freedomPayout','so','platformRevenue','marginY1','marginFromM13'].map(key=>Math.round(q[key])),values,'deck p60, p80, p100, p102: '+tier);
 }
 const deckPilot=api.quote({serviceId:'excel',level:'Standard',pilotEligible:true});
 assert.deepEqual([deckPilot.caseprice,deckPilot.pilotDiscount,deckPilot.serviceFee,deckPilot.clientTotal],[20000,5000,750,15750],'deck p100, p141 pilot fee');
@@ -565,7 +610,7 @@ const current=api.createOrder('b1',{...input,serviceId:'excel',quickDemo:true,pi
 api.pay('b1',current.id,'qr');
 api.acceptDemoContract('s2',current.id,true);
 api.start('s2',current.id);
-api.submitDemoDelivery('s2',current.id,{text:'DEMO results ready for review.'},'DEMO review completed.');
+api.submitDemoDelivery('s2',current.id,{text:'DEMO results ready for review.',link:'https://example.com/demo-result'},'DEMO review completed.');
 api.acceptDemoDelivery('b1',current.id);
 api.review('b1',current.id,4,'DEMO: accepted the result.',true);
 api.pay('b1',other.id,'qr');
@@ -592,7 +637,7 @@ for(let index=0;index<2;index++){
  api.pay('b1',one.id,'qr');
  api.acceptDemoContract('s2',one.id,true);
  api.start('s2',one.id);
- api.submitDemoDelivery('s2',one.id,{text:'DEMO results ready for review.'},'DEMO review completed.');
+ api.submitDemoDelivery('s2',one.id,{text:'DEMO results ready for review.',link:'https://example.com/demo-result'},'DEMO review completed.');
  api.acceptDemoDelivery('b1',one.id);
  api.review('b1',one.id,5,'DEMO: accepted the result.',true);
 }

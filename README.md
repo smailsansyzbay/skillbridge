@@ -4,11 +4,11 @@ SkillBridge connects Almaty businesses with specialists for short, defined cases
 
 The catalog covers spreadsheets, information collection, template-based content, public price collection, and product catalogs. Each category offers Mini (12,500 ₸), Standard (20,000 ₸), and Plus (35,000 ₸), with a 5% customer service fee. The standard deadline is three working days. The coordinator quotes custom cases and approves Express requests before payment. Express takes 24 hours and adds 30% to the case price.
 
-The first eligible paid case receives the pilot discount. Halyk ePay QR and card payments, held funds, settlement, refunds, and payouts are simulated. The platform commission is 20%. The specialist's gross share is 80% before the demo withholdings. In the Standard case, the gross share is 16,000 ₸ and the amount shown on card is 12,672 ₸. The financial model applies intermediate fees without rounding and displays the final results in whole tenge.
+The first eligible paid case receives the pilot discount. Freedom Pay QR and card payments, held funds, settlement, refunds, and payouts are simulated. The platform commission is 20%. The specialist's gross share is 80% before the demo withholdings. In the Standard case, the gross share is 16,000 ₸ and the amount shown on card is 12,672 ₸. The financial model applies intermediate fees without rounding and displays the final results in whole tenge.
 
 A specialist passes the category quiz and coordinator-reviewed practical task, then accepts and signs a case before the coordinator confirms it. The result goes through QA before customer review. One revision within scope is included. Customers can open a dispute, and an approved full refund returns to the original simulated payment method. Only fictional data belongs in the demo. All legal and financial documents are demo samples.
 
-Russian, Kazakh, and English use the same local schema 4 dataset. A schema 3 installation is backed up and migrated in place. JSON import accepts schemas 3 and 4, and export writes schema 4. Older unsupported files can be retained as a backup but cannot be imported. The admin can export data from the JSON workspace. Bridgy's contextual guide is available in the customer and specialist workspaces.
+Russian, Kazakh, and English use the same local schema 5 dataset. Schema 3 and 4 installations are backed up and migrated in place. JSON import accepts schemas 3 through 5, and export writes schema 5. Older unsupported files can be retained as a backup but cannot be imported. The admin can export data from the JSON workspace.
 
 Run automated checks with `node tests/smoke.test.cjs`. See [the defense review](DEFENSE-REVIEW.md) and the [Chrome screenshots](review-screens/).
 
@@ -53,3 +53,5 @@ Append `?demo=reset&lang=en`, `?demo=reset&lang=ru` or `?demo=reset&lang=kk` to 
 ### Ссылки на демо
 
 Добавьте к адресу сайта или превью `?demo=reset&lang=en`, `?demo=reset&lang=ru` или `?demo=reset&lang=kk`. Сброс начинает новую сессию с вымышленными данными. [Демо на русском](https://skillbridge-alpha-sooty.vercel.app/?demo=reset&lang=ru)
+
+The build detects the optional official Freedom logo at `public/brand/freedom-logo.svg` or `public/brand/freedom-logo.png` (SVG takes precedence). It displays at 18 px tall. For PNG, use a transparent source at least 36 px tall and retain the original aspect ratio.

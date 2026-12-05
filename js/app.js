@@ -68,18 +68,18 @@ function toast(msg,error=false){
   dismissToast=null;
  };
 }
-function modal(title,body,wide=false){return `<div class="modal-overlay" data-modal-backdrop="true"><section class="modal${wide?' wide':''}${state.modal?.type==='pay'?' checkout-modal':''}" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="modal-head"><div><span class="eyebrow">SKILLBRIDGE</span><h2>${esc(title)}</h2></div><button type="button" class="btn btn-line btn-icon" data-action="close-modal" aria-label="${term('Закрыть','Жабу')}">✕</button></div><div class="modal-body">${body}</div></section></div>`;}
+function modal(title,body,wide=false){return `<div class="modal-overlay" data-modal-backdrop="true"><section class="modal${wide?' wide':''}${state.modal?.type==='pay'?' checkout-modal':''}" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="modal-head"><div><span class="eyebrow">SKILLBRIDGE</span><h2>${state.modal?.type==='pay'?ui().freedomBrand():''}${esc(title)}</h2></div><button type="button" class="btn btn-line btn-icon" data-action="close-modal" aria-label="${term('Закрыть','Жабу')}">✕</button></div><div class="modal-body">${body}</div></section></div>`;}
 function getOrderScope(oid,key){return oid?getOrder(oid).structuredBrief?.[key]||'':'';}
 function modalContent(){const m=state.modal;if(!m)return '';const uid=state.uid,u=getUser();let title='',body='',wide=false;
  switch(m.type){
  case 'account':{
   title=term('Выберите профиль','Профильді таңдаңыз','Choose a profile');wide=true;
-  const roles=m.role?[m.role]:['business','performer'];
+  const roles=m.role?[m.role]:['business','performer','admin'];
   const items=accounts=>accounts.map(user=>`<button type="button" class="select-account" data-action="switch-account" data-uid="${esc(user.id)}"><span class="avatar">${esc(ui().displayName(user).slice(0,2))}</span><span class="name"><strong>${esc(ui().displayName(user))}</strong><small>${esc([ui().loc(user.companyLabel)||user.company||ui().loc(user.field),ui().personaDetails(user),ui().loc(user.bio)].filter(Boolean).join(' · '))}</small></span><span aria-hidden="true">→</span></button>`).join('');
   body=`<div class="demo-account-groups">${roles.map(role=>{
    const accounts=d().users.filter(user=>user.role===role);
    const support=accounts.filter(user=>['demo-employee','demo-approver','demo-dana-director'].includes(user.id));
-   return `<section class="demo-account-group"><h3>${ui().t(role==='business'?'roleBusiness':'rolePerformer')}</h3>${items(accounts.filter(user=>!support.includes(user)))}${support.length?`<details><summary>${term('Роли внутри компании','Компания ішіндегі рөлдер','Company roles')}</summary>${items(support)}</details>`:''}<button type="button" class="btn btn-line demo-add-user" data-action="add-demo-user" data-role="${role}">${term('Добавить профиль','Профиль қосу','Add profile')}</button></section>`;
+   return `<section class="demo-account-group"><h3>${ui().t(role==='business'?'roleBusiness':role==='admin'?'roleAdmin':'rolePerformer')}</h3>${items(accounts.filter(user=>!support.includes(user)))}${support.length?`<details><summary>${term('Роли внутри компании','Компания ішіндегі рөлдер','Company roles')}</summary>${items(support)}</details>`:''}${role==='admin'?'':`<button type="button" class="btn btn-line demo-add-user" data-action="add-demo-user" data-role="${role}">${term('Добавить профиль','Профиль қосу','Add profile')}</button>`}</section>`;
   }).join('')}</div>`;break;
  }
  case 'new-demo-user':{
@@ -133,11 +133,12 @@ function modalContent(){const m=state.modal;if(!m)return '';const uid=state.uid,
  case 'order':{
   const custom=m.custom??m.sid==='custom',srv=service(m.draftId||m.custom!==undefined?m.sid:custom?(d().services.find(item=>item.department===state.catalogDepartment)?.id||'catalog'):m.sid);if(!srv){return '';}
   const quick=m.quickDemo===true;
+  const level=m.level||'Standard', tier=srv.levels[level];
   const example=srv.id==='excel'&&m.level==='Standard'&&!m.draftId&&!m.repeatId;
   const sample={purpose:term('Сводка продаж за месяц','Айлық сату есебі','Monthly sales summary'),rows:'500',sources:'1',input:'CSV',output:'XLSX',formulas:'SUM',cleaning:term('Удалить дубликаты','Қайталанған жолдарды жою','Remove duplicates'),charts:'3',missing:term('Отметить пропуски','Бос жолдарды белгілеу','Flag blank entries'),deliverable:'XLSX'};
   title=term('Новое микро-задание','Жаңа шағын тапсырма');wide=true;
-  body=`<div class="info"><strong>${custom?term('Свой заказ','Жеке тапсырыс'):esc(ui().loc(srv.title))}</strong> · ${custom?term('Оценка координатора за 24 часа','Үйлестіруші бағасы 24 сағатта','Coordinator quote within 24 hours'):money(srv.price)+' · '+term('срок 3 рабочих дня','мерзім 3 жұмыс күні')}</div>
-  <form data-form="create-order" class="form-grid"><input type="hidden" name="repeatId" value="${esc(m.repeatId||'')}"><div class="order-form-intro span2"><span class="tag neutral">${term('Бриф заказа','Тапсырыс брифі','Order brief')}</span><h3>${term('Расскажите, какой результат вам нужен','Қандай нәтиже қажет екенін айтыңыз','Tell us what a good result looks like')}</h3><p>${custom?term('Определите задачу, бюджет и срок. Выберите услугу, которая ближе всего к нужной компетенции.','Тапсырма, бюджет пен мерзімді белгілеңіз. Қажетті дағдыға жақын қызметті таңдаңыз.','Set the task, budget and timeline. Choose the closest competency category.'):esc(ui().loc(srv.deliverable))}</p></div><input type="hidden" name="custom" value="${custom?'yes':'no'}">${custom?`<div class="field span2"><label>${term('Необходимая компетенция','Қажетті дағды')}</label><select name="sid">${d().services.map(s=>`<option value="${s.id}" ${s.id===srv.id?'selected':''}>${esc(ui().loc(s.title))}</option>`).join('')}</select><small class="hint">${term('Исполнитель подбирается по тесту выбранной категории. Результат проверяется по её критериям QA.','Орындаушы таңдалған санат тесті бойынша іріктеледі. Нәтиже сол санаттың QA талаптарымен тексеріледі.')}</small></div>`: `<input type="hidden" name="sid" value="${esc(srv.id)}">`}
+  body=`<div class="info"><strong>${custom?term('Свой заказ','Жеке тапсырыс'):esc(ui().loc(srv.title))}</strong> · ${custom?term('Оценка координатора за 24 часа','Үйлестіруші бағасы 24 сағатта','Coordinator quote within 24 hours'):`<span data-order-tier-price>${level} · ${money(tier.price)}</span> · ${term('срок 3 рабочих дня','мерзім 3 жұмыс күні','3 working days')}`}</div>
+  <form data-form="create-order" class="form-grid"><input type="hidden" name="repeatId" value="${esc(m.repeatId||'')}"><div class="order-form-intro span2"><span class="tag neutral">${term('Бриф заказа','Тапсырыс брифі','Order brief')}</span><h3>${term('Расскажите, какой результат вам нужен','Қандай нәтиже қажет екенін айтыңыз','Tell us what a good result looks like')}</h3><p data-order-tier-description>${custom?term('Определите задачу, бюджет и срок. Выберите услугу, которая ближе всего к нужной компетенции.','Тапсырма, бюджет пен мерзімді белгілеңіз. Қажетті дағдыға жақын қызметті таңдаңыз.','Set the task, budget and timeline. Choose the closest competency category.'):esc(ui().loc(tier.deliverable))}</p></div><input type="hidden" name="custom" value="${custom?'yes':'no'}">${custom?`<div class="field span2"><label>${term('Необходимая компетенция','Қажетті дағды')}</label><select name="sid">${d().services.map(s=>`<option value="${s.id}" ${s.id===srv.id?'selected':''}>${esc(ui().loc(s.title))}</option>`).join('')}</select><small class="hint">${term('Исполнитель подбирается по тесту выбранной категории. Результат проверяется по её критериям QA.','Орындаушы таңдалған санат тесті бойынша іріктеледі. Нәтиже сол санаттың QA талаптарымен тексеріледі.')}</small></div>`: `<input type="hidden" name="sid" value="${esc(srv.id)}">`}
   ${formField('title',term('Название задания','Тапсырма атауы'),custom?'':quick?term('Сводка продаж за месяц · DEMO','Айлық сату есебі · DEMO','Monthly sales summary · DEMO'):ui().loc(srv.title)+' — '+(m.level||'Standard'),'text','required minlength="5" maxlength="130"')}
   ${custom?`<p class="span2">${term('Мы назовём фиксированную цену в течение 24 часов — от 12 500 ₸ + 5%.','24 сағат ішінде тұрақты баға айтамыз — 12 500 ₸ + 5%-дан.','We will quote a fixed price within 24 hours, from ₸12,500 + 5%.')}</p>`:`<fieldset class="span2"><legend>${term('Уровень кейса','Кейс деңгейі','Case level')}</legend>${Object.entries(srv.levels).map(([level,details])=>`<label class="payment-option"><input type="radio" name="level" value="${level}" ${level===(m.level||'Standard')?'checked':''} required><span><strong>${level} · ${money(window.SBData.quote({serviceId:srv.id,level}).base)} + 5%</strong><small>${esc(ui().loc(details.deliverable))}</small></span></label>`).join('')}</fieldset>`}
   ${custom?`<div class="span2">${ui().exclusions()}<label class="check-row"><input type="checkbox" name="scopeAccepted" required>${term('Моя задача не из этого списка','Менің тапсырмам бұл тізімде жоқ','My task is outside this list')}</label></div>`:''}
@@ -148,21 +149,25 @@ function modalContent(){const m=state.modal;if(!m)return '';const uid=state.uid,
   ${textarea('brief',term('Подробное техническое задание','Техникалық тапсырманың толық сипаттамасы'),example?term('DEMO: подготовьте сводку продаж за месяц и три графика по вымышленной таблице.','DEMO: ойдан алынған кестеден айлық сату есебі мен үш диаграмма дайындаңыз.','DEMO: prepare a monthly sales summary and three charts from a fictional spreadsheet.'):'', 'required minlength="25" maxlength="3500" placeholder="'+esc(term('Что нужно получить? Укажите исходные данные, состав результата и критерии приемки.','Не алу керек? Бастапқы ақпарат, нәтиже және қабылдау шарттары.'))+'"')}
   <div class="brief-section-heading span2"><h3>${term('Детали, которые помогут исполнителю','Орындаушыға көмектесетін мәліметтер','Details that help your specialist')}</h3><p>${term('Заполните то, что уже знаете. Остальное можно уточнить в чате заказа.','Білетін мәліметтерді толтырыңыз. Қалғанын тапсырыс чатында нақтылауға болады.','Share what you already know. Clarify the rest in the order conversation.')}</p></div>
   <h3 class="span2">${term('Параметры результата','Нәтиже параметрлері','Deliverable details')}</h3>
-  ${window.SBBrief.fields[srv.id].map(([key,ru,kz,en,type])=>formField('scope-'+key,term(ru,kz,en),example?sample[key]:getOrderScope(m.repeatId,key),type||'text',type==='number'?'required min="'+(key==='charts'?0:1)+'" step="1"':'required maxlength="500"')).join('')}
+    ${window.SBBrief.fields[srv.id].map(([key,ru,kz,en,type])=>{
+   const hidden=!custom&&window.SBBrief.limits[srv.id]?.[level]?.[key]===0;
+   const constraints=type==='number'?`min="${key==='charts'?0:1}" step="1"`:'maxlength="500"';
+   return `<div class="scope-field" data-scope-key="${key}" ${hidden?'hidden':''}>${formField('scope-'+key,term(ru,kz,en),example?sample[key]:getOrderScope(m.repeatId,key),type||'text',constraints+(window.SBBrief.required(srv.id,key)?' required':'')+(hidden?' disabled':''))}<small class="scope-error" role="alert"></small></div>`;
+  }).join('')}
   ${textarea('goal',term('Цель и контекст','Мақсат пен контекст','Goal and context'),example?term('Сверить месячные продажи','Айлық сатуды салыстыру','Reconcile monthly sales'):'','maxlength="1500" placeholder="'+esc(term('Какую задачу бизнеса решаем? Что должно измениться после выполнения?','Қандай бизнес мәселесін шешеміз? Жұмыстан кейін не өзгеруі керек?','What business problem are we solving? What should change?'))+'"')}
   ${formField('audience',term('Для кого делаем','Кімге арналған','Who is this for?'),example?term('Руководство кафе','Кафе басшылығы','Café management'):'','text','maxlength="1500" placeholder="'+esc(term('Аудитория, рынок, язык, регион','Аудитория, нарық, тіл, аймақ','Audience, market, language, region'))+'"')}
   ${formField('deliverables',term('Формат и объём результата','Нәтиженің форматы мен көлемі','Output format and scope'),example?term('Таблица XLSX и три графика','XLSX кестесі және үш диаграмма','XLSX workbook and three charts'):'','text','maxlength="1500" placeholder="'+esc(term('Например, 10 слайдов, таблица XLSX или 5 текстов','Мысалы, 10 слайд, XLSX кестесі немесе 5 мәтін','For example, 10 slides, an XLSX spreadsheet or 5 texts'))+'"')}
   ${textarea('materials',term('Материалы и ориентиры','Материалдар мен мысалдар','Materials and references'),'','maxlength="1500" placeholder="'+esc(term('Ссылки, примеры, брендбук, исходные данные. Не передавайте пароли.','Сілтемелер, мысалдар, бренд нұсқаулығы, бастапқы деректер. Құпиясөз жібермеңіз.','Links, examples, brand guidelines and source data. Do not share passwords.'))+'"')}
   ${textarea('acceptance',term('Критерии готовности','Дайындық өлшемдері','What does done look like?'),'','maxlength="1500" placeholder="'+esc(term('Что обязательно должно быть в результате? Как вы будете его проверять?','Нәтижеде не міндетті болуы керек? Оны қалай тексересіз?','What must be included? How will you check the result?'))+'"')}
   ${textarea('notes',term('Дополнительные условия','Қосымша шарттар'),'', 'maxlength="2000"')}
-  <div class="field span2"><label>${term('Файл с исходными данными (необязательно, до 128 KB для текстовых файлов)','Бастапқы файл (міндетті емес)')}</label><input type="file" name="source" accept=".txt,.csv,.json,.md,.tsv,.xlsx,.pdf"><small class="hint">${term('Только синтетические данные. Для бинарных файлов сохраняются только метаданные.','Тек демо деректер. Кейбір файлдардың тек атауы сақталады.')}</small></div>
+  <div class="field span2"><label>${term('Файл с исходными данными (необязательно, до 128 KB для текстовых файлов)','Бастапқы файл (міндетті емес)')}</label><input type="file" name="source" accept=".txt,.csv,.md,.tsv"><small class="hint">${term('Только синтетические данные. Для бинарных файлов сохраняются только метаданные.','Тек демо деректер. Кейбір файлдардың тек атауы сақталады.')}</small></div>
   ${actions(term('Создать заказ','Тапсырыс жасау'))}<button type="button" class="btn btn-line" data-action="save-draft">${term('Сохранить черновик','Нобайды сақтау','Save draft')}</button></form>`;break;
  }
  case 'pay':{
   const o=getOrder(m.oid);if(!window.SBData.canPay(o,uid))return '';
   const q=window.SBData.chargeQuote(o);
-  title=term('Симуляция оплаты · Halyk ePay','Төлем симуляциясы · Halyk ePay','Simulated checkout · Halyk ePay');
-  body=`<p>${esc(ui().orderTitle(o))}</p>${ui().orderPaymentBreakdown(o,true)}<details class="checkout-brief"><summary>${term('Проверить бриф и критерии','Бриф пен критерийлерді тексеру','Review brief and criteria')}</summary>${ui().briefDetails(o,true)}<p>${ui().clientCopy(o.brief,window.SBData.isSample(o))}</p><h3>${ui().t('requirements')}</h3><ul>${ui().loc(window.SBData.criteriaFor(o)).map(item=>'<li>'+esc(item)+'</li>').join('')}</ul></details><p>${o.express?term('Срок: 24 часа после демо-оплаты','Мерзім: демо төлемнен кейін 24 сағат','Deadline: 24 hours after demo payment'):term('Срок в рабочих днях после демо-оплаты','Демо төлемнен кейінгі жұмыс күндері','Working days after demo payment')+' · '+esc(o.targetWorkingDays)}</p><form data-form="pay"><input type="hidden" name="oid" value="${esc(o.id)}"><fieldset class="checkout-methods"><legend>${term('Способ оплаты','Төлем тәсілі','Payment method')}</legend><label class="checkout-option"><input type="radio" name="provider" value="qr" checked><span>Halyk QR</span></label><label class="checkout-option"><input type="radio" name="provider" value="card"><span>Halyk Card</span></label><label class="checkout-option"><input type="radio" name="provider" value="invoice"><span>${term('Счёт / банковский перевод','Шот / банк аударымы','Invoice / bank transfer')}</span></label><small data-payment-hint="card">${term('Выберите способ, чтобы продолжить.','Жалғастыру үшін тәсілді таңдаңыз.','Select a method to continue.')}</small><small data-payment-hint="invoice" hidden>${term('Будет создан образец счёта.','Шот үлгісі жасалады.','A sample invoice will be created.')}</small></fieldset><div class="checkout-consent"><input id="checkout-consent" name="checkout-consent" type="checkbox" required><div><label for="checkout-consent">${term('Принимаю условия','Шарттарды қабылдаймын','I accept the terms')}</label>: ${['offer','agreement','nda','privacy'].map(key=>`<button type="button" class="checkout-policy" data-action="show-policy" data-policy="${key}">${esc(ui().documentTitle(key))}</button>`).join(', ')}</div></div>${q.pilotDiscount?`<p class="info">${term('Платформа покрывает скидку. Исполнитель получает полную выплату.','Жеңілдікті платформа өтейді. Орындаушы толық төлем алады.','SkillBridge covers the discount. The specialist receives the full payout.')}</p>`:''}${actions(term('Подтвердить оплату','Төлемді растау','Confirm payment'))}</form>`;break;
+  title=term('Симуляция оплаты · Freedom Pay · DEMO','Төлем симуляциясы · Freedom Pay · DEMO','Simulated checkout · Freedom Pay · DEMO');
+  body=`<p>${esc(ui().orderTitle(o))}</p>${ui().orderPaymentBreakdown(o,true)}<details class="checkout-brief"><summary>${term('Проверить бриф и критерии','Бриф пен критерийлерді тексеру','Review brief and criteria')}</summary>${ui().briefDetails(o,true)}<p>${ui().clientCopy(o.brief,window.SBData.isSample(o))}</p><h3>${ui().t('requirements')}</h3><ul>${ui().loc(window.SBData.criteriaFor(o)).map(item=>'<li>'+esc(item)+'</li>').join('')}</ul></details><p>${o.express?term('Срок: 24 часа после демо-оплаты','Мерзім: демо төлемнен кейін 24 сағат','Deadline: 24 hours after demo payment'):term('Срок в рабочих днях после демо-оплаты','Демо төлемнен кейінгі жұмыс күндері','Working days after demo payment')+' · '+esc(o.targetWorkingDays)}</p><form data-form="pay"><input type="hidden" name="oid" value="${esc(o.id)}"><fieldset class="checkout-methods"><legend>${term('Способ оплаты','Төлем тәсілі','Payment method')}</legend><label class="checkout-option"><input type="radio" name="provider" value="qr" checked><span>Freedom QR · DEMO</span></label><label class="checkout-option"><input type="radio" name="provider" value="card"><span>Freedom Card · DEMO</span></label><label class="checkout-option"><input type="radio" name="provider" value="invoice"><span>${term('Счёт / банковский перевод','Шот / банк аударымы','Invoice / bank transfer')}</span></label><small data-payment-hint="card">${term('Выберите способ, чтобы продолжить.','Жалғастыру үшін тәсілді таңдаңыз.','Select a method to continue.')}</small><small data-payment-hint="invoice" hidden>${term('Будет создан образец счёта.','Шот үлгісі жасалады.','A sample invoice will be created.')}</small></fieldset><div class="checkout-consent"><input id="checkout-consent" name="checkout-consent" type="checkbox" required><div><label for="checkout-consent">${term('Принимаю условия','Шарттарды қабылдаймын','I accept the terms')}</label>: ${['offer','agreement','nda','privacy'].map(key=>`<button type="button" class="checkout-policy" data-action="show-policy" data-policy="${key}">${esc(ui().documentTitle(key))}</button>`).join(', ')}</div></div>${q.pilotDiscount?`<p class="info">${term('Платформа покрывает скидку. Исполнитель получает полную выплату.','Жеңілдікті платформа өтейді. Орындаушы толық төлем алады.','SkillBridge covers the discount. The specialist receives the full payout.')}</p>`:''}${actions(term('Подтвердить оплату','Төлемді растау','Confirm payment'))}</form>`;break;
  }
  case 'reject-decision':{
   title=term('Укажите причину решения','Шешім себебін көрсетіңіз','Explain the decision');
@@ -206,7 +211,7 @@ function modalContent(){const m=state.modal;if(!m)return '';const uid=state.uid,
  }
  case 'case-contract':{
   const o=getOrder(m.oid);title=term('Договор ГПХ · DEMO','Азаматтық шарт · DEMO','Civil contract · DEMO');
-  body=`<p class="warn">${term('ДЕМО — не является юридическим документом','ДЕМО — заңдық құжат емес','DEMO — not a legal document')}</p><h3>${esc(ui().orderTitle(o))}</h3><p>${ui().clientCopy(o.brief,window.SBData.isSample(o))}</p><p>${ui().performerPayout(window.SBData.quote(o))} · ${ui().date(o.deadline)}</p><form data-form="case-contract"><input type="hidden" name="oid" value="${esc(o.id)}"><label class="check-row"><input type="checkbox" name="signed" required>${term('Я подписываю договор ГПХ с заказчиком','Тапсырыс берушімен шартқа қол қоямын','I sign the civil contract with the customer')}</label>${actions(term('Принять кейс и подписать договор','Кейсті қабылдап, шартқа қол қою','Accept case and sign contract'))}</form>`;break;
+  body=`<p class="warn">${term('ДЕМО — не является юридическим документом','ДЕМО — заңдық құжат емес','DEMO — not a legal document')}</p><h3>${esc(ui().orderTitle(o))}</h3><p>${ui().clientCopy(o.brief,window.SBData.isSample(o))}</p><p>${ui().performerPayout(window.SBData.quote(o))} · ${ui().date(o.deadline)}</p>${ui().withholdingDetails(o)}<details class="contract-preview" open><summary>${term('Текст договора','Шарт мәтіні','Read the contract')}</summary><div>${contractClauses(o)}</div></details><form data-form="case-contract"><input type="hidden" name="oid" value="${esc(o.id)}"><label class="check-row"><input type="checkbox" name="signed" required>${term('Я подписываю договор ГПХ с заказчиком','Тапсырыс берушімен шартқа қол қоямын','I sign the civil contract with the customer')}</label>${actions(term('Принять кейс и подписать договор','Кейсті қабылдап, шартқа қол қою','Accept case and sign contract'))}</form>`;break;
  }
  case 'test':{
   const srv=service(m.sid);if(!srv)return '';
@@ -216,7 +221,7 @@ function modalContent(){const m=state.modal;if(!m)return '';const uid=state.uid,
  }
  case 'test-result':{
   const questions=window.SBTestBank[m.sid],result=m.result;title=term('Результат проверки','Тексеру нәтижесі','Assessment result');wide=true;
-  body=`<div class="assessment-result ${result.passed?'passed':'retry'}"><span class="assessment-score">${result.score} / ${result.total}</span><div><h3>${result.passed?term('Хорошая работа!','Жарайсыз!','Well done!'):term('Есть что разобрать','Талқылайтын тұстар бар','Let’s review a few points')}</h3><p>${result.passed?term('Тест пройден. Для доступа координатор должен подтвердить практический ответ.','Тесттен өттіңіз. Қолжетімділік үшін үйлестіруші практикалық жауапты растауы керек.','You passed. The coordinator must approve your practical answer before you can apply.'):term('Для прохождения нужны три верных ответа. Прочитайте пояснения и попробуйте ещё раз.','Өту үшін үш дұрыс жауап қажет. Түсіндірмелерді оқып, қайта байқап көріңіз.','Three correct answers are required. Read the explanations and try again.')}</p></div></div>${ui().qaContactCard()}<div class="assessment-review">${questions.map((question,i)=>`<details><summary><span class="tag ${m.answers[i]===question.correct?'':'danger'}">${m.answers[i]===question.correct?'✓':'↻'} ${i+1}</span> ${esc(ui().loc(question.q))}</summary><div><p><strong>${term('Ваш ответ','Сіздің жауабыңыз','Your answer')}</strong><br>${esc(ui().loc(question.a[m.answers[i]]))}</p>${m.answers[i]!==question.correct?`<p><strong>${term('Рекомендуемый подход','Ұсынылатын тәсіл','Recommended approach')}</strong><br>${esc(ui().loc(question.a[question.correct]))}</p>`:''}<p class="assessment-explanation">${esc(ui().loc(question.explanation))}</p></div></details>`).join('')}</div><div class="modal-footer">${result.passed?`<button class="btn btn-primary" data-action="navigate" data-route="opportunities">${ui().t('opportunities')}</button>`:`<button class="btn btn-primary" data-action="open-test" data-sid="${esc(m.sid)}">${ui().t('retryTest')}</button>`}</div>`;break;
+  body=`<div class="assessment-result ${result.passed?'passed':'retry'}"><span class="assessment-score">${result.score} / ${result.total}</span><div><h3>${result.passed?term('Хорошая работа!','Жарайсыз!','Well done!'):term('Есть что разобрать','Талқылайтын тұстар бар','Let’s review a few points')}</h3><p>${result.passed?term('Тест пройден. Для доступа координатор должен подтвердить практический ответ.','Тесттен өттіңіз. Қолжетімділік үшін үйлестіруші практикалық жауапты растауы керек.','You passed. The coordinator must approve your practical answer before you can apply.'):term('Для прохождения нужны три верных ответа. Прочитайте пояснения и попробуйте ещё раз.','Өту үшін үш дұрыс жауап қажет. Түсіндірмелерді оқып, қайта байқап көріңіз.','Three correct answers are required. Read the explanations and try again.')}</p></div></div>${ui().qaContactCard()}<div class="assessment-review">${questions.map((question,i)=>`<details><summary><span class="tag ${m.answers[i]===question.correct?'':'danger'}">${m.answers[i]===question.correct?'✓':'↻'} ${i+1}</span> ${esc(ui().loc(question.q))}</summary><div><p><strong>${term('Ваш ответ','Сіздің жауабыңыз','Your answer')}</strong><br>${esc(ui().loc(question.a[m.answers[i]]))}</p>${m.answers[i]!==question.correct?`<p><strong>${term('Рекомендуемый подход','Ұсынылатын тәсіл','Recommended approach')}</strong><br>${esc(ui().loc(question.a[question.correct]))}</p>`:''}<p class="assessment-explanation">${esc(ui().loc(question.explanation))}</p></div></details>`).join('')}</div><div class="modal-footer">${result.passed?`<a href="#/opportunities" class="btn btn-primary" data-action="navigate" data-route="opportunities">${ui().t('opportunities')}</a>`:`<button class="btn btn-primary" data-action="open-test" data-sid="${esc(m.sid)}">${ui().t('retryTest')}</button>`}</div>`;break;
  }
  case 'qa-contact':{
   title='WhatsApp · QA';const recent=d().activityLog.find(entry=>entry.type==='demo_qa_call'&&entry.actorId===uid);
@@ -224,7 +229,7 @@ function modalContent(){const m=state.modal;if(!m)return '';const uid=state.uid,
  }
  case 'qa-call-saved':{
   title=term('Демо-заявка сохранена','Демо өтінім сақталды','Demo request saved');
-  body=`<div class="qa-saved"><span>${ui().ico('check')}</span><h3>${term('Можно готовиться к разговору','Әңгімеге дайындалуға болады','You’re ready to prepare')}</h3><p>${term('В демонстрационном сценарии следующий шаг — согласовать с QA-менеджером точное время и вместе обсудить результаты.','Демо сценарийдегі келесі қадам — QA-менеджермен нақты уақытты келісіп, нәтижелерді бірге талқылау.','In this demo flow, the next step would be to agree a time with the QA manager and discuss your results together.')}</p><p class="hint">${term('Предпочтение сохранено только в этом браузере. Никому не отправлено.','Қалауыңыз тек осы браузерде сақталды. Ешкімге жіберілген жоқ.','Your preference is saved in this browser only. Nothing has been sent.')}</p><button class="btn btn-primary" data-action="navigate" data-route="screening">${ui().t('screening')}</button></div>`;break;
+  body=`<div class="qa-saved"><span>${ui().ico('check')}</span><h3>${term('Можно готовиться к разговору','Әңгімеге дайындалуға болады','You’re ready to prepare')}</h3><p>${term('В демонстрационном сценарии следующий шаг — согласовать с QA-менеджером точное время и вместе обсудить результаты.','Демо сценарийдегі келесі қадам — QA-менеджермен нақты уақытты келісіп, нәтижелерді бірге талқылау.','In this demo flow, the next step would be to agree a time with the QA manager and discuss your results together.')}</p><p class="hint">${term('Предпочтение сохранено только в этом браузере. Никому не отправлено.','Қалауыңыз тек осы браузерде сақталды. Ешкімге жіберілген жоқ.','Your preference is saved in this browser only. Nothing has been sent.')}</p><a href="#/screening" class="btn btn-primary" data-action="navigate" data-route="screening">${ui().t('screening')}</a></div>`;break;
  }
  case 'assign':{
   const o=getOrder(m.oid);title=term('Подтвердить исполнителя','Орындаушыны растау');
@@ -235,13 +240,14 @@ function modalContent(){const m=state.modal;if(!m)return '';const uid=state.uid,
  case 'submit':{
   const o=getOrder(m.oid);title=term('Отправить результат работы','Нәтижені жіберу');wide=true;
   body=`<div class="info">${esc(o.id)} · ${esc(ui().orderTitle(o))}</div><form data-form="submit-work"><input type="hidden" name="oid" value="${esc(o.id)}">${textarea('changes',term('Что изменилось','Не өзгерді','Change summary'),o.quickDemo?term('DEMO: данные очищены, добавлены 3 диаграммы.','DEMO: деректер тазартылды, 3 диаграмма қосылды.','DEMO: cleaned data, 3 charts added.'):'','maxlength="1000"')}${textarea('text',term('Описание и результаты','Сипаттама және нәтиже'),o.quickDemo?term('DEMO: месячная сводка продаж с формулами SUM и 3 диаграммами.','DEMO: SUM формулалары және 3 диаграммасы бар айлық сату есебі.','DEMO delivery: monthly sales summary with SUM formulas and 3 charts.'):'','required minlength="12" maxlength="16000" placeholder="'+esc(term('Укажите выполненные действия и результат, используйте только демонстрационные данные.','Жасалған әрекеттер мен нәтижені жазыңыз.'))+'"')}
- <div class="field span2"><label>${term('Демо-вложение','Демо тіркеме')}</label><input name="file" type="file" accept=".txt,.csv,.json,.md,.tsv,.xlsx,.pdf"><small class="hint">${term('Содержимое небольшого текстового файла попадёт в JSON, остальное — только название и размер.','Шағын мәтіндік файл JSON-ға жазылады; қалғаны тек метадеректер.')}</small></div>${actions(term('Отправить на QA','QA тексеруге жіберу'))}</form>`;break;
+ ${formField('result-link',term('Ссылка на результат','Нәтиже сілтемесі','Result link'),'','url','maxlength="2048"')}
+ ${o.quickDemo?`<p class="info">${term('Для тестового сценария приложен образец CSV.','Сынақ сценарийіне CSV үлгісі тіркелді.','A sample CSV is attached for this test scenario.')}</p>`:''}<div class="field span2"><label>${term('Демо-вложение','Демо тіркеме')}</label><input name="file" type="file" accept=".txt,.csv,.md,.tsv,.xlsx,.xls,.pdf,.docx,.pptx,.png,.jpg,.jpeg" aria-describedby="result-file-hint"><small class="hint" id="result-file-hint">${term('TXT, CSV, TSV и MD до 128 КБ доступны для скачивания. Для Excel, PDF, Word, PowerPoint и изображений сохраняются только сведения о файле. Для скачивания укажите ссылку.','128 КБ-қа дейінгі TXT, CSV, TSV және MD файлдарын жүктеп алуға болады. Excel, PDF, Word, PowerPoint және суреттер үшін файл туралы ақпарат қана сақталады. Жүктеп алу үшін сілтеме қосыңыз.','TXT, CSV, TSV and MD up to 128 KB can be downloaded. Excel, PDF, Word, PowerPoint and images retain file details only. Add a link for downloads.')}</small></div>${actions(term('Отправить на QA','QA тексеруге жіберу'))}</form>`;break;
  }
  case 'qa':{
   const o=getOrder(m.oid),srv=service(o.serviceId);title=term('Проверка качества QA','Сапаны тексеру QA');wide=true;
-  body=`<div class="info"><strong>${esc(o.id)}</strong> · ${esc(ui().orderTitle(o))}</div><div class="surface" style="margin-top:15px"><h3>${term('Результат исполнителя','Орындаушының нәтижесі')}</h3><p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(o.delivery?.text||'')}</p></div>
+  body=`<div class="info"><strong>${esc(o.id)}</strong> · ${esc(ui().orderTitle(o))}</div><div class="surface" style="margin-top:15px"><h3>${term('Результат исполнителя','Орындаушының нәтижесі')}</h3><p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(o.delivery?.text||'')}</p>${ui().deliveryAttachment(o.delivery?.file)}${ui().resultLink(o.delivery)}</div>
  ${ui().briefDetails(o)}<p class="info">${window.SBData.reviewChecklist(o).type==='short'?term('Короткая проверка (~10 минут)','Қысқа тексеру (~10 минут)','Short check (~10 minutes)'):term('Полная проверка','Толық тексеру','Full check')}</p><form data-form="qa"><input type="hidden" name="oid" value="${esc(o.id)}"><p><strong>${term('Проверка требований','Талаптарды тексеру')}</strong></p>${(ui().loc(window.SBData.reviewChecklist(o).criteria)).map((v,i)=>`<label class="check-row"><input type="checkbox" name="check${i}" value="yes"> ${esc(v)}</label>`).join('')}
- <div class="field" style="margin-top:15px"><label>${term('Решение','Шешім')}</label><select name="verdict"><option value="pass">${term('Одобрить и отправить клиенту','Қабылдап клиентке жіберу')}</option><option value="reject">${term('Вернуть на исправление','Түзетуге қайтару')}</option></select></div><div class="field" style="margin-top:14px"><label>${term('Комментарий QA','QA пікірі')}</label><textarea name="notes" rows="3" maxlength="1200" placeholder="${term('Причина отказа: не менее 12 символов','Бас тарту себебі: 12 таңба')}"></textarea></div>${actions(term('Сохранить решение QA','QA шешімін сақтау'))}</form>`;break;
+ <div class="field" style="margin-top:15px"><label>${term('Решение','Шешім')}</label><select name="verdict"><option value="pass">${term('Одобрить и отправить клиенту','Қабылдап клиентке жіберу')}</option><option value="reject">${term('Вернуть на исправление','Түзетуге қайтару')}</option></select></div><div class="field" style="margin-top:14px"><label>${term('Комментарий QA','QA пікірі')}</label><textarea name="notes" rows="3" maxlength="1200" placeholder="${term('Комментарий QA','QA пікірі','QA comment')}"></textarea></div>${actions(term('Сохранить решение QA','QA шешімін сақтау'))}</form>`;break;
  }
  case 'revision':{
   const criteria=ui().loc(window.SBData.criteriaFor(getOrder(m.oid)));
@@ -295,48 +301,70 @@ function persistDraft(form,file){
  state.modal.custom=draft.custom;
  return draft;
 }
-function show(){const root=$('#app');if(!root)return;document.documentElement.lang=({ru:'ru',kz:'kk',en:'en'})[d().settings.language];document.title=term('SkillBridge — интерактивный прототип (DEMO)','SkillBridge — интерактивті прототип (DEMO)','SkillBridge — interactive prototype (DEMO)');let markup='';if(state.route==='landing'||!state.uid){markup=ui().landing();}else{markup=ui().shell(ui().renderContent());}root.innerHTML=markup+(state.modal?modalContent():'');restoreDraftForm();document.body.classList.toggle('modal-active',!!state.modal);document.body.classList.toggle('workspace-active',state.route!=='landing'&&!!state.uid);if(state.route==='messages')requestAnimationFrame(scrollInbox);if(state.modal){const focus=root.querySelector('.modal [name],.modal button');if(focus)focus.focus({preventScroll:true});}}
-const navigation={session:Date.now().toString(36)+Math.random().toString(36).slice(2),entries:[],index:-1,restoring:false};
-function navigationSnapshot(){
- return {uid:state.uid,route:state.route,department:state.route==='catalog'?state.catalogDepartment:null,orderId:state.route==='order-detail'?state.orderId:null};
+function show(){const root=$('#app');if(!root)return;document.documentElement.lang=({ru:'ru',kz:'kk',en:'en'})[d().settings.language];document.title=term('SkillBridge — интерактивный прототип (DEMO)','SkillBridge — интерактивті прототип (DEMO)','SkillBridge — interactive prototype (DEMO)');let markup='';if(state.route==='not-found'){markup=ui().notFound();}else if(!state.uid&&['faq','about'].includes(state.route)){markup=ui().publicPage(state.route);}else if(state.route==='landing'||!state.uid){markup=ui().landing();}else{markup=ui().shell(ui().renderContent());}root.innerHTML=markup+(state.modal?modalContent():'');restoreDraftForm();showBrandImages(root);if(state.modal?.type==='order'){const form=root.querySelector('[data-form="create-order"]');if(form)refreshOrderTier(form);}document.body.classList.toggle('modal-active',!!state.modal);document.body.classList.toggle('workspace-active',state.route!=='landing'&&!!state.uid);if(state.route==='messages')requestAnimationFrame(scrollInbox);if(state.modal){const focus=root.querySelector('.modal :is(button, input:not([type=hidden]), select,textarea)');if(focus)focus.focus({preventScroll:true});}}
+const navigation={index:0,latest:0,restoring:false};
+try{navigation.latest=Number(sessionStorage.getItem('sb-route-latest'))||0;}catch{}
+const routes=new Set('landing dashboard catalog customer-finance orders messages notifications profile order-detail faq about opportunities mytasks screening portfolio earnings admin-orders admin-performers admin-screening qa disputes finance data'.split(' '));
+function readRoute(){
+ const source=location.hash.startsWith('#/')?location.hash.slice(2):location.pathname.replace(/^\/+|\/+$/g,'');
+ if(!source||(!location.hash&&/index\.html$/.test(source)))return {route:'landing'};
+ try{
+  const [segment,id,...extra]=source.split('/').map(decodeURIComponent);
+  const name=segment==='overview'?'dashboard':segment;
+  if(extra.length)return {route:'not-found'};
+  if(name==='orders'&&id)return {route:d().orders.some(o=>o.id===id)?'order-detail':'not-found',orderId:id};
+  if(name==='catalog'&&id)return window.SBCatalog.departments.some(item=>item.id===id)?{route:'catalog',department:id}:{route:'not-found'};
+  if(id||!routes.has(name)||name==='order-detail')return {route:'not-found'};
+  return {route:name};
+ }catch{return {route:'not-found'};}
+}
+function savePersona(){
+ try{
+  if(state.uid)sessionStorage.setItem('sb-current-user',state.uid);
+  else sessionStorage.removeItem('sb-current-user');
+ }catch{}
 }
 function rememberNavigation(){
  if(navigation.restoring)return;
- const next=navigationSnapshot(),current=navigation.entries[navigation.index];
+ const next={uid:state.uid,route:state.route,department:state.route==='catalog'?state.catalogDepartment:null,orderId:state.route==='order-detail'?state.orderId:null};
+ const current=history.state?.skillbridgeRoute;
+ savePersona();
  if(current&&JSON.stringify(current)===JSON.stringify(next))return;
- navigation.entries=navigation.entries.slice(0,navigation.index+1);
- navigation.entries.push(next);navigation.index++;
- const entry={skillbridge:navigation.session,index:navigation.index};
- if(navigation.index===0)history.replaceState(entry,'');else history.pushState(entry,'');
+ const url=next.route==='not-found'||state.resumeRoute?location.href:next.route==='catalog'&&next.department?'#/catalog/'+encodeURIComponent(next.department):ui().routeHref(next.route,next.orderId);
+ const entry={skillbridgeRoute:next,index:current?navigation.index+1:navigation.index};
+ if(current){navigation.latest=navigation.index=entry.index;history.pushState(entry,'',url);try{sessionStorage.setItem('sb-route-latest',String(navigation.latest));}catch{}}
+ else history.replaceState(entry,'',url);
 }
 function restoreNavigation(event){
- const saved=event.state;
- if(saved?.skillbridge!==navigation.session||!navigation.entries[saved.index]){
-  navigation.entries=[];navigation.index=-1;state.uid=null;state.route='landing';state.orderId=null;state.modal=null;render();return;
- }
- navigation.index=saved.index;
- const entry=navigation.entries[navigation.index];
- state.uid=window.SBData.user(entry.uid)?entry.uid:null;state.catalogDepartment=entry.department||null;
- state.modal=null;state.mobile=false;state.inbox.mobileChat=false;
+ const saved=event?.state;
+ navigation.index=saved?.index??0;
+ navigation.latest=Math.max(navigation.latest,navigation.index);
+ const entry=readRoute();
+ if(saved?.skillbridgeRoute)state.uid=window.SBData.user(saved.skillbridgeRoute.uid)?saved.skillbridgeRoute.uid:null;
+ state.resumeRoute=null;state.modal=null;state.mobile=false;state.inbox.mobileChat=false;
  navigation.restoring=true;
  try{
-  let route=state.uid?entry.route:'landing';
-  if(route==='order-detail'&&!d().orders.some(order=>order.id===entry.orderId))route='dashboard';
-  navigate(route,entry.orderId,entry.department||null);
- }finally{navigation.restoring=false;}
+  if(entry.route==='not-found'){state.route='not-found';render();return;}
+  navigate(entry.route,entry.orderId,entry.department);
+ }finally{navigation.restoring=false;savePersona();}
 }
 function render(keepScroll=false){let scroll=window.scrollY;rememberNavigation();show();if(!keepScroll)window.scrollTo(0,0);else window.scrollTo(0,scroll);}
-function navigate(route,oid=null,department=null){if(route==='catalog')state.catalogDepartment=department;state.modal=null;if(route==='landing'){state.route='landing';state.orderId=null;state.mobile=false;render();return;}
- if(!getUser()){state.modal={type:'account'};state.route='landing';render();return;}
+function navigate(route,oid=null,department=null){if(route==='catalog')state.catalogDepartment=department;state.modal=null;if(route==='landing'){state.resumeRoute=null;state.route='landing';state.orderId=null;state.mobile=false;render();return;}
+ if(!getUser()&&['faq','about'].includes(route)){state.route=route;state.resumeRoute=null;render();return;}
+ if(!getUser()){state.resumeRoute={route,oid,department};state.modal={type:'account'};state.route='landing';render();return;}
  const role=getUser().role;
  const allowed={business:['dashboard','catalog','customer-finance','orders','messages','notifications','profile','order-detail','faq','about'],performer:['dashboard','opportunities','mytasks','screening','portfolio','earnings','messages','notifications','profile','order-detail','faq','about'],admin:['dashboard','admin-orders','admin-performers','admin-screening','qa','disputes','finance','messages','notifications','profile','order-detail','faq','about','data']};
- if(!allowed[role].includes(route)){toast(term('Этот раздел не доступен выбранной роли.','Бұл бөлім осы рөлге қолжетімсіз.'),true);return;}
+ if(!allowed[role].includes(route)){
+  if(route==='orders'&&role!=='business')return navigate(role==='admin'?'admin-orders':'mytasks');
+  if(route==='finance'||route==='customer-finance')return navigate(role==='admin'?'finance':role==='business'?'customer-finance':'earnings');
+  if(navigation.restoring){state.route='not-found';render();return;}
+  toast(term('Этот раздел не доступен выбранной роли.','Бұл бөлім осы рөлге қолжетімсіз.'),true);return;}
  state.route=route;state.orderId=oid||state.orderId;state.mobile=false;state.filters={query:'',status:'',category:''};if(route==='messages'){const available=d().orders.filter(o=>window.SBData.visible(o,state.uid)).sort((a,b)=>new Date(b.updatedAt||b.createdAt)-new Date(a.updatedAt||a.createdAt));if(!available.some(o=>o.id===state.inbox.threadId))state.inbox.threadId=available[0]?.id||null;if(state.inbox.threadId)window.SBData.markThreadRead(state.uid,state.inbox.threadId);}render();}
-function choose(uid){const u=window.SBData.user(uid);if(!u){toast('Account not found.',true);return;}state.uid=uid;state.modal=null;state.route='dashboard';state.orderId=null;state.filters={query:'',status:'',category:''};state.inbox={threadId:null,query:'',filter:'all',mobileChat:false,drafts:{}};state.mobile=false;try{sessionStorage.setItem('sb-current-user',uid);}catch(e){}render();toast(ui().loginNotice(u));}
+function choose(uid,target=state.resumeRoute){state.resumeRoute=null;const u=window.SBData.user(uid);if(!u){toast('Account not found.',true);return;}state.uid=uid;state.modal=null;state.route='dashboard';state.orderId=null;state.filters={query:'',status:'',category:''};state.inbox={threadId:null,query:'',filter:'all',mobileChat:false,drafts:{}};state.mobile=false;savePersona();if(target)navigate(target.route,target.oid,target.department);else render();toast(ui().loginNotice(u));}
 function open(type,meta={}){state.modal={type,...meta};render(true);}
 function close(){state.modal=null;render(true);}
 function tryAction(fn,success){try{let x=fn();if(success)toast(success);render(true);return x;}catch(e){toast(e.message||term('Операция не выполнена.','Әрекет орындалмады.'),true);}}
-const success=msg=>toast(msg||term('Действие сохранено в JSON.','Әрекет JSON-ға сақталды.'));
+const success=msg=>toast(msg||term('Сохранено.','Сақталды.','Saved.'));
 const confirmAction=(question,fn,label=term('Подтвердить','Растау','Confirm'))=>open('confirm-action',{question,fn,label});
 // P7/P14 — printable demo documents use the case quote.
 function caseDocuments(o){
@@ -449,6 +477,7 @@ async function submitForm(form,submitter){const fd=new FormData(form,submitter),
  }
  case 'create-order':{
   const modal=state.modal;
+  if(!checkScope(form))return;
   const file=await prepareFile(fd.get('source') instanceof File&&fd.get('source').size?fd.get('source'):null)||window.SBData.drafts(uid).find(item=>item.id===modal?.draftId)?.file;
   const o=window.SBData.createOrder(uid,{pilotSession,quickDemo:modal?.quickDemo,draftId:modal?.draftId,serviceId:val('sid'),repeatId:val('repeatId'),preferredPerformer:state.modal?.preferredPerformer,custom:val('custom')==='yes',level:val('level')||'Standard',express:fd.has('express'),materialsReady:fd.has('materialsReady'),materialsRights:fd.has('materialsRights'),caseRules:fd.has('caseRules'),scopeAccepted:fd.has('scopeAccepted'),title:val('title'),brief:val('brief'),briefDetails:Object.fromEntries(['goal','audience','deliverables','materials','acceptance'].map(key=>[key,val(key)])),structuredBrief:Object.fromEntries([...fd.entries()].filter(([key])=>key.startsWith('scope-')).map(([key,value])=>[key.slice(6),value])),notes:val('notes'),inputFile:file});state.modal=null;state.orderId=o.id;state.route='order-detail';render();success(term('Заказ создан. Следующий шаг указан в карточке.','Тапсырыс жасалды. Келесі қадам карточкада көрсетілген.','Order created. Check the order for the next step.'));return;
  }
@@ -476,8 +505,19 @@ async function submitForm(form,submitter){const fd=new FormData(form,submitter),
  }
  case 'qa-call':window.SBData.requestQaCall(uid,{slot:val('slot'),note:val('note'),requestId:val('requestId')});open('qa-call-saved');return;
  case 'assign':window.SBData.assign(uid,val('oid'),val('performerId'));break;
- case 'submit-work':{let file=await prepareFile(fd.get('file') instanceof File&&fd.get('file').size?fd.get('file'):null);window.SBData.submitDemoDelivery(uid,val('oid'),{text:val('text'),changeSummary:val('changes'),file},term('DEMO: проверка координатором смоделирована.','DEMO: үйлестіруші тексерісі модельденді.','DEMO: coordinator review simulated.'));break;}
- case 'qa':{const sid=getOrder(val('oid')).serviceId,count=window.SBData.reviewChecklist(getOrder(val('oid'))).criteria.ru.length;let passed=val('verdict')==='pass',checks=Array.from({length:count},(_,i)=>fd.has('check'+i));window.SBData.qa(uid,val('oid'),passed,val('notes'),checks);break;}
+ case 'submit-work':{
+  const upload=fd.get('file');
+  let file=null;
+  if(upload instanceof File&&upload.size){
+   const kind=window.SBData.deliveryFileKind(upload.name);
+   if(!kind||kind==='text'&&upload.size>131072)throw Error(term('Выберите поддерживаемый файл. Лимит для текста — 128 КБ.','Қолдау көрсетілетін файлды таңдаңыз. Мәтіндік файл шегі — 128 КБ.','Choose a supported file. The text file limit is 128 KB.'));
+   file=kind==='text'?await prepareFile(upload):{name:upload.name,size:upload.size,type:upload.type||'application/octet-stream'};
+  }
+  if(!file&&!val('result-link')&&getOrder(val('oid')).quickDemo){
+  const content='Month,Sales\nJanuary,120000\nFebruary,145000\nMarch,151000';
+  file={name:'demo-sales-summary.csv',type:'text/csv',size:content.length,content};
+ }window.SBData.submitDemoDelivery(uid,val('oid'),{text:val('text'),changeSummary:val('changes'),file,link:val('result-link')},term('DEMO: проверка координатором смоделирована.','DEMO: үйлестіруші тексерісі модельденді.','DEMO: coordinator review simulated.'));break;}
+ case 'qa':{const count=window.SBData.reviewChecklist(getOrder(val('oid'))).criteria.ru.length;let passed=val('verdict')==='pass',checks=Array.from({length:count},(_,i)=>fd.has('check'+i));window.SBData.qa(uid,val('oid'),passed,val('notes'),checks);break;}
  case 'revision':window.SBData.revision(uid,val('oid'),val('reason'),{criterion:Number(val('criterion')),classification:val('classification'),expected:val('expected'),file:await prepareFile(fd.get('evidence')?.size?fd.get('evidence'):null)});break;
  case 'dispute':window.SBData.dispute(uid,val('oid'),val('reason'),val('kind'));break;
  case 'resolve':window.SBData.resolve(uid,val('oid'),val('resolution'),val('reason'),fd.has('platformFailure'));break;
@@ -496,7 +536,7 @@ async function clicked(el){const action=el.dataset.action,oid=el.dataset.oid,sid
  try{
  switch(action){
  case 'history-back':if(navigation.index>0)history.back();break;
- case 'history-forward':if(navigation.index<navigation.entries.length-1)history.forward();break;
+ case 'history-forward':if(navigation.index<navigation.latest)history.forward();break;
  case 'navigate':navigate(el.dataset.route||'dashboard');break;
  case 'open-order':navigate('order-detail',oid);break;
  case 'inbox-thread':state.inbox.threadId=oid;state.inbox.filter='all';state.inbox.mobileChat=true;window.SBData.markThreadRead(state.uid,oid);render(true);scrollInbox();if(window.matchMedia('(max-width:760px)').matches)requestAnimationFrame(()=>$('.inbox-layout')?.scrollIntoView({behavior:'smooth',block:'start'}));break;
@@ -504,7 +544,7 @@ async function clicked(el){const action=el.dataset.action,oid=el.dataset.oid,sid
  case 'inbox-filter':state.inbox.filter=el.dataset.filter==='unread'?'unread':'all';state.inbox.mobileChat=false;render(true);break;
  case 'scroll-to':{if(state.route!=='landing'){navigate('landing');}requestAnimationFrame(()=>{const t=document.getElementById(target);if(t)t.scrollIntoView({behavior:'smooth',block:'start'});});break;}
  case 'menu':state.mobile=!state.mobile;render(true);break;
- case 'language':window.SBData.changeLanguage(({ru:'kz',kz:'en',en:'ru'})[d().settings.language]);render(true);toast(term('Язык переключен.','Тіл ауыстырылды.'));break;
+ case 'language':if(!['ru','kz','en'].includes(el.dataset.language))break;window.SBData.changeLanguage(el.dataset.language);render(true);toast(term('Язык переключен.','Тіл ауыстырылды.'));break;
  case 'account-picker':open('account');break;
  case 'admin-entry':{
   const admin=d().users.find(user=>user.role==='admin');
@@ -519,6 +559,11 @@ async function clicked(el){const action=el.dataset.action,oid=el.dataset.oid,sid
  case 'begin-demo':open('account',{role:el.dataset.role});break;
  case 'logout':state.uid=null;sessionStorage.removeItem('sb-current-user');navigate('landing');break;
  case 'switch-account':choose(el.dataset.uid);break;
+ case 'continue-as':{
+  const o=getOrder(oid),candidate=ui().nextDemoActor(o);
+  if(candidate&&candidate.id===el.dataset.uid)choose(candidate.id,{route:'order-detail',oid});
+  break;
+ }
  case 'save-draft':{const form=$('[data-form="create-order"]');if(form){persistDraft(form);close();navigate('orders');}break;}
  case 'resume-draft':{const draft=window.SBData.drafts(state.uid).find(item=>item.id===el.dataset.draft);if(draft)open('order',{sid:draft.serviceId,custom:draft.custom,draftId:draft.id,repeatId:draft.values.repeatId});break;}
  case 'duplicate-draft':tryAction(()=>window.SBData.duplicateDraft(state.uid,el.dataset.draft));break;
@@ -587,12 +632,58 @@ async function clicked(el){const action=el.dataset.action,oid=el.dataset.oid,sid
  }
  }catch(e){toast(e.message||String(e),true);}
 }
-const SBApp={quickDemoEnabled:()=>new URLSearchParams(location.search).get('qa')==='1',catalogDepartment:()=>state.catalogDepartment,canGoBack:()=>navigation.index>0,canGoForward:()=>navigation.index<navigation.entries.length-1,uid:()=>state.uid,route:()=>state.route,orderId:()=>state.orderId,mobileOpen:()=>state.mobile,filters:()=>state.filters,inboxState:()=>state.inbox,render,navigate,choose,open,reset:resetDemo};
+const SBApp={quickDemoEnabled:()=>new URLSearchParams(location.search).get('qa')==='1',catalogDepartment:()=>state.catalogDepartment,canGoBack:()=>navigation.index>0,canGoForward:()=>navigation.index<navigation.latest,uid:()=>state.uid,route:()=>state.route,orderId:()=>state.orderId,mobileOpen:()=>state.mobile,filters:()=>state.filters,inboxState:()=>state.inbox,render,navigate,choose,open,reset:resetDemo};
 SBApp.pilotSession=()=>pilotSession;
 window.SBApp=SBApp;
+function refreshOrderTier(form){
+ const srv=service(form.elements.sid.value),level=form.elements.level?.value;
+ if(!level||!srv.levels[level])return;
+ const tier=srv.levels[level],limit=window.SBBrief.limits[srv.id][level];
+ const price=state.modal?.type==='order'&&document.querySelector('[data-order-tier-price]');
+ if(price)price.textContent=level+' · '+money(tier.price);
+ form.querySelector('[data-order-tier-description]').textContent=ui().loc(tier.deliverable);
+ for(const section of form.querySelectorAll('[data-scope-key]')){
+  const field=section.querySelector('input');
+  section.hidden=field.disabled=limit[section.dataset.scopeKey]===0;
+  field.removeAttribute('aria-invalid');
+  section.querySelector('.scope-error').textContent='';
+ }
+}
+function checkScope(form){
+ const fields=[...form.querySelectorAll('[data-scope-key]')];
+ for(const section of fields){
+  section.querySelector('input').removeAttribute('aria-invalid');
+  section.querySelector('.scope-error').textContent='';
+ }
+ const values=Object.fromEntries(fields.filter(section=>!section.hidden).map(section=>[section.dataset.scopeKey,section.querySelector('input').value]));
+ const level=form.elements.level?.value||'Standard';
+ const validation=window.SBBrief.validate(form.elements.sid.value,level,form.elements.custom.value==='yes',values);
+ if(!validation.exceeds)return true;
+ const bad=new Map(validation.exceeds);
+ let first;
+ for(const section of fields){
+  if(!bad.has(section.dataset.scopeKey))continue;
+  const field=section.querySelector('input'),message=section.querySelector('.scope-error'),max=bad.get(section.dataset.scopeKey);
+  message.id=field.id+'-error';
+  message.textContent=term(`${level}: максимум ${max}`,`${level}: ең көбі ${max}`,`${level}: up to ${max}`);
+  field.setAttribute('aria-invalid','true');field.setAttribute('aria-describedby',message.id);
+  if(!first)first=section.hidden?form.querySelector('[name="level"]:checked'):field;
+ }
+ first?.focus({preventScroll:true});first?.scrollIntoView({block:'center'});return false;
+}
+function showBrandImages(root){
+ for(const image of root.querySelectorAll('.payment-brand-logo')){
+  image.addEventListener('load',()=>{image.hidden=false;},{once:true});
+  if(image.complete&&image.naturalWidth)image.hidden=false;
+ }
+}
 function initialize(){
  document.addEventListener('change',event=>{
   const radio=event.target;
+  if(radio.matches('[data-form="qa"] select[name="verdict"]')){
+   radio.form.elements.notes.required=radio.value==='reject';
+   radio.form.elements.notes.minLength=radio.value==='reject'?12:0;
+  }
   if(!radio.matches('[data-form="pay"] input[name="provider"]'))return;
   const invoice=radio.value==='invoice';
   radio.form.querySelector('[data-payment-hint="invoice"]').hidden=!invoice;
@@ -602,6 +693,9 @@ function initialize(){
  document.addEventListener('input',event=>{
   const form=event.target.closest('[data-form="create-order"]');
   if(form&&event.target.type!=='file'&&state.modal?.type==='order'){
+   if(event.target.name==='level')refreshOrderTier(form);
+   const scope=event.target.closest('[data-scope-key]');
+   if(scope){event.target.removeAttribute('aria-invalid');scope.querySelector('.scope-error').textContent='';}
    if(event.target.name==='level'&&!state.modal.quickDemo&&form.elements.title.value===form.elements.title.defaultValue){
     const title=form.elements.title;
     title.value=ui().loc(service(form.elements.sid.value).title)+' — '+event.target.value;
@@ -614,8 +708,15 @@ function initialize(){
   const field=event.target,form=field.closest('[data-form="create-order"]');
   if(!form||field.type!=='file'||!field.files?.length)return;
   try{const modal=state.modal;persistDraft(form);const file=await prepareFile(field.files[0]);if(state.modal===modal)persistDraft(form,file);}catch(error){toast(error.message,true);}
- });window.addEventListener('popstate',restoreNavigation);window.SBStorage.load();const params=new URLSearchParams(location.search);if(params.get('demo')==='reset')resetDemo();const requested={ru:'ru',kk:'kz',en:'en'}[params.get('lang')];if(requested)window.SBData.changeLanguage(requested);if(params.get('demo')==='reset'){params.delete('demo');history.replaceState(null,'',location.pathname+(params.size?'?'+params:'')+location.hash);}window.SBData.processDue();setInterval(()=>{const changed=window.SBData.processDue();if(changed&&!state.modal&&document.activeElement?.closest('form')===null)render(true);},60000);state.route='landing';render();if(window.SBStorage.consumeUpgrade())toast(term('Демо-данные обновлены до новой версии','Демо деректер жаңа нұсқаға жаңартылды','Demo data updated to the new version'));
- document.addEventListener('click',e=>{const act=e.target.closest('[data-action]');if(act){e.preventDefault();clicked(act);return;}if(e.target.matches('[data-modal-backdrop]'))close();});
+ });window.addEventListener('popstate',restoreNavigation);window.SBStorage.load();const params=new URLSearchParams(location.search);if(params.get('demo')==='reset')resetDemo();const requested={ru:'ru',kk:'kz',en:'en'}[params.get('lang')];if(requested)window.SBData.changeLanguage(requested);if(params.get('demo')==='reset'){params.delete('demo');history.replaceState(null,'',location.pathname+(params.size?'?'+params:'')+location.hash);}window.SBData.processDue();setInterval(()=>{const changed=window.SBData.processDue();if(changed&&!state.modal&&document.activeElement?.closest('form')===null)render(true);},60000);try{
+  const persona=history.state?.skillbridgeRoute?history.state.skillbridgeRoute.uid:sessionStorage.getItem('sb-current-user');
+  state.uid=params.get('demo')==='reset'?null:window.SBData.user(persona)?.id||null;
+ }catch{}
+ const route=readRoute();
+ if(route.route!=='landing'||history.state?.skillbridgeRoute)restoreNavigation({state:history.state});
+ else if(state.uid&&!location.hash)state.route='dashboard';
+ render();if(window.SBStorage.consumeUpgrade())toast(term('Демо-данные обновлены до новой версии','Демо деректер жаңа нұсқаға жаңартылды','Demo data updated to the new version'));
+ document.addEventListener('click',e=>{const act=e.target.closest('[data-action]');if(act){if(act.matches('a[href]')&&(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey))return;e.preventDefault();clicked(act);return;}if(e.target.matches('[data-modal-backdrop]'))close();});
  document.addEventListener('submit',e=>{const form=e.target.closest('form[data-form]');if(!form)return;e.preventDefault();if(form.reportValidity())submitForm(form,e.submitter);});
  const importer=$('#json-import');importer?.addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{if(f.size>3_000_000)throw Error('JSON слишком большой (максимум 3 MB).');window.SBStorage.importData(await f.text());state.modal=null;state.filters={query:'',status:'',category:''};if(!window.SBData.user(state.uid))state.uid=null;render();toast(term('JSON успешно импортирован.','JSON сәтті импортталды.'));}catch(err){toast(err.message,true);}finally{importer.value='';}});
  document.addEventListener('change',e=>{
@@ -638,8 +739,15 @@ function initialize(){
   if(e.target.matches('[data-inbox-search]')){const query=e.target.value,cursor=e.target.selectionStart;state.inbox.query=query;state.inbox.mobileChat=false;render(true);const next=$('[data-inbox-search]');if(next){next.focus({preventScroll:true});try{next.setSelectionRange(cursor,cursor);}catch(err){}}}
  });
  document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&document.querySelector('#policy-dialog[open]'))return;
+  if(document.querySelector('#policy-dialog[open]'))return;
   if(e.key==='Escape'&&state.modal)close();
+  if(e.key==='Tab'&&state.modal){
+   const stops=[...document.querySelectorAll('.modal :is(button,a[href],input,select,textarea,summary,[tabindex])')].filter(el=>!el.disabled&&el.tabIndex>=0&&el.getClientRects().length);
+   const first=stops[0],last=stops.at(-1);
+   if(first&&(e.shiftKey&&document.activeElement===first||!e.shiftKey&&document.activeElement===last||!document.activeElement.closest('.modal'))){
+    e.preventDefault();(e.shiftKey?last:first).focus();
+   }
+  }
   if(e.target.matches('[data-inbox-composer]')&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(e.target.value.trim())e.target.form?.requestSubmit();}
  });
 }

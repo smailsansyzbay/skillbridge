@@ -66,23 +66,25 @@ const limits={
  prices:{Mini:{count:10,sources:3},Standard:{count:20,sources:5},Plus:{count:30,sources:10}},
  catalog:{Mini:{count:10},Standard:{count:20},Plus:{count:50}}
 };
+const required=(serviceId,key)=>serviceId==='excel'?['rows','sources'].includes(key):['records','count'].includes(key)||serviceId==='prices'&&key==='sources';
 function validate(serviceId,level,custom,values){
  const definitions=fields[serviceId]||[];
  const brief=Object.fromEntries(definitions.map(([key])=>[key,String(values?.[key]??'').trim()]));
  const valid=definitions.every(([key,,,,type])=>{
   const value=brief[key];
-  return value.length>0&&value.length<=500&&(type!=='number'||(/^\d+$/.test(value)&&Number.isSafeInteger(Number(value))&&Number(value)>=(key==='charts'?0:1)));
+  return !value&&!required(serviceId,key)||value.length>0&&value.length<=500&&(type!=='number'||(/^\d+$/.test(value)&&Number.isSafeInteger(Number(value))&&Number(value)>=(key==='charts'?0:1)));
  });
  if(!valid)return {error:'structuredBriefRequired'};
  const serviceLimits=limits[serviceId];
  if(serviceLimits&&!custom){
   const fits=limit=>Object.entries(limit).every(([key,max])=>Number(brief[key])<=max);
   if(!fits(serviceLimits[level])){
+   const exceeds=Object.entries(serviceLimits[level]).filter(([key,max])=>Number(brief[key])>max);
    const recommendation=Object.keys(serviceLimits).find(candidate=>fits(serviceLimits[candidate]));
-   return {error:'structuredScopeExceeded',recommendation};
+   return {error:'structuredScopeExceeded',recommendation,exceeds};
   }
  }
  return {brief};
 }
-window.SBBrief={fields,limits,validate};
+window.SBBrief={fields,limits,required,validate};
 })();

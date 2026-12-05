@@ -32,7 +32,7 @@ The existing three-role static application now supports schema 4, structured ord
 
 ## Financial consistency
 
-The smoke tests verify Mini 12,500 + 625, Standard 20,000 + 1,000 and Plus 35,000 + 1,750 KZT. The 20% commission, 80% gross performer share, 30% Express surcharge and 25% pilot discount use model v6. Model output remains rounded only for display. Halyk QR/card, payout, taxes, refunds and settlement are simulations.
+The smoke tests verify Mini 12,500 + 625, Standard 20,000 + 1,000 and Plus 35,000 + 1,750 KZT. The 20% commission, 80% gross performer share, 30% Express surcharge and 25% pilot discount use model v6. Model output remains rounded only for display. Freedom QR/card, payout, taxes, refunds and settlement are simulations.
 
 ## Verification
 

@@ -1,4 +1,5 @@
 {
   "buildCommand": "node tools/stamp.cjs --build",
-  "outputDirectory": "dist"
+  "outputDirectory": "dist",
+  "rewrites": [{"source": "/((?!assets/|css/|js/|data/|public/).*)", "destination": "/index.html"}]
 }

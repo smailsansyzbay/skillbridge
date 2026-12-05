@@ -308,7 +308,7 @@ const { chromium } = require(process.env.PW_MODULE || 'playwright-core');
       await navigate('about');
       assert.match(await page.locator('.about-version').innerText(),/[0-9a-f]{7} · .+ \d{4}-\d{2}-\d{2}/u);
       await checkLocale(page.locator('#content p'),'interactive prototype built by the team','команда жасаған интерактивті прототип','интерактивный прототип, созданный командой');
-      await checkLocale(page.locator('#content ol > li'),'simulated Halyk payment','Halyk төлемінің симуляциясы','имитация платежа Halyk');
+      await checkLocale(page.locator('#content ol > li'),'simulated Freedom payment','Freedom төлемінің симуляциясы','имитация платежа Freedom');
       await checkLocale(page.locator('#content h3'),'Prototype extras beyond the slides','Слайдтардан тыс прототип мүмкіндіктері','Возможности прототипа сверх слайдов');
       await navigate('catalog');
       assert.match(await page.locator('#content').innerText(),/5 [^·]+ · 15 /u);

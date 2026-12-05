@@ -3,12 +3,12 @@
 'use strict';
 const date=(hours=0)=>new Date(Date.now()+hours*3600e3).toISOString();
 window.SBSeed={
- schemaVersion:4,
- meta:{appName:'SkillBridge',schemaVersion:4,personaSeedVersion:1,demoMode:true,createdAt:date(),lastModified:date()},
+ schemaVersion:5,
+ meta:{appName:'SkillBridge',schemaVersion:5,personaSeedVersion:1,demoMode:true,createdAt:date(),lastModified:date()},
  settings:{language:'ru',currency:'KZT',timezone:'Asia/Almaty',nonWorkingDates:[],maxInternalCorrections:2,expressConfirmHours:2,qaTargetWorkingDays:1,commissionRate:0.20,serviceFeeRate:0.05,expressRate:0.30,
   pilotDiscountRate:0.25,pilotDiscountSlots:10,pilotReservationMinutes:15,releasePilotOnPlatformFailure:true,expressDeliveryHours:24,targetWorkingDays:3,expressWorkingDays:1,
   autoAcceptWorkingDays:3,payoutWorkingDays:2,maxRevisions:1,customQuoteHours:24,customMinPrice:12500,
-  tax:{opv:0.10,vosms:0.02,ipn:0.10,so:0.05},halyk:{qr:0.009,card:0.025,payout:0.01,payoutMin:150},
+  tax:{opv:0.10,vosms:0.02,ipn:0.10,so:0.05},freedom:{qr:0.009,card:0.025,payout:0.01,payoutMin:150},
   review:{full:1000,short:333,shortShare:0.5,rework:0.2},shortCheck:{minRating:4.75,minCases:5},secondActiveCase:{minRating:4.9,minCases:5},pauseBelowRating:4.0},
  users:[
   {id:'demo-employee',role:'business',name:'DEMO · Employee',company:'DEMO · North Workshop',companyMembership:{companyId:'demo-north',role:'employee'},skills:[],available:true,demo:true},
@@ -18,7 +18,7 @@ window.SBSeed={
   {id:'b3',role:'business',name:'Dana Kenzhebekova',age:27,company:'Dana Education',legalForm:'ТОО',size:'20',companyMembership:{companyId:'demo-dana-education',role:'employee'},bio:{ru:'Администратор образовательного центра. Дана оформляет заказы, директор их согласовывает.',kz:'Білім беру орталығының әкімшісі. Дана тапсырыс береді, директор оларды мақұлдайды.',en:'Education centre administrator. Dana places orders and the director approves them.'},field:{ru:'Образование',kz:'Білім',en:'Education'},skills:[],available:true,demo:true},
   {id:'demo-dana-director',role:'business',name:'Dana Education · Director (DEMO)',company:'Dana Education',companyMembership:{companyId:'demo-dana-education',role:'approver'},skills:[],available:true,demo:true},
   {id:'b4',role:'business',name:'Madina',age:29,company:'ИП Мадина',companyLabel:{ru:'ИП Мадина',kz:'ЖК Мадина',en:'Madina · Sole trader'},legalForm:'ИП',size:'1',bio:{ru:'Ведёт магазин в Instagram.',kz:'Instagram дүкенін жүргізеді.',en:'Runs an Instagram shop.'},field:{"ru": "ИП без сотрудников", "kz": "Қызметкерсіз ЖК", "en": "Sole trader without staff"},skills:[],available:true,demo:true},
-  {id:'s1',role:'performer',name:'Arman',age:23,studentStatus:'other',company:'',field:{"ru": "Каталоги", "kz": "Каталогтар", "en": "Catalogs"},bio:{"ru": "Работающий выпускник, 23 года (рады, но не целевой сегмент)", "kz": "Жұмыс істейтін түлек, 23 жаста (негізгі сегмент емес)", "en": "Employed graduate, 23 (welcome, outside the target segment)"},skills:['catalog'],available:true,demo:true},
+  {id:'s1',role:'performer',name:'Arman',age:23,studentStatus:'other',company:'',field:{"ru": "Каталоги", "kz": "Каталогтар", "en": "Catalogs"},bio:{"ru": "Работающий выпускник", "kz": "Жұмыс істейтін түлек", "en": "Employed graduate"},skills:['catalog'],available:true,demo:true},
   {id:'s2',role:'performer',name:'Aruzhan Tulegenova',age:20,university:'KBTU',studentStatus:'student',company:'',field:{"ru": "Таблицы", "kz": "Кестелер", "en": "Spreadsheets"},bio:{"ru": "Студентка 3 курса, финансы, КБТУ. Excel и данные.", "kz": "ҚБТУ-дың қаржы мамандығы бойынша 3-курс студенті. Excel және деректер.", "en": "Third-year Finance student at KBTU. Excel and data."},skills:['excel'],available:true,demo:true},
   {id:'s3',role:'performer',name:'Alikhan Serikbayev',age:19,university:'IITU',studentStatus:'student',company:'',field:{"ru": "Поиск информации, сбор цен", "kz": "Ақпарат іздеу, баға жинау", "en": "Information search and price collection"},bio:{"ru": "Студент 2 курса, IT, IITU. Ввод данных, карточки товаров и простой дизайн.", "kz": "ХАТУ-дың IT мамандығы бойынша 2-курс студенті. Дерек енгізу, тауар карточкалары және қарапайым дизайн.", "en": "Second-year IT student at IITU. Data entry, product cards and simple design."},skills:['information','prices'],available:true,demo:true},
   {id:'s4',role:'performer',name:'Ayaulym',age:21,university:'KazNU',studentStatus:'student',company:'',field:{"ru": "Контент по шаблону", "kz": "Үлгі бойынша контент", "en": "Template-based content"},bio:{"ru": "Студентка вуза Алматы — КазНУ", "kz": "Алматы ЖОО студенті — ҚазҰУ", "en": "Almaty university student — KazNU"},skills:['content'],available:true,demo:true},

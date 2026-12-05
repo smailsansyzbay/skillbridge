@@ -13,6 +13,13 @@
   <meta property="og:image" content="https://skillbridge-alpha-sooty.vercel.app/assets/skillbridge-og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
+  <script>
+    if (/\.vercel\.app$/i.test(location.hostname) || /^\/(?:orders|catalog)\//.test(location.pathname)) {
+      const base = document.createElement('base');
+      base.href = '/';
+      document.head.append(base);
+    }
+  </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/presentation.css">
