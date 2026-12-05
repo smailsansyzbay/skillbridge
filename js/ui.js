@@ -126,7 +126,7 @@ const restartLabel=()=>L('Начать показ заново','Көрсеті�
 function presenterBar(){
  const user=me();
  if(!user)return '';
- const name=displayName(user);
+ const name=displayName(user).replace(/\s*\(demo\)\s*$/i,'');
  return `<div class="container presenter-bar"><span>${h(L(`Вы вошли как ${name} (DEMO)`,`Сіз ${name} профилімен кірдіңіз (DEMO)`,`Signed in as ${name} (DEMO)`))}</span>${btn(L('Открыть кабинет','Кабинетті ашу','Open dashboard'),'navigate',{cl:'btn-line',small:true,args:'data-route="dashboard"'})}${btn(L('Выйти','Шығу','Sign out'),'logout',{cl:'btn-ghost',small:true})}</div>`;
 }
 function landingPackages(){
@@ -134,7 +134,7 @@ function landingPackages(){
  const service=SBData.service(active);
  const departments=window.SBCatalog.departments;
  const filters=departments.map(({id,title})=>`<button type="button" class="btn btn-line" aria-pressed="${id===active}" data-action="landing-category" data-sid="${h(id)}">${h(loc(title))}</button>`).join('');
- return `<div class="landing-categories" role="group" aria-label="${h(L('Категории услуг','Қызмет санаттары','Service categories'))}">${filters}</div>${tierCards(service,'landing')}${workExamples(service,true)}`;
+ return `<div class="landing-categories-rail"><div class="landing-categories" role="group" aria-label="${h(L('Категории услуг','Қызмет санаттары','Service categories'))}">${filters}</div></div>${tierCards(service,'landing')}${workExamples(service,true)}`;
 }
 function landing(){
  const copy=(ru,kz,en)=>L(ru,kz,en);
@@ -150,7 +150,7 @@ function landing(){
  ['clock',timing(config.deliveryWorkingDays)],
  ['check',copy(`Проверка и ${config.freeRevisions} доработка`,`Тексеру және ${config.freeRevisions} түзету`,`Quality review + ${config.freeRevisions} revision`)],
  ['shield',copy('Freedom Pay держит оплату до приёмки · DEMO','Freedom Pay төлемді қабылдауға дейін ұстайды · DEMO','Freedom Pay holds payment until acceptance · DEMO')]
- ].map(([icon,label])=>`<li>${icon==='shield'?freedomBrand():ico(icon)}<span>${h(label)}</span></li>`).join('')}
+ ].map(([icon,label])=>`<li${icon==='shield'?' class="hero-facts-payment"':''}>${icon==='shield'?freedomBrand():ico(icon)}<span>${h(label)}</span></li>`).join('')}
  </ul></div>
  <section class="section landing-how" id="how"><div class="container editorial-how-grid"><div><p class="section-kicker">SkillBridge</p><h2>${copy('От идеи<br>к сделанному.','Ойдан<br>нәтижеге.','From “what if”<br>to “all done”.')}</h2><p class="editorial-intro">${copy('Студент, выпускник, пенсионер или опытный специалист — здесь важны ваши навыки и время, которое вы готовы уделить работе.','Студент, түлек, зейнеткер немесе тәжірибелі маман — мұнда сіздің дағдыңыз бен жұмысқа бөлетін уақытыңыз маңызды.','Students, graduates, retirees and experienced specialists all have something to offer. Bring your skills and the time you can commit.')}</p></div><div class="editorial-steps">${[
  [copy('Расскажите о задаче','Тапсырманы сипаттаңыз','Share the task'),copy('Опишите ожидаемый результат, материалы и срок. Чем яснее запрос, тем проще начать.','Қажетті нәтиже, материалдар мен мерзімді көрсетіңіз. Нақты өтінім жұмысты бастауды жеңілдетеді.','Describe the outcome, the materials and the timeline. A clear brief makes it easier to get started.')],
@@ -283,17 +283,16 @@ function tierExclusions(id,level){
 function marketLine(tier){
  const {amount,percent}=window.SBModel.marketSaving(tier);
  const label=tier.estimated?L('Ориентир рынка (оценка)','Нарықтағы бағдар (бағалау)','Market benchmark (estimate)'):L('Ориентир рынка','Нарықтағы бағдар','Market benchmark');
- return `${label}: ${money(tier.marketPrice)} · ${L('экономия','үнем','savings')} ${money(amount)} (${percent}%)`;
-}
-function marketHint(){
+ const benchmark=`${label}: ${money(tier.marketPrice)} ·`;
+ const savings=`${L('экономия','үнем','savings')} ${money(amount)} (${percent}%)`;
  const {month,year}=config.marketReference;
- const date=new Intl.DateTimeFormat(window.SBI18n.locale(),{month:'long',year:'numeric',timeZone:'UTC'}).format(Date.UTC(year,month-1,1));
- const label=L('Об ориентире рынка','Нарықтағы бағдар туралы','About the market benchmark');
+ const date=window.SBI18n.calendarDate(Date.UTC(year,month-1,1),{timeZone:'UTC',includeDay:false});
+ const hint=L('Об ориентире рынка','Нарықтағы бағдар туралы','About the market benchmark');
  const note=L(
-  `Ориентир — объявления на Kaspi Объявления и FL.ru, ${date}. Сотрудник или фрилансер могут стоить дешевле; мы добавляем проверку, документы и удержание оплаты.`,
+  `Ориентир — объявления на Kaspi Объявления и FL.ru, ${date.replace(/\.$/,'')}. Сотрудник или фрилансер могут стоить дешевле; мы добавляем проверку, документы и удержание оплаты.`,
   `Бағдар Kaspi Объявления мен FL.ru хабарландыруларына негізделген (${date}). Қызметкердің немесе фрилансердің жұмысы арзанырақ болуы мүмкін. Біз нәтижені тексереміз, құжаттарды дайындаймыз және төлемді қабылдауға дейін ұстаймыз.`,
   `Benchmark based on listings on Kaspi Classifieds and FL.ru, ${date}. An employee or freelancer may cost less. We include quality review, documents and a payment hold.`);
- return `<details class="market-hint"><summary aria-label="${h(label)}" title="${h(label)}">ⓘ</summary><p>${h(note)}</p></details>`;
+ return `<details class="tier-market market-hint"><summary aria-label="${h(`${benchmark} ${savings}. ${hint}`)}">${h(benchmark)} <span class="market-savings">${h(savings)} <span aria-hidden="true" title="${h(hint)}">ⓘ</span></span></summary><p>${h(note)}</p></details>`;
 }
 function performerEffort(order){
  if(me()?.role!=='performer'||order.custom)return '';
@@ -312,7 +311,7 @@ function hourlyBenchmark(){
 function tierCards(service,interactive){
  const sizes={S:L('Малая задача','Шағын тапсырма','Small task'),M:L('Обычная задача','Қалыпты тапсырма','Regular task'),L:L('Большая задача','Үлкен тапсырма','Large task')};
  return `<div class="service-grid tier-grid">${Object.entries(service.levels).map(([level,tier])=>
-  `<article class="catalog-task-card tier-card"><div class="tier-heading"><h3 class="tag tier-pill">${level}</h3>${tier.pilotCase?`<span class="tag tier-pill">${L('Пилотный кейс','Пилоттық кейс','Pilot case')} ${h(tier.pilotCase)}</span>`:''}</div><p class="tier-price"><strong>${money(tier.price)}</strong></p><div class="tier-market"><small>${h(marketLine(tier))}</small>${marketHint()}</div><p class="tier-total">${h(sizes[level])} · ${timing(config.deliveryWorkingDays)}</p><h4>${L('Что вы получите','Не аласыз','What you get')}</h4><ul><li>${h(loc(tier.deliverable))}</li></ul><h4>${L('Что не входит','Не кірмейді','What is excluded')}</h4><ul><li>${h(tierExclusions(service.id,level))}</li></ul>${interactive?btn(interactive==='landing'?t('orderNow'):L('Выбрать','Таңдау','Choose')+' '+level,interactive==='landing'?'landing-order':'start-order',{args:`data-sid="${h(service.id)}" data-level="${level}"`}):''}</article>`).join('')}</div>`;
+  `<article class="catalog-task-card tier-card"><div class="tier-heading"><h3 class="tag tier-pill">${level}</h3>${tier.pilotCase?`<span class="tag tier-pill">${L('Пилотный кейс','Пилоттық кейс','Pilot case')} ${h(tier.pilotCase)}</span>`:''}</div><p class="tier-price"><strong>${money(tier.price)}</strong></p>${marketLine(tier)}<p class="tier-total">${h(sizes[level])} · ${timing(config.deliveryWorkingDays)}</p><h4>${L('Что вы получите','Не аласыз','What you get')}</h4><ul><li>${h(loc(tier.deliverable))}</li></ul><h4>${L('Что не входит','Не кірмейді','What is excluded')}</h4><ul><li>${h(tierExclusions(service.id,level))}</li></ul>${interactive?btn(interactive==='landing'?t('orderNow'):L('Выбрать','Таңдау','Choose')+' '+level,interactive==='landing'?'landing-order':'start-order',{args:`data-sid="${h(service.id)}" data-level="${level}"`}):''}</article>`).join('')}</div>`;
 }
 function catalogCount(categories,packages,selected=false){
  const count=packages+' '+L(packages%10===1&&packages%100!==11?'пакет':packages%10>=2&&packages%10<=4&&(packages%100<12||packages%100>14)?'пакета':'пакетов','пакет',packages===1?'package':'packages');
@@ -839,5 +838,5 @@ function orderDetail(){const o=SBData.order(SBApp.orderId()),s=SBData.service(o.
  </div>`;}
 
 function renderContent(){switch(SBApp.route()){case'dashboard':return dashboard();case'catalog':return catalog();case'orders':return ordersPage(false,false);case'opportunities':return opportunities();case'mytasks':return ordersPage(false,true);case'screening':return screening();case'portfolio':return portfolio();case'earnings':return earnings();case'customer-finance':return customerFinance();case'messages':return messagesPage();case'profile':return profile();case'notifications':return notifications();case'admin-orders':return ordersPage(true,false);case'admin-performers':return adminPerformers();case'admin-screening':return practicalQueue();case'qa':return qaPage();case'disputes':return disputesPage();case'finance':return finance();case'data':return dataPage();case'order-detail':return orderDetail();case'faq':return faqPage();case'about':return about();default:return dashboard();}}
-window.SBUI={publicPage,notFound,restrictedRoute,marketLine,marketHint,performerEffort,nextDemoActor,routeHref,freedomBrand,withholdingDetails,resultLink,deliveryAttachment,displayName,loginNotice,orderTitle,clientCopy,socialLabel,cardLabel,rate,performerTerms,failureRules,urgentNote,statusProgress,faqItems,pilotTargets,tierExclusions,tierCards,pilotGoals,standingDetails,orderPaymentBreakdown,performerPayout,personaDetails,specialistProfile,exclusions,policyText,refundPolicy,documentTitle,quoteBreakdown,timing,qaContactCard,briefDetails,landing,shell,renderContent,renderLanding:landing,t,loc,money,date,status,ico,h,btn};
+window.SBUI={publicPage,notFound,restrictedRoute,marketLine,performerEffort,nextDemoActor,routeHref,freedomBrand,withholdingDetails,resultLink,deliveryAttachment,displayName,loginNotice,orderTitle,clientCopy,socialLabel,cardLabel,rate,performerTerms,failureRules,urgentNote,statusProgress,faqItems,pilotTargets,tierExclusions,tierCards,pilotGoals,standingDetails,orderPaymentBreakdown,performerPayout,personaDetails,specialistProfile,exclusions,policyText,refundPolicy,documentTitle,quoteBreakdown,timing,qaContactCard,briefDetails,landing,shell,renderContent,renderLanding:landing,t,loc,money,date,status,ico,h,btn};
 })();
