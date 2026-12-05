@@ -505,7 +505,7 @@ body.workspace-active select {
 .app-shell .btn-line { color: var(--deck-forest); border-color: var(--deck-rule); }
 .app-shell :is(.btn,.nav-item):focus-visible { outline-color: var(--deck-forest); }
 
-.payment-brand-logo { width: auto; height: 18px; vertical-align: middle; margin-inline-end: 6px; }
+.payment-brand-logo { width: auto; height: 24px; vertical-align: middle; margin-inline-end: 6px; }
 .payment-brand-logo[hidden],.scope-field[hidden] { display: none; }
 .nav-item { text-decoration: none; }
 .language-picker,.landing-menu { position: relative; }
