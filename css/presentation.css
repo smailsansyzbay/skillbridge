@@ -505,8 +505,9 @@ body.workspace-active select {
 .app-shell .btn-line { color: var(--deck-forest); border-color: var(--deck-rule); }
 .app-shell :is(.btn,.nav-item):focus-visible { outline-color: var(--deck-forest); }
 
-.payment-brand-logo { width: auto; height: 24px; vertical-align: middle; margin-inline-end: 6px; }
-.payment-brand-logo[hidden],.scope-field[hidden] { display: none; }
+.payment-brand-badge { display: inline-flex; flex: none; align-items: center; vertical-align: middle; margin-inline-end: 6px; padding: 4px 8px; border: 1px solid var(--deck-line); border-radius: 6px; background: #fff; }
+.payment-brand-logo { display: block; width: auto; height: 24px; }
+.payment-brand-badge[hidden],.scope-field[hidden] { display: none; }
 .nav-item { text-decoration: none; }
 .language-picker,.landing-menu { position: relative; }
 .language-picker summary,.landing-menu summary { list-style: none; cursor: pointer; }
