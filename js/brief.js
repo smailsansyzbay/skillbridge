@@ -3,7 +3,7 @@
 const fields={
  excel:[
   ['purpose','Цель таблицы','Кестенің мақсаты','Spreadsheet purpose'],
-  ['rows','Число строк','Жол саны','Number of rows','number'],
+  ['sheets','Число листов','Парақ саны','Number of sheets','number'],
   ['sources','Число файлов','Файл саны','Number of source files','number'],
   ['input','Исходный формат','Бастапқы пішім','Source format'],
   ['output','Формат результата','Нәтиже пішімі','Output format'],
@@ -16,7 +16,8 @@ const fields={
  information:[
   ['topic','Тема поиска','Іздеу тақырыбы','Research topic'],
   ['records','Число записей','Жазба саны','Number of records','number'],
-  ['fields','Обязательные поля','Міндетті өрістер','Required fields'],
+  ['fields','Число полей','Өріс саны','Number of fields','number'],
+  ['topics','Число тем','Тақырып саны','Number of topics','number'],
   ['region','География','География','Geographic scope'],
   ['sources','Публичные источники','Ашық дереккөздер','Accepted public sources'],
   ['languages','Языки','Тілдер','Languages'],
@@ -59,14 +60,10 @@ const fields={
   ['verify','Что нужно проверить','Тексерілетін өрістер','Fields to verify']
  ]
 };
-const limits={
- excel:{Mini:{rows:200,sources:1,charts:0},Standard:{rows:1000,sources:1,charts:3},Plus:{rows:3000,sources:3,charts:5}},
- information:{Mini:{records:20},Standard:{records:50},Plus:{records:100}},
- content:{Mini:{count:3},Standard:{count:8},Plus:{count:12}},
- prices:{Mini:{count:10,sources:3},Standard:{count:20,sources:5},Plus:{count:30,sources:10}},
- catalog:{Mini:{count:10},Standard:{count:20},Plus:{count:50}}
-};
-const required=(serviceId,key)=>serviceId==='excel'?['rows','sources'].includes(key):['records','count'].includes(key)||serviceId==='prices'&&key==='sources';
+const limits=Object.fromEntries(Object.entries(window.SBModel.config.packages).map(([id,tiers])=>[
+ id,Object.fromEntries(Object.entries(tiers).map(([level,tier])=>[level,tier.limits]))
+]));
+const required=(id,key)=>({excel:['sheets'],information:['records','fields'],content:['count'],prices:['count','sources'],catalog:['count']})[id]?.includes(key);
 function validate(serviceId,level,custom,values){
  const definitions=fields[serviceId]||[];
  const brief=Object.fromEntries(definitions.map(([key])=>[key,String(values?.[key]??'').trim()]));

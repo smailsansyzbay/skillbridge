@@ -1,21 +1,11 @@
-# Business rules
+# SkillBridge business rules
 
-SkillBridge coordinates short digital tasks for Almaty SMEs, with eligible students as the primary performer segment. Other eligible specialists remain supported. Customers purchase a scoped result. The platform coordinates selection and checks the work against the brief.
+The current prototype follows the defence deck *SkillBridge v8.1 Finance r2*, particularly pages 106, 107 and 125, and the Financial Model worksheet *Прайс v3*. The catalog and calculations share [the model config](../js/model.js).
 
-| Tier | Base KZT | Fee KZT | Customer total KZT |
-|---|---:|---:|---:|
-| Mini | 12,500 | 625 | 13,125 |
-| Standard | 20,000 | 1,000 | 21,000 |
-| Plus | 35,000 | 1,750 | 36,750 |
-
-The platform commission is 20% of case price. Gross performer reward is 80%. Customer service fee is 5%. A custom quote starts at KZT 12,500. Express adds 30% after coordinator approval. The discount is 25% of case price and applies to the first paid case per eligible company, up to ten redeemed places. Opening checkout reserves an available place for 15 minutes. Completing demo payment redeems it. Cancellation, expiry and returning to brief review release unused reservations. A full demo refund classified by the coordinator as a platform delivery failure releases eligibility under the proposed rule. Other refunds retain the place. Payment snapshots keep their original discount.
-
-Paid orders created in schema 4 use their recorded financial model v6 snapshot. Older paid orders retain their ledger and can lack a historical quote snapshot. Full refunds reuse the recorded held amount where available. DEMO payment fees, deductions and settlement values are illustrative.
-
-The default delivery target is three Almaty working days after demo payment. Express is a 24-hour demo window after confirmation and payment, with available qualified capacity checked at approval time. The custom quote target is 24 hours and Express decision target is two hours. A replacement needs a recorded reason and preserves the current and original deadlines. The customer must accept a proposed extension. Rejection opens a dispute for review. Payout targets are two working days from acceptance.
-
-## Demo reporting
-
-Coordinator pilot targets, operational metrics and recorded finance activity count non-seeded orders created in the current browser session. The reset link starts a new session. Portfolio samples and their reviews contribute zero to ratings and standing, payments, revenue, GMV, repeats and pilot completion. Completed examples belong in the fictional portfolio. Open workflow examples carry a sample label. The unit-economics model remains a separate set of tier projections.
-
-On-time delivery and average rating are assessed against their targets only after at least three observed orders for that metric. Earlier observations remain visible with their sample size. The count targets and pilot discount remain the same.
+- SMEs in Almaty can order a fixed-price S, M or L case. The catalog price is the entire customer payment. A coordinator can quote custom work, including urgent work when a specialist and reviewer are free.
+- The customer pays before work starts. Simulated Freedom Pay card checkout or a demo invoice holds the amount. The platform is an agent and records its commission as revenue. Total case value is a memorandum GMV figure.
+- Screened, self-employed specialists accept or decline case terms. SkillBridge withholds and remits the configured social payment on their behalf. The split and payout happen after acceptance, according to the configured working-day window.
+- The brief is fixed at payment. The first in-scope mismatch is corrected and reviewed again within the included revision allowance. If correction fails or the deadline is missed, a backup specialist can fulfil the case, with the additional time defined in the model. The original specialist receives no payout.
+- New requirements are a new paid case. A coordinator can approve a full refund before settlement only when SkillBridge cannot deliver. The original held amount is returned; the provider acceptance cost remains recorded.
+- Rating and active-case thresholds are in the model config. The prototype retains category tests, practical approval, NDA, review feedback and local portfolio consent.
+- The interface simulates payment, withholding, documents and quality decisions. No bank or government system is connected.
