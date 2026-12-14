@@ -82,7 +82,8 @@ function mutate(f){const out=f();save();return out;}
 function drafts(actor){
  return hasRole(actor,'business')?(st().drafts||[]).filter(item=>item.ownerId===actor).sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt)):[];
 }
-function saveDraft(actor,draftId,serviceId,fields,custom=false,file){
+const briefAssistOf=value=>value&&typeof value==='object'&&['ai','demo'].includes(value.mode)?{mode:value.mode,model:String(value.model||'').slice(0,60),version:1,at:typeof value.at==='string'?value.at.slice(0,40):now(),edited:value.edited===true,criteria:Number.isInteger(value.criteria)&&value.criteria>=0&&value.criteria<=20?value.criteria:0}:undefined;
+function saveDraft(actor,draftId,serviceId,fields,custom=false,file,assist){
  return mutate(()=>{
   requireThat(hasRole(actor,'business')&&service(serviceId),'draftUnavailable');
   const previous=draftId&&drafts(actor).find(item=>item.id===draftId);
@@ -90,6 +91,8 @@ function saveDraft(actor,draftId,serviceId,fields,custom=false,file){
   const allowed=new Set(['title','brief','repeatId','level','materialsReady','materialsRights','caseRules','scopeAccepted','goal','audience','deliverables','materials','acceptance','notes',...window.SBBrief.fields[serviceId].map(([key])=>'scope-'+key)]);
   const values=Object.fromEntries(Object.entries(fields||{}).filter(([key,value])=>allowed.has(key)&&typeof value==='string').map(([key,value])=>[key,value.slice(0,3500)]));
   const item={id:previous?.id||id('draft'),ownerId:actor,serviceId,custom,values,updatedAt:now(),file:file??previous?.file};
+  const assisted=briefAssistOf(assist)||previous?.assist;
+  if(assisted)item.assist=assisted;
   const list=st().drafts??=[];
   if(previous)list.splice(list.indexOf(previous),1,item);else list.push(item);
   return item;
@@ -98,7 +101,7 @@ function saveDraft(actor,draftId,serviceId,fields,custom=false,file){
 function duplicateDraft(actor,draftId){
  const item=drafts(actor).find(entry=>entry.id===draftId);
  requireThat(item,'draftUnavailable');
- return saveDraft(actor,null,item.serviceId,item.values,item.custom,item.file);
+ return saveDraft(actor,null,item.serviceId,item.values,item.custom,item.file,item.assist);
 }
 function deleteDraft(actor,draftId){return mutate(()=>{
  const item=drafts(actor).find(entry=>entry.id===draftId);
@@ -131,7 +134,7 @@ const repeat=input.repeatId?st().orders.find(previous=>previous.id===input.repea
 const draft=input.draftId&&drafts(actor).find(item=>item.id===input.draftId);
 requireThat(!input.draftId||draft,'draftUnavailable');
 const reviewWarning=/(отч[её]тность|налоговая|договор|диплом|эссе|пароль|отзывы|tax filing|password|academic essay|credentials|банк картасы|құпиясөз|дипломдық жұмыс)/iu.test([title,brief,...Object.values(result?.brief||{})].join(' '));
-const o={id:nextOrderId(),pilotSession:typeof input.pilotSession==='string'?input.pilotSession:undefined,quickDemo:input.quickDemo===true&&actor==='b1'&&input.serviceId==='excel'&&level==='M'&&!custom,repeatOf:repeat?.id,preferredPerformer:repeat?.performerId||(hasRole(input.preferredPerformer,'performer')?input.preferredPerformer:null),serviceId:input.serviceId,custom,level,reviewWarning,materialsReady:input.materialsReady===true,keyCriteria:service(input.serviceId).levels[level].criteriaMeta,acceptances:[{doc:'materials',version:1,at:now()},{doc:'case-rules',version:1,at:now()}],criteria:service(input.serviceId).levels[level].criteria,price,targetWorkingDays:days,businessId:actor,performerId:null,title,brief,briefDetails,structuredBrief:result?.brief,notes:String(input.notes||'').slice(0,2000),inputFile:input.inputFile||null,status:custom?'quote_pending':'awaiting_payment',demoPayment:false,internalCorrectionCount:0,customerRevisionCount:0,qaAttemptCount:0,deliveryVersion:0,deadline:null,createdAt:now(),updatedAt:now(),delivery:null,qa:null,review:null,demoPayout:false,dispute:null};st().orders.unshift(o);
+const o={id:nextOrderId(),pilotSession:typeof input.pilotSession==='string'?input.pilotSession:undefined,quickDemo:input.quickDemo===true&&actor==='b1'&&input.serviceId==='excel'&&level==='M'&&!custom,repeatOf:repeat?.id,preferredPerformer:repeat?.performerId||(hasRole(input.preferredPerformer,'performer')?input.preferredPerformer:null),serviceId:input.serviceId,custom,level,reviewWarning,materialsReady:input.materialsReady===true,keyCriteria:service(input.serviceId).levels[level].criteriaMeta,acceptances:[{doc:'materials',version:1,at:now()},{doc:'case-rules',version:1,at:now()}],criteria:service(input.serviceId).levels[level].criteria,price,targetWorkingDays:days,businessId:actor,performerId:null,title,brief,briefDetails,structuredBrief:result?.brief,briefAssist:briefAssistOf(draft?.assist),notes:String(input.notes||'').slice(0,2000),inputFile:input.inputFile||null,status:custom?'quote_pending':'awaiting_payment',demoPayment:false,internalCorrectionCount:0,customerRevisionCount:0,qaAttemptCount:0,deliveryVersion:0,deadline:null,createdAt:now(),updatedAt:now(),delivery:null,qa:null,review:null,demoPayout:false,dispute:null};st().orders.unshift(o);
  if(reviewWarning){
   o.afterBriefReview=o.status;
   o.status='brief_review';

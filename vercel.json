@@ -1,9 +1,15 @@
 {
   "buildCommand": "node tools/stamp.cjs --build",
   "outputDirectory": "dist",
+  "functions": {
+    "api/brief.js": {
+      "maxDuration": 30,
+      "includeFiles": "js/{model,catalog,brief,brief-engine}.js"
+    }
+  },
   "headers": [{
-    "source": "/((?!assets/|css/|js/|data/|public/).*)",
+    "source": "/((?!assets/|css/|js/|data/|public/|api/).*)",
     "headers": [{"key": "Cache-Control", "value": "no-cache"}]
   }],
-  "rewrites": [{"source": "/((?!assets/|css/|js/|data/|public/).*)", "destination": "/index.html"}]
+  "rewrites": [{"source": "/((?!assets/|css/|js/|data/|public/|api/).*)", "destination": "/index.html"}]
 }

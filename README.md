@@ -4,11 +4,16 @@ SkillBridge is a static, browser-local demo marketplace for small businesses in 
 
 The current build follows the defence deck *SkillBridge v8.1 Finance r2* and the Financial Model’s *Прайс v3*. [The model config](js/model.js) is the source for package prices, hours, scope limits, rates and working-day rules. The fixed catalog price is the total customer payment.
 
+## AI Brief Builder
+
+Customers can describe a task in plain words and get an editable brief that opens in the order form. The Vercel function `api/brief.js` calls the Claude API when `ANTHROPIC_API_KEY` and durable limits are configured; otherwise the builder runs in a labelled DEMO mode. Setup, security and costs: [docs/AI_BRIEF_BUILDER.md](docs/AI_BRIEF_BUILDER.md). Local preview with the function: `node tools/dev-server.cjs`.
+
 ## Run and test
 
 Open `index.html` or serve the project with a static web server. For direct URLs, use the fallback rewrite in `vercel.json`.
 
 - `node tests/smoke.test.cjs`
+- `node tests/brief-builder.test.cjs`
 - `node tools/stamp.cjs --build`
 - With Playwright Core and Chrome, run `tests/package-flow.browser.cjs`, `tests/followup.browser.cjs` and `tests/quick-demo.browser.cjs`. Set `PW_MODULE` and `CHROME_PATH` if needed. Use `SB_LOCAL_URL` for a served build.
 
