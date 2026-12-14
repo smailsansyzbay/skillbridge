@@ -46,3 +46,7 @@ All new Kazakh strings of this group are in `js/catalog.js` (category titles and
 | этап платформы | платформа кезеңі |
 | ставки уточняются | мөлшерлемелер нақтылануда |
 | предварительно | алдын ала |
+
+## Groups 3–4 and the interface audit (15 Dec 2026)
+
+New Kazakh strings are in `js/app.js` (offer form, choice of the performer, payment with the representative step, order documents, dispute options), `js/ui.js` (stage bar, status hints, deadline choice, repeat-order note, price-range card, catalogue header, finance page), `js/messages.js` (new notifications and errors), `js/guide.js` (hints) and `js/brief-assistant.js`, `js/brief-engine.js`, `js/brief.js` (assistant in template mode, report briefs). The word for the admin role was changed from «үйлестіруші» to «әкімші» everywhere. Short dates in Kazakh now use the abbreviations қаң., ақп., нау., сәу., мам., мау., шіл., там., қыр., қаз., қар., жел.

@@ -59,7 +59,7 @@ const dictionary={
  unpaidCancellationOnly:["Так можно отменить только неоплаченный заказ.", "Бұл тәсілмен тек төленбеген тапсырысты жоюға болады.", "Only unpaid orders can be cancelled by this action."],
  applySpecialistOnly:["Откликнуться может только исполнитель.", "Тек орындаушы өтінім бере алады.", "Only performer can apply."],
  applicationsClosed:["Заказ не принимает отклики.", "Тапсырысқа өтінім қабылданбайды.", "Order is not accepting applications."],
- activeCaseLimit:["Достигнут лимит активных кейсов или доступ приостановлен.", "Белсенді кейстер шегіне жеттіңіз немесе қолжетімділік уақытша тоқтатылған.", "Active case limit or access pause."],
+ activeCaseLimit:["Сначала завершите текущую задачу: одновременно доступна одна активная задача.", "Алдымен ағымдағы тапсырманы аяқтаңыз: бір мезгілде бір белсенді тапсырма қолжетімді.", "Finish your current task first: one active task is available at a time."],
  acceptContract:['Примите условия соглашения исполнителя.','Орындаушы келісімінің шарттарын қабылдаңыз.','Accept the specialist agreement.'],
  urgentUnavailable:['Для срочного заказа нужны свободный исполнитель и проверяющий.','Шұғыл тапсырыс үшін бос орындаушы мен тексеруші қажет.','Urgent work requires an available specialist and reviewer.'],
  categoryTestRequired:["Сначала пройдите тест этой категории.", "Алдымен осы санаттың тестінен өтіңіз.", "First pass the test for this category."],

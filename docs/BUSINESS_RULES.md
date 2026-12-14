@@ -11,4 +11,13 @@ The prototype follows the decisions approved on 14–15 Dec 2026 (model v10). Th
 - Performers: 18+, anywhere in Kazakhstan, access by a skill test per task category; access levels open S, then S and M, then S, M and L. Access is not paused by rating.
 - The site is a demo prototype: no payment provider is connected and no IINs, contracts or acts are collected. Payment reserve and guaranteed payout belong to the platform stage.
 
-Still to be updated in the order flow: offers with price and deadline, choice of the performer by the client, removal of the reviewer and backup-performer steps, repeat-order limit.
+## Order flow (B-10)
+
+1. Brief with acceptance criteria; the task is posted without payment.
+2. Performers with the required access level send offers with a price inside the range and a deadline; questions before hiring go to the order chat.
+3. The client chooses an offer and confirms the simulated payment, appointing SkillBridge as authorised representative; the deadline runs from payment.
+4. Work.
+5. The result goes straight to the client: acceptance by the brief checklist within 3 working days, one free revision. An admin settles disputes: revision, refund or payout.
+6. Closing: payout (simulated), sample contract, acts and withholding calculation, rating, "hire again" (at most 3 orders of one pair in a category within 60 days).
+
+If the deadline is missed the client chooses a full refund or re-posting the task with priority: the reserve returns to the client, the previous performer no longer sees the task, and performers see it first with a priority tag.

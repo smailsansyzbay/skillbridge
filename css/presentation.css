@@ -610,3 +610,36 @@ a.btn,a.department-card,.department-tabs a { text-decoration: none; }
  .defense-timeline[data-steps="5"] > :last-child { grid-column: 1 / -1; }
 }
 .hero-facts li > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+
+/* Six-step order flow (B-10) */
+.defense-timeline[data-steps="6"] { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); }
+.defense-timeline[data-steps="6"] .step-label { overflow-wrap: anywhere; word-break: normal; font-size: .82rem; line-height: 1.25; }
+.defense-timeline[data-steps="6"] + .mobile-stepper { display: none; }
+@media (width < 768px) {
+ .defense-timeline[data-steps="6"] { display: none; }
+ .defense-timeline[data-steps="6"] + .mobile-stepper { display: grid; }
+}
+/* Offers list in the "choose a performer" dialog */
+.checkout-methods.offer-list { grid-template-columns: minmax(0,1fr); gap: 10px; }
+.offer-option { align-items: flex-start; padding: 14px 16px; }
+.offer-option .offer-main { display: grid; gap: 4px; min-width: 0; }
+.offer-option .offer-main strong { font-size: 1rem; }
+.offer-option .offer-terms { font-weight: 700; color: #173d30; }
+.offer-option small { display: block; color: #495f53; font-weight: 400; line-height: 1.4; }
+.offer-option:has(input:disabled) { opacity: .6; cursor: not-allowed; }
+[data-offer-net] .withholding-details { margin: 0; }
+.order-payment-breakdown .caption { margin-top: 8px; }
+
+/* Order rows: the title column keeps a readable width; price and status wrap under it when space is short */
+.order-row .order-main { min-width: min(100%, 220px); flex: 1 1 220px; }
+.order-row .order-price { white-space: nowrap; }
+.order-row { flex-wrap: wrap; row-gap: 8px; }
+@media (max-width: 760px) {
+ .hero-facts li.hero-facts-payment { grid-column: 1 / -1; border-inline-start: 0; border-top: 1px solid var(--deck-line); }
+ .hero-facts li:nth-child(3) { grid-column: 1 / -1; border-inline-start: 0; }
+}
+
+@media (max-width: 760px) { .order-row .order-price { white-space: normal; } }
+
+.tier-choice { border: 0; padding: 0; margin: 0; min-inline-size: 0; display: grid; gap: 8px; }
+.tier-choice legend { padding: 0; margin-bottom: 8px; font-weight: 700; }
