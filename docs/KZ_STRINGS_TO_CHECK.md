@@ -69,3 +69,17 @@ New Kazakh strings: `js/ui.js` (performer passport, level cards, locked tasks, s
 | карта правил | ережелер картасы |
 | гипотеза пилота | пилот болжамы |
 | допущения модели | модель болжамдары |
+
+## Round 2 (15 Dec 2026, T-12, T-13)
+
+New Kazakh strings: `js/ui.js` (first-steps card `journey`, landing calculator, `pilotNotes`, three-stage explainer and step filter of the rules map, refund policy, step timer), `js/app.js` (criteria field of the order form and its hint, marks "your criterion"), `js/messages.js` (block T-12). The word «кейс» was replaced by «тапсырыс» in all Kazakh strings by script: check case endings (тапсырысы, тапсырысына, тапсырысын, тапсырыстар).
+
+| Russian | Kazakh used |
+|---|---|
+| ваши первые шаги | алғашқы қадамдарыңыз |
+| критерий заказчика | тапсырыс беруші критерийі |
+| слово-оценка | бағалау сөзі |
+| ручной пилот | қолмен жүргізілетін пилот |
+| на пилоте | пилотта |
+| три основания возврата | қайтарудың үш негізі |
+| куда уходит каждый тенге | әр теңге қайда кетеді |
