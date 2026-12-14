@@ -59,16 +59,25 @@ for(const [key,serviceId,level,ru,kz,en] of defenseOrders){
  window.SBSeed.reviews.push({orderId:id,authorId:'b2',performerId:'s2',rating:4.8,publishedConsent:true,demo:true,text:{ru:'DEMO: строки сверены, пропуски отмечены.',kz:'DEMO: жолдар тексеріліп, бос мәндер белгіленген.',en:'DEMO: rows were checked and missing values flagged.'}});
 }
 for(const account of window.SBSeed.users)if(account.role==='performer')account.selfEmployed=true;
+// Demo access levels (B-07): level 1 opens S, level 2 opens S and M, level 3 opens S, M and L.
+for(const test of window.SBSeed.skillTests){
+ const account=window.SBSeed.users.find(item=>item.id===test.userId);
+ (account.accessLevels??={})[test.serviceId]=test.serviceId==='content'?2:3;
+}
 for(const order of window.SBSeed.orders){
  order.demoSeed=true;
+ // Open tasks wait for offers: payment comes after the client chooses a performer (B-10).
+ if(order.status==='open_for_performers'){order.demoPayment=false;delete order.demoPaymentProvider;delete order.deadline;delete order.customerSignedAt;order.openedAt??=order.createdAt;}
  if(!order.demoPayment)continue;
+ order.price??=window.SBModel.config.packages[order.serviceId][order.level].price;
+ order.chosenAt??=order.createdAt;
  const {config,calculate}=window.SBModel;
  const amounts=calculate(config.packages[order.serviceId][order.level].price);
  order.financialSnapshot={version:config.modelVersion,provider:order.demoPaymentProvider,amounts};
- const entries={held:amounts.clientTotal,freedom_card_fee:amounts.cardFee};
+ const entries={held:amounts.clientTotal,provider_card_fee:amounts.cardFee};
  if(order.demoPayout)Object.assign(entries,{
   split_performer_gross:amounts.performerGross,social_payment:amounts.socialPayment,
-  platform_commission:amounts.commission,freedom_payout_fee:amounts.payoutFee,
+  platform_commission:amounts.commission,provider_payout_fee:amounts.payoutFee,
   simplified_tax:amounts.tax,platform_contribution:amounts.contribution,performer_net_payout:amounts.performerNet
  });
  for(const [type,amount] of Object.entries(entries))window.SBSeed.ledger.push({
