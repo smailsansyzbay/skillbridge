@@ -17,7 +17,7 @@ const ANALYZE_TIMEOUT=16000,COMPOSE_TIMEOUT=18000,HEALTH_TIMEOUT=3500;
 
 const examples=()=>[
  T('Найти 20 поставщиков упаковки в Алматы и собрать их цены, минимальную партию и доставку','Алматыдағы 20 қаптама жеткізушісін тауып, бағасын, ең аз партиясын және жеткізу шарттарын жинау','Find 20 packaging suppliers in Almaty with their prices, minimum order and delivery terms'),
- T('Собрать цены на 80 товаров у 3 конкурентов на Kaspi','Kaspi-дағы 3 бәсекелестен 80 тауардың бағасын жинау','Collect prices for 80 products from 3 competitors on Kaspi'),
+ T('Сравнить цены и акции на 40 товаров у 3 конкурентов на Kaspi','Kaspi-дағы 3 бәсекелестің 40 тауар бойынша бағасы мен акцияларын салыстыру','Compare prices and promotions for 40 products at 3 competitors on Kaspi'),
  T('Сделать сводную таблицу продаж за месяц в Excel: 2 листа и 3 графика','Айлық сату бойынша Excel жиынтық кестесі: 2 парақ және 3 диаграмма','Build a monthly sales summary in Excel: 2 sheets and 3 charts'),
  T('Заполнить 25 карточек товаров для интернет-магазина на русском и казахском','Интернет-дүкенге орыс және қазақ тілдерінде 25 тауар карточкасын толтыру','Fill in 25 product cards for an online store in Russian and Kazakh')
 ];
@@ -32,7 +32,7 @@ function cancelRun(){runId++;if(request){request.cancelled=true;request.abort();
 const health={checked:0,ai:false,reason:'unchecked',model:null};
 const urlDemo=()=>/(?:^|[?&])ai=demo(?:&|$)/.test(location.search);
 const forcedDemo=()=>urlDemo()||health.forceDemo===true;
-const aiMode=()=>health.ai&&!forcedDemo();
+const aiMode=()=>false;
 
 /* ---------- Network ---------- */
 async function call(payload,timeout){
@@ -220,10 +220,10 @@ function ensureRoot(){
 function announce(text){const live=document.getElementById('bb-live');if(live){live.textContent='';setTimeout(()=>{live.textContent=text;},40);}}
 const stepIndex=()=>({describe:0,analyzing:0,outside:0,clarify:1,composing:1,review:2})[st.step]??0;
 function modeBadge(){
- if(st.fellBack)return `<span class="bb-mode is-demo"><i></i>${esc(T('DEMO · шаблон, не ИИ','DEMO · үлгі, ЖИ емес','DEMO · template, not AI'))}</span>`;
+ if(st.fellBack)return `<span class="bb-mode is-demo"><i></i>${esc(T('Режим шаблонов','Үлгі режимі','Template mode'))}</span>`;
  if(aiMode()&&health.model==='fake-local')return `<span class="bb-mode is-ai"><i></i>${esc(T('ИИ · локальный тест','ЖИ · жергілікті тест','AI · local test'))}</span>`;
  if(aiMode())return `<span class="bb-mode is-ai" title="${esc(health.model||'')}"><i></i>${esc(T('ИИ · Claude','ЖИ · Claude','AI · Claude'))}</span>`;
- return `<span class="bb-mode is-demo"><i></i>${esc(T('DEMO · шаблон, не ИИ','DEMO · үлгі, ЖИ емес','DEMO · template, not AI'))}</span>`;
+ return `<span class="bb-mode is-demo"><i></i>${esc(T('Режим шаблонов','Үлгі режимі','Template mode'))}</span>`;
 }
 function stepper(){
  const labels=[T('Задача','Тапсырма','Task'),T('Уточнения','Нақтылау','Clarify'),T('Бриф','Бриф','Brief'),T('Заказ','Тапсырыс','Order')];
@@ -261,7 +261,7 @@ function viewThinking(){
  return `<div class="bb-thinking" aria-busy="true"><div class="bb-orb-wrap"><span class="bb-orb is-pulse">${ico('spark')}</span></div>
  <h3 class="bb-h" tabindex="-1">${esc(composing?T('Составляем бриф…','Бриф құрастырылуда…','Drafting your brief…'):T('Анализируем задачу…','Тапсырма талданып жатыр…','Analysing your task…'))}</h3>
  <ol class="bb-pipeline">${steps.map((label,index)=>`<li class="${index<st.phase?'is-done':index===st.phase?'is-active':''}"><span>${index<st.phase?ico('check'):''}</span>${esc(label)}</li>`).join('')}</ol>
- <p class="bb-muted">${esc(aiMode()?T('Обычно 3–8 секунд','Әдетте 3–8 секунд','Usually 3–8 seconds'):T('DEMO-режим: шаблонная логика без ИИ','DEMO режимі: ЖИ-сіз үлгі логикасы','DEMO mode: template logic, no AI'))}</p></div>`;
+ <p class="bb-muted">${esc(aiMode()?T('Обычно 3–8 секунд','Әдетте 3–8 секунд','Usually 3–8 seconds'):T('Режим шаблонов: бриф собирается по шаблону категории','Үлгі режимі: бриф санат үлгісі бойынша құрастырылады','Template mode: the brief is built from the category template'))}</p></div>`;
 }
 function fieldLabel(sid,key){const def=window.SBBrief.fields[sid]?.find(([name])=>name===key);return def?T(def[1],def[2],def[3]):key;}
 function serviceCard(sid){
@@ -276,7 +276,7 @@ function viewClarify(){
  return `<h3 class="bb-h" tabindex="-1">${esc(st.sid?T('Пара уточнений — и бриф готов','Бірнеше нақтылау — бриф дайын','A few details and your brief is ready'):T('Какая услуга подходит?','Қай қызмет сәйкес келеді?','Which service fits?'))}</h3>
  ${notice()}
  ${st.sid?`<div class="bb-match">${serviceCard(st.sid)}<details class="bb-change"><summary>${esc(T('Другая услуга','Басқа қызмет','Different service'))}</summary>${pickList}</details></div>`:`<p class="bb-lead">${esc(T('Не удалось уверенно определить услугу. Выберите подходящую — вопросы подстроятся.','Қызметті нақты анықтау мүмкін болмады. Сәйкесін таңдаңыз — сұрақтар соған бейімделеді.','We could not match a service with confidence. Pick one and the questions will adapt.'))}</p>${pickList}`}
- ${st.custom?`<div class="bb-notice">${ico('info')}<span>${esc(T(`Задача нестандартная: координатор оценит её индивидуально в течение ${config().customQuoteHours} часов. Бриф всё равно составим.`,`Тапсырма стандартты емес: үйлестіруші оны ${config().customQuoteHours} сағат ішінде жеке бағалайды. Брифті бәрібір құрастырамыз.`,`This task is non-standard: a coordinator will quote it within ${config().customQuoteHours} hours. We will still draft the brief.`))}</span></div>`:''}
+ ${st.custom?`<div class="bb-notice">${ico('info')}<span>${esc(T('Задача нестандартная: размер S, M или L предложит администратор. Бриф всё равно составим.','Тапсырма стандартты емес: S, M немесе L өлшемін әкімші ұсынады. Брифті бәрібір құрастырамыз.','This task is non-standard: an admin will propose the size S, M or L. We will still draft the brief.'))}</span></div>`:''}
  ${facts.length?`<div class="bb-facts"><span>${esc(T('Уже понятно из описания:','Сипаттамадан белгілі:','Already clear from your description:'))}</span>${facts.map(([key,value])=>`<span class="bb-fact"><b>${esc(fieldLabel(st.sid,key))}</b> ${esc(value)}</span>`).join('')}</div>`:''}
  ${st.sid&&qs?`<div class="bb-questions">${qs}</div>`:st.sid?`<p class="bb-muted">${esc(T('Всё необходимое уже есть в описании.','Қажеттінің бәрі сипаттамада бар.','Everything needed is already in your description.'))}</p>`:''}`;
 }
@@ -302,7 +302,7 @@ function viewOutside(){
  ${window.SBUI?.exclusions?window.SBUI.exclusions():''}</div>`;
 }
 function criteriaPlatform(){
- if(st.custom)return `<p class="bb-muted">${esc(T('Для индивидуального заказа координатор утвердит критерии вместе с оценкой.','Жеке тапсырыс үшін үйлестіруші өлшемдерді бағамен бірге бекітеді.','For a custom order, the coordinator confirms the criteria with the quote.'))}</p>`;
+ if(st.custom)return `<p class="bb-muted">${esc(T('Для нестандартной задачи администратор утвердит критерии вместе с размером.','Стандартты емес тапсырма үшін әкімші критерийлерді өлшеммен бірге бекітеді.','For a non-standard task the admin confirms the criteria together with the size.'))}</p>`;
  const list=loc(service(st.sid)?.levels?.[st.level]?.criteria)||[];
  return `<ul class="bb-criteria is-locked">${list.map(item=>`<li>${ico('lock')}<span>${esc(item)}</span><span class="sr-only">${esc(T('нельзя изменить','өзгертуге болмайды','cannot be changed'))}</span></li>`).join('')}</ul>`;
 }
@@ -324,13 +324,13 @@ function viewReview(){
   const bad=scope.exceeds?.find(([name])=>name===key);
   return `<div class="bb-field ${bad?'has-error':''}"><label for="bb-f-${key}">${esc(T(ru,kz,en))}${required?' <span class="bb-req" aria-hidden="true">*</span>':''}</label><input id="bb-f-${key}" data-bb-scope="${key}" ${type==='number'?'type="text" inputmode="numeric" pattern="[0-9]*"':'type="text" maxlength="300"'} value="${esc(r.fields?.[key]??'')}" ${required?'aria-required="true"':''} ${bad?`aria-invalid="true" aria-describedby="bb-f-${key}-err"`:''}>${bad?`<small class="bb-field-error" id="bb-f-${key}-err">${esc(T(`${st.level}: максимум ${max}`,`${st.level}: ең көбі ${max}`,`${st.level}: up to ${max}`))}</small>`:max!==undefined&&type==='number'?`<small class="bb-hint">${esc(st.level+' ≤ '+max)}</small>`:''}</div>`;
  }).join('');
- const sizes=st.custom?`<div class="bb-size is-custom">${ico('message')}<div><strong>${esc(T('Индивидуальная оценка','Жеке бағалау','Custom quote'))}</strong><span>${esc(T(`Координатор назовёт цену и срок в течение ${config().customQuoteHours} часов. Оплата только после вашего согласия.`,`Үйлестіруші бағасы мен мерзімін ${config().customQuoteHours} сағатта айтады. Төлем тек келісіміңізден кейін.`,`A coordinator quotes price and timing within ${config().customQuoteHours} hours. You pay only after you agree.`))}</span></div>${st.recommended?`<button type="button" class="btn btn-line btn-sm" data-bb-uncustom>${esc(T('Вернуться к каталогу','Каталогқа оралу','Back to catalog sizes'))}</button>`:''}</div>`
+ const sizes=st.custom?`<div class="bb-size is-custom">${ico('message')}<div><strong>${esc(T('Размер определит администратор','Өлшемді әкімші анықтайды','Size set by the admin'))}</strong><span>${esc(T('Администратор предложит размер, вы его подтвердите. Цену и срок предложат исполнители; оплата — после вашего выбора.','Әкімші өлшемді ұсынады, сіз оны растайсыз. Баға мен мерзімді орындаушылар ұсынады; төлем — сіз таңдағаннан кейін.','An admin proposes the size and you confirm it. Performers offer the price and the deadline; payment follows your choice.'))}</span></div>${st.recommended?`<button type="button" class="btn btn-line btn-sm" data-bb-uncustom>${esc(T('Вернуться к каталогу','Каталогқа оралу','Back to catalog sizes'))}</button>`:''}</div>`
   :`<div class="bb-sizes" role="radiogroup" aria-label="${esc(T('Размер кейса','Кейс өлшемі','Case size'))}">${config().levels.map(level=>{const tier=srv.levels[level];return `<label class="bb-size ${level===st.level?'is-selected':''}"><input type="radio" name="bb-level" value="${level}" data-bb-level ${level===st.level?'checked':''}><span class="bb-size-top"><strong>${level}</strong>${level===st.recommended?`<span class="bb-tag is-rec">${esc(T('рекомендуем','ұсынамыз','recommended'))}</span>`:''}</span><span class="bb-size-price">${esc(window.SBUI.rangeLabel(level))}</span><small>${esc(loc(tier.deliverable))}</small></label>`;}).join('')}</div>
    ${scope.exceeds?`<div class="bb-notice is-warn" role="alert">${ico('alert')}<span>${esc(scope.recommendation?T(`Объём не помещается в ${st.level}. Подходит размер ${scope.recommendation}.`,`Көлем ${st.level} өлшеміне сыймайды. ${scope.recommendation} өлшемі сәйкес.`,`The scope does not fit ${st.level}. Size ${scope.recommendation} fits.`):T('Объём больше любого размера каталога — нужен индивидуальный заказ.','Көлем каталогтың кез келген өлшемінен үлкен — жеке тапсырыс қажет.','The scope exceeds every catalog size — a custom order is needed.'))}</span>${scope.recommendation?`<button type="button" class="btn btn-soft btn-sm" data-bb-pick-level="${scope.recommendation}">${esc(T('Выбрать ','Таңдау: ','Choose ')+scope.recommendation)}</button>`:`<button type="button" class="btn btn-soft btn-sm" data-bb-make-custom>${esc(T('Сделать индивидуальным','Жеке тапсырыс ету','Make it custom'))}</button>`}</div>`:''}
-   <p class="bb-muted bb-price-note">${ico('shield')}${esc(T('Цену устанавливает каталог SkillBridge, а не ИИ.','Бағаны ЖИ емес, SkillBridge каталогы белгілейді.','The SkillBridge catalog sets the price, not the AI.'))}</p>`;
+   <p class="bb-muted bb-price-note">${ico('shield')}${esc(T('Помощник предлагает размер и не назначает цену: цену внутри диапазона предложит исполнитель.','Көмекші өлшемді ұсынады және бағаны тағайындамайды: диапазон ішіндегі бағаны орындаушы ұсынады.','The assistant suggests the size and never sets the price: the performer offers a price inside the range.'))}</p>`;
  const crit=st.criteria.map((c,index)=>`<li class="${c.edited?'is-edited':''}">${sourceTag(c)}<input aria-label="${esc(T('Критерий','Өлшем','Criterion')+' '+(index+1))}" data-bb-criterion="${index}" maxlength="${E().LIMITS.criterion}" value="${esc(c.text)}"><button type="button" class="bb-icon-btn" data-bb-remove-criterion="${index}" aria-label="${esc(T('Удалить критерий','Өлшемді жою','Remove criterion')+' '+(index+1))}">${ico('x')}</button>${c.text&&!measurable(c.text)?`<small class="bb-hint">${esc(T('Субъективный критерий: замените числом или проверкой «да/нет»','Субъективті өлшем: санмен немесе «иә/жоқ» тексерісімен ауыстырыңыз','Subjective criterion: replace it with a number or a yes/no check'))}</small>`:''}</li>`).join('');
  const assumptions=st.assumptions.map((a,index)=>`<li><input aria-label="${esc(T('Допущение','Болжам','Assumption')+' '+(index+1))}" data-bb-assumption="${index}" maxlength="${E().LIMITS.line}" value="${esc(a)}"><button type="button" class="bb-icon-btn" data-bb-remove-assumption="${index}" aria-label="${esc(T('Удалить допущение','Болжамды жою','Remove assumption')+' '+(index+1))}">${ico('x')}</button></li>`).join('');
- return `<div class="bb-review-head"><div><span class="bb-eyebrow">${esc(loc(srv?.title))}</span><h3 class="bb-h" tabindex="-1">${esc(T('Проверьте бриф','Брифті тексеріңіз','Review your brief'))}</h3><p class="bb-muted">${esc(st.usedAi?T('Составлено ИИ. Всё можно изменить — заказ не публикуется автоматически.','ЖИ құрастырды. Барлығын өзгертуге болады — тапсырыс автоматты түрде жарияланбайды.','Drafted by AI. Everything is editable — nothing is published automatically.'):T('Составлено по шаблону DEMO, без ИИ. Всё можно изменить.','DEMO үлгісімен ЖИ-сіз құрастырылды. Барлығын өзгертуге болады.','Drafted from a DEMO template, without AI. Everything is editable.'))}</p></div></div>
+ return `<div class="bb-review-head"><div><span class="bb-eyebrow">${esc(loc(srv?.title))}</span><h3 class="bb-h" tabindex="-1">${esc(T('Проверьте бриф','Брифті тексеріңіз','Review your brief'))}</h3><p class="bb-muted">${esc(st.usedAi?T('Составлено ИИ. Всё можно изменить — заказ не публикуется автоматически.','ЖИ құрастырды. Барлығын өзгертуге болады — тапсырыс автоматты түрде жарияланбайды.','Drafted by AI. Everything is editable — nothing is published automatically.'):T('Составлено по шаблону. Всё можно изменить; бриф подтверждаете вы.','Үлгі бойынша құрастырылды. Барлығын өзгертуге болады; брифті өзіңіз растайсыз.','Drafted from a template. Everything is editable; you confirm the brief.'))}</p></div></div>
  ${notice()}
  <section class="bb-section"><h4>${esc(T('Суть задачи','Тапсырманың мәні','The task'))}</h4>
   <div class="bb-field"><label for="bb-title-input">${esc(T('Название','Атауы','Title'))}</label><input id="bb-title-input" data-bb-result="title" maxlength="130" value="${esc(r.title)}"></div>
@@ -373,12 +373,12 @@ function aside(){
  <h4>${esc(r?.title||(st.text?E().topicOf(st.text):T('Бриф появится здесь','Бриф осында пайда болады','Your brief will appear here')))}</h4>
  <dl class="bb-dl">
   <div><dt>${esc(T('Услуга','Қызмет','Service'))}</dt><dd>${esc(srv?loc(srv.title):'—')}</dd></div>
-  <div><dt>${esc(T('Размер','Өлшем','Size'))}</dt><dd>${st.custom?esc(T('Индивидуальная оценка','Жеке бағалау','Custom quote')):tier?`${esc(st.level)} · <b>${esc(window.SBUI.rangeLabel(st.level))}</b>`:esc(T('после уточнений','нақтылаудан кейін','after clarifying'))}</dd></div>
+  <div><dt>${esc(T('Размер','Өлшем','Size'))}</dt><dd>${st.custom?esc(T('Размер определит администратор','Өлшемді әкімші анықтайды','Size set by the admin')):tier?`${esc(st.level)} · <b>${esc(window.SBUI.rangeLabel(st.level))}</b>`:esc(T('после уточнений','нақтылаудан кейін','after clarifying'))}</dd></div>
   <div><dt>${esc(T('Срок','Мерзім','Timing'))}</dt><dd>${esc(st.custom?T('по оценке','баға бойынша','per quote'):T(`${config().deliveryWorkingDays} рабочих дня`,`${config().deliveryWorkingDays} жұмыс күні`,`${config().deliveryWorkingDays} working days`))}</dd></div>
  </dl>
  ${shown.length?`<ul class="bb-card-fields">${shown.map(([key,value])=>`<li>${ico('check')}<span><b>${esc(fieldLabel(sid,key))}:</b> ${esc(value)}</span></li>`).join('')}</ul>`:''}
  ${st.step==='review'?`<p class="bb-card-meta">${ico('shield')}${esc(T(`Критериев приёмки: ${st.criteria.filter(c=>String(c.text).trim()).length} ваших + правила платформы`,`Қабылдау өлшемдері: сіздің ${st.criteria.filter(c=>String(c.text).trim()).length} + платформа ережелері`,`Acceptance: ${st.criteria.filter(c=>String(c.text).trim()).length} of yours + platform rules`))}</p>`:''}
- <p class="bb-card-note">${esc(T('Оплата удерживается до приёмки · DEMO','Төлем қабылдауға дейін ұсталады · DEMO','Payment held until acceptance · DEMO'))}</p></div>`;
+ <p class="bb-card-note">${esc(T('Оплата — после выбора исполнителя · DEMO','Төлем — орындаушы таңдалғаннан кейін · DEMO','Payment after you choose a performer · DEMO'))}</p></div>`;
 }
 function footer(){
  const back=['clarify','review','outside'].includes(st.step)?`<button type="button" class="btn btn-line" data-bb-back>${esc(T('Назад','Артқа','Back'))}</button>`:'';
@@ -404,9 +404,9 @@ function mainView(){
 function render(){
  if(!open)return;
  const root=ensureRoot();
- const toggle=health.ai&&!urlDemo()?`<button type="button" class="bb-mode-switch" data-bb-toggle-mode>${esc(forcedDemo()?T('Включить ИИ','ЖИ қосу','Use AI'):T('Режим DEMO','DEMO режимі','Use DEMO'))}</button>`:'';
+ const toggle=false?`<button type="button" class="bb-mode-switch" data-bb-toggle-mode>${esc(forcedDemo()?T('Включить ИИ','ЖИ қосу','Use AI'):T('Режим DEMO','DEMO режимі','Use DEMO'))}</button>`:'';
  root.innerHTML=`<div class="bb-overlay" data-bb-backdrop><section class="bb-shell is-${st.step}" role="dialog" aria-modal="true" aria-labelledby="bb-title">
- <header class="bb-top"><div class="bb-brand"><span class="bb-orb">${ico('spark')}</span><div><span class="bb-eyebrow">SkillBridge</span><h2 id="bb-title">AI Brief Builder</h2></div></div><div class="bb-top-right">${modeBadge()}${toggle}<button type="button" class="bb-icon-btn bb-close" data-bb-close aria-label="${esc(T('Закрыть','Жабу','Close'))}">${ico('x')}</button></div></header>
+ <header class="bb-top"><div class="bb-brand"><span class="bb-orb">${ico('spark')}</span><div><span class="bb-eyebrow">SkillBridge</span><h2 id="bb-title">${esc(T('Помощник по брифу','Бриф көмекшісі','Brief assistant'))}</h2></div></div><div class="bb-top-right">${modeBadge()}${toggle}<button type="button" class="bb-icon-btn bb-close" data-bb-close aria-label="${esc(T('Закрыть','Жабу','Close'))}">${ico('x')}</button></div></header>
  ${stepper()}
  <div class="bb-body"><main class="bb-main" id="bb-main">${mainView()}</main><aside class="bb-aside" id="bb-aside">${aside()}</aside></div>
  <footer class="bb-foot" id="bb-foot">${footer()}</footer></section></div>`;
@@ -461,7 +461,7 @@ function close(keepState=false){
 function entryCard(variant='dashboard'){
  const compact=variant==='catalog';
  return `<section class="bb-entry ${compact?'is-compact':''}" aria-labelledby="bb-entry-${variant}">
- <div class="bb-entry-copy"><span class="bb-entry-badge">${ico('spark')}AI Brief Builder</span><h2 id="bb-entry-${variant}">${esc(compact?T('Не знаете, какая услуга нужна? Опишите задачу','Қандай қызмет керек екенін білмейсіз бе? Тапсырманы сипаттаңыз','Not sure which service you need? Describe the task'):T('Опишите задачу — получите готовый бриф','Тапсырманы сипаттаңыз — дайын бриф алыңыз','Describe the task — get a ready brief'))}</h2>${compact?'':`<p>${esc(T('Помощник подберёт услугу, задаст пару вопросов и предложит критерии приёмки. Вы всё проверяете перед заказом.','Көмекші қызметті таңдап, бірнеше сұрақ қояды және қабылдау өлшемдерін ұсынады. Тапсырыс алдында бәрін өзіңіз тексересіз.','The assistant picks a service, asks a couple of questions and proposes acceptance criteria. You review everything before ordering.'))}</p>`}</div>
+ <div class="bb-entry-copy"><span class="bb-entry-badge">${ico('spark')}${esc(T('Помощник по брифу · режим шаблонов','Бриф көмекшісі · үлгі режимі','Brief assistant · template mode'))}</span><h2 id="bb-entry-${variant}">${esc(compact?T('Не знаете, какая услуга нужна? Опишите задачу','Қандай қызмет керек екенін білмейсіз бе? Тапсырманы сипаттаңыз','Not sure which service you need? Describe the task'):T('Опишите задачу — получите готовый бриф','Тапсырманы сипаттаңыз — дайын бриф алыңыз','Describe the task — get a ready brief'))}</h2>${compact?'':`<p>${esc(T('Помощник подберёт услугу, задаст пару вопросов и предложит критерии приёмки. Вы всё проверяете перед заказом.','Көмекші қызметті таңдап, бірнеше сұрақ қояды және қабылдау өлшемдерін ұсынады. Тапсырыс алдында бәрін өзіңіз тексересіз.','The assistant picks a service, asks a couple of questions and proposes acceptance criteria. You review everything before ordering.'))}</p>`}</div>
  <form class="bb-entry-form" data-bb-entry><label class="sr-only" for="bb-entry-input-${variant}">${esc(T('Описание задачи','Тапсырма сипаттамасы','Task description'))}</label><textarea id="bb-entry-input-${variant}" name="need" rows="2" maxlength="1000" placeholder="${esc(T('Например: собрать цены на 80 товаров у 3 конкурентов на Kaspi','Мысалы: Kaspi-дағы 3 бәсекелестен 80 тауардың бағасын жинау','For example: collect prices for 80 products from 3 competitors on Kaspi'))}"></textarea><button class="btn btn-primary" type="submit">${ico('spark')}${esc(T('Составить бриф','Бриф құрастыру','Draft a brief'))}</button></form>
  ${compact?'':`<div class="bb-chips is-entry"><span>${esc(T('Например:','Мысалы:','For example:'))}</span>${examples().slice(0,3).map((text,index)=>`<button type="button" class="bb-chip" data-bb-entry-example="${index}">${esc(text)}</button>`).join('')}</div>`}
  </section>`;

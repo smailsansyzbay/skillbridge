@@ -7,10 +7,10 @@ const {pathToFileURL}=require('node:url');
 const {chromium}=require(process.env.PW_MODULE||'playwright-core');
 
 const scenarios=[
- {lang:'ru',text:'Найти 20 поставщиков упаковки в Алматы и собрать их цены, минимальную партию и доставку',sid:'information'},
- {lang:'ru',text:'Собрать цены на 80 товаров у 3 конкурентов на Kaspi',sid:'prices',level:'M'},
+ {lang:'ru',text:'Найти 20 поставщиков упаковки в Алматы и собрать их цены, минимальную партию и доставку',sid:'prices'},
+ {lang:'ru',text:'Собрать цены на 80 товаров у 3 конкурентов на Kaspi',sid:'information'},
  {lang:'en',text:'Build a monthly sales summary in Excel: 2 sheets and 3 charts',sid:'excel',level:'M'},
- {lang:'kz',text:'Кофеханаға Instagram үшін 5 жарияланым дайындау керек',sid:'content'},
+ {lang:'kz',text:'Сату және жарнама бойынша 3 жүктемеден есеп дайындау керек',sid:'content'},
  {lang:'ru',text:'Заполнить 25 карточек товаров для интернет-магазина на русском и казахском',sid:'catalog',level:'M'}
 ];
 
@@ -62,9 +62,9 @@ const scenarios=[
    }
 
    /* 2. Editing the brief: title, criteria, size and scope check; then the order is really created with provenance. */
-   await begin('ru','Собрать цены на 80 товаров у 3 конкурентов на Kaspi');
+   await begin('ru','Собрать цены на 80 товаров у 3 поставщиков упаковки');
    await shell('clarify');await next();await shell('review');
-   await page.locator('#bb-title-input').fill('Мониторинг цен конкурентов на Kaspi');
+   await page.locator('#bb-title-input').fill('Сравнение цен поставщиков упаковки');
    await page.locator('#bb-root [data-bb-remove-criterion="0"]').click();
    await page.locator('#bb-root [data-bb-add-criterion]').click();
    await page.locator('#bb-root [data-bb-criterion]').last().fill('Цены сведены в одну таблицу без пустых строк');
@@ -76,13 +76,13 @@ const scenarios=[
    assert.equal((await page.evaluate(()=>window.SBBriefAssistant.state())).level,'M');
    await next();
    await page.locator('.modal [data-form="create-order"]').waitFor();
-   assert.equal(await page.locator('.modal [name="title"]').inputValue(),'Мониторинг цен конкурентов на Kaspi');
+   assert.equal(await page.locator('.modal [name="title"]').inputValue(),'Сравнение цен поставщиков упаковки');
    assert.ok((await page.locator('.modal [name="acceptance"]').inputValue()).includes('без пустых строк'));
    for(const name of ['materialsReady','materialsRights','caseRules'])await page.locator('.modal [name="'+name+'"]').check();
    await page.locator('.modal [type="submit"]').first().click();
    await page.waitForFunction(()=>!document.querySelector('.modal'));
    const order=await page.evaluate(()=>window.SBStorage.state().orders[0]);
-   assert.equal(order.title,'Мониторинг цен конкурентов на Kaspi');
+   assert.equal(order.title,'Сравнение цен поставщиков упаковки');
    assert.equal(order.briefAssist.edited,true);
    assert.ok(['ai','demo'].includes(order.briefAssist.mode));
    assert.equal(order.price,null,'the assistant never sets the price: it comes from the chosen offer');assert.equal(order.status,'open_for_performers');

@@ -15,10 +15,12 @@ const handler=require('../api/brief.js');
 const plain=value=>JSON.parse(JSON.stringify(value));
 const eq=(actual,expected,message)=>assert.deepEqual(plain(actual),plain(expected),message);
 const cls=text=>E.classify(text);
-assert.equal(cls('Собрать цены на 120 товаров у 3 конкурентов на Kaspi').sid,'prices');
-assert.equal(cls('Найти 20 поставщиков упаковки в Алматы').sid,'information');
+assert.equal(cls('Собрать цены на 120 товаров у 3 конкурентов на Kaspi').sid,'information');
+assert.equal(cls('Найти 20 поставщиков упаковки в Алматы').sid,'prices');
+assert.equal(cls('Отчёт по продажам и рекламе по 3 обезличенным выгрузкам').sid,'content');
 assert.equal(cls('Сводная таблица продаж в Excel с графиками').sid,'excel');
-assert.equal(cls('Нужно 5 постов для Instagram').sid,'content');
+assert.equal(cls('Нужно 5 постов для Instagram').outside,'content');
+assert.equal(cls('Нужно 5 постов для Instagram').sid,null);
 assert.equal(cls('Заполнить 40 карточек товаров для Kaspi').sid,'catalog');
 assert.equal(cls('Подготовить налоговую декларацию').outside,'accounting');
 assert.equal(cls('Разработать сайт для магазина').outside,'software');
@@ -86,7 +88,7 @@ const analyzeBody={stage:'analyze',lang:'ru',text:'Собрать цены на 
 
  process.env.BRIEF_FAKE_PROVIDER='1';
  r=await call('GET');assert.equal(r.data.ai,'online');
- r=await call('POST',analyzeBody);assert.equal(r.status,200);assert.equal(r.data.result.sid,'prices');assert.ok(r.data.session);
+ r=await call('POST',analyzeBody);assert.equal(r.status,200);assert.equal(r.data.result.sid,'information');assert.ok(r.data.session);
  const session=r.data.session;
  const composeBody={stage:'compose',lang:'ru',text:analyzeBody.text,session,sid:'prices',custom:false,fields:{count:'120',sources:'3',evil:'x'},answers:[{question:'Валюта?',answer:'KZT'}]};
  r=await call('POST',composeBody);assert.equal(r.status,200);assert.ok(r.data.result.criteria.length>=3);assert.ok(!('evil' in r.data.result.fields));

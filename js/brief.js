@@ -26,16 +26,14 @@ const fields={
   ['exclude','Критерии исключения','Алып тастау шарттары','Exclusion criteria']
  ],
  content:[
-  ['industry','Отрасль','Сала','Industry'],
-  ['audience','Аудитория','Аудитория','Audience'],
-  ['objective','Цель контента','Контент мақсаты','Content objective'],
-  ['formats','Форматы','Пішімдер','Content formats'],
-  ['brand','Материалы бренда','Бренд материалдары','Brand materials'],
-  ['tone','Тон','Мәнер','Tone'],
-  ['language','Язык','Тіл','Language'],
-  ['count','Число материалов','Материал саны','Number of deliverables','number'],
-  ['templates','Шаблоны','Үлгілер','Required templates'],
-  ['exclude','Запрещённый контент','Тыйым салынған контент','Prohibited content']
+  ['objective','Вопрос, на который отвечает отчёт','Есеп жауап беретін сұрақ','Question the report answers'],
+  ['formats','Тип отчёта','Есеп түрі','Report type'],
+  ['count','Число обезличенных выгрузок','Иесіздендірілген жүктеме саны','Number of anonymised exports','number'],
+  ['period','Период','Кезең','Period'],
+  ['metrics','Показатели','Көрсеткіштер','Metrics'],
+  ['source','Источник данных','Дерек көзі','Data source'],
+  ['output','Формат результата','Нәтиже пішімі','Output format'],
+  ['exclude','Данные, которые нельзя передавать','Беруге болмайтын деректер','Data that must not be shared']
  ],
  prices:[
   ['category','Категория товаров или услуг','Тауар немесе қызмет санаты','Product or service category'],

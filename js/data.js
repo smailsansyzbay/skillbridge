@@ -344,6 +344,34 @@ function acceptAt(o,at){
 }
 function accept(actor,oid){return mutate(()=>{const o=order(oid);requireThat(o.businessId===actor,'acceptCustomerOnly');requireThat(o.status==='client_review'&&o.delivery?.customerVisible,'qaApprovalRequired');acceptAt(o,Date.now());log(o,actor,'SME accepted deliverable');notifyAdmin('readyForPayout',{orderId:o.id});notify(o.performerId,'clientAccepted',{orderId:o.id});return o;});}
 function dispute(actor,oid,reason,kind='other'){return mutate(()=>{const o=order(oid);requireThat(o.businessId===actor,'disputeCustomerOnly');requireThat((['client_review','revision_requested'].includes(o.status)||kind==='deadline'&&['confirmed','in_progress'].includes(o.status)&&Date.parse(o.deadline)<=Date.now()),'disputeUnavailable');requireThat(disputeReasons.includes(kind)&&String(reason||'').trim().length>=14,'disputeReason');o.dispute={kind,reason:String(reason).slice(0,1500),by:actor,createdAt:now(),resolved:false};o.status='disputed';log(o,actor,'SME opened dispute');notifyAdmin('disputeOpened',{orderId:o.id});return o;});}
+// B-11 п. 3: when the deadline is missed the client chooses a full refund or re-posting the task with priority.
+const deadlineMissed=o=>!!o.deadline&&!!o.performerId&&o.demoPayment===true&&['confirmed','in_progress'].includes(o.status)&&Date.parse(o.deadline)<=Date.now();
+function deadlineChoice(actor,oid,choice){return mutate(()=>{
+ const o=order(oid);
+ requireThat(o.businessId===actor,'chooseCustomerOnly');
+ requireThat(deadlineMissed(o),'deadlineChoiceUnavailable');
+ requireThat(['refund','republish'].includes(choice),'invalidResolution');
+ const previous=o.performerId,amount=quote(o).clientTotal;
+ if(choice==='refund'){
+  o.status='refunded';o.deadlineOutcome={choice,at:now(),performerId:previous};
+  record(o,'demo_refund',amount);
+  log(o,actor,'Deadline missed: full refund chosen by the client');
+  notify(previous,'deadlineRefund',{orderId:o.id});notifyAdmin('deadlineRefund',{orderId:o.id});
+  return o;
+ }
+ // The reserve goes back to the client; the same brief is posted again and shown first to performers.
+ const data=st();
+ data.ledger=data.ledger.filter(row=>row.orderId!==o.id);
+ data.applications=data.applications.filter(item=>item.orderId!==o.id);
+ (o.declinedBy??=[]).push(previous);
+ (o.republications??=[]).push({at:now(),performerId:previous,price:amount,deadline:o.deadline});
+ Object.assign(o,{priority:true,performerId:null,price:null,targetWorkingDays:null,performerSignedAt:null,chosenAt:null,deadline:null,originalDeadline:null,
+  demoPayment:false,demoPaymentProvider:undefined,financialSnapshot:undefined,agreedBrief:undefined,paidAt:undefined,confirmedAt:undefined,deadlineRequest:undefined,deadlineNotified:false,openedAt:now()});
+ publish(o);
+ log(o,actor,'Deadline missed: task re-posted with priority, reserve returned to the client');
+ notify(previous,'deadlineRepublished',{orderId:o.id});notifyAdmin('deadlineRepublished',{orderId:o.id});
+ return o;
+});}
 function respondToDispute(actor,oid,response){return mutate(()=>{
  const o=order(oid);
  requireThat(o.performerId===actor&&hasRole(actor,'performer')&&o.status==='disputed'&&o.dispute&&!o.dispute.response,'disputeResponseUnavailable');
@@ -652,5 +680,5 @@ function stats(uid){
   complete:orders.filter(o=>o.status==='completed').length,pending:orders.filter(o=>['qa_review','client_review','disputed'].includes(o.status)).length,
   unread:data.notifications.filter(x=>x.userId===uid&&!x.read).length,payouts:total('performer_net_payout'),commissions:total('platform_commission')};
 }
-window.SBData={choose,offers,applied,repeatCount,repeatLimitReached,accessLevel,requiredAccessLevel,canTake,canReplace,deliveryFileKind,deliveryLink,isSample,isWorkSample,inPilotSession,acceptDemoContract,submitDemoDelivery,acceptDemoDelivery,requestReplacement,operations,responsible,calendarDeadline,drafts,saveDraft,duplicateDraft,deleteDraft,convertDraft,askClarification,answerClarification,respondToDispute,decideScope,reviewBrief,analytics,disputeReasons,withdrawConsent,canApprove,canPay,decideApproval,companyKey,proposeDeadline,answerDeadline,sla,customerRevisions,requestQaCall,reviewChecklist,reviewPractical,performerStanding,replacePerformer,canSeeCase,quote,chargeQuote,criteriaFor,sendQuote,answerQuote,decline,split,schedulePayout,processDue,user,service,order,hasRole,visible,qualification,share,commission,priceFor,createOrder,pay,cancel,apply,start,submit,revision,accept,dispute,resolve,release,review,message,unreadMessages,markThreadRead,test,updateProfile,markRead,markAllRead,changeLanguage,getPortfolio,stats,id,workingDeadline};
+window.SBData={deadlineChoice,deadlineMissed,choose,offers,applied,repeatCount,repeatLimitReached,accessLevel,requiredAccessLevel,canTake,canReplace,deliveryFileKind,deliveryLink,isSample,isWorkSample,inPilotSession,acceptDemoContract,submitDemoDelivery,acceptDemoDelivery,requestReplacement,operations,responsible,calendarDeadline,drafts,saveDraft,duplicateDraft,deleteDraft,convertDraft,askClarification,answerClarification,respondToDispute,decideScope,reviewBrief,analytics,disputeReasons,withdrawConsent,canApprove,canPay,decideApproval,companyKey,proposeDeadline,answerDeadline,sla,customerRevisions,requestQaCall,reviewChecklist,reviewPractical,performerStanding,replacePerformer,canSeeCase,quote,chargeQuote,criteriaFor,sendQuote,answerQuote,decline,split,schedulePayout,processDue,user,service,order,hasRole,visible,qualification,share,commission,priceFor,createOrder,pay,cancel,apply,start,submit,revision,accept,dispute,resolve,release,review,message,unreadMessages,markThreadRead,test,updateProfile,markRead,markAllRead,changeLanguage,getPortfolio,stats,id,workingDeadline};
 })();

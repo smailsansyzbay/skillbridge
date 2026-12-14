@@ -300,7 +300,7 @@ function calendarDate(value,{timeZone,includeDay=true}={}){
  return new Intl.DateTimeFormat(locale(),{...options,timeZone}).format(value);
 }
 function displayName(account){
- if(account?.id==='a1')return text('Координатор SkillBridge (demo)','SkillBridge үйлестірушісі (demo)','SkillBridge Coordinator (demo)');
+ if(account?.id==='a1')return text('Администратор SkillBridge (demo)','SkillBridge әкімшісі (demo)','SkillBridge Admin (demo)');
  return account?.name??'';
 }
 window.SBI18n={text,english,locale,calendarDate,missingKeys,displayName};

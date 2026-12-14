@@ -127,10 +127,10 @@ function modalContent(){const m=state.modal;if(!m)return '';const uid=state.uid,
    const [key,label]=selected;
    title=label;
    wide=true;
-   const printable=['invoice','act'].includes(key);
+   const printable=['agreement','act','fee-act','withholding'].includes(key);
    body=(printable?orderDocument(o,key,label):documentSheet(caseDocument(o,key)))+`<div class="document-actions">${printable?ui().btn(term('Печать','Басып шығару','Print'),'print-order-document'):''}<button class="btn btn-line" data-action="case-documents" data-oid="${esc(o.id)}">${term('К документам','Құжаттарға','Back to documents')}</button></div>`;
   }else{
-   body=`<div class="document-list">${entries.map(([key,label])=>`<button type="button" class="document-entry" data-action="view-case-document" data-oid="${esc(o.id)}" data-key="${esc(key)}"><span class="document-entry-icon">${ui().ico('book')}</span><strong>${esc(label)}</strong>${ui().ico('chevron')}</button>`).join('')||`<p>${term('Документы появятся после обработки заказа.','Құжаттар тапсырыс өңделгеннен кейін қолжетімді болады.','Documents will be available after the order is processed.')}</p>`}</div>`;
+   body=`<div class="document-list">${entries.map(([key,label])=>`<button type="button" class="document-entry" data-action="view-case-document" data-oid="${esc(o.id)}" data-key="${esc(key)}"><span class="document-entry-icon">${ui().ico('book')}</span><strong>${esc(label)}</strong>${ui().ico('chevron')}</button>`).join('')||`<p>${term('Договор появится после выбора исполнителя, расчёт удержаний — после оплаты, акты — после приёмки.','Шарт орындаушы таңдалғаннан кейін, ұстап қалулар есебі төлемнен кейін, актілер қабылдаудан кейін пайда болады.','The contract appears after a performer is chosen, the withholding calculation after payment, and the acts after acceptance.')}</p>`}</div>`;
   }
   break;
  }
@@ -154,7 +154,7 @@ function modalContent(){const m=state.modal;if(!m)return '';const uid=state.uid,
   const assisted=m.draftId&&window.SBData.drafts(uid).find(item=>item.id===m.draftId)?.assist;
   const assistBanner=assisted?`<div class="bb-handoff-banner" role="status"><span class="bb-handoff-icon">${ui().ico('spark')}</span><div><strong>${assisted.mode==='ai'?term('Бриф составлен ИИ','Бриф ЖИ арқылы құрастырылды','Brief drafted by AI'):term('Бриф составлен по шаблону DEMO, без ИИ','Бриф DEMO үлгісімен ЖИ-сіз құрастырылды','Brief drafted from a DEMO template, without AI')}</strong><span>${term('Проверьте поля и отметьте условия. Цена — из каталога. Заказ создаётся только после вашего подтверждения.','Өрістерді тексеріп, шарттарды белгілеңіз. Баға — каталогтан. Тапсырыс тек сіз растағаннан кейін жасалады.','Check the fields and tick the conditions. The price comes from the catalog. The order is created only after you confirm.')}</span></div></div>`:'';
   const assistLink=!assisted&&!quick&&!m.repeatId?`<button type="button" class="bb-inline-link" data-bb-open data-bb-sid="${esc(custom?'':srv.id)}">${ui().ico('spark')}${term('Помочь составить бриф с ИИ','ЖИ көмегімен бриф құрастыру','Help me write the brief with AI')}</button>`:'';
-  body=`${assistBanner}<div class="info"><strong>${custom?term('Свой заказ','Жеке тапсырыс'):esc(ui().loc(srv.title))}</strong> · ${custom?term(`Оценка координатора за ${config.customQuoteHours} часа`,`Үйлестіруші бағасы ${config.customQuoteHours} сағатта`,`Coordinator quote within ${config.customQuoteHours} hours`):`<span data-order-tier-price>${level} · ${ui().rangeLabel(level)}</span> · ${esc(ui().preliminary())}`}</div>
+  body=`${assistBanner}<div class="info"><strong>${custom?term('Свой заказ','Жеке тапсырыс'):esc(ui().loc(srv.title))}</strong> · ${custom?term(`Оценка администратора за ${config.customQuoteHours} часа`,`Әкімші бағасы ${config.customQuoteHours} сағатта`,`Admin quote within ${config.customQuoteHours} hours`):`<span data-order-tier-price>${level} · ${ui().rangeLabel(level)}</span> · ${esc(ui().preliminary())}`}</div>
   <form data-form="create-order" class="form-grid"><input type="hidden" name="repeatId" value="${esc(m.repeatId||'')}"><div class="order-form-intro span2"><span class="tag neutral">${term('Бриф заказа','Тапсырыс брифі','Order brief')}</span><h3>${term('Расскажите, какой результат вам нужен','Қандай нәтиже қажет екенін айтыңыз','Tell us what a good result looks like')}</h3>${assistLink}<p data-order-tier-description>${custom?term('Определите задачу, бюджет и срок. Выберите услугу, которая ближе всего к нужной компетенции.','Тапсырма, бюджет пен мерзімді белгілеңіз. Қажетті дағдыға жақын қызметті таңдаңыз.','Set the task, budget and timeline. Choose the closest competency category.'):esc(ui().loc(tier.deliverable))}</p></div><input type="hidden" name="custom" value="${custom?'yes':'no'}">${custom?`<div class="field span2"><label>${term('Необходимая компетенция','Қажетті дағды')}</label><select name="sid">${d().services.map(s=>`<option value="${s.id}" ${s.id===srv.id?'selected':''}>${esc(ui().loc(s.title))}</option>`).join('')}</select><small class="hint">${term('Исполнитель подбирается по тесту выбранной категории. Результат проверяется по её критериям QA.','Орындаушыны таңдау үшін сол санаттың дағды тесті ескеріледі. Нәтиженің сол санаттағы қабылдау талаптарына сай екені тексеріледі.')}</small></div>`: `<input type="hidden" name="sid" value="${esc(srv.id)}">`}
   ${formField('title',term('Название задания','Тапсырма атауы'),custom?'':quick?term('Сводка продаж за месяц · DEMO','Айлық сату есебі · DEMO','Monthly sales summary · DEMO'):ui().loc(srv.title)+' — '+(m.level||'M'),'text','required minlength="5" maxlength="130"')}
   ${custom?`<p class="span2">${ui().urgentNote()}</p>`:`<fieldset class="span2"><legend>${term('Размер кейса','Кейс пакеті','Case size')}</legend>${Object.entries(srv.levels).map(([level,details])=>`<div class="payment-option order-tier-option"><input id="order-tier-${level}" type="radio" name="level" value="${level}" ${level===(m.level||'M')?'checked':''} aria-describedby="order-tier-scope-${level}" required><div><label for="order-tier-${level}"><strong>${level} · ${ui().rangeLabel(level)}</strong></label><small id="order-tier-scope-${level}">${esc(ui().loc(details.deliverable))}</small></div></div>`).join('')}</fieldset>`}
@@ -215,7 +215,7 @@ function modalContent(){const m=state.modal;if(!m)return '';const uid=state.uid,
  }
  case 'request-replacement':{
   title=term('Запросить замену','Ауыстыруды сұрау','Request replacement');
-  body=`<form data-form="request-replacement"><input type="hidden" name="oid" value="${esc(m.oid)}">${textarea('reason',term('Причина','Себебі','Reason'),'','required minlength="12" maxlength="1200"')}${actions(term('Отправить координатору','Үйлестірушіге жіберу','Send to coordinator'))}</form>`;break;
+  body=`<form data-form="request-replacement"><input type="hidden" name="oid" value="${esc(m.oid)}">${textarea('reason',term('Причина','Себебі','Reason'),'','required minlength="12" maxlength="1200"')}${actions(term('Отправить администратору','Әкімшіге жіберу','Send to admin'))}</form>`;break;
  }
  case 'replacement':{
   title=term('Заменить исполнителя','Орындаушыны ауыстыру','Replace specialist');body=`<form data-form="replacement"><input type="hidden" name="oid" value="${esc(m.oid)}">${textarea('reason',term('Причина','Себебі','Reason'),'','required minlength="12" maxlength="1500"')}${actions(term('Подтвердить','Растау','Confirm'))}</form>`;break;
@@ -236,7 +236,7 @@ function modalContent(){const m=state.modal;if(!m)return '';const uid=state.uid,
  }
  case 'test-result':{
   const questions=window.SBTestBank[m.sid],result=m.result;title=term('Результат проверки','Тексеру нәтижесі','Assessment result');wide=true;
-  body=`<div class="assessment-result ${result.passed?'passed':'retry'}"><span class="assessment-score">${result.score} / ${result.total}</span><div><h3>${result.passed?term('Хорошая работа!','Жарайсыз!','Well done!'):term('Есть что разобрать','Талқылайтын тұстар бар','Let’s review a few points')}</h3><p>${result.passed?term('Тест пройден. Для доступа координатор должен подтвердить практический ответ.','Тесттен өттіңіз. Қолжетімділік үшін үйлестіруші практикалық жауапты растауы керек.','You passed. The coordinator must approve your practical answer before you can apply.'):term('Для прохождения нужны три верных ответа. Прочитайте пояснения и попробуйте ещё раз.','Өту үшін үш дұрыс жауап қажет. Түсіндірмелерді оқып, қайта байқап көріңіз.','Three correct answers are required. Read the explanations and try again.')}</p></div></div>${ui().qaContactCard()}<div class="assessment-review">${questions.map((question,i)=>`<details><summary><span class="tag ${m.answers[i]===question.correct?'':'danger'}">${m.answers[i]===question.correct?'✓':'↻'} ${i+1}</span> ${esc(ui().loc(question.q))}</summary><div><p><strong>${term('Ваш ответ','Сіздің жауабыңыз','Your answer')}</strong><br>${esc(ui().loc(question.a[m.answers[i]]))}</p>${m.answers[i]!==question.correct?`<p><strong>${term('Рекомендуемый подход','Ұсынылатын тәсіл','Recommended approach')}</strong><br>${esc(ui().loc(question.a[question.correct]))}</p>`:''}<p class="assessment-explanation">${esc(ui().loc(question.explanation))}</p></div></details>`).join('')}</div><div class="modal-footer">${result.passed?`<a href="#/opportunities" class="btn btn-primary" data-action="navigate" data-route="opportunities">${ui().t('opportunities')}</a>`:`<button class="btn btn-primary" data-action="open-test" data-sid="${esc(m.sid)}">${ui().t('retryTest')}</button>`}</div>`;break;
+  body=`<div class="assessment-result ${result.passed?'passed':'retry'}"><span class="assessment-score">${result.score} / ${result.total}</span><div><h3>${result.passed?term('Хорошая работа!','Жарайсыз!','Well done!'):term('Есть что разобрать','Талқылайтын тұстар бар','Let’s review a few points')}</h3><p>${result.passed?term('Тест пройден. Для доступа администратор должен подтвердить практический ответ.','Тесттен өттіңіз. Қолжетімділік үшін әкімші практикалық жауапты растауы керек.','You passed. The admin must approve your practical answer before you can apply.'):term('Для прохождения нужны три верных ответа. Прочитайте пояснения и попробуйте ещё раз.','Өту үшін үш дұрыс жауап қажет. Түсіндірмелерді оқып, қайта байқап көріңіз.','Three correct answers are required. Read the explanations and try again.')}</p></div></div>${ui().qaContactCard()}<div class="assessment-review">${questions.map((question,i)=>`<details><summary><span class="tag ${m.answers[i]===question.correct?'':'danger'}">${m.answers[i]===question.correct?'✓':'↻'} ${i+1}</span> ${esc(ui().loc(question.q))}</summary><div><p><strong>${term('Ваш ответ','Сіздің жауабыңыз','Your answer')}</strong><br>${esc(ui().loc(question.a[m.answers[i]]))}</p>${m.answers[i]!==question.correct?`<p><strong>${term('Рекомендуемый подход','Ұсынылатын тәсіл','Recommended approach')}</strong><br>${esc(ui().loc(question.a[question.correct]))}</p>`:''}<p class="assessment-explanation">${esc(ui().loc(question.explanation))}</p></div></details>`).join('')}</div><div class="modal-footer">${result.passed?`<a href="#/opportunities" class="btn btn-primary" data-action="navigate" data-route="opportunities">${ui().t('opportunities')}</a>`:`<button class="btn btn-primary" data-action="open-test" data-sid="${esc(m.sid)}">${ui().t('retryTest')}</button>`}</div>`;break;
  }
  case 'qa-contact':{
   title='WhatsApp · QA';const recent=d().activityLog.find(entry=>entry.type==='demo_qa_call'&&entry.actorId===uid);
@@ -271,7 +271,7 @@ function modalContent(){const m=state.modal;if(!m)return '';const uid=state.uid,
  }
  case 'revision':{
   const criteria=ui().loc(window.SBData.criteriaFor(getOrder(m.oid)));
-  const fields=`<label class="field">${term('Критерий приёмки','Қабылдау критерийі','Acceptance criterion')}<select name="criterion" required>${criteria.map((item,index)=>'<option value="'+index+'">'+esc(item)+'</option>').join('')}</select></label><label class="field">${term('Тип запроса','Сұрау түрі','Request type')}<select name="classification"><option value="in_scope">${term('В рамках брифа','Бриф аясында','In scope')}</option><option value="new_requirement">${term('Новое требование','Жаңа талап','New requirement')}</option><option value="unclear">${term('Нужно уточнение координатора','Үйлестіруші нақтылауы қажет','Coordinator clarification')}</option></select></label>${textarea('expected',term('Ожидаемое исправление','Күтілетін түзету','Expected correction'),'','required minlength="8" maxlength="1200"')}<label class="field">${term('Демо-вложение','Демо тіркеме','Demo attachment')}<input name="evidence" type="file" accept=".txt,.csv,.pdf"></label>`;
+  const fields=`<label class="field">${term('Критерий приёмки','Қабылдау критерийі','Acceptance criterion')}<select name="criterion" required>${criteria.map((item,index)=>'<option value="'+index+'">'+esc(item)+'</option>').join('')}</select></label><label class="field">${term('Тип запроса','Сұрау түрі','Request type')}<select name="classification"><option value="in_scope">${term('В рамках брифа','Бриф аясында','In scope')}</option><option value="new_requirement">${term('Новое требование','Жаңа талап','New requirement')}</option><option value="unclear">${term('Нужно уточнение администратора','Әкімші нақтылауы қажет','Admin clarification')}</option></select></label>${textarea('expected',term('Ожидаемое исправление','Күтілетін түзету','Expected correction'),'','required minlength="8" maxlength="1200"')}<label class="field">${term('Демо-вложение','Демо тіркеме','Demo attachment')}<input name="evidence" type="file" accept=".txt,.csv,.pdf"></label>`;
   const o=getOrder(m.oid);title=term('Запросить исправление','Түзету сұрау');body=`<p class="muted">${term(`В рамках брифа включена ${config.freeRevisions} доработка.`,`Бриф аясында ${config.freeRevisions} түзету кіреді.`,`Includes ${config.freeRevisions} in-scope revision.`)}</p><form data-form="revision"><input type="hidden" name="oid" value="${esc(o.id)}">${fields}${textarea('reason',term('Какой пункт задания не выполнен?','Қандай талап орындалмады?'),'','required minlength="12" maxlength="1200"')}${actions(term('Отправить на доработку','Түзетуге жіберу'))}</form>`;break;
  }
  case 'dispute':{
@@ -415,9 +415,10 @@ function caseDocuments(o){
  const entries=[];
  if(o.performerId&&role!=='business')entries.push(['contract',ui().documentTitle('performer-agreement')]);
 
- if(role!=='performer'){
-  entries.push(['invoice',term('Счёт на оплату','Төлем шоты','Invoice')]);
-  if(ready||o.acceptedAt)entries.push(['act',term('Акт выполненных работ','Орындалған жұмыстар актісі','Act of completed work')]);
+ if(role!=='performer'&&o.performerId){
+  entries.push(['agreement',term('Договор ГПХ: заказчик — исполнитель','Азаматтық-құқықтық шарт: тапсырыс беруші — орындаушы','Civil-law contract: client — performer')]);
+  if(o.demoPayment)entries.push(['withholding',term('Расчёт удержаний и данные для формы 200.00','Ұстап қалулар есебі және 200.00 нысанының деректері','Withholding calculation and data for form 200.00')]);
+  if(ready||o.acceptedAt)entries.push(['act',term('Акт: заказчик — исполнитель','Акт: тапсырыс беруші — орындаушы','Act: client — performer')],['fee-act',term('Акт SkillBridge на сервисный сбор','SkillBridge сервистік алым актісі','SkillBridge act for the service fee')]);
  }
  if(ready&&role!=='business')entries.push(['payout',term('Расчёт выплаты','Төлем есебі','Payout calculation')]);
 
@@ -433,21 +434,50 @@ function documentSheet(content){
 function contractClauses(o){
  return `<p>${ui().performerTerms()}</p><p>${term(`Бриф фиксируется при оплате. Включена ${config.freeRevisions} бесплатная доработка. Автоприёмка через ${config.autoAcceptWorkingDays} рабочих дня.`,`Бриф төлем кезінде бекітіледі. ${config.freeRevisions} тегін түзету кіреді. ${config.autoAcceptWorkingDays} жұмыс күнінен кейін автокабылдау.`,`The brief locks at payment. Includes ${config.freeRevisions} free revision. Auto-acceptance after ${config.autoAcceptWorkingDays} working days.`)}</p><p>${term('NDA: материалы конфиденциальны. Передача файлов в публичные ИИ-сервисы требует согласия.','NDA: материалдар құпия. Файлды ашық ЖИ қызметіне жүктеу үшін рұқсат керек.','NDA: materials are confidential. Customer files require consent before upload to public AI services.')}</p>${o.performerSignedAt?`<p>${term('Кейс принят','Кейс қабылданды','Case accepted')} · ${esc(ui().date(o.performerSignedAt))}</p>`:''}`;
 }
+// F-01, F-08: the contract and the act are between the client and the performer; SkillBridge prepares them
+// and issues a separate act for its own fee. Samples only: the demo site collects no IINs, signatures or bank details.
 function orderDocument(o,key,title){
- const watermark=term('DEMO — не является документом','DEMO — құжат болып саналмайды','DEMO — not a document');
- const amount=window.SBData.quote(o).clientTotal;
- const customer=window.SBData.user(o.businessId);
- const date=key==='act'?(o.acceptedAt||o.updatedAt):o.createdAt;
- const facts=[
-  [term('Продавец','Сатушы','Seller'),term('ТОО SkillBridge','SkillBridge ЖШС','SkillBridge LLP')],
-  [term('Покупатель','Сатып алушы','Buyer'),customer?.company||ui().loc(customer?.companyLabel)],
+ const watermark=term('DEMO — образец, не является документом','DEMO — үлгі, құжат болып саналмайды','DEMO — a sample, not a document');
+ const q=window.SBData.quote(o),w=q.withholdings||{};
+ const customer=window.SBData.user(o.businessId),performer=window.SBData.user(o.performerId);
+ const client=customer?.company||ui().loc(customer?.companyLabel),person=performer?window.SBI18n.displayName(performer):null;
+ const day=value=>value?window.SBI18n.calendarDate(new Date(value),{timeZone:d().settings.timezone}):null;
+ const common=[
+  [term('Заказчик (налоговый агент)','Тапсырыс беруші (салық агенті)','Client (tax agent)'),client],
+  [term('Исполнитель (физическое лицо)','Орындаушы (жеке тұлға)','Performer (individual)'),person],
   [term('Номер заказа','Тапсырыс нөмірі','Order number'),o.id],
-  [ui().t('service'),o.custom?term('Индивидуальный заказ','Жеке тапсырыс','Custom order'):ui().loc(service(o.serviceId)?.title)],
-  [term('Пакет','Пакет','Package'),o.level],
-  [term('Сумма','Сома','Amount'),Number.isFinite(amount)?money(amount):null],
-  [term('Дата','Күні','Date'),date?window.SBI18n.calendarDate(new Date(date),{timeZone:d().settings.timezone}):null]
+  [ui().t('service'),ui().loc(service(o.serviceId)?.title)+' · '+o.level]
  ];
- return `<article class="document-sheet printable-order-document"><p class="document-watermark">${esc(watermark)}</p><h3>${esc(title)}</h3>${documentMetadata(facts)}</article>`;
+ const facts={
+  agreement:[...common,
+   [term('Цена исполнителя по договору','Шарт бойынша орындаушы бағасы','Performer price under the contract'),money(q.performerGross)],
+   [term('Срок','Мерзім','Deadline'),o.deadline?ui().date(o.deadline):null],
+   [term('Приёмка','Қабылдау','Acceptance'),term(`по чек-листу из брифа, ${config.autoAcceptWorkingDays} рабочих дня; ${config.freeRevisions} бесплатная доработка`,`брифтегі чек-лист бойынша, ${config.autoAcceptWorkingDays} жұмыс күні; ${config.freeRevisions} тегін түзету`,`by the brief checklist, ${config.autoAcceptWorkingDays} working days; ${config.freeRevisions} free revision`)],
+   [term('Конфиденциальность','Құпиялылық','Confidentiality'),term('пункт о конфиденциальности включён','құпиялылық тармағы енгізілген','confidentiality clause included')],
+   [term('Договор подготовил','Шартты дайындаған','Prepared by'),term('SkillBridge — посредник, уполномоченный представитель заказчика','SkillBridge — делдал, тапсырыс берушінің уәкілетті өкілі','SkillBridge — intermediary, the client\'s authorised representative')]],
+  act:[...common,
+   [term('Сумма по акту (цена исполнителя)','Акт бойынша сома (орындаушы бағасы)','Act amount (performer price)'),money(q.performerGross)],
+   [term('Дата приёмки','Қабылдау күні','Acceptance date'),day(o.acceptedAt||o.updatedAt)]],
+  'fee-act':[
+   [term('Исполнитель услуги','Қызмет көрсетуші','Service provider'),term('SkillBridge (посредник)','SkillBridge (делдал)','SkillBridge (intermediary)')],
+   [term('Заказчик','Тапсырыс беруші','Client'),client],
+   [term('Номер заказа','Тапсырыс нөмірі','Order number'),o.id],
+   [term('Услуга','Қызмет','Service'),term('Сервисный сбор платформы — внутри цены заказа','Платформаның сервистік алымы — тапсырыс бағасының ішінде','Platform service fee — inside the order price')],
+   [term('Сумма сбора','Алым сомасы','Fee amount'),money(q.commission)],
+   [term('Полная цена заказа','Тапсырыстың толық бағасы','Full order price'),money(q.clientTotal)],
+   [term('Дата','Күні','Date'),day(o.acceptedAt||o.updatedAt)]],
+  withholding:[...common,
+   [term('Начислено по договору','Шарт бойынша есептелген','Accrued under the contract'),money(q.performerGross)],
+   [term('Пенсионный взнос (ОПВ)','Зейнетақы жарнасы (МЗЖ)','Pension contribution'),money(w.pension)],
+   [term('Медстрахование (ВОСМС)','Медициналық сақтандыру (МӘМС жарнасы)','Medical insurance'),money(w.medical)],
+   [term('Соцотчисления (СО)','Әлеуметтік аударымдар (ӘА)','Social contributions'),money(w.social)],
+   [term('Подоходный налог (ИПН)','Жеке табыс салығы (ЖТС)','Income tax'),money(w.incomeTax)],
+   [term('К выплате исполнителю','Орындаушыға төленетін сома','Payable to the performer'),money(q.performerNet)],
+   [term('Форма 200.00','200.00 нысаны','Form 200.00'),term('данные подготовлены; заказчик подтверждает и подаёт сам или через бухгалтера','деректер дайындалды; тапсырыс беруші растап, өзі немесе бухгалтер арқылы тапсырады','data prepared; the client confirms and files personally or through an accountant')],
+   [term('Ставки','Мөлшерлемелер','Rates'),term('уточняются по тексту закона','заң мәтіні бойынша нақтылануда','to be verified against the law')]]
+ }[key];
+ const note=term('Образец. ИИН, подписи и банковские реквизиты на демо-сайте не собираются: документы оформляются на этапе платформы.','Үлгі. Демо-сайтта ЖСН, қолдар мен банк деректемелері жиналмайды: құжаттар платформа кезеңінде рәсімделеді.','A sample. The demo site collects no IINs, signatures or bank details: documents are issued at the platform stage.');
+ return `<article class="document-sheet printable-order-document"><p class="document-watermark">${esc(watermark)}</p><h3>${esc(title)}</h3>${documentMetadata(facts)}<p class="caption">${esc(note)}</p></article>`;
 }
 function caseDocument(o,key){
  const q=window.SBData.quote(o), gross=term('До удержания','Ұсталымға дейін','Gross');
@@ -559,7 +589,7 @@ async function submitForm(form,submitter){const fd=new FormData(form,submitter),
   if(!file&&!val('result-link')&&getOrder(val('oid')).quickDemo){
   const content='Month,Sales\nJanuary,120000\nFebruary,145000\nMarch,151000';
   file={name:'demo-sales-summary.csv',type:'text/csv',size:content.length,content};
- }window.SBData.submitDemoDelivery(uid,val('oid'),{text:val('text'),changeSummary:val('changes'),file,link:val('result-link')},term('DEMO: проверка координатором смоделирована.','DEMO: үйлестіруші тексерісі модельденді.','DEMO: coordinator review simulated.'));break;}
+ }window.SBData.submitDemoDelivery(uid,val('oid'),{text:val('text'),changeSummary:val('changes'),file,link:val('result-link')},term('DEMO: проверка администратором смоделирована.','DEMO: әкімші тексерісі модельденді.','DEMO: admin review simulated.'));break;}
  case 'qa':{const count=window.SBData.reviewChecklist(getOrder(val('oid'))).criteria.ru.length;let passed=val('verdict')==='pass',checks=Array.from({length:count},(_,i)=>fd.has('check'+i));window.SBData.qa(uid,val('oid'),passed,val('notes'),checks);break;}
  case 'revision':window.SBData.revision(uid,val('oid'),val('reason'),{criterion:Number(val('criterion')),classification:val('classification'),expected:val('expected'),file:await prepareFile(fd.get('evidence')?.size?fd.get('evidence'):null)});break;
  case 'dispute':window.SBData.dispute(uid,val('oid'),val('reason'),val('kind'));break;
@@ -670,6 +700,8 @@ async function clicked(el){const action=el.dataset.action,oid=el.dataset.oid,sid
   break;
  }
  case 'close-modal':close();break;
+ case 'deadline-republish':confirmAction(term('Опубликовать задачу заново с приоритетом? Резерв вернётся вам (в демо — симуляция), оплата — после выбора нового исполнителя.','Тапсырманы басымдықпен қайта жариялау керек пе? Резерв сізге қайтарылады (демода — симуляция), төлем — жаңа орындаушы таңдалғаннан кейін.','Re-post the task with priority? The reserve returns to you (simulated in the demo); payment follows the choice of a new performer.'),()=>window.SBData.deadlineChoice(state.uid,oid,'republish'));break;
+ case 'deadline-refund':confirmAction(term('Вернуть всю сумму и закрыть заказ? В демо — симуляция.','Соманы толық қайтарып, тапсырысты жабу керек пе? Демода — симуляция.','Refund the full amount and close the order? Simulated in the demo.'),()=>window.SBData.deadlineChoice(state.uid,oid,'refund'));break;
  case 'cancel-order':confirmAction(term('Отменить неоплаченный DEMO заказ?','Төленбеген DEMO тапсырысын тоқтату керек пе?'),()=>window.SBData.cancel(state.uid,oid));break;
  case 'start-work':tryAction(()=>window.SBData.start(state.uid,oid),term('Работа начата.','Жұмыс басталды.'));break;
  case 'client-approve':confirmAction(term('Принять этот результат?','Осы нәтижені қабылдайсыз ба?','Accept this deliverable?'),()=>window.SBData.acceptDemoDelivery(state.uid,oid),term('Принять результат','Нәтижені қабылдау','Accept result'));break;
