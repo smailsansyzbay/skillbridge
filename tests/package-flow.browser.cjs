@@ -89,7 +89,7 @@ const {chromium} = require(process.env.PW_MODULE || 'playwright-core');
    await handoff();
    const artifact=lang==='kk'?'#content a[download="result.txt"]':'#content a[href="https://example.com/"]';
    assert.ok(await page.locator(artifact).first().isVisible());
-   await click('client-approve'); await click('confirm-action'); await status('approved');
+   await click('client-approve');for(const box of await page.locator('.modal [data-accept-check]').all())await box.check();await page.locator('.modal [data-accept-submit]').click(); await status('approved');
    await handoff(); await click('split-case'); await status('split_done');
    await click('schedule-payout'); await status('payout_pending');
    await click('release'); await click('confirm-action'); await status('completed');

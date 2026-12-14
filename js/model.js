@@ -35,8 +35,19 @@ const config={
  replacementExtraWorkingDays:2,customQuoteHours:24,
  repeatLimit:{orders:3,days:60},
  minimumAge:18,targetStaff:[2,50],
- shortCheck:{minRating:4.75,minCases:5},secondActiveCase:{minRating:4.9},
- activeCaseLimit:1,verifiedCaseLimit:2,priorityHours:24,
+ priorityHours:24,
+ // Access level rules (B-07, T-09). Pilot hypotheses of chat 7, not approved numbers of the financial model.
+ // Level N opens after "tasks" accepted tasks of size "size" or larger in the category, from "clients" different
+ // companies, with an average rating of at least "rating" and no lost dispute or missed deadline; or after a level assignment.
+ levelRules:{2:{size:'S',tasks:3,clients:2,rating:4.5},3:{size:'M',tasks:5,clients:3,rating:4.7}},
+ // Active tasks at one time depend on the highest access level, not on the rating (B-07: no pause by rating).
+ activeTaskLimitByLevel:{1:1,2:2,3:2},
+ // Step windows of the order (B-10: "the offer window is limited"). Pilot hypotheses.
+ stepWindows:{offersHours:{S:24,M:48,L:72},chooseHours:48,payHours:24,startHours:24},
+ extensionMaxDays:3,
+ // Assumptions of financial model v10, base scenario (doc. 23 and 24, F-15, F-21, F-45). Read-only reference for the pilot panel.
+ modelAssumptions:{mix:{S:0.50,M:0.45,L:0.05},averageOrder:12125,disputes:0.10,refunds:0.05,ordersPerClientMonth:1.25,
+  payingPerContacts:6,contacts:60,contribution:1586,disputeAdminCost:1000,clientValueNeeded:20129,clientValueBase:9738},
  exampleDate:{month:11,year:2026},
  examples:{
   excel:{level:'S',rawDates:['02.11.2026','2026/11/02','2 Nov','', '04.11.2026','2026-11-05'],

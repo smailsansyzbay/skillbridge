@@ -15,7 +15,7 @@ Open `index.html` or serve the project with a static web server. For direct URLs
 - `node tests/smoke.test.cjs`
 - `node tests/brief-builder.test.cjs`
 - `node tools/stamp.cjs --build`
-- With Playwright Core and Chrome, run `tests/package-flow.browser.cjs`, `tests/followup.browser.cjs` and `tests/quick-demo.browser.cjs`. Set `PW_MODULE` and `CHROME_PATH` if needed. Use `SB_LOCAL_URL` for a served build.
+- With Playwright Core and Chrome, run `tests/package-flow.browser.cjs`, `tests/followup.browser.cjs`, `tests/quick-demo.browser.cjs` and `tests/product-depth.browser.cjs`. Set `PW_MODULE` and `CHROME_PATH` if needed. Use `SB_LOCAL_URL` for a served build.
 
 See [business rules](docs/BUSINESS_RULES.md), [walkthroughs](docs/DEMO_SCENARIOS.md) and [defence review notes](DEFENSE-REVIEW.md).
 

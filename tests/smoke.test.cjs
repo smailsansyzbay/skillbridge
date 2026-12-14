@@ -25,7 +25,8 @@ const delivery={text:'Results are ready for review in this fictional demonstrati
 const submitWork=o=>api.submit(o.performerId,o.id,delivery);
 const account=id=>storage.state().users.find(item=>item.id===id);
 const ledger=(o,type)=>storage.state().ledger.find(row=>row.orderId===o.id&&row.type===type);
-const settle=o=>{api.accept(o.businessId,o.id);api.split('a1',o.id);api.schedulePayout('a1',o.id);api.release('a1',o.id);};
+const ticks=o=>api.criteriaFor(o).ru.map(()=>true);
+const settle=o=>{api.accept(o.businessId,o.id,ticks(o));api.split('a1',o.id);api.schedulePayout('a1',o.id);api.release('a1',o.id);};
 
 storage.load();
 // Model v10: one 19.05% service fee inside the client price (F-09), civil-law contract withholdings of 24.85% (F-03).
@@ -90,7 +91,7 @@ assert.throws(()=>api.apply('s2',first.id,true,offer(4999)));
 assert.throws(()=>api.apply('s2',first.id,true,offer(10001)));
 assert.throws(()=>api.apply('s2',first.id,true,{price:7500,days:0}));
 assert.throws(()=>api.apply('s2',first.id,false,offer(7500)));
-assert.throws(()=>api.apply('s1',first.id,true,offer(7500)));
+assert.throws(()=>api.apply('s4',first.id,true,offer(7500)));
 assert.equal(api.visible(first,'s2'),false);
 api.apply('s2',first.id,true,offer(8000,2));
 assert.equal(first.status,'accepted_by_performer');
@@ -111,7 +112,14 @@ assert.equal(api.quote(first).clientTotal,8000);
 assert.equal(ledger(first,'held').amount,8000);
 assert.equal(ledger(first,'provider_card_fee').amount,240);
 const second=setup();
-assert.throws(()=>api.apply('s2',second.id,true,offer(7500)));
+// T-09: access level 2 or 3 allows two active tasks, level 1 allows one; the rating does not change the limit.
+assert.equal(api.performerStanding('s2').limit,2);
+api.apply('s2',second.id,true,offer(7500));api.choose('b1',second.id,'s2');
+const third=setup();
+assert.throws(()=>api.apply('s2',third.id,true,offer(7500)));
+api.withdrawOffer('s2',second.id);
+assert.deepEqual([second.status,second.performerId,second.price],['open_for_performers',null,null]);
+api.cancel('b1',second.id);api.cancel('b1',third.id);
 api.start('s2',first.id);submitWork(first);
 assert.equal(first.status,'client_review');
 assert.equal(first.delivery.customerVisible,true);
@@ -226,6 +234,129 @@ assert.ok(storage.isData(sample));
 assert.ok(storage.isData(storage.state()));
 console.log('PASS: size proposed by the admin, automatic acceptance after 3 working days, cancellation before payment and drafts.');
 
+// ---- Product depth (T-09 … T-11): levels, step windows, exits, checklist, pilot facts, rules map ----
+entries.clear();storage.load();
+{
+ const HOUR=3600000,rule=config.levelRules;
+ const done=(customer,rating)=>{const o=setup({},customer);hire(o,'s1',7000,1);submitWork(o);settle(o);if(rating)api.review(customer,o.id,rating,'Fictional review of a demo task.',true);return o;};
+ // Level 1 after the category test: S is open, M is locked.
+ assert.equal(api.accessLevel('s1','excel'),1);
+ const medium=setup({level:'M',structuredBrief:{sheets:'3'}});
+ assert.equal(api.canSeeCase(medium,'s1'),false);
+ assert.throws(()=>api.apply('s1',medium.id,true,offer(15000)));
+ assert.equal(api.performerStanding('s4').limit,config.activeTaskLimitByLevel[2]);
+ // History path: tasks, different companies and rating all have to be met.
+ done('b1',5);done('b1',5);
+ let progress=api.levelProgress('s1','excel');
+ assert.deepEqual([progress.level,progress.tasks,progress.clients,progress.eligible],[1,2,1,false]);
+ const third=done('b2',null);
+ // The third accepted task from a second company completes the rule: two ratings of 5 already meet the rating threshold.
+ assert.equal(api.accessLevel('s1','excel'),2);
+ progress=api.levelProgress('s1','excel');
+ assert.deepEqual([progress.next,progress.rule.size,progress.tasks,progress.eligible],[3,rule[3].size,0,false]);
+ assert.equal(account('s1').levelLog.at(-1).by,'history');
+ assert.equal(api.canSeeCase(medium,'s1'),true);
+ assert.ok(storage.state().notifications.some(n=>n.userId==='s1'&&n.key==='levelUp'&&n.params.level===2));
+ assert.ok(third.acceptance.checks.every(Boolean));
+ // Acceptance needs every checklist item.
+ const partial=setup({},'b2');hire(partial,'s2',7000,1);submitWork(partial);
+ assert.throws(()=>api.accept('b2',partial.id));
+ assert.throws(()=>api.accept('b2',partial.id,ticks(partial).map((value,index)=>index>0)));
+ api.dispute('b2',partial.id,'The second checklist item is not met in the result.','incomplete',1);
+ assert.equal(partial.dispute.criterion,1);
+ api.resolve('a1',partial.id,'refund','The checklist item is not met after the review.');
+ assert.equal(api.categoryRecord('s2','excel').lostDisputes,1);
+ assert.equal(api.levelProgress('s2','excel').next,null);
+ // Level assignment: one pending at a time, approval needs the whole checklist, a decline needs a reason.
+ const answer='I would merge the anonymised exports, check periods and units, remove duplicates and state three conclusions.';
+ assert.throws(()=>api.submitLevelAssignment('s4','content','too short'));
+ const request=api.submitLevelAssignment('s4','content',answer,'https://example.com/a');
+ assert.deepEqual([request.level,request.size,request.status],[3,'L','pending']);
+ assert.throws(()=>api.submitLevelAssignment('s4','content',answer));
+ const total=api.service('content').levels.L.criteria.ru.length;
+ assert.throws(()=>api.reviewLevelAssignment('s4',request.id,true,Array(total).fill(true)));
+ assert.throws(()=>api.reviewLevelAssignment('a1',request.id,true,Array(total).fill(false)));
+ assert.throws(()=>api.reviewLevelAssignment('a1',request.id,false,Array(total).fill(false),'short'));
+ api.reviewLevelAssignment('a1',request.id,true,Array(total).fill(true));
+ assert.deepEqual([api.accessLevel('s4','content'),account('s4').levelLog.at(-1).by],[3,'assignment']);
+ assert.throws(()=>api.submitLevelAssignment('s4','content',answer));
+ // Offer withdrawal and the payment window.
+ const waiting=setup();
+ assert.ok(Date.parse(waiting.offersUntil)-Date.now()>config.stepWindows.offersHours.S*HOUR-60000);
+ assert.equal(api.stepWindow(waiting).kind,'offers');
+ api.apply('s1',waiting.id,true,offer(7000,1));api.apply('s2',waiting.id,true,offer(8000,1));
+ api.withdrawOffer('s2',waiting.id);
+ assert.equal(api.offers(waiting.id).length,1);
+ assert.throws(()=>api.withdrawOffer('s2',waiting.id));
+ api.choose('b1',waiting.id,'s1');
+ assert.equal(api.stepWindow(waiting).kind,'pay');
+ api.processDue(Date.now()+(config.stepWindows.payHours+1)*HOUR);
+ assert.deepEqual([waiting.status,waiting.performerId,waiting.price,waiting.releases.at(-1).reason],['accepted_by_performer',null,null,'payment_timeout']);
+ assert.ok(storage.state().notifications.some(n=>n.userId==='s1'&&n.key==='choiceReleased'&&n.params.orderId===waiting.id));
+ // Paid, not started: the client may cancel with a full refund; a late start gives the client the choice.
+ api.choose('b1',waiting.id,'s1');api.pay('b1',waiting.id,'card',true);
+ assert.equal(api.failureKind(waiting),null);
+ assert.ok(Date.parse(waiting.startUntil)<Date.parse(waiting.deadline)&&Date.parse(waiting.startUntil)-Date.parse(waiting.paidAt)<=config.stepWindows.startHours*HOUR);
+ assert.equal(api.failureKind(waiting,Date.parse(waiting.startUntil)+60000),'no_start');
+ api.cancelBeforeStart('b1',waiting.id);
+ assert.deepEqual([waiting.status,ledger(waiting,'demo_refund').amount],['refunded',7000]);
+ assert.equal(api.categoryRecord('s1','excel').missed,0);
+ // Extension by the performer: once per order, the client decides, a refusal keeps the deadline and opens no dispute.
+ const long=setup({},'b2');hire(long,'s1',7000,2);
+ assert.throws(()=>api.cancelBeforeStart('b2',long.id));
+ assert.throws(()=>api.requestExtension('s1',long.id,config.extensionMaxDays+1,'A fictional reason for more time.'));
+ const before=long.deadline;
+ api.requestExtension('s1',long.id,1,'A fictional reason for more time.');
+ api.answerDeadline('b2',long.id,false);
+ assert.deepEqual([long.status,long.deadline,long.dispute??null],['in_progress',before,null]);
+ assert.throws(()=>api.requestExtension('s1',long.id,1,'A second fictional request for time.'));
+ // Refusal after payment: the client chooses; the failure closes the history path but never lowers the level.
+ api.refuse('s1',long.id,'A fictional reason for refusing the task.');
+ assert.equal(api.failureKind(long),'refusal');
+ assert.throws(()=>api.submit('s1',long.id,delivery));
+ api.deadlineChoice('b2',long.id,'republish');
+ assert.deepEqual([long.status,long.priority,long.republications.at(-1).kind,long.refusal],['open_for_performers',true,'refusal',undefined]);
+ const record=api.categoryRecord('s1','excel');
+ assert.deepEqual([record.missed,record.clean,api.accessLevel('s1','excel')],[1,false,2]);
+ assert.equal(api.levelProgress('s1','excel').eligible,false);
+ // No offers in the window: the client is told once and may extend the window.
+ const silent=setup();
+ assert.throws(()=>api.extendOffers('b1',silent.id));
+ silent.offersUntil=new Date(Date.now()-HOUR).toISOString();
+ api.processDue();api.processDue();
+ assert.equal(storage.state().notifications.filter(n=>n.key==='noOffers'&&n.params.orderId===silent.id).length,1);
+ api.extendOffers('b1',silent.id);
+ assert.ok(Date.parse(silent.offersUntil)>Date.now());
+ // Contacts are marked, not blocked.
+ assert.ok(api.hasContacts('+7 701 123 45 67')&&api.hasContacts('write to me@example.com')&&api.hasContacts('t.me/demo')&&!api.hasContacts('50 rows, 3 sheets, by 12:00'));
+ api.message('b1',silent.id,'Call me on +7 701 123 45 67 please.');
+ assert.equal(storage.state().messages.at(-1).contactWarning,true);
+ // Pilot facts use the model formula; contacts are entered by the admin.
+ const facts=api.pilotFacts();
+ assert.equal(facts.sample,storage.state().orders.filter(o=>!api.isSample(o)&&(o.demoPayment||o.status==='refunded'&&o.financialSnapshot)).length);
+ assert.ok(facts.mix.S>0&&facts.disputes>0&&facts.refunds>0&&Number.isFinite(facts.contribution));
+ assert.throws(()=>api.setPilotContacts('b1',30));
+ api.setPilotContacts('a1',30);
+ assert.equal(api.pilotFacts().payingPerContacts,facts.payingClients/30*config.modelAssumptions.contacts);
+ // Brief lint: words of taste are flagged.
+ assert.deepEqual(brief.lint('Сделать красиво и качественно').vague.length,2);
+ assert.deepEqual([brief.lint('50 строк без дубликатов, XLSX').vague.length,brief.lint('50 строк без дубликатов, XLSX').measurable],[0,true]);
+ // Rules map: every rule has a known state and points to an existing section, in three languages.
+ const sections=new Set('catalog orders opportunities profile screening disputes faq messages finance about'.split(' '));
+ for(const language of ['ru','kz','en']){
+  api.changeLanguage(language);
+  const rules=ui.rulesData();
+  assert.ok(rules.length>=15&&new Set(rules.map(item=>item.id)).size===rules.length);
+  for(const item of rules){
+   assert.ok(['live','pilot','sample'].includes(item.state)&&item.title&&item.what&&item.why&&/[BFT]-\d/.test(item.code),item.id);
+   assert.ok(item.where.length&&item.where.every(([label,route])=>label&&sections.has(route)),item.id);
+  }
+  const trail=ui.moneyTrail(calculate(15000));
+  for(const amount of ['2857','3018','9125','15000'])assert.ok(trail.replace(/[\s,\u00a0\u202f]/g,'').includes(amount),amount);
+ }
+ api.changeLanguage('ru');
+}
+console.log('PASS: access levels by history and by assignment, checklist acceptance, step windows, withdrawal, refusal, extension, contact marks, pilot facts and the rules map.');
 const legacyText=[
  ['Mi','ni'],['Stan','dard'],['Pl','us'],['Ex','press'],['самоза','нят'],['Hal','yk'],['Free','dom'],
  ['ски','дк'],['dis','count'],['жеңіл','дік'],['5','% fee'],['20','% commission']

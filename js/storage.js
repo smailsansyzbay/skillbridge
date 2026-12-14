@@ -35,6 +35,7 @@ function normalize(data){
  const nonWorkingDates=(Array.isArray(data.settings.nonWorkingDates)?data.settings.nonWorkingDates:[]).filter(date=>typeof date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(date));
  data.settings={...window.SBSeed.settings,language,nonWorkingDates};
  data.drafts??=[];
+ data.levelAssignments??=[];
  for(const order of data.orders){
   order.lastEventStatus??=order.status;
   order.customerRevisionCount??=order.revisionCount??0;

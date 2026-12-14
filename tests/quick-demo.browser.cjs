@@ -36,7 +36,7 @@ const {chromium}=require(process.env.PW_MODULE||'playwright-core');
    await page.waitForFunction(id=>SBData.order(id).status==='confirmed',id);
    await click('continue-as');await click('start-work');await click('open-submit');await submit();
    await page.waitForFunction(id=>SBData.order(id).status==='client_review',id);
-   await click('continue-as');await click('client-approve');await click('confirm-action');
+   await click('continue-as');await click('client-approve');for(const box of await page.locator('.modal [data-accept-check]').all())await box.check();await page.locator('.modal [data-accept-submit]').click();
    await page.waitForFunction(id=>SBData.order(id).status==='completed',id);
    await click('open-review');await submit();
    await page.locator('[data-action="repeat-case"]').waitFor();

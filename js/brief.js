@@ -81,5 +81,11 @@ function validate(serviceId,level,custom,values){
  }
  return {brief};
 }
-window.SBBrief={fields,limits,required,validate};
+// B-11 п. 1: acceptance criteria must be checkable. Words of taste without a number or a format are flagged, not blocked.
+const vague=/(красив\p{L}*|качествен\p{L}*|хорош\p{L}*|быстр\p{L}*|современн\p{L}*|удобн\p{L}*|аккуратн\p{L}*|стильн\p{L}*|профессиональн\p{L}*|нормальн\p{L}*|әдемі|сапалы|жақсы|жылдам|заманауи|ыңғайлы|ұқыпты|nice|beautiful|good[- ]looking|high[- ]quality|quality|fast|quickly|modern|professional|clean|stylish)/giu;
+function lint(text){
+ const value=String(text||''),found=[...new Set((value.match(vague)||[]).map(word=>word.toLowerCase()))];
+ return {vague:found,measurable:/\d/.test(value)||/(xlsx|csv|pdf|docx|pptx|google|таблиц|кесте|ссылк|сілтеме|link|sheet|файл|file)/iu.test(value)};
+}
+window.SBBrief={fields,limits,required,validate,lint};
 })();

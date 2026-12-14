@@ -64,6 +64,10 @@ for(const test of window.SBSeed.skillTests){
  const account=window.SBSeed.users.find(item=>item.id===test.userId);
  (account.accessLevels??={})[test.serviceId]=test.serviceId==='content'?2:3;
 }
+// Arman also passed the spreadsheet test and stands at level 1 there: the demo shows a locked M task and the way to open it (T-09).
+window.SBSeed.skillTests.push({id:'test-s1-excel',userId:'s1',serviceId:'excel',score:3,total:4,passed:true,practicalApproved:true,createdAt:date(-6)});
+window.SBSeed.users.find(item=>item.id==='s1').accessLevels.excel=1;
+window.SBSeed.users.find(item=>item.id==='s1').skills.push('excel');
 for(const order of window.SBSeed.orders){
  order.demoSeed=true;
  // Open tasks wait for offers: payment comes after the client chooses a performer (B-10).
