@@ -29,15 +29,18 @@ async function exercise(browser,width,number,exercise){
  const open=(uid,oid)=>route(uid,'orders/'+oid);
  const order=id=>page.evaluate(id=>SBData.order(id),id);
  const ledger=id=>page.evaluate(id=>SBStorage.state().ledger.filter(row=>row.orderId===id),id);
- const fixture=(stage='awaiting_payment',extra={})=>page.evaluate(({stage,input})=>{
+ const fixture=(stage='open',extra={})=>page.evaluate(({stage,input})=>{
   const api=SBData,o=api.createOrder('b1',input);
+  if(stage==='open')return o.id;
+  api.apply('s2',o.id,true,{price:7500,days:3});
+  if(stage==='offers')return o.id;
+  api.choose('b1',o.id,'s2');
   if(stage==='awaiting_payment')return o.id;
-  api.pay('b1',o.id);
-  if(stage==='paid_held')return o.id;
-  api.openPaid('a1',o.id);api.apply('s2',o.id,true);api.assign('a1',o.id,'s2');api.start('s2',o.id);
+  api.pay('b1',o.id,'card',true);
+  if(stage==='confirmed')return o.id;
+  api.start('s2',o.id);
   if(stage==='in_progress')return o.id;
   api.submit('s2',o.id,{text:'Демо: таблица сверена и подготовлена.',link:'https://example.com/result'});
-  api.qa('a1',o.id,true,'',api.reviewChecklist(o).criteria.ru.map(()=>true));
   return o.id;
  },{stage,input:{...orderInput,...extra}});
  const state=async(id,status)=>{
@@ -45,17 +48,18 @@ async function exercise(browser,width,number,exercise){
   await widthCheck();
  };
  const handoff=()=>click('continue-as');
- const pay=async id=>{
-  const total=Number(await page.locator('#content [data-customer-total]').getAttribute('data-customer-total'));
-  await click('open-pay');
-  assert.equal(Number(await page.locator('.modal [data-customer-total]').getAttribute('data-customer-total')),total);
-  await field('checkout-consent').check();await submit();await state(id,'paid_held');
+ // B-10: the performer sends an offer, the client chooses and pays; the deadline runs from payment.
+ const hire=async(id,price)=>{
+  await handoff();await click('apply');if(price)await fill('offerPrice',String(price));await field('signed').check();await submit();await state(id,'accepted_by_performer');
+  await handoff();await click('open-assign');await page.locator('.modal input[name="performerId"]').first().check();await submit();await state(id,'awaiting_payment');
+  const total=Number(await page.locator('.modal [data-customer-total]').getAttribute('data-customer-total'));
+  await field('representative').check();await field('checkout-consent').check();await submit();await state(id,'confirmed');
   assert.equal((await ledger(id)).find(row=>row.type==='held').amount,total);
   return total;
  };
  const accept=async id=>{await click('client-approve');await click('confirm-action');await state(id,'approved');};
  const payout=async id=>{await handoff();await click('split-case');await state(id,'split_done');await click('schedule-payout');await click('release');await click('confirm-action');await state(id,'completed');};
- const qa=async id=>{await handoff();await click('open-qa');for(const box of await page.locator('.modal input[type=checkbox]').all())await box.check();await submit();await state(id,'client_review');await handoff();};
+ const review=async id=>{await state(id,'client_review');await handoff();};
  const create=async ({custom=false,draft=false,category='excel',level='S'}={})=>{
   await route('b1','catalog/'+category);
   await click('start-order',custom?'[data-sid="custom"]':'[data-level="'+level+'"]');
@@ -69,7 +73,7 @@ async function exercise(browser,width,number,exercise){
  };
  try {
   await page.goto(base+'?demo=reset&lang=ru');
-  await exercise({page,click,selector,field,fill,submit,route,open,order,ledger,fixture,state,handoff,pay,accept,payout,qa,create,widthCheck});
+  await exercise({page,click,selector,field,fill,submit,route,open,order,ledger,fixture,state,handoff,hire,accept,payout,review,create,widthCheck});
   assert.deepEqual(errors,[]);
   console.log(width,number,'PASS');
  }catch(error){
@@ -79,7 +83,7 @@ async function exercise(browser,width,number,exercise){
 }
 
 const cases={
- '8 revision and Excel attachment':async({page,fixture,open,click,fill,submit,state,order,handoff,field,qa,accept})=>{
+ '8 revision and Excel attachment':async({page,fixture,open,click,fill,submit,state,order,handoff,field,review,accept})=>{
   const id=await fixture('client_review');const original=(await order(id)).deadline;
   await open('b1',id);await click('open-revision');
   await fill('reason',explanation);await fill('expected','Добавить итоговую строку.');
@@ -88,7 +92,7 @@ const cases={
   assert.equal((await order(id)).deadline,original);
   await handoff();await click('open-submit');await fill('text',explanation);
   await field('file').setInputFiles({name:'revised.xlsx',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer:Buffer.from('DEMO test metadata only')});
-  await submit();await state(id,'qa_review');await qa(id);
+  await submit();await review(id);
   assert.match(await page.locator('#content .delivery-file').first().innerText(),/revised\.xlsx.*файл не хранится/s);
   assert.deepEqual(Object.keys((await order(id)).delivery.file).sort(),['name','size','type']);
   assert.equal(await page.locator('[data-action="open-revision"]').count(),0);
@@ -116,14 +120,13 @@ const cases={
    }
   }
  },
- '10 custom quote':async({page,create,handoff,click,fill,submit,state,pay,order,field,qa,accept,payout,route})=>{
-  const id=await create({custom:true});await state(id,'quote_pending');await handoff();await click('send-quote');await fill('price','15000');await submit();
-  await state(id,'quote_sent');await handoff();await click('quote-decision','[data-accept="yes"]');await state(id,'awaiting_payment');
-  assert.equal((await order(id)).price,15000);assert.equal(await pay(id),15000);
-  await handoff();await click('publish-case');await handoff();await click('apply');await field('signed').check();await submit();
-  await handoff();await click('open-assign');await submit();await handoff();await click('start-work');
+ '10 size proposed by the admin':async({page,create,handoff,click,fill,submit,state,hire,order,field,review,accept,payout,route})=>{
+  const id=await create({custom:true});await state(id,'quote_pending');await handoff();await click('send-quote');await field('level').selectOption('M');await submit();
+  await state(id,'quote_sent');await handoff();await click('quote-decision','[data-accept="yes"]');await state(id,'open_for_performers');
+  assert.equal((await order(id)).level,'M');assert.equal((await order(id)).price,null);assert.equal(await hire(id,12000),12000);
+  await handoff();await click('start-work');
   await click('open-submit');await fill('text',explanation);await field('result-link').fill('https://example.com/deliverable');await submit();
-  await qa(id);await accept(id);await payout(id);
+  await review(id);await accept(id);await payout(id);
   const completed=await order(id),amounts=completed.financialSnapshot.amounts;
   const expected=await page.evaluate(values=>values.map(SBUI.money),[amounts.clientTotal,amounts.performerNet]);
   await route(completed.performerId,'earnings');
@@ -133,12 +136,13 @@ const cases={
    assert.equal(await page.locator('[data-finance-total="'+key+'"] strong').textContent(),expected[index]);
   }
  },
- '12 replacement and deadline':async({fixture,open,click,fill,submit,handoff,state,order})=>{
-  const id=await fixture('in_progress');await open('s2',id);await click('request-replacement');await fill('reason',explanation);await submit();
-  assert.equal((await order(id)).replacementRequest.pending,true);
-  await handoff();await click('replace-performer');await fill('reason',explanation);await submit();await state(id,'open_for_performers');
+ '12 deadline extension, no backup performer':async({page,fixture,open,click,fill,submit,handoff,order})=>{
+  const id=await fixture('in_progress');await open('s2',id);
+  assert.equal(await page.locator('[data-action="request-replacement"]').count(),0);
+  await open('a1',id);
+  assert.equal(await page.locator('[data-action="replace-performer"]').count(),0);
+  assert.equal(await page.locator('[data-action="open-qa"]').count(),0);
   const current=await order(id);
-  assert.equal(current.performerId,null);assert.ok(Date.parse(current.deadline)>Date.parse(current.originalDeadline));
   await click('propose-deadline');await fill('days','2');await fill('reason',explanation);await submit();await handoff();
   await click('deadline-decision','[data-accept="yes"]');
   const extended=await order(id);assert.equal(extended.deadline,extended.deadlineRequest.proposedDeadline);
@@ -146,9 +150,9 @@ const cases={
  },
  '13 cancellation':async({page,fixture,open,click,ledger,state})=>{
   const unpaid=await fixture();await open('b1',unpaid);await click('cancel-order');await click('confirm-action');await state(unpaid,'cancelled');assert.deepEqual(await ledger(unpaid),[]);
-  const paid=await fixture('paid_held');await open('b1',paid);assert.equal(await page.locator('[data-action="cancel-order"]').count(),0);
+  const paid=await fixture('confirmed');await open('b1',paid);assert.equal(await page.locator('[data-action="cancel-order"]').count(),0);
   assert.equal(await page.evaluate(id=>{try{SBData.cancel('b1',id);return false;}catch{return true;}},paid),true);
-  assert.deepEqual((await ledger(paid)).map(row=>row.type).sort(),['freedom_card_fee','held']);
+  assert.deepEqual((await ledger(paid)).map(row=>row.type).sort(),['held','provider_card_fee']);
  },
  '14 automatic acceptance and missed deadline':async({page,fixture,route,click,state,order,open})=>{
   const id=await fixture('client_review');await route('a1','finance');await click('advance-demo');await state(id,'approved');
@@ -162,7 +166,7 @@ const cases={
   await create({draft:true});await click('save-draft');await page.reload();await click('resume-draft');
   assert.equal(await field('title').inputValue(),orderInput.title);
   assert.equal(await field('brief').inputValue(),orderInput.brief);
-  await submit();await page.waitForURL(/#\/orders\//);await state(page.url().split('/').at(-1),'awaiting_payment');
+  await submit();await page.waitForURL(/#\/orders\//);await state(page.url().split('/').at(-1),'open_for_performers');
  },
  '16 workspaces, profile and data':async({page,fixture,route,click,field,fill,submit,order,widthCheck})=>{
   const id=await fixture('client_review');
@@ -202,7 +206,7 @@ const cases={
   await click('save-json');
   const file=await download;
   const json=await fs.readFile(await file.path(),'utf8');
-  assert.equal(JSON.parse(json).meta.schemaVersion,6);
+  assert.equal(JSON.parse(json).meta.schemaVersion,7);
   await route(null,'');
   await click('reset-defense');await click('confirm-action');
   assert.equal(await page.evaluate(id=>SBStorage.state().orders.some(order=>order.id===id),id),false);
@@ -219,19 +223,18 @@ const cases={
   await page.waitForFunction(id=>SBStorage.state().orders.some(order=>order.id===id),id);
   assert.equal((await order(id)).status,'client_review');
  },
- '17 catalog M through payout':async({page,create,handoff,click,fill,submit,state,pay,order,field,qa,accept,payout,route,ledger})=>{
+ '17 catalog M through payout':async({page,create,handoff,click,fill,submit,state,hire,order,field,review,accept,payout,route,ledger})=>{
   const id=await create({category:'catalog',level:'M'});
-  await state(id,'awaiting_payment');assert.equal(await pay(id),32000);
-  await handoff();await click('publish-case');await handoff();await click('apply');await field('signed').check();await submit();
-  await handoff();await click('open-assign');await submit();await handoff();await click('start-work');
+  await state(id,'open_for_performers');assert.equal(await hire(id),15000);
+  await handoff();await click('start-work');
   await click('open-submit');await fill('text',explanation);await field('result-link').fill('https://example.com/catalog');await submit();
-  await qa(id);await accept(id);await payout(id);
+  await review(id);await accept(id);await payout(id);
   const q=(await order(id)).financialSnapshot.amounts;
-  assert.deepEqual([q.clientTotal,q.performerGross,q.performerNet,q.commission],[32000,27200,26112,4800]);
+  assert.deepEqual([q.clientTotal,q.performerGross,q.performerNet,q.commission],[15000,12143,9125,2857]);
   const recorded=await ledger(id);
   assert.equal(recorded.find(row=>row.type==='platform_contribution').amount,q.contribution);
   await route('a1','finance');
-  assert.match(await page.locator('[data-finance-total="commission"] strong').innerText(),/4 800/);
+  assert.match(await page.locator('[data-finance-total="commission"] strong').innerText(),/2 857/);
  },
 
 };

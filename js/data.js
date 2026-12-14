@@ -11,7 +11,7 @@ const hasRole=(uid,r)=>user(uid)?.role===r;
 const {config,calculate}=window.SBModel;
 function quote(order){
  if(order.financialSnapshot)return {...order.financialSnapshot.amounts};
- return calculate(order.custom?order.price:(service(order.serviceId)?.levels[order.level||'M']?.price??0));
+ return calculate(order.price??service(order.serviceId)?.levels[order.level||'M']?.price??0);
 }
 const priceFor=o=>quote(o).caseprice;
 const share=o=>quote(o).performerNet;
@@ -20,7 +20,7 @@ const criteriaFor=o=>o.criteria||service(o.serviceId).levels[o.level||'M'].crite
 const chargeQuote=quote;
 function log(o,actor,action,reason,previousStatus=o.lastEventStatus??null){
  const createdAt=now();
- const type=o.status==='qa_review'&&previousStatus!==o.status?'delivery_submitted':previousStatus!==o.status?'stage_changed':action==='Sent a message'?'message_sent':action.startsWith('Rated ')?'review_left':'order_updated';
+ const type=o.status==='client_review'&&previousStatus!==o.status&&previousStatus!=='disputed'?'delivery_submitted':previousStatus!==o.status?'stage_changed':action==='Sent a message'?'message_sent':action.startsWith('Rated ')?'review_left':'order_updated';
  st().activityLog.unshift({id:id('evt'),orderId:o.id,actorId:actor,actorRole:user(actor)?.role||'system',type,previousStatus,newStatus:o.status,reason,visibility:action.startsWith('QA ')&&!o.qa?.passed?'internal':'participants',createdAt});
  o.lastEventStatus=o.status;
  o.updatedAt=createdAt;
@@ -55,7 +55,12 @@ function canApprove(o,uid){
  return account?.role==='business'&&account.companyMembership?.role==='approver'&&uid!==o.businessId&&companyKey(uid)===companyKey(o.businessId);
 }
 const canPay=(o,uid)=>o.approval?o.approval.decision==='approved'&&canApprove(o,uid):o.businessId===uid;
-const visible=(o,uid)=>!!user(uid)&&(hasRole(uid,'admin')||o.businessId===uid||o.performerId===uid||!!o.approval&&canApprove(o,uid));
+const applied=(o,uid)=>st().applications.some(item=>item.orderId===o.id&&item.performerId===uid);
+const visible=(o,uid)=>!!user(uid)&&(hasRole(uid,'admin')||o.businessId===uid||o.performerId===uid||!!o.approval&&canApprove(o,uid)||['open_for_performers','accepted_by_performer'].includes(o.status)&&applied(o,uid));
+function publish(o){
+ o.status=st().applications.some(item=>item.orderId===o.id)?'accepted_by_performer':'open_for_performers';o.openedAt??=now();
+ st().users.filter(u=>u.role==='performer'&&u.available&&canSeeCase(o,u.id)).forEach(u=>notify(u.id,'eligibleCase',{orderId:o.id}));
+}
 function requestPayment(o){
  const membership=user(o.businessId)?.companyMembership;
  if(membership?.role==='employee'){
@@ -82,7 +87,8 @@ function mutate(f){const out=f();save();return out;}
 function drafts(actor){
  return hasRole(actor,'business')?(st().drafts||[]).filter(item=>item.ownerId===actor).sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt)):[];
 }
-function saveDraft(actor,draftId,serviceId,fields,custom=false,file){
+const briefAssistOf=value=>value&&typeof value==='object'&&['ai','demo'].includes(value.mode)?{mode:value.mode,model:String(value.model||'').slice(0,60),version:1,at:typeof value.at==='string'?value.at.slice(0,40):now(),edited:value.edited===true,criteria:Number.isInteger(value.criteria)&&value.criteria>=0&&value.criteria<=20?value.criteria:0}:undefined;
+function saveDraft(actor,draftId,serviceId,fields,custom=false,file,assist){
  return mutate(()=>{
   requireThat(hasRole(actor,'business')&&service(serviceId),'draftUnavailable');
   const previous=draftId&&drafts(actor).find(item=>item.id===draftId);
@@ -90,6 +96,8 @@ function saveDraft(actor,draftId,serviceId,fields,custom=false,file){
   const allowed=new Set(['title','brief','repeatId','level','materialsReady','materialsRights','caseRules','scopeAccepted','goal','audience','deliverables','materials','acceptance','notes',...window.SBBrief.fields[serviceId].map(([key])=>'scope-'+key)]);
   const values=Object.fromEntries(Object.entries(fields||{}).filter(([key,value])=>allowed.has(key)&&typeof value==='string').map(([key,value])=>[key,value.slice(0,3500)]));
   const item={id:previous?.id||id('draft'),ownerId:actor,serviceId,custom,values,updatedAt:now(),file:file??previous?.file};
+  const assisted=briefAssistOf(assist)||previous?.assist;
+  if(assisted)item.assist=assisted;
   const list=st().drafts??=[];
   if(previous)list.splice(list.indexOf(previous),1,item);else list.push(item);
   return item;
@@ -98,7 +106,7 @@ function saveDraft(actor,draftId,serviceId,fields,custom=false,file){
 function duplicateDraft(actor,draftId){
  const item=drafts(actor).find(entry=>entry.id===draftId);
  requireThat(item,'draftUnavailable');
- return saveDraft(actor,null,item.serviceId,item.values,item.custom,item.file);
+ return saveDraft(actor,null,item.serviceId,item.values,item.custom,item.file,item.assist);
 }
 function deleteDraft(actor,draftId){return mutate(()=>{
  const item=drafts(actor).find(entry=>entry.id===draftId);
@@ -117,10 +125,7 @@ requireThat(!input.structuredBrief||input.materialsReady===true,'materialsNotRea
 const result=input.structuredBrief&&window.SBBrief.validate(input.serviceId,level,custom,input.structuredBrief);
 if(result?.error==='structuredBriefRequired')throw Error(window.SBMessages.render('structuredBriefRequired'));
 if(result?.error==='structuredScopeExceeded')throw Error(window.SBMessages.render('structuredScopeExceeded',{level:result.recommendation||({ru:'Свой кейс',kz:'Жеке кейс',en:'Custom Case'})[st().settings.language]}));
-const price=custom?0:service(input.serviceId).levels[level].price;
-const days=config.deliveryWorkingDays;
-
-requireThat(Number.isInteger(days)&&days>=1&&days<=365,'deadlineRange');
+const price=null,days=null;
 const briefDetails={};
 for(const key of ['goal','audience','deliverables','materials','acceptance']){
  const value=String(input.briefDetails?.[key]||'').trim();
@@ -131,22 +136,21 @@ const repeat=input.repeatId?st().orders.find(previous=>previous.id===input.repea
 const draft=input.draftId&&drafts(actor).find(item=>item.id===input.draftId);
 requireThat(!input.draftId||draft,'draftUnavailable');
 const reviewWarning=/(отч[её]тность|налоговая|договор|диплом|эссе|пароль|отзывы|tax filing|password|academic essay|credentials|банк картасы|құпиясөз|дипломдық жұмыс)/iu.test([title,brief,...Object.values(result?.brief||{})].join(' '));
-const o={id:nextOrderId(),pilotSession:typeof input.pilotSession==='string'?input.pilotSession:undefined,quickDemo:input.quickDemo===true&&actor==='b1'&&input.serviceId==='excel'&&level==='M'&&!custom,repeatOf:repeat?.id,preferredPerformer:repeat?.performerId||(hasRole(input.preferredPerformer,'performer')?input.preferredPerformer:null),serviceId:input.serviceId,custom,level,reviewWarning,materialsReady:input.materialsReady===true,keyCriteria:service(input.serviceId).levels[level].criteriaMeta,acceptances:[{doc:'materials',version:1,at:now()},{doc:'case-rules',version:1,at:now()}],criteria:service(input.serviceId).levels[level].criteria,price,targetWorkingDays:days,businessId:actor,performerId:null,title,brief,briefDetails,structuredBrief:result?.brief,notes:String(input.notes||'').slice(0,2000),inputFile:input.inputFile||null,status:custom?'quote_pending':'awaiting_payment',demoPayment:false,internalCorrectionCount:0,customerRevisionCount:0,qaAttemptCount:0,deliveryVersion:0,deadline:null,createdAt:now(),updatedAt:now(),delivery:null,qa:null,review:null,demoPayout:false,dispute:null};st().orders.unshift(o);
+const o={id:nextOrderId(),pilotSession:typeof input.pilotSession==='string'?input.pilotSession:undefined,quickDemo:input.quickDemo===true&&actor==='b1'&&input.serviceId==='excel'&&level==='M'&&!custom,repeatOf:repeat?.id,preferredPerformer:repeat?.performerId||(hasRole(input.preferredPerformer,'performer')?input.preferredPerformer:null),serviceId:input.serviceId,custom,level,reviewWarning,materialsReady:input.materialsReady===true,keyCriteria:service(input.serviceId).levels[level].criteriaMeta,acceptances:[{doc:'materials',version:1,at:now()},{doc:'case-rules',version:1,at:now()}],criteria:service(input.serviceId).levels[level].criteria,price,targetWorkingDays:days,businessId:actor,performerId:null,title,brief,briefDetails,structuredBrief:result?.brief,briefAssist:briefAssistOf(draft?.assist),notes:String(input.notes||'').slice(0,2000),inputFile:input.inputFile||null,status:custom?'quote_pending':'open_for_performers',demoPayment:false,internalCorrectionCount:0,customerRevisionCount:0,qaAttemptCount:0,deliveryVersion:0,deadline:null,createdAt:now(),updatedAt:now(),delivery:null,qa:null,review:null,demoPayout:false,dispute:null};st().orders.unshift(o);
  if(reviewWarning){
   o.afterBriefReview=o.status;
   o.status='brief_review';
   notify(o.businessId,'briefNeedsReview',{orderId:o.id});
   notifyAdmin('briefNeedsReview',{orderId:o.id});
- }else if(o.status==='awaiting_payment')requestPayment(o);
+ }else if(o.status==='open_for_performers')publish(o);
  if(draft)st().drafts.splice(st().drafts.indexOf(draft),1);
  log(o,actor,'Created draft order');notifyAdmin('orderCreated',{orderId:o.id});return o;});}
 // P10 — the coordinator supplies the custom quote; the customer decides before paying.
 function askClarification(actor,oid,questions){return mutate(()=>{
  const o=order(oid);
- requireThat(hasRole(actor,'admin')&&!o.demoPayment&&['brief_review','quote_pending','awaiting_payment'].includes(o.status),'clarificationUnavailable');
+ requireThat(hasRole(actor,'admin')&&!o.demoPayment&&['brief_review','quote_pending','open_for_performers'].includes(o.status),'clarificationUnavailable');
  const items=Array.isArray(questions)?questions.map(value=>String(value).trim()).filter(Boolean):[];
  requireThat(items.length>0&&items.length<=8&&items.every(text=>text.length>=5&&text.length<=500),'clarificationRequired');
- releaseReservation(o,Date.now(),'brief_review');
  o.afterBriefReview=o.status==='brief_review'?o.afterBriefReview:o.status;
  const round={questions:items,askedBy:actor,askedAt:now(),before:structuredClone({title:o.title,brief:o.brief,details:o.briefDetails,structured:o.structuredBrief})};
  (o.clarifications??=[]).push(round);
@@ -179,7 +183,7 @@ function reviewBrief(actor,oid,approved,reason){return mutate(()=>{
  if(o.clarifications?.length)o.clarifications.at(-1).decision={...o.briefDecision};
  if(approved){
   o.status=o.afterBriefReview;
-  if(o.status==='awaiting_payment')requestPayment(o);
+  if(o.status==='open_for_performers')publish(o);
   notify(o.businessId,'briefApproved',{orderId:o.id});
  }else{
   o.status='cancelled';
@@ -188,58 +192,88 @@ function reviewBrief(actor,oid,approved,reason){return mutate(()=>{
  log(o,actor,'Brief decision',detail);
  return o;
 });}
-function sendQuote(actor,oid,price,level,days){return mutate(()=>{
+function sendQuote(actor,oid,level){return mutate(()=>{
  const o=order(oid);requireThat(hasRole(actor,'admin')&&o.status==='quote_pending','quoteUnavailable');
- requireThat(Number.isSafeInteger(price)&&price>=config.customCaseMinPrice&&Number.isSafeInteger(days)&&days>0&&days<=365&&service(o.serviceId).levels[level],'invalidQuote');
- if(days<config.deliveryWorkingDays){
-  requireThat(user(actor).available&&st().users.some(u=>u.role==='performer'&&u.available&&qualification(u.id,o.serviceId)&&canTake(u.id)),'urgentUnavailable');
- }
+ requireThat(!!service(o.serviceId).levels[level],'invalidQuote');
  const checks={
   ru:['Результат и объём соответствуют индивидуальному брифу','Формат и источники соответствуют договорённости','Файлы или ссылки доступны заказчику'],
   kz:['Нәтиже мен көлем жеке брифке сәйкес','Пішім мен дереккөздер келісімге сәйкес','Файлдар немесе сілтемелер тапсырыс берушіге қолжетімді'],
   en:['Result and scope match the custom brief','Format and sources match the agreement','Files or links are accessible to the customer']
  };
  const keyCriteria=checks.ru.map((_,index)=>({index,key:index<2}));
- Object.assign(o,{price,level,criteria:checks,keyCriteria,targetWorkingDays:days,status:'quote_sent'});
+ Object.assign(o,{level,criteria:checks,keyCriteria,status:'quote_sent'});
  log(o,actor,'Custom quote sent');notify(o.businessId,'quoteSubmitted',{orderId:o.id});return o;
 });}
 function answerQuote(actor,oid,accepted){return mutate(()=>{
  const o=order(oid);requireThat(o.businessId===actor&&o.status==='quote_sent','quoteUnavailable');
- if(accepted)requestPayment(o);else o.status='cancelled';log(o,actor,'Custom quote decision');notifyAdmin(accepted?'quoteAccepted':'quoteRejected',{orderId:o.id});return o;
+ if(accepted)publish(o);else o.status='cancelled';log(o,actor,'Size proposal decision');notifyAdmin(accepted?'quoteAccepted':'quoteRejected',{orderId:o.id});return o;
 });}
-function pay(actor,oid,provider='card'){return mutate(()=>{
+function pay(actor,oid,provider='card',representative=false){return mutate(()=>{
  const o=order(oid);
- requireThat(canPay(o,actor)&&o.status==='awaiting_payment'&&!o.demoPayment&&!o.clarifications?.some(round=>!round.answers),'paymentUnavailable');
+ requireThat(canPay(o,actor)&&o.status==='awaiting_payment'&&!o.demoPayment&&o.performerId&&Number.isSafeInteger(o.price)&&!o.clarifications?.some(round=>!round.answers),'paymentUnavailable');
  requireThat(['card','invoice'].includes(provider),'invalidPaymentMethod');
  const pricing=quote(o);
  const paidAt=now();
  const deadline=workingDeadline(o.targetWorkingDays,Date.parse(paidAt));
- Object.assign(o,{demoPaymentProvider:provider,demoPayment:true,customerSignedAt:paidAt,paidAt,status:'paid_held',deadline,originalDeadline:deadline});
+ Object.assign(o,{demoPaymentProvider:provider,demoPayment:true,customerSignedAt:paidAt,paidAt,confirmedAt:paidAt,status:'confirmed',deadline,originalDeadline:deadline});
  if(provider==='invoice')o.demoInvoice='DEMO-INV-'+o.id;
+ // F-08: the client appoints SkillBridge as authorised representative and remains the tax agent (a sample in the demo).
+ if(representative)o.representativeAppointedAt=paidAt;
  o.financialSnapshot={version:config.modelVersion,provider,amounts:pricing};
  o.agreedBrief=structuredClone({title:o.title,brief:o.brief,details:o.briefDetails,structured:o.structuredBrief,level:o.level,criteria:criteriaFor(o),deliverable:o.custom?o.brief:service(o.serviceId).levels[o.level].deliverable,price:pricing.clientTotal,deadline});
  record(o,'held',pricing.clientTotal);
- record(o,'freedom_card_fee',pricing.cardFee);
+ record(o,'provider_card_fee',pricing.cardFee);
  o.payerId=actor;
- log(o,actor,provider==='invoice'?'Invoice DEMO: payment held':'Freedom Pay DEMO: payment held');
+ log(o,actor,provider==='invoice'?'Invoice DEMO: payment held':'Card DEMO: payment held');
  notify(o.businessId,'paymentConfirmed',{orderId:o.id});
  notifyAdmin('paymentConfirmed',{orderId:o.id});
+ notify(o.performerId,'assignmentConfirmed',{orderId:o.id,userId:actor});
  return o;
 });}
 function record(o,type,amount){if(!Number.isFinite(amount))return;if(st().ledger.some(entry=>entry.orderId===o.id&&entry.type===type))return;st().ledger.unshift({id:id('txn'),orderId:o.id,type,amount,createdAt:now(),demo:true});}
-function openPaid(actor,oid){return mutate(()=>{
- const o=order(oid);requireThat(hasRole(actor,'admin')&&o.status==='paid_held','paymentNotHeld');
- o.status='open_for_performers';o.openedAt=now();log(o,actor,'Case opened for performers');st().users.filter(u=>u.role==='performer'&&u.available&&canTake(u.id)&&canSeeCase(o,u.id)).forEach(u=>notify(u.id,'eligibleCase',{orderId:o.id}));return o;
+function cancel(actor,oid){return mutate(()=>{const o=order(oid);requireThat(o.businessId===actor||hasRole(actor,'admin'),'insufficientPermissions');requireThat(['brief_review','clarification_pending','quote_pending','quote_sent','open_for_performers','accepted_by_performer','approval_pending','awaiting_payment'].includes(o.status)&&!o.demoPayment,'unpaidCancellationOnly');o.status='cancelled';log(o,actor,'Cancelled unpaid order');return o;});}
+function apply(actor,oid,signed,offer){return mutate(()=>{
+ const o=order(oid);
+ requireThat(hasRole(actor,'performer'),'applySpecialistOnly');
+ requireThat(['open_for_performers','accepted_by_performer'].includes(o.status),'applicationsClosed');
+ requireThat(canTake(actor)&&user(actor).available,'activeCaseLimit');
+ requireThat(signed===true,'acceptContract');
+ requireThat(canSeeCase(o,actor),'categoryTestRequired');
+ requireThat(!applied(o,actor),'alreadyApplied');
+ const price=Number(offer?.price),days=Number(offer?.days);
+ requireThat(window.SBModel.inRange(o.level,price),'offerPriceRange');
+ requireThat(Number.isInteger(days)&&days>=1&&days<=60,'deadlineRange');
+ st().applications.unshift({id:id('app'),orderId:oid,performerId:actor,price,days,signedAt:now(),createdAt:now()});
+ o.status='accepted_by_performer';
+ log(o,actor,'Performer sent an offer');
+ notify(o.businessId,'offerReceived',{orderId:o.id});
+ return o;
 });}
-function cancel(actor,oid){return mutate(()=>{const o=order(oid);requireThat(o.businessId===actor||hasRole(actor,'admin'),'insufficientPermissions');requireThat(['brief_review','clarification_pending','quote_pending','quote_sent','approval_pending','awaiting_payment'].includes(o.status),'unpaidCancellationOnly');o.status='cancelled';log(o,actor,'Cancelled unpaid order');return o;});}
-function apply(actor,oid,signed){return mutate(()=>{const o=order(oid);requireThat(hasRole(actor,'performer'),'applySpecialistOnly');requireThat(['open_for_performers','accepted_by_performer'].includes(o.status),'applicationsClosed');requireThat(canTake(actor)&&user(actor).available,'activeCaseLimit');requireThat(signed===true,'acceptContract');requireThat(canSeeCase(o,actor),'categoryTestRequired');requireThat(!st().applications.some(a=>a.orderId===oid&&a.performerId===actor),'alreadyApplied');st().applications.unshift({id:id('app'),orderId:oid,performerId:actor,signedAt:now(),createdAt:now()});o.status='accepted_by_performer';log(o,actor,'Performer applied');notifyAdmin('applicationReceived',{orderId:o.id,userId:actor});return o;});}
 function decline(actor,oid){return mutate(()=>{
  const o=order(oid);
  requireThat(hasRole(actor,'performer')&&canSeeCase(o,actor)&&!st().applications.some(item=>item.orderId===oid&&item.performerId===actor),'applicationsClosed');
  (o.declinedBy??=[]).push(actor);
  return o;
 });}
-function assign(actor,oid,performerId){return mutate(()=>{const o=order(oid);requireThat(hasRole(actor,'admin'),'assignCoordinatorOnly');requireThat(['open_for_performers','accepted_by_performer'].includes(o.status)&&o.demoPayment&&st().applications.some(a=>a.orderId===oid&&a.performerId===performerId&&a.signedAt),'matchingUnavailable');requireThat(hasRole(performerId,'performer')&&qualification(performerId,o.serviceId),'qualifiedSpecialistRequired');requireThat(canTake(performerId,oid)&&user(performerId).available,'specialistUnavailable');o.performerId=performerId;o.confirmedAt=now();o.performerSignedAt=st().applications.find(a=>a.orderId===oid&&a.performerId===performerId).signedAt;o.status='confirmed';log(o,actor,`Coordinator confirmed ${user(performerId).name}`);notify(performerId,'assignmentConfirmed',{orderId:o.id,userId:actor});notify(o.businessId,'specialistSelected',{orderId:o.id});return o;});}
+function offers(oid){return st().applications.filter(item=>item.orderId===oid&&item.signedAt);}
+function repeatCount(businessId,performerId,serviceId,at=Date.now()){
+ const from=at-config.repeatLimit.days*86400000,company=companyKey(businessId);
+ return st().orders.filter(o=>!isSample(o)&&companyKey(o.businessId)===company&&o.performerId===performerId&&o.serviceId===serviceId&&o.chosenAt&&Date.parse(o.chosenAt)>=from&&!['cancelled'].includes(o.status)).length;
+}
+const repeatLimitReached=(businessId,performerId,serviceId)=>repeatCount(businessId,performerId,serviceId)>=config.repeatLimit.orders;
+function choose(actor,oid,performerId){return mutate(()=>{
+ const o=order(oid),offer=offers(oid).find(item=>item.performerId===performerId);
+ requireThat(o.businessId===actor,'chooseCustomerOnly');
+ requireThat(o.status==='accepted_by_performer'&&offer,'matchingUnavailable');
+ requireThat(hasRole(performerId,'performer')&&qualification(performerId,o.serviceId),'qualifiedSpecialistRequired');
+ requireThat(canTake(performerId,oid)&&user(performerId).available,'specialistUnavailable');
+ requireThat(!repeatLimitReached(actor,performerId,o.serviceId),'repeatLimit');
+ Object.assign(o,{performerId,price:offer.price,targetWorkingDays:offer.days,performerSignedAt:offer.signedAt,chosenAt:now()});
+ requestPayment(o);
+ log(o,actor,`Client chose ${user(performerId).name}`);
+ notify(performerId,'offerChosen',{orderId:o.id});
+ return o;
+});}
 function start(actor,oid){return mutate(()=>{const o=order(oid);requireThat(o.performerId===actor,'taskOwnership');requireThat(o.status==='confirmed'&&o.demoPayment&&o.performerSignedAt,'startUnavailable');o.status='in_progress';log(o,actor,'Performer started work');notify(o.businessId,'workStarted',{orderId:o.id});return o;});}
 const customerRevisions=o=>o.customerRevisionCount??o.revisionCount??0;
 function deliveryFileKind(name){
@@ -262,18 +296,13 @@ function submit(actor,oid,input){return mutate(()=>{const o=order(oid);requireTh
  requireThat(attachment||resultLink,'deliveryArtifactRequired');
  const versions=o.deliveryVersions??=(o.delivery?[o.delivery]:[]);o.deliveryVersion=(o.deliveryVersion??o.delivery?.version??0)+1;
  if(o.delivery)o.delivery.superseded=true;
- o.delivery={text:body,link:resultLink,file:attachment,at:now(),by:actor,version:o.deliveryVersion,changeSummary:String(input.changeSummary||'').slice(0,1000),customerVisible:false,superseded:false};versions.push(o.delivery);o.qa=null;o.status='qa_review';log(o,actor,`Submitted version ${o.delivery.version} for QA`);notifyAdmin('qaPending',{orderId:o.id});return o;});}
+ o.delivery={text:body,link:resultLink,file:attachment,at:now(),by:actor,version:o.deliveryVersion,changeSummary:String(input.changeSummary||'').slice(0,1000),customerVisible:true,superseded:false};versions.push(o.delivery);o.qa=null;o.status='client_review';o.autoAcceptAt=workingDeadline(config.autoAcceptWorkingDays);o.reminderAt=workingDeadline(config.autoAcceptWorkingDays-1);o.reminded=false;log(o,actor,`Submitted version ${o.delivery.version} for acceptance`);notify(o.businessId,'deliverySubmitted',{orderId:o.id});return o;});}
 // P3/P4 — a verified specialist is checked against two key criteria.
 function reviewChecklist(o){
  const short=performerStanding(o.performerId).verified;
  const criteria=criteriaFor(o);
  return {type:short?'short':'full',criteria:Object.fromEntries(Object.entries(criteria).map(([lang,items])=>[lang,short?items.filter((_,index)=>(o.keyCriteria||service(o.serviceId).levels[o.level||'M'].criteriaMeta).some(item=>item.key&&item.index===index)):items]))};
 }
-function qa(actor,oid,passed,notes,checks){return mutate(()=>{const o=order(oid);requireThat(hasRole(actor,'admin'),'qaCoordinatorOnly');requireThat(o.status==='qa_review'&&o.delivery,'noDelivery');const checklist=reviewChecklist(o);const note=String(notes||'').trim().slice(0,1200);if(passed)requireThat(Array.isArray(checks)&&checks.length===checklist.criteria.ru.length&&checks.every(x=>x===true),'qaChecklistRequired');else requireThat(note.length>=12,'qaRejectionReason');o.qaAttemptCount=(o.qaAttemptCount||0)+1;
- o.qa={type:checklist.type,passed,note,checks:checks||[],at:now(),by:actor};
- o.delivery.qa={...o.qa};
- if(passed){o.delivery.customerVisible=true;
- o.qualityReport={orderId:o.id,version:o.delivery.version,reviewedAt:o.qa.at,reviewerId:actor,type:checklist.type,criteria:checklist.criteria,checks:[...checks],approved:true,internalCorrections:o.internalCorrectionCount||0,customerRevisions:customerRevisions(o)};o.status='client_review';o.autoAcceptAt=workingDeadline(config.autoAcceptWorkingDays);o.reminderAt=workingDeadline(config.autoAcceptWorkingDays-1);o.reminded=false;notify(o.businessId,'qaPassed',{orderId:o.id});}else if(customerRevisions(o)<config.freeRevisions){o.customerRevisionCount=customerRevisions(o)+1;o.internalCorrectionCount=(o.internalCorrectionCount||0)+1;o.correctionKind='internal';o.status='revision_requested';notify(o.performerId,'qaCorrection',{orderId:o.id,note});}else{o.status='disputed';o.dispute={reason:note,by:actor,createdAt:now(),resolved:false};notify(o.businessId,'qaDispute',{orderId:o.id});}log(o,actor,'QA '+checklist.type+(passed?' accepted':' rejected'));return o;});}
 const disputeReasons=['deadline','missing','format','incomplete','scope','unavailable','other'];
 function revision(actor,oid,reason,details){return mutate(()=>{
  const o=order(oid);
@@ -313,8 +342,36 @@ function acceptAt(o,at){
  o.acceptedAt=new Date(at).toISOString();
  o.payoutDueAt=workingDeadline(config.payoutWorkingDays,at);
 }
-function accept(actor,oid){return mutate(()=>{const o=order(oid);requireThat(o.businessId===actor,'acceptCustomerOnly');requireThat(o.status==='client_review'&&o.qa?.passed,'qaApprovalRequired');acceptAt(o,Date.now());log(o,actor,'SME accepted deliverable');notifyAdmin('readyForPayout',{orderId:o.id});notify(o.performerId,'clientAccepted',{orderId:o.id});return o;});}
-function dispute(actor,oid,reason,kind='other'){return mutate(()=>{const o=order(oid);requireThat(o.businessId===actor,'disputeCustomerOnly');requireThat((['client_review','revision_requested'].includes(o.status)||kind==='deadline'&&['paid_held','open_for_performers','accepted_by_performer','confirmed','in_progress'].includes(o.status)&&Date.parse(o.deadline)<=Date.now()),'disputeUnavailable');requireThat(disputeReasons.includes(kind)&&String(reason||'').trim().length>=14,'disputeReason');o.dispute={kind,reason:String(reason).slice(0,1500),by:actor,createdAt:now(),resolved:false};o.status='disputed';log(o,actor,'SME opened dispute');notifyAdmin('disputeOpened',{orderId:o.id});return o;});}
+function accept(actor,oid){return mutate(()=>{const o=order(oid);requireThat(o.businessId===actor,'acceptCustomerOnly');requireThat(o.status==='client_review'&&o.delivery?.customerVisible,'qaApprovalRequired');acceptAt(o,Date.now());log(o,actor,'SME accepted deliverable');notifyAdmin('readyForPayout',{orderId:o.id});notify(o.performerId,'clientAccepted',{orderId:o.id});return o;});}
+function dispute(actor,oid,reason,kind='other'){return mutate(()=>{const o=order(oid);requireThat(o.businessId===actor,'disputeCustomerOnly');requireThat((['client_review','revision_requested'].includes(o.status)||kind==='deadline'&&['confirmed','in_progress'].includes(o.status)&&Date.parse(o.deadline)<=Date.now()),'disputeUnavailable');requireThat(disputeReasons.includes(kind)&&String(reason||'').trim().length>=14,'disputeReason');o.dispute={kind,reason:String(reason).slice(0,1500),by:actor,createdAt:now(),resolved:false};o.status='disputed';log(o,actor,'SME opened dispute');notifyAdmin('disputeOpened',{orderId:o.id});return o;});}
+// B-11 п. 3: when the deadline is missed the client chooses a full refund or re-posting the task with priority.
+const deadlineMissed=o=>!!o.deadline&&!!o.performerId&&o.demoPayment===true&&['confirmed','in_progress'].includes(o.status)&&Date.parse(o.deadline)<=Date.now();
+function deadlineChoice(actor,oid,choice){return mutate(()=>{
+ const o=order(oid);
+ requireThat(o.businessId===actor,'chooseCustomerOnly');
+ requireThat(deadlineMissed(o),'deadlineChoiceUnavailable');
+ requireThat(['refund','republish'].includes(choice),'invalidResolution');
+ const previous=o.performerId,amount=quote(o).clientTotal;
+ if(choice==='refund'){
+  o.status='refunded';o.deadlineOutcome={choice,at:now(),performerId:previous};
+  record(o,'demo_refund',amount);
+  log(o,actor,'Deadline missed: full refund chosen by the client');
+  notify(previous,'deadlineRefund',{orderId:o.id});notifyAdmin('deadlineRefund',{orderId:o.id});
+  return o;
+ }
+ // The reserve goes back to the client; the same brief is posted again and shown first to performers.
+ const data=st();
+ data.ledger=data.ledger.filter(row=>row.orderId!==o.id);
+ data.applications=data.applications.filter(item=>item.orderId!==o.id);
+ (o.declinedBy??=[]).push(previous);
+ (o.republications??=[]).push({at:now(),performerId:previous,price:amount,deadline:o.deadline});
+ Object.assign(o,{priority:true,performerId:null,price:null,targetWorkingDays:null,performerSignedAt:null,chosenAt:null,deadline:null,originalDeadline:null,
+  demoPayment:false,demoPaymentProvider:undefined,financialSnapshot:undefined,agreedBrief:undefined,paidAt:undefined,confirmedAt:undefined,deadlineRequest:undefined,deadlineNotified:false,openedAt:now()});
+ publish(o);
+ log(o,actor,'Deadline missed: task re-posted with priority, reserve returned to the client');
+ notify(previous,'deadlineRepublished',{orderId:o.id});notifyAdmin('deadlineRepublished',{orderId:o.id});
+ return o;
+});}
 function respondToDispute(actor,oid,response){return mutate(()=>{
  const o=order(oid);
  requireThat(o.performerId===actor&&hasRole(actor,'performer')&&o.status==='disputed'&&o.dispute&&!o.dispute.response,'disputeResponseUnavailable');
@@ -327,14 +384,13 @@ function resolve(actor,oid,resolution,reason){return mutate(()=>{
  const o=order(oid);
  requireThat(hasRole(actor,'admin'),'resolveCoordinatorOnly');
  requireThat(o.status==='disputed'&&o.dispute&&!o.dispute.resolved,'noOpenDispute');
- requireThat(['refund','revision','replacement','accept'].includes(resolution),'invalidResolution');
+ requireThat(['refund','revision','accept'].includes(resolution),'invalidResolution');
  const detail=String(reason||'').trim().slice(0,1200);
- if(resolution==='replacement')return replacePerformer(actor,oid,detail);
  if(resolution==='revision'){
   requireThat(o.performerId&&customerRevisions(o)<config.freeRevisions,'revisionQuota');
   o.customerRevisionCount=customerRevisions(o)+1;o.correctionKind='customer';o.status='revision_requested';
  }else if(resolution==='accept'){
-  requireThat(o.qa?.passed&&o.delivery?.customerVisible,'qaApprovalRequired');acceptAt(o,Date.now());
+  requireThat(o.delivery?.customerVisible,'qaApprovalRequired');acceptAt(o,Date.now());
  }else{
   requireThat(o.demoPayment&&!st().ledger.some(row=>row.orderId===oid&&row.type==='platform_commission'),'noOpenDispute');
   requireThat(detail.length>=12,'refundReason');
@@ -351,8 +407,8 @@ function resolve(actor,oid,resolution,reason){return mutate(()=>{
 function split(actor,oid){return mutate(()=>{
  const o=order(oid);requireThat(hasRole(actor,'admin')&&o.status==='approved','settlementUnavailable');
  const q=quote(o);
- for(const [type,amount] of Object.entries({split_performer_gross:q.performerGross,social_payment:q.socialPayment,platform_commission:q.commission,freedom_card_fee:q.cardFee,freedom_payout_fee:q.payoutFee,simplified_tax:q.tax,platform_contribution:q.contribution}))record(o,type,amount);
- o.status='split_done';log(o,actor,'Freedom Pay · Split DEMO');return o;
+ for(const [type,amount] of Object.entries({split_performer_gross:q.performerGross,social_payment:q.socialPayment,platform_commission:q.commission,provider_card_fee:q.cardFee,provider_payout_fee:q.payoutFee,simplified_tax:q.tax,platform_contribution:q.contribution}))record(o,type,amount);
+ o.status='split_done';log(o,actor,'Split DEMO');return o;
 });}
 function schedulePayout(actor,oid){return mutate(()=>{
  const o=order(oid);requireThat(hasRole(actor,'admin')&&o.status==='split_done','payoutScheduleUnavailable');
@@ -362,7 +418,7 @@ function schedulePayout(actor,oid){return mutate(()=>{
 function completePayout(o,actor){
  o.demoPayout=true;o.status='completed';o.paidOutAt=now();
  if(o.inputFile){delete o.inputFile.content;o.inputFile.removed=true;o.inputFile.removedAt=now();}
- record(o,'performer_net_payout',quote(o).performerNet);log(o,actor,'Freedom Pay DEMO payout complete');notify(o.performerId,'payoutCompleted',{orderId:o.id});return o;
+ record(o,'performer_net_payout',quote(o).performerNet);log(o,actor,'DEMO payout complete');notify(o.performerId,'payoutCompleted',{orderId:o.id});return o;
 }
 function release(actor,oid){return mutate(()=>{
  const o=order(oid);requireThat(hasRole(actor,'admin')&&o.status==='payout_pending','payoutUnavailable');
@@ -419,39 +475,36 @@ function performerStanding(uid){
  const completedOrders=st().orders.filter(o=>o.performerId===uid&&o.status==='completed'&&!isSample(o));
  const completedIds=new Set(completedOrders.map(o=>o.id)),completed=completedIds.size;
  const reviews=st().reviews.filter(r=>r.performerId===uid&&completedIds.has(r.orderId)),rating=reviews.length?reviews.reduce((sum,r)=>sum+r.rating,0)/reviews.length:null;
- return {rating,completed,paused:rating!==null&&rating<config.pauseBelowRating,
+ return {rating,completed,paused:false,
  verified:completed>=config.shortCheck.minCases&&rating>=config.shortCheck.minRating,
  limit:rating>=config.secondActiveCase.minRating?config.verifiedCaseLimit:config.activeCaseLimit};
 }
 function canTake(uid,orderBeingAssigned){
  const standing=performerStanding(uid);
  const active=['confirmed','in_progress','qa_review','revision_requested','client_review','disputed'];
- const pendingIds=new Set(st().applications.filter(a=>a.performerId===uid&&a.signedAt).map(a=>a.orderId));
  const commitments=st().orders.filter(o=>o.id!==orderBeingAssigned&&(
-  o.performerId===uid&&active.includes(o.status)||o.status==='accepted_by_performer'&&pendingIds.has(o.id)
+  o.performerId===uid&&[...active,'awaiting_payment','approval_pending'].includes(o.status)
  ));
  return !standing.paused&&commitments.length<standing.limit;
 }
 // P11 — offer repeat work to the preferred available specialist first.
+const requiredAccessLevel=o=>Math.max(config.categoryMinAccessLevel[o.serviceId]||1,config.levels.indexOf(o.level||'M')+1);
+function accessLevel(uid,sid){
+ if(!qualification(uid,sid))return 0;
+ const stored=Number(user(uid)?.accessLevels?.[sid]);
+ return Number.isInteger(stored)&&stored>=1&&stored<=3?stored:1;
+}
 function canSeeCase(o,uid){
- if(!qualification(uid,o.serviceId)||o.declinedBy?.includes(uid)||o.replacements?.some(item=>item.performerId===uid))return false;
- if(o.quickDemo&&o.status==='paid_held')return uid==='s2'&&o.demoPayment===true&&user(uid)?.available&&canTake(uid);
+ if(!qualification(uid,o.serviceId)||o.declinedBy?.includes(uid))return false;
  if(!['open_for_performers','accepted_by_performer'].includes(o.status))return false;
+ if(accessLevel(uid,o.serviceId)<requiredAccessLevel(o))return false;
  if(!o.openedAt||Date.now()-Date.parse(o.openedAt)>=config.priorityHours*3600000)return true;
- const eligible=id=>user(id)?.available&&qualification(id,o.serviceId)&&canTake(id)&&!o.declinedBy?.includes(id)&&!o.replacements?.some(item=>item.performerId===id);
+ // "Hire again": the performer named by the client sees the task first, within the repeat limit.
+ const eligible=id=>user(id)?.available&&qualification(id,o.serviceId)&&canTake(id)&&!o.declinedBy?.includes(id)&&!repeatLimitReached(o.businessId,id,o.serviceId);
  if(o.preferredPerformer&&eligible(o.preferredPerformer))return uid===o.preferredPerformer;
- if(o.level==='L'||o.custom||o.preferredPerformer){
-  const preferred=st().users.some(u=>u.role==='performer'&&eligible(u.id)&&performerStanding(u.id).verified);
-  return !preferred||performerStanding(uid).verified;
- }
  return true;
 }
-function canReplace(o){
- const missed=Date.parse(o.deadline)<=Date.now();
- const unsuccessfulRevision=customerRevisions(o)>=config.freeRevisions&&o.deliveryVersion>1&&o.status==='disputed';
- return !!o.performerId&&o.demoPayment&&['confirmed','in_progress','disputed'].includes(o.status)
-  &&(o.replacementRequest?.pending||missed||unsuccessfulRevision);
-}
+function canReplace(){return false;}
 function replacePerformer(actor,oid,reason){return mutate(()=>{
  const o=order(oid);
  requireThat(hasRole(actor,'admin')&&canReplace(o)&&String(reason||'').trim().length>=12,'replacementReason');
@@ -502,23 +555,8 @@ function rehearsalCoordinator(o){
  if(!o.quickDemo)return null;
  return st().users.find(account=>account.role==='admin'&&account.demo)?.id||null;
 }
-function acceptDemoContract(actor,oid,signed){
- const o=order(oid),coordinator=rehearsalCoordinator(o);
- if(coordinator&&o.status==='paid_held'){
-  requireThat(signed===true,'acceptContract');
-  requireThat(canSeeCase(o,actor),'activeCaseLimit');
-  openPaid(coordinator,oid);
-  apply(actor,oid,true);
-  assign(coordinator,oid,actor);
-  return o;
- }
- return apply(actor,oid,signed);
-}
-function submitDemoDelivery(actor,oid,input,reviewNote){
- const o=submit(actor,oid,input),coordinator=rehearsalCoordinator(o);
- if(coordinator)qa(coordinator,oid,true,reviewNote,reviewChecklist(o).criteria.ru.map(()=>true));
- return o;
-}
+function acceptDemoContract(actor,oid,signed,offer){return apply(actor,oid,signed,offer);}
+function submitDemoDelivery(actor,oid,input){return submit(actor,oid,input);}
 function acceptDemoDelivery(actor,oid){
  const o=accept(actor,oid),coordinator=rehearsalCoordinator(o);
  if(coordinator){split(coordinator,oid);schedulePayout(coordinator,oid);release(coordinator,oid);}
@@ -528,10 +566,10 @@ function operations(at=Date.now()){
  const orders=st().orders;
  const status=(...values)=>o=>values.includes(o.status);
  const payout=status('approved','split_done','payout_pending');
- const active=status('paid_held','open_for_performers','accepted_by_performer','confirmed','in_progress','qa_review','revision_requested','client_review','approved','split_done','payout_pending','disputed');
+ const active=status('confirmed','in_progress','revision_requested','client_review','approved','split_done','payout_pending','disputed');
  const checks={
   briefs:status('brief_review'),clarifications:status('clarification_pending'),quotes:status('quote_pending','quote_sent'),
-  matching:o=>o.demoPayment===true&&['paid_held','open_for_performers'].includes(o.status),confirmation:status('accepted_by_performer'),active,
+  matching:status('open_for_performers'),confirmation:status('accepted_by_performer','awaiting_payment','approval_pending'),active,
   qa:status('qa_review'),internal:o=>o.status==='revision_requested'&&o.correctionKind==='internal',
   revisions:o=>o.status==='revision_requested'&&o.correctionKind!=='internal',
   approaching:o=>sla(o,at)?.state==='approaching',overdue:o=>sla(o,at)?.state==='overdue'&&!payout(o),
@@ -543,7 +581,7 @@ function operations(at=Date.now()){
 function responsible(o){
  if(o.replacementRequest?.pending)return 'coordinator';
  if(o.deadlineRequest?.decision==='pending')return 'customer';
- if(['quote_sent','clarification_pending','approval_pending','awaiting_payment','client_review'].includes(o.status))return 'customer';
+ if(['quote_sent','clarification_pending','accepted_by_performer','approval_pending','awaiting_payment','client_review'].includes(o.status))return 'customer';
  if(['open_for_performers','confirmed','in_progress','revision_requested'].includes(o.status))return 'performer';
  return 'coordinator';
 }
@@ -642,5 +680,5 @@ function stats(uid){
   complete:orders.filter(o=>o.status==='completed').length,pending:orders.filter(o=>['qa_review','client_review','disputed'].includes(o.status)).length,
   unread:data.notifications.filter(x=>x.userId===uid&&!x.read).length,payouts:total('performer_net_payout'),commissions:total('platform_commission')};
 }
-window.SBData={canTake,canReplace,deliveryFileKind,deliveryLink,isSample,isWorkSample,inPilotSession,acceptDemoContract,submitDemoDelivery,acceptDemoDelivery,requestReplacement,operations,responsible,calendarDeadline,drafts,saveDraft,duplicateDraft,deleteDraft,convertDraft,askClarification,answerClarification,respondToDispute,decideScope,reviewBrief,analytics,disputeReasons,withdrawConsent,canApprove,canPay,decideApproval,companyKey,proposeDeadline,answerDeadline,sla,customerRevisions,requestQaCall,reviewChecklist,reviewPractical,performerStanding,replacePerformer,canSeeCase,quote,chargeQuote,criteriaFor,sendQuote,answerQuote,openPaid,decline,split,schedulePayout,processDue,user,service,order,hasRole,visible,qualification,share,commission,priceFor,createOrder,pay,cancel,apply,assign,start,submit,qa,revision,accept,dispute,resolve,release,review,message,unreadMessages,markThreadRead,test,updateProfile,markRead,markAllRead,changeLanguage,getPortfolio,stats,id,workingDeadline};
+window.SBData={deadlineChoice,deadlineMissed,choose,offers,applied,repeatCount,repeatLimitReached,accessLevel,requiredAccessLevel,canTake,canReplace,deliveryFileKind,deliveryLink,isSample,isWorkSample,inPilotSession,acceptDemoContract,submitDemoDelivery,acceptDemoDelivery,requestReplacement,operations,responsible,calendarDeadline,drafts,saveDraft,duplicateDraft,deleteDraft,convertDraft,askClarification,answerClarification,respondToDispute,decideScope,reviewBrief,analytics,disputeReasons,withdrawConsent,canApprove,canPay,decideApproval,companyKey,proposeDeadline,answerDeadline,sla,customerRevisions,requestQaCall,reviewChecklist,reviewPractical,performerStanding,replacePerformer,canSeeCase,quote,chargeQuote,criteriaFor,sendQuote,answerQuote,decline,split,schedulePayout,processDue,user,service,order,hasRole,visible,qualification,share,commission,priceFor,createOrder,pay,cancel,apply,start,submit,revision,accept,dispute,resolve,release,review,message,unreadMessages,markThreadRead,test,updateProfile,markRead,markAllRead,changeLanguage,getPortfolio,stats,id,workingDeadline};
 })();

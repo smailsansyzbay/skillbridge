@@ -25,10 +25,10 @@ const translations={
   "Закрыть": "Close",
   "Выйти": "Leave profile",
   "ДОПОЛНИТЕЛЬНО": "MORE",
-  "Новое микро-задание": "New task",
-  "Свой заказ": "Custom order",
-  "Необходимая компетенция": "Required skill",
-  "Исполнитель подбирается по тесту выбранной категории. Результат проверяется по её критериям QA.": "Matching uses the skills test for the selected category. Work is reviewed against that category’s acceptance criteria.",
+  "Новая задача": "New task",
+  "Нестандартная задача": "Non-standard task",
+  "Категория задачи": "Task category",
+  "Откликаться могут исполнители, прошедшие тест выбранной категории. Результат вы принимаете по чек-листу из брифа.": "Performers who passed the test for the selected category can apply. You accept the result against the brief checklist.",
   "Название задания": "Task title",
   "Подготовить карточки новых товаров": "Prepare new product listings",
   "Привести данные в порядок": "Clean up a spreadsheet",
@@ -288,9 +288,20 @@ function text(ru,kz,en){
 }
 function missingKeys(){return {kz:[...missing.kz],en:[...missing.en]};}
 function locale(){return {ru:'ru-RU',kz:'kk-KZ',en:'en-GB'}[language()]||'ru-RU';}
+const kazakhMonths=['қаңтар','ақпан','наурыз','сәуір','мамыр','маусым','шілде','тамыз','қыркүйек','қазан','қараша','желтоқсан'];
+function calendarDate(value,{timeZone,includeDay=true}={}){
+ if(language()==='kz'){
+  // Use localized month names even when the browser ships abbreviated Kazakh calendar data.
+  const formatter=new Intl.DateTimeFormat('en-GB',{timeZone,day:'numeric',month:'numeric',year:'numeric'});
+  const {year,month,day}=Object.fromEntries(formatter.formatToParts(value).map(({type,value})=>[type,value]));
+  return `${year} жылғы ${includeDay?day+' ':''}${kazakhMonths[Number(month)-1]}`;
+ }
+ const options=includeDay?{dateStyle:'long'}:{month:'long',year:'numeric'};
+ return new Intl.DateTimeFormat(locale(),{...options,timeZone}).format(value);
+}
 function displayName(account){
- if(account?.id==='a1')return text('Координатор SkillBridge (demo)','SkillBridge үйлестірушісі (demo)','SkillBridge Coordinator (demo)');
+ if(account?.id==='a1')return text('Администратор SkillBridge (demo)','SkillBridge әкімшісі (demo)','SkillBridge Admin (demo)');
  return account?.name??'';
 }
-window.SBI18n={text,english,locale,missingKeys,displayName};
+window.SBI18n={text,english,locale,calendarDate,missingKeys,displayName};
 })();

@@ -10,7 +10,7 @@ const list=items=>`<ul>${items.map(item=>`<li>${escape(item)}</li>`).join('')}</
 function excel({rawDates,rawAmounts,uniqueRows,days}){
  const money=window.SBUI.money;
  const headers=[local('Дата','Күні','Date'),local('Сумма','Сома','Amount')];
- const clean=uniqueRows.map((index,row)=>[escape(new Intl.DateTimeFormat(window.SBI18n.locale(),{dateStyle:'short',timeZone:'UTC'}).format(Date.UTC(config.marketReference.year,config.marketReference.month-1,days[row]))),money(rawAmounts[index])]);
+ const clean=uniqueRows.map((index,row)=>[escape(new Intl.DateTimeFormat(window.SBI18n.locale(),{dateStyle:'short',timeZone:'UTC'}).format(Date.UTC(config.exampleDate.year,config.exampleDate.month-1,days[row]))),money(rawAmounts[index])]);
  const total=uniqueRows.reduce((sum,index)=>sum+rawAmounts[index],0);
  return [table(headers,rawDates.map((date,index)=>[escape(date||'—'),Number.isFinite(rawAmounts[index])?money(rawAmounts[index]):'—'])),
   table(headers,clean,[local('Итого','Жиыны','Total'),money(total)])];
@@ -61,7 +61,7 @@ function render(service){
  const [before,after]={excel,information,content,prices,catalog}[service.id](demo);
  const label=local('DEMO · иллюстративный пример на вымышленных данных','DEMO · ойдан шығарылған деректерге негізделген үлгі','DEMO · illustrative example using fictional data');
  const {loc,money,timing}=window.SBUI;
- return `<section class="surface work-example" data-example="${escape(service.id)}"><h3>${local('Пример работы','Жұмыс үлгісі','Work example')}</h3><p class="tag demo">${escape(label)}</p><p>${local('Пакет','Пакет','Package')} ${demo.level} · ${money(tier.price)} · ${timing(config.deliveryWorkingDays)}</p><div class="example-comparison"><section><h4>${local('Было','Бұрын','Before')}</h4>${before}</section><section><h4>${local('Стало','Кейін','After')}</h4>${after}</section></div><details><summary>${local('Критерии приёмки','Қабылдау талаптары','Acceptance checklist')}</summary>${list(loc(tier.criteria))}</details></section>`;
+ return `<section class="surface work-example" data-example="${escape(service.id)}"><h3>${local('Пример работы','Жұмыс үлгісі','Work example')}</h3><p class="tag demo">${escape(label)}</p><p>${local('Пакет','Пакет','Package')} ${demo.level} · ${window.SBUI.rangeLabel(demo.level)}</p><div class="example-comparison"><section><h4>${local('Было','Бұрын','Before')}</h4>${before}</section><section><h4>${local('Стало','Кейін','After')}</h4>${after}</section></div><details><summary>${local('Критерии приёмки','Қабылдау талаптары','Acceptance checklist')}</summary>${list(loc(tier.criteria))}</details></section>`;
 }
 window.SBExamples={render};
 })();

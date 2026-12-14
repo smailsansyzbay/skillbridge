@@ -12,6 +12,8 @@ jobs:
           node-version: '22'
       - name: JavaScript syntax validation
         run: |
-          for f in js/*.js; do node --check "$f"; done
+          for f in js/*.js api/*.js api/_lib/*.cjs tools/*.cjs; do node --check "$f"; done
       - name: Test business logic
         run: node tests/smoke.test.cjs
+      - name: Test AI Brief Builder (engine, schemas, endpoint, limits; no API key)
+        run: node tests/brief-builder.test.cjs

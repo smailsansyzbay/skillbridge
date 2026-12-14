@@ -3,8 +3,8 @@
 'use strict';
 const date=(hours=0)=>new Date(Date.now()+hours*3600e3).toISOString();
 window.SBSeed={
- schemaVersion:6,
- meta:{appName:'SkillBridge',schemaVersion:6,personaSeedVersion:1,demoMode:true,createdAt:date(),lastModified:date()},
+ schemaVersion:7,
+ meta:{appName:'SkillBridge',schemaVersion:7,personaSeedVersion:1,demoMode:true,createdAt:date(),lastModified:date()},
  settings:{language:'ru',currency:'KZT',timezone:'Asia/Almaty',nonWorkingDates:[],model:window.SBModel.config},
  users:[
   {id:'demo-employee',role:'business',name:'DEMO · Employee',company:'DEMO · North Workshop',companyMembership:{companyId:'demo-north',role:'employee'},skills:[],available:true,demo:true},
@@ -14,10 +14,10 @@ window.SBSeed={
   {id:'b3',role:'business',name:'Dana Kenzhebekova',age:27,company:'Dana Education',legalForm:'ТОО',size:'20',companyMembership:{companyId:'demo-dana-education',role:'employee'},bio:{ru:'Администратор образовательного центра. Дана оформляет заказы, директор их согласовывает.',kz:'Білім беру орталығының әкімшісі. Дана тапсырыс береді, директор оларды мақұлдайды.',en:'Education centre administrator. Dana places orders and the director approves them.'},field:{ru:'Образование',kz:'Білім',en:'Education'},skills:[],available:true,demo:true},
   {id:'demo-dana-director',role:'business',name:'Dana Education · Director (DEMO)',company:'Dana Education',companyMembership:{companyId:'demo-dana-education',role:'approver'},skills:[],available:true,demo:true},
   {id:'b4',role:'business',name:'Madina',age:29,company:'ИП Мадина',companyLabel:{ru:'ИП Мадина',kz:'ЖК Мадина',en:'Madina · Sole trader'},legalForm:'ИП',size:'1',bio:{ru:'Ведёт магазин в Instagram.',kz:'Instagram дүкенін жүргізеді.',en:'Runs an Instagram shop.'},field:{"ru": "ИП без сотрудников", "kz": "Қызметкерсіз ЖК", "en": "Sole trader without staff"},skills:[],available:true,demo:true},
-  {id:'s1',role:'performer',name:'Arman',age:23,studentStatus:'other',company:'',field:{"ru": "Каталоги", "kz": "Каталогтар", "en": "Catalogs"},bio:{"ru": "Работающий выпускник", "kz": "Жұмыс істейтін түлек", "en": "Employed graduate"},skills:['catalog'],available:true,demo:true},
-  {id:'s2',role:'performer',name:'Aruzhan Tulegenova',age:20,university:'KBTU',studentStatus:'student',company:'',field:{"ru": "Таблицы", "kz": "Кестелер", "en": "Spreadsheets"},bio:{"ru": "Студентка 3 курса, финансы, КБТУ. Excel и данные.", "kz": "ҚБТУ-дың қаржы мамандығы бойынша 3-курс студенті. Excel және деректер.", "en": "Third-year Finance student at KBTU. Excel and data."},skills:['excel'],available:true,demo:true},
-  {id:'s3',role:'performer',name:'Alikhan Serikbayev',age:19,university:'IITU',studentStatus:'student',company:'',field:{"ru": "Поиск информации, сбор цен", "kz": "Ақпарат іздеу, баға жинау", "en": "Information search and price collection"},bio:{"ru": "Студент 2 курса, IT, IITU. Ввод данных, карточки товаров и простой дизайн.", "kz": "ХАТУ-дың IT мамандығы бойынша 2-курс студенті. Дерек енгізу, тауар карточкалары және қарапайым дизайн.", "en": "Second-year IT student at IITU. Data entry, product cards and simple design."},skills:['information','prices'],available:true,demo:true},
-  {id:'s4',role:'performer',name:'Ayaulym',age:21,university:'KazNU',studentStatus:'student',company:'',field:{"ru": "Контент по шаблону", "kz": "Үлгі бойынша контент", "en": "Template-based content"},bio:{"ru": "Студентка вуза Алматы — КазНУ", "kz": "Алматы ЖОО студенті — ҚазҰУ", "en": "Almaty university student — KazNU"},skills:['content'],available:true,demo:true},
+  {id:'s1',role:'performer',name:'Arman',age:23,studentStatus:'other',company:'',field:{"ru": "Карточки товаров", "kz": "Тауар карточкалары", "en": "Product cards"},bio:{"ru": "Работающий выпускник", "kz": "Жұмыс істейтін түлек", "en": "Employed graduate"},skills:['catalog'],available:true,demo:true},
+  {id:'s2',role:'performer',name:'Aruzhan Tulegenova',age:20,university:'KBTU',studentStatus:'student',company:'',field:{"ru": "Таблицы и прайсы", "kz": "Кестелер мен прайстар", "en": "Spreadsheets and price lists"},bio:{"ru": "Студентка 3 курса, финансы, КБТУ. Excel и данные.", "kz": "ҚБТУ-дың қаржы мамандығы бойынша 3-курс студенті. Excel және деректер.", "en": "Third-year Finance student at KBTU. Excel and data."},skills:['excel'],available:true,demo:true},
+  {id:'s3',role:'performer',name:'Alikhan Serikbayev',age:19,university:'IITU',studentStatus:'student',company:'',field:{"ru": "Сравнение цен, анализ конкурентов", "kz": "Бағаларды салыстыру, бәсекелестерді талдау", "en": "Price comparison and competitor analysis"},bio:{"ru": "Студент 2 курса, IT, IITU. Сбор цен, сравнение поставщиков и конкурентов.", "kz": "ХАТУ-дың IT мамандығы бойынша 2-курс студенті. Баға жинау, жеткізушілер мен бәсекелестерді салыстыру.", "en": "Second-year IT student at IITU. Price collection, supplier and competitor comparison."},skills:['information','prices'],available:true,demo:true},
+  {id:'s4',role:'performer',name:'Ayaulym',age:21,university:'KazNU',studentStatus:'student',company:'',field:{"ru": "Отчёты по продажам и рекламе", "kz": "Сату және жарнама есептері", "en": "Sales and ad reports"},bio:{"ru": "Студентка 4 курса, маркетинг, КазНУ. Отчёты по обезличенным выгрузкам.", "kz": "ҚазҰУ-дың маркетинг мамандығы бойынша 4-курс студенті. Иесіздендірілген жүктемелер бойынша есептер.", "en": "Fourth-year Marketing student at KazNU. Reports from anonymised exports."},skills:['content'],available:true,demo:true},
   {id:'a1',role:'admin',company:'SkillBridge',field:'Operations',bio:'Демо-оператор платформы.',skills:[],available:true,demo:true}
  ],
  services:[],
@@ -46,9 +46,9 @@ const defenseOrders=[
  ['EX-1','excel','S','Очистка таблицы','Кестені тазалау','Clean one spreadsheet'],
  ['EX-2','excel','M','Сводка продаж','Сату қорытындысы','Monthly sales summary'],
  ['CAT-1','catalog','S','Карточки товаров','Тауар карточкалары','Product cards'],
- ['PRICE-1','prices','L','Сбор открытых цен','Ашық бағаларды жинау','Collect public prices'],
- ['CONTENT-1','content','S','Посты по шаблону','Үлгі бойынша посттар','Template-based posts'],
- ['CONTENT-2','content','M','Тексты для Instagram','Instagram мәтіндері','Instagram post copy']
+ ['PRICE-1','prices','L','Сравнение цен поставщиков','Жеткізушілер бағасын салыстыру','Supplier price comparison'],
+ ['CONTENT-1','content','S','Отчёт по продажам за месяц','Айлық сату есебі','Monthly sales report'],
+ ['CONTENT-2','content','M','Отчёт по рекламе: 3 выгрузки','Жарнама есебі: 3 жүктеме','Ad report: 3 exports']
 ];
 for(const [key,serviceId,level,ru,kz,en] of defenseOrders){
  window.SBSeed.orders.push({id:'SB-DEF-'+key,serviceId,level,businessId:'b2',performerId:null,status:'open_for_performers',title:{ru:ru+' · DEMO',kz:kz+' · DEMO',en:en+' · DEMO'},brief:'DEMO',demoPayment:true,demoPaymentProvider:'card',customerSignedAt:date(-3),openedAt:date(-26),createdAt:date(-48),deadline:date(48),updatedAt:date(-3),revisionCount:0});
@@ -59,16 +59,25 @@ for(const [key,serviceId,level,ru,kz,en] of defenseOrders){
  window.SBSeed.reviews.push({orderId:id,authorId:'b2',performerId:'s2',rating:4.8,publishedConsent:true,demo:true,text:{ru:'DEMO: строки сверены, пропуски отмечены.',kz:'DEMO: жолдар тексеріліп, бос мәндер белгіленген.',en:'DEMO: rows were checked and missing values flagged.'}});
 }
 for(const account of window.SBSeed.users)if(account.role==='performer')account.selfEmployed=true;
+// Demo access levels (B-07): level 1 opens S, level 2 opens S and M, level 3 opens S, M and L.
+for(const test of window.SBSeed.skillTests){
+ const account=window.SBSeed.users.find(item=>item.id===test.userId);
+ (account.accessLevels??={})[test.serviceId]=test.serviceId==='content'?2:3;
+}
 for(const order of window.SBSeed.orders){
  order.demoSeed=true;
+ // Open tasks wait for offers: payment comes after the client chooses a performer (B-10).
+ if(order.status==='open_for_performers'){order.demoPayment=false;delete order.demoPaymentProvider;delete order.deadline;delete order.customerSignedAt;order.openedAt??=order.createdAt;}
  if(!order.demoPayment)continue;
+ order.price??=window.SBModel.config.packages[order.serviceId][order.level].price;
+ order.chosenAt??=order.createdAt;
  const {config,calculate}=window.SBModel;
  const amounts=calculate(config.packages[order.serviceId][order.level].price);
  order.financialSnapshot={version:config.modelVersion,provider:order.demoPaymentProvider,amounts};
- const entries={held:amounts.clientTotal,freedom_card_fee:amounts.cardFee};
+ const entries={held:amounts.clientTotal,provider_card_fee:amounts.cardFee};
  if(order.demoPayout)Object.assign(entries,{
   split_performer_gross:amounts.performerGross,social_payment:amounts.socialPayment,
-  platform_commission:amounts.commission,freedom_payout_fee:amounts.payoutFee,
+  platform_commission:amounts.commission,provider_payout_fee:amounts.payoutFee,
   simplified_tax:amounts.tax,platform_contribution:amounts.contribution,performer_net_payout:amounts.performerNet
  });
  for(const [type,amount] of Object.entries(entries))window.SBSeed.ledger.push({
