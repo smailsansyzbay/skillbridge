@@ -8,7 +8,7 @@ const limit=(id,level,key)=>config.packages[id][level].limits[key];
 const n=(id,level,key)=>limit(id,level,key);
 const launch={
  excel:{S:{number:'01',checks:[
-  tr(config.acceptance.duplicates+' дубликатов (автоматическая проверка)',config.acceptance.duplicates+' қайталанған жол (автоматты тексеріледі)',config.acceptance.duplicates+' duplicates (automatic check)'),
+  tr('Дубликатов нет: проверка по ключевому столбцу','Қайталанған жол жоқ: негізгі баған бойынша тексеріледі','No duplicates: checked by the key column'),
   tr(percent(config.acceptance.formatRate)+' строк в согласованном формате','Келісілген пішімге сай жолдардың үлесі: '+percent(config.acceptance.formatRate),percent(config.acceptance.formatRate)+' of rows follow the agreed format'),
   tr('Выборка '+percent(config.acceptance.sampleRate)+' строк совпадает с исходными данными','Жолдардың '+percent(config.acceptance.sampleRate)+' іріктемесі бастапқы деректерге сәйкес','A '+percent(config.acceptance.sampleRate)+' sample of rows matches the source data')
  ]}},

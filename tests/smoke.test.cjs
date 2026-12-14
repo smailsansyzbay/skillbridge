@@ -100,7 +100,7 @@ assert.equal(brief.validate('content','S',false,{count:2}).recommendation,'M');
 assert.equal(brief.validate('excel','L',false,{sheets:50}).error,undefined);
 assert.equal(brief.validate('prices','L',false,{count:500,sources:12}).error,undefined);
 assert.equal(brief.validate('catalog','S',true,{count:81}).error,undefined);
-assert.match(api.service('excel').levels.S.criteria.ru.join(' '),/0 дубликатов.*100%.*10%/);
+assert.match(api.service('excel').levels.S.criteria.ru.join(' '),/Дубликатов нет.*100%.*10%/);
 assert.match(api.service('catalog').levels.M.criteria.ru.join(' '),/Каждая карточка/);
 
 storage.reset();
@@ -176,7 +176,9 @@ hire(disputed,'s1',15000,3,'invoice');
 submitWork(disputed);
 api.revision('b1',disputed.id,'The fictional cards miss two required fields.');
 submitWork(disputed);
-api.dispute('b1',disputed.id,'The result still does not meet the checklist.','incomplete');
+// T-15: no dispute before the free revision is used, and none without a checklist item.
+assert.throws(()=>api.dispute('b1',disputed.id,'The result still does not meet the checklist.','incomplete'));
+api.dispute('b1',disputed.id,'The result still does not meet the checklist.','incomplete',0);
 assert.equal(disputed.status,'disputed');
 assert.equal(api.canReplace(disputed),false);
 assert.throws(()=>api.resolve('a1',disputed.id,'replacement','There is no backup performer route.'));
@@ -283,7 +285,12 @@ entries.clear();storage.load();
  const partial=setup({},'b2');hire(partial,'s2',7000,1);submitWork(partial);
  assert.throws(()=>api.accept('b2',partial.id));
  assert.throws(()=>api.accept('b2',partial.id,ticks(partial).map((value,index)=>index>0)));
- api.dispute('b2',partial.id,'The second checklist item is not met in the result.','incomplete',1);
+ assert.throws(()=>api.dispute('b2',partial.id,'The second checklist item is not met in the result.','incomplete',1),'the revision comes first');
+ api.revision('b2',partial.id,'The second checklist item is not met in the result.',{classification:'in_scope',criterion:1,expected:'The second item as in the brief.'});
+ assert.ok(Date.parse(partial.deadline)>Date.now(),'the revision has its own deadline');
+ submitWork(partial);
+ // The dispute continues the item of the revision, whatever item is passed.
+ api.dispute('b2',partial.id,'The second checklist item is still not met.','incomplete',0);
  assert.equal(partial.dispute.criterion,1);
  api.resolve('a1',partial.id,'refund','The checklist item is not met after the review.');
  assert.equal(api.categoryRecord('s2','excel').lostDisputes,1);

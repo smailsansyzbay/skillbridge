@@ -400,6 +400,7 @@ function revision(actor,oid,reason,details){return mutate(()=>{
  o.customerRevision=request;
  o.correctionKind='customer';
  o.status='revision_requested';
+ o.deadline=workingDeadline(config.revisionWorkingDays);o.deadlineNotified=false;o.failureNotified=false;
  o.qa={...(o.qa||{}),clientRevisionReason:text};
  log(o,actor,'Client requested in-scope revision',text);
  notify(o.performerId,'clientCorrection',{orderId:o.id,reason:text});
@@ -425,14 +426,15 @@ function accept(actor,oid,checks){return mutate(()=>{const o=order(oid);requireT
  requireThat(Array.isArray(checks)&&checks.length===total&&checks.every(value=>value===true),'checklistRequired');
  o.acceptance={checks:[...checks],at:now(),by:actor};
  acceptAt(o,Date.now());log(o,actor,'SME accepted deliverable');notifyAdmin('readyForPayout',{orderId:o.id});notify(o.performerId,'clientAccepted',{orderId:o.id});return o;});}
-function dispute(actor,oid,reason,kind='other',criterion){return mutate(()=>{const o=order(oid);requireThat(o.businessId===actor,'disputeCustomerOnly');requireThat(['client_review','revision_requested'].includes(o.status),'disputeUnavailable');requireThat(disputeReasons.includes(kind)&&String(reason||'').trim().length>=14,'disputeReason');o.dispute={kind,reason:String(reason).slice(0,1500),by:actor,createdAt:now(),resolved:false,dueAt:workingDeadline(config.disputeDecisionWorkingDays)};
+function dispute(actor,oid,reason,kind='other',criterion){return mutate(()=>{const o=order(oid);requireThat(o.businessId===actor,'disputeCustomerOnly');// T-15: a dispute follows the free revision and names its checklist item; before that the route is the revision.
+ requireThat(o.status==='client_review'&&customerRevisions(o)>=config.freeRevisions,'disputeUnavailable');const named0=Number.isInteger(o.customerRevision?.criterion)?o.customerRevision.criterion:criterion;requireThat(Number.isInteger(named0)&&named0>=0&&named0<criteriaFor(o).ru.length,'disputeCriterion');requireThat(disputeReasons.includes(kind)&&String(reason||'').trim().length>=14,'disputeReason');o.dispute={kind,reason:String(reason).slice(0,1500),by:actor,createdAt:now(),resolved:false,dueAt:workingDeadline(config.disputeDecisionWorkingDays)};
  // T-15: a dispute continues the item named in the revision request; without one it names the item chosen at acceptance.
  const named=Number.isInteger(o.customerRevision?.criterion)?o.customerRevision.criterion:criterion;
  if(Number.isInteger(named)&&named>=0&&named<criteriaFor(o).ru.length)o.dispute.criterion=named;
  o.status='disputed';log(o,actor,'SME opened dispute');notifyAdmin('disputeOpened',{orderId:o.id});return o;});}
 // B-11 п. 3: when the deadline is missed the client chooses a full refund or re-posting the task with priority.
 function failureKind(o,at=Date.now()){
- if(!o.performerId||o.demoPayment!==true||!['confirmed','in_progress'].includes(o.status))return null;
+ if(!o.performerId||o.demoPayment!==true||!['confirmed','in_progress','revision_requested'].includes(o.status))return null;
  if(o.refusal)return 'refusal';
  // A pending extension request of the performer is answered first; the deadline choice follows a refusal.
  if(o.deadline&&Date.parse(o.deadline)<=at)return 'deadline';
@@ -565,7 +567,7 @@ function processDue(at=Date.now(),options={}){
  if(changed)save();
  return changed;
 }
-function review(actor,oid,rating,text,consent){return mutate(()=>{const o=order(oid);requireThat(o.businessId===actor&&o.status==='completed','reviewUnavailable');requireThat(!st().reviews.some(x=>x.orderId===oid),'reviewAlreadyLeft');const r=Number(rating);requireThat(Number.isInteger(r)&&r>=1&&r<=5,'reviewRating');requireThat(String(text||'').trim().length>=8,'reviewLength');st().reviews.unshift({id:id('rev'),orderId:oid,authorId:actor,performerId:o.performerId,rating:r,text:String(text).trim().slice(0,1000),publishedConsent:!!consent,createdAt:now(),demo:true});o.review=true;refreshLevel(o.performerId,o.serviceId);log(o,actor,`Rated ${r}/5`);notify(o.performerId,'reviewReceived',{orderId:o.id});return o;});}
+function review(actor,oid,rating,text,consent){return mutate(()=>{const o=order(oid);requireThat(o.businessId===actor&&['approved','split_done','payout_pending','completed'].includes(o.status),'reviewUnavailable');requireThat(!st().reviews.some(x=>x.orderId===oid),'reviewAlreadyLeft');const r=Number(rating);requireThat(Number.isInteger(r)&&r>=1&&r<=5,'reviewRating');requireThat(String(text||'').trim().length>=8,'reviewLength');st().reviews.unshift({id:id('rev'),orderId:oid,authorId:actor,performerId:o.performerId,rating:r,text:String(text).trim().slice(0,1000),publishedConsent:!!consent,createdAt:now(),demo:true});o.review=true;refreshLevel(o.performerId,o.serviceId);log(o,actor,`Rated ${r}/5`);notify(o.performerId,'reviewReceived',{orderId:o.id});return o;});}
 // B-10 step 2: contacts are exchanged inside the platform only. The demo does not block a message; it marks it.
 const contactPatterns=[
  /(?:\+7|(?<![\d ])8)[\s(-]*7\d{2}[\s)-]*\d{3}[\s-]*\d{2}[\s-]*\d{2}(?!\d)/u, // a Kazakhstan mobile number
@@ -846,7 +848,7 @@ function markAllRead(actor){return mutate(()=>{st().notifications.filter(x=>x.us
 function changeLanguage(lang){return mutate(()=>{requireThat(['ru','kz','en'].includes(lang),'unsupportedLanguage');st().settings.language=lang;});}
 function withdrawConsent(actor,oid){return mutate(()=>{
  const o=order(oid);
- requireThat(o.businessId===actor&&o.status==='completed','reviewUnavailable');
+ requireThat(o.businessId===actor&&['approved','split_done','payout_pending','completed'].includes(o.status),'reviewUnavailable');
  const review=st().reviews.find(r=>r.orderId===oid);
  if(review){review.publishedConsent=false;review.consentWithdrawnAt=now();log(o,actor,'Publication consent withdrawn');}
  return o;

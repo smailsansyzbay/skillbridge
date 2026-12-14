@@ -101,7 +101,9 @@ const cases={
  },
  '9 dispute refund and payout':async({page,fixture,open,click,fill,submit,state,handoff,route,order,field,ledger})=>{
   for(const resolution of ['refund','accept']){
-   const id=await fixture('client_review');await open('b1',id);await click('open-dispute');
+   const id=await fixture('client_review');
+   await page.evaluate(id=>{SBData.revision('b1',id,'Пункт чек-листа не выполнен в результате.',{classification:'in_scope',criterion:0,expected:'Как в брифе заказа.'});SBData.submit('s2',id,{text:'Демо: исправленная версия таблицы.',link:'https://example.com/result2'});},id);
+   await open('b1',id);assert.ok(await page.locator('[data-dispute-item]').count()===0);await click('open-dispute');assert.ok(await page.locator('.modal [data-dispute-item]').isVisible());
    await fill('reason',explanation);await submit();await state(id,'disputed');
    await handoff();await route('a1','disputes');await click('open-resolve','[data-oid="'+id+'"]');
    await field('resolution').selectOption(resolution);await fill('reason',explanation);await submit();
