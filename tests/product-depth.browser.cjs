@@ -26,11 +26,29 @@ const {chromium}=require(process.env.PW_MODULE||'playwright-core');
    await page.goto(base+'?demo=reset&lang='+lang);
    await page.waitForFunction(()=>window.SBData&&document.querySelector('#app')?.children.length>0);
 
+   /* 0. Landing calculator: the same numbers as the model; first-steps card for a client and a performer. */
+   await page.locator('[data-calc-price]').fill('15000');
+   assert.match((await page.locator('[data-calc-out]').innerText()).replace(/[\s,\u00a0\u202f]/g,''),/2857.*3018.*9125/s);
+   await page.locator('[data-calc-price]').fill('5000');
+   assert.match((await page.locator('[data-calc-out]').innerText()).replace(/[\s,\u00a0\u202f]/g,''),/952.*3042/s);
+   await fits();
+   await as('s1','dashboard');
+   assert.equal(await page.locator('[data-journey] li').count(),4);
+   await as('b1','dashboard');
+   assert.equal(await page.locator('[data-journey] li.is-current').count(),1);
+   await fits();
+
    /* 1. Rules map is public; every card links to a section; a "why" link focuses its card. */
    await as(null,'rules');
    const cards=await page.locator('[data-rule-card]').count();
    assert.ok(cards>=15);
    assert.equal(await page.locator('[data-rule-card] .rule-where').count()>=cards,true);
+   await click('rule-step','[data-step="5"]');
+   const onStep=await page.locator('[data-rule-card]').count();
+   assert.ok(onStep>0&&onStep<cards);
+   assert.ok(await page.locator('[data-rule-card="checklist"]').isVisible());
+   assert.equal(await page.locator('[data-rule-card] .rule-pilot').count(),onStep);
+   await click('rule-step','[data-step="0"]');
    await fits();
 
    /* 2. Passport: level 1 in spreadsheets with a path to level 2; the M task is locked. */
@@ -62,12 +80,15 @@ const {chromium}=require(process.env.PW_MODULE||'playwright-core');
    await page.locator('[data-rule-card="levels"].is-focus').waitFor();
 
    /* 4. An S order: two offers, comparison with sorting, the client chooses, the performer withdraws, the client chooses again. */
-   const id=await page.evaluate(()=>SBData.createOrder('b1',{pilotSession:sessionStorage.getItem('sb-pilot-session'),serviceId:'excel',level:'S',title:'Сверка продаж за ноябрь',brief:'Сверьте суммы продаж в таблице и отметьте дубликаты и пропуски.',materialsReady:true,materialsRights:true,caseRules:true,structuredBrief:{sheets:'1'}}).id);
+   const id=await page.evaluate(()=>SBData.createOrder('b1',{pilotSession:sessionStorage.getItem('sb-pilot-session'),serviceId:'excel',level:'S',title:'Сверка продаж за ноябрь',brief:'Сверьте суммы продаж в таблице и отметьте дубликаты и пропуски.',materialsReady:true,materialsRights:true,caseRules:true,structuredBrief:{sheets:'1'},briefDetails:{acceptance:'50 строк без дубликатов\nИтог по каждому месяцу'}}).id);
    await page.evaluate(id=>{SBData.apply('s1',id,true,{price:8000,days:2});SBData.apply('s2',id,true,{price:6500,days:1});},id);
    await as('b1','orders/'+id);
    assert.equal(await page.locator('[data-step-timer]').getAttribute('data-step-timer'),'choose');
    await click('open-assign');
    const firstName=()=>page.locator('.modal .offer-compare-row strong').first().innerText();
+   assert.equal(await firstName(),'Arman','offers keep the order of arrival until the client sorts them');
+   await click('sort-offers','[data-sort="price"]');
+   await page.locator('.modal [data-sort="price"][aria-pressed="true"]').waitFor();
    assert.equal(await firstName(),'Aruzhan Tulegenova');
    assert.equal(await page.locator('.modal .offer-compare-row').first().locator('.offer-cell').count(),7);
    await fits();
@@ -90,7 +111,7 @@ const {chromium}=require(process.env.PW_MODULE||'playwright-core');
    await page.locator('.modal [type="submit"]').click();
    await status(id,'confirmed');
    assert.ok(await page.locator('#content [data-money-trail]').first().isVisible());
-   assert.equal(await page.locator('[data-step-timer]').getAttribute('data-step-timer'),'start');
+   assert.equal(await page.locator('[data-step-timer]').getAttribute('data-step-timer'),'work');
    assert.ok(await page.locator('[data-action="cancel-before-start"]').isVisible());
    await fits();
 
@@ -105,6 +126,7 @@ const {chromium}=require(process.env.PW_MODULE||'playwright-core');
    await page.evaluate(id=>SBData.submit('s2',id,{text:'Таблица сверена, дубликаты отмечены.',link:'https://example.com/result'}),id);
    await as('b1','orders/'+id);
    await click('client-approve');
+   assert.equal(await page.locator('.modal .accept-item .own-criterion').count(),2,'the client criteria are checklist items');
    const accept=page.locator('.modal [data-accept-submit]');
    assert.equal(await accept.isDisabled(),true);
    const boxes=await page.locator('.modal [data-accept-check]').all();

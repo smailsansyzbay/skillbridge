@@ -143,7 +143,9 @@ const cases={
   assert.equal(await page.locator('[data-action="replace-performer"]').count(),0);
   assert.equal(await page.locator('[data-action="open-qa"]').count(),0);
   const current=await order(id);
-  await click('propose-deadline');await fill('days','2');await fill('reason',explanation);await submit();await handoff();
+  assert.equal(await page.locator('[data-action="propose-deadline"]').count(),0,'the admin does not propose deadlines: the performer asks, the client decides');
+  await open('s2',id);
+  await click('open-extension');await fill('days','2');await fill('reason',explanation);await submit();await open('b1',id);
   await click('deadline-decision','[data-accept="yes"]');
   const extended=await order(id);assert.equal(extended.deadline,extended.deadlineRequest.proposedDeadline);
   assert.ok(Date.parse(extended.deadline)>Date.parse(current.deadline));

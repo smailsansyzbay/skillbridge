@@ -47,6 +47,7 @@ const defenseOrders=[
  ['EX-2','excel','M','Сводка продаж','Сату қорытындысы','Monthly sales summary'],
  ['CAT-1','catalog','S','Карточки товаров','Тауар карточкалары','Product cards'],
  ['PRICE-1','prices','L','Сравнение цен поставщиков','Жеткізушілер бағасын салыстыру','Supplier price comparison'],
+ ['PRICE-2','prices','S','Сбор цен у одного поставщика','Бір жеткізушінің бағаларын жинау','Price collection from one supplier'],
  ['CONTENT-1','content','S','Отчёт по продажам за месяц','Айлық сату есебі','Monthly sales report'],
  ['CONTENT-2','content','M','Отчёт по рекламе: 3 выгрузки','Жарнама есебі: 3 жүктеме','Ad report: 3 exports']
 ];

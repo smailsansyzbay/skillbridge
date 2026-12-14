@@ -244,7 +244,8 @@ entries.clear();storage.load();
  const medium=setup({level:'M',structuredBrief:{sheets:'3'}});
  assert.equal(api.canSeeCase(medium,'s1'),false);
  assert.throws(()=>api.apply('s1',medium.id,true,offer(15000)));
- assert.equal(api.performerStanding('s4').limit,config.activeTaskLimitByLevel[2]);
+ // One limit of active tasks for everyone; it depends neither on rating nor on level.
+ assert.deepEqual([api.performerStanding('s4').limit,api.performerStanding('s1').limit],[config.activeTaskLimit,config.activeTaskLimit]);
  // History path: tasks, different companies and rating all have to be met.
  done('b1',5);done('b1',5);
  let progress=api.levelProgress('s1','excel');
@@ -275,6 +276,12 @@ entries.clear();storage.load();
  assert.throws(()=>api.submitLevelAssignment('s4','content',answer));
  const total=api.service('content').levels.L.criteria.ru.length;
  assert.throws(()=>api.reviewLevelAssignment('s4',request.id,true,Array(total).fill(true)));
+ // A declined assignment can be repeated only after the retry window.
+ const again=api.submitLevelAssignment('s1','excel',answer);
+ api.reviewLevelAssignment('a1',again.id,false,Array(api.service('excel').levels.L.criteria.ru.length).fill(false),'The answer does not show the analysis step.');
+ assert.throws(()=>api.submitLevelAssignment('s1','excel',answer),new RegExp(String(config.levelAssignmentRetryDays)));
+ again.reviewedAt=new Date(Date.now()-(config.levelAssignmentRetryDays+1)*86400000).toISOString();
+ assert.equal(api.submitLevelAssignment('s1','excel',answer).status,'pending');
  assert.throws(()=>api.reviewLevelAssignment('a1',request.id,true,Array(total).fill(false)));
  assert.throws(()=>api.reviewLevelAssignment('a1',request.id,false,Array(total).fill(false),'short'));
  api.reviewLevelAssignment('a1',request.id,true,Array(total).fill(true));
@@ -283,6 +290,7 @@ entries.clear();storage.load();
  // Offer withdrawal and the payment window.
  const waiting=setup();
  assert.ok(Date.parse(waiting.offersUntil)-Date.now()>config.stepWindows.offersHours.S*HOUR-60000);
+ assert.ok(config.stepWindows.offersHours.S+config.stepWindows.chooseHours.S+config.stepWindows.payHours.S<=36,'an S task reaches the start of work within 36 hours');
  assert.equal(api.stepWindow(waiting).kind,'offers');
  api.apply('s1',waiting.id,true,offer(7000,1));api.apply('s2',waiting.id,true,offer(8000,1));
  api.withdrawOffer('s2',waiting.id);
@@ -290,23 +298,25 @@ entries.clear();storage.load();
  assert.throws(()=>api.withdrawOffer('s2',waiting.id));
  api.choose('b1',waiting.id,'s1');
  assert.equal(api.stepWindow(waiting).kind,'pay');
- api.processDue(Date.now()+(config.stepWindows.payHours+1)*HOUR);
+ api.processDue(Date.now()+(config.stepWindows.payHours.S+1)*HOUR);
  assert.deepEqual([waiting.status,waiting.performerId,waiting.price,waiting.releases.at(-1).reason],['accepted_by_performer',null,null,'payment_timeout']);
  assert.ok(storage.state().notifications.some(n=>n.userId==='s1'&&n.key==='choiceReleased'&&n.params.orderId===waiting.id));
  // Paid, not started: the client may cancel with a full refund; a late start gives the client the choice.
  api.choose('b1',waiting.id,'s1');api.pay('b1',waiting.id,'card',true);
  assert.equal(api.failureKind(waiting),null);
- assert.ok(Date.parse(waiting.startUntil)<Date.parse(waiting.deadline)&&Date.parse(waiting.startUntil)-Date.parse(waiting.paidAt)<=config.stepWindows.startHours*HOUR);
- assert.equal(api.failureKind(waiting,Date.parse(waiting.startUntil)+60000),'no_start');
+ assert.equal(api.stepWindow(waiting).kind,'work');
  api.cancelBeforeStart('b1',waiting.id);
  assert.deepEqual([waiting.status,ledger(waiting,'demo_refund').amount],['refunded',7000]);
  assert.equal(api.categoryRecord('s1','excel').missed,0);
+ // An order cancelled before the work started is not a deal of the pair: the repeat limit ignores it.
+ assert.equal(api.repeatCount('b1','s1','excel'),2);
  // Extension by the performer: once per order, the client decides, a refusal keeps the deadline and opens no dispute.
  const long=setup({},'b2');hire(long,'s1',7000,2);
  assert.throws(()=>api.cancelBeforeStart('b2',long.id));
  assert.throws(()=>api.requestExtension('s1',long.id,config.extensionMaxDays+1,'A fictional reason for more time.'));
  const before=long.deadline;
  api.requestExtension('s1',long.id,1,'A fictional reason for more time.');
+ assert.equal(api.extensionOpen(long),true);
  api.answerDeadline('b2',long.id,false);
  assert.deepEqual([long.status,long.deadline,long.dispute??null],['in_progress',before,null]);
  assert.throws(()=>api.requestExtension('s1',long.id,1,'A second fictional request for time.'));
@@ -319,6 +329,25 @@ entries.clear();storage.load();
  const record=api.categoryRecord('s1','excel');
  assert.deepEqual([record.missed,record.clean,api.accessLevel('s1','excel')],[1,false,2]);
  assert.equal(api.levelProgress('s1','excel').eligible,false);
+ // The mark expires: after failureMarkDays the history path is open again.
+ assert.ok(Math.abs(Date.parse(record.marksUntil)-Date.now()-config.failureMarkDays*86400000)<60000);
+ long.republications.at(-1).at=new Date(Date.now()-(config.failureMarkDays+1)*86400000).toISOString();
+ assert.equal(api.categoryRecord('s1','excel').clean,true);
+ // A silent client after a refusal: the payment returns in full by default; an unanswered extension expires at the deadline.
+ const stuck=setup({},'b2');hire(stuck,'s2',7000,2);
+ api.requestExtension('s2',stuck.id,1,'A fictional reason for more time.');
+ stuck.deadline=new Date(Date.now()-HOUR).toISOString();
+ assert.deepEqual([api.failureKind(stuck),api.extensionOpen(stuck)],['deadline',false]);
+ assert.throws(()=>api.answerDeadline('b2',stuck.id,true));
+ api.processDue(Date.now()+HOUR);
+ assert.deepEqual([stuck.status,stuck.deadlineRequest.decision],['in_progress','expired']);
+ api.processDue(Date.now()+(config.stepWindows.failureChoiceHours+1)*HOUR);
+ assert.deepEqual([stuck.status,stuck.deadlineOutcome.auto,ledger(stuck,'demo_refund').amount,api.responsible(stuck)],['refunded',true,7000,null]);
+ // The demo "advance" button (windows:false) moves acceptance and payouts only.
+ const kept=setup({},'b2');api.apply('s2',kept.id,true,offer(7000,1));api.choose('b2',kept.id,'s2');
+ api.processDue(Date.now()+72*HOUR,{windows:false});
+ assert.equal(kept.status,'awaiting_payment');
+ api.cancel('b2',kept.id);
  // No offers in the window: the client is told once and may extend the window.
  const silent=setup();
  assert.throws(()=>api.extendOffers('b1',silent.id));
@@ -328,18 +357,32 @@ entries.clear();storage.load();
  api.extendOffers('b1',silent.id);
  assert.ok(Date.parse(silent.offersUntil)>Date.now());
  // Contacts are marked, not blocked.
- assert.ok(api.hasContacts('+7 701 123 45 67')&&api.hasContacts('write to me@example.com')&&api.hasContacts('t.me/demo')&&!api.hasContacts('50 rows, 3 sheets, by 12:00'));
+ for(const text of ['+7 701 123 45 67','8 (701) 123-45-67','write to me@example.com','t.me/demo','Мой телеграм @arman_demo','Напишите мне в WhatsApp, так быстрее'])assert.ok(api.hasContacts(text),text);
+ for(const text of ['50 rows, 3 sheets, by 12:00','Нужен отчёт по рекламе в Telegram и Instagram за ноябрь','Оборот 1 250 000 000 тенге, 12 345 строк','БИН 123456789012 в шапке таблицы','Выгрузка заказов из WhatsApp Business','Прайс на 870 позиций, 12 листов'])assert.ok(!api.hasContacts(text),text);
  api.message('b1',silent.id,'Call me on +7 701 123 45 67 please.');
  assert.equal(storage.state().messages.at(-1).contactWarning,true);
  // Pilot facts use the model formula; contacts are entered by the admin.
  const facts=api.pilotFacts();
- assert.equal(facts.sample,storage.state().orders.filter(o=>!api.isSample(o)&&(o.demoPayment||o.status==='refunded'&&o.financialSnapshot)).length);
+ assert.equal(facts.sample,storage.state().orders.filter(o=>!api.isSample(o)&&(o.demoPayment||o.status==='refunded'&&o.financialSnapshot)&&!o.cancelledBeforeStart).length);
+ assert.equal(facts.cancelledBeforeStart,1);
  assert.ok(facts.mix.S>0&&facts.disputes>0&&facts.refunds>0&&Number.isFinite(facts.contribution));
  assert.throws(()=>api.setPilotContacts('b1',30));
  api.setPilotContacts('a1',30);
  assert.equal(api.pilotFacts().payingPerContacts,facts.payingClients/30*config.modelAssumptions.contacts);
  // Brief lint: words of taste are flagged.
  assert.deepEqual(brief.lint('Сделать красиво и качественно').vague.length,2);
+ // The client's criteria become checklist items; a criterion of taste without a number or a format is refused.
+ assert.throws(()=>setup({briefDetails:{acceptance:'Сделать красиво'}}),/красиво/);
+ assert.throws(()=>setup({briefDetails:{acceptance:Array.from({length:config.clientCriteria.max+1},(_,index)=>'Строка итогов '+index).join('\n')}}));
+ const owned=setup({briefDetails:{acceptance:'• 50 строк без дубликатов\n2) Итог по каждому месяцу; Таблица быстро открывается, 3 листа'}});
+ const base=api.service('excel').levels.S.criteria.ru.length;
+ assert.deepEqual([...api.criteriaFor(owned).ru.slice(base)],['50 строк без дубликатов','Итог по каждому месяцу','Таблица быстро открывается, 3 листа']);
+ assert.deepEqual([api.criteriaFor(owned).kz.length,api.criteriaFor(owned).en.length,owned.keyCriteria.filter(item=>item.client).length],[base+3,base+3,3]);
+ hire(owned,'s2',7000,1);submitWork(owned);
+ assert.throws(()=>api.accept('b1',owned.id,Array(base).fill(true)),'the client items are part of the checklist');
+ api.accept('b1',owned.id,ticks(owned));
+ assert.equal(owned.acceptance.checks.length,base+3);
+ for(const [text,blocked] of [['Clean data: 0 duplicates, 50 rows',0],['Контроль качества: 10% строк сверены',0],['Современный дизайн',1],['Nice layout',1]])assert.equal(brief.checkCriteria(text).blocked.length,blocked,text);
  assert.deepEqual([brief.lint('50 строк без дубликатов, XLSX').vague.length,brief.lint('50 строк без дубликатов, XLSX').measurable],[0,true]);
  // Rules map: every rule has a known state and points to an existing section, in three languages.
  const sections=new Set('catalog orders opportunities profile screening disputes faq messages finance about'.split(' '));

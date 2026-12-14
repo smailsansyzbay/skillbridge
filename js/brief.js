@@ -82,10 +82,19 @@ function validate(serviceId,level,custom,values){
  return {brief};
 }
 // B-11 п. 1: acceptance criteria must be checkable. Words of taste without a number or a format are flagged, not blocked.
-const vague=/(красив\p{L}*|качествен\p{L}*|хорош\p{L}*|быстр\p{L}*|современн\p{L}*|удобн\p{L}*|аккуратн\p{L}*|стильн\p{L}*|профессиональн\p{L}*|нормальн\p{L}*|әдемі|сапалы|жақсы|жылдам|заманауи|ыңғайлы|ұқыпты|nice|beautiful|good[- ]looking|high[- ]quality|quality|fast|quickly|modern|professional|clean|stylish)/giu;
+const vague=/(красив\p{L}*|качественн\p{L}*|современн\p{L}*|удобн\p{L}*|аккуратн\p{L}*|стильн\p{L}*|профессиональн\p{L}*|нормальн\p{L}*|привлекательн\p{L}*|әдемі|сапалы|заманауи|ыңғайлы|ұқыпты|nice|beautiful|good[- ]looking|high[- ]quality|modern|professional[- ]looking|stylish|attractive)/giu;
 function lint(text){
  const value=String(text||''),found=[...new Set((value.match(vague)||[]).map(word=>word.toLowerCase()))];
  return {vague:found,measurable:/\d/.test(value)||/(xlsx|csv|pdf|docx|pptx|google|таблиц|кесте|ссылк|сілтеме|link|sheet|файл|file)/iu.test(value)};
 }
-window.SBBrief={fields,limits,required,validate,lint};
+// One criterion per line. Bullets and numbering are removed; empty lines are skipped.
+function criteriaLines(text){
+ return String(text||'').split(/\r?\n|;/).map(line=>line.replace(/^\s*(?:[•\-–—*]|\d+[.)])\s*/,'').trim()).filter(Boolean);
+}
+// A criterion is not checkable when it has a word of taste and neither a number nor a result format.
+function checkCriteria(text){
+ const lines=criteriaLines(text);
+ return {lines,blocked:lines.filter(line=>{const result=lint(line);return result.vague.length>0&&!result.measurable;})};
+}
+window.SBBrief={fields,limits,required,validate,lint,criteriaLines,checkCriteria};
 })();

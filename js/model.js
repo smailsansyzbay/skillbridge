@@ -40,11 +40,20 @@ const config={
  // Level N opens after "tasks" accepted tasks of size "size" or larger in the category, from "clients" different
  // companies, with an average rating of at least "rating" and no lost dispute or missed deadline; or after a level assignment.
  levelRules:{2:{size:'S',tasks:3,clients:2,rating:4.5},3:{size:'M',tasks:5,clients:3,rating:4.7}},
- // Active tasks at one time depend on the highest access level, not on the rating (B-07: no pause by rating).
- activeTaskLimitByLevel:{1:1,2:2,3:2},
- // Step windows of the order (B-10: "the offer window is limited"). Pilot hypotheses.
- stepWindows:{offersHours:{S:24,M:48,L:72},chooseHours:48,payHours:24,startHours:24},
+ // One limit of active tasks for every performer: it protects clients' deadlines and does not depend on rating or level (T-12).
+ activeTaskLimit:2,
+ // Step windows of the order (B-10: "the offer window is limited, short for S"). Pilot hypotheses (T-12): an S order
+ // reaches the start of work within 36 hours at the latest, shorter than the task itself is long only for S by design.
+ stepWindows:{offersHours:{S:12,M:24,L:48},chooseHours:{S:12,M:24,L:24},payHours:{S:12,M:24,L:24},failureChoiceHours:48},
  extensionMaxDays:3,
+ // A refusal, a missed deadline or a lost dispute closes the history path to the next level for this many days (T-12).
+ failureMarkDays:90,
+ // After a declined level assignment the next attempt in the same category is possible after this many days (T-12).
+ levelAssignmentRetryDays:14,
+ // The admin decides a dispute within this many working days (B-11 п. 5; pilot hypothesis).
+ disputeDecisionWorkingDays:2,
+ // The client's own acceptance criteria become checklist items (B-10 step 5, B-17 п. 1).
+ clientCriteria:{max:6,minLength:5,maxLength:200},
  // Assumptions of financial model v10, base scenario (doc. 23 and 24, F-15, F-21, F-45). Read-only reference for the pilot panel.
  modelAssumptions:{mix:{S:0.50,M:0.45,L:0.05},averageOrder:12125,disputes:0.10,refunds:0.05,ordersPerClientMonth:1.25,
   payingPerContacts:6,contacts:60,contribution:1586,disputeAdminCost:1000,clientValueNeeded:20129,clientValueBase:9738},

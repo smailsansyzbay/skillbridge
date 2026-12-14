@@ -793,3 +793,72 @@ form[data-form="acceptance"] .modal-footer, form[data-form="level-review"] .moda
  .accept-item { grid-template-columns: auto minmax(0,1fr); column-gap: 12px; align-items: center; }
  form[data-form="acceptance"] .modal-footer .btn, form[data-form="level-review"] .modal-footer .btn { flex: 1 1 100%; }
 }
+
+/* ---- Round 2 (T-12): first steps, landing calculator, rules by step, pilot notes ---- */
+.journey { margin: 0 0 18px; padding: 18px 20px; border: 1px solid var(--deck-line); border-radius: 18px; background: linear-gradient(180deg,#fbfaf5,#f4f6ec); }
+.journey header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; }
+.journey h3 { margin: 0; font: 700 18px/1.2 var(--deck-detail); color: var(--deck-forest); }
+.journey header span { font-size: 12px; font-weight: 700; color: var(--deck-muted); letter-spacing: .06em; }
+.journey ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; }
+.journey li { position: relative; display: grid; grid-template-columns: 30px minmax(0,1fr); gap: 10px; align-items: start; padding: 12px; border: 1px solid transparent; border-radius: 14px; }
+.journey li.is-current { background: #fff; border-color: #cfdcc4; box-shadow: 0 6px 18px rgba(31,70,52,.06); }
+.journey-dot { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 2px solid #d4d8c6; background: #fff; color: #7c826a; font-size: 12px; font-weight: 700; }
+.journey li.is-done .journey-dot { background: #24563d; border-color: #24563d; color: #fff; }
+.journey li.is-current .journey-dot { border-color: #24563d; color: #24563d; }
+.journey li.is-wait .journey-dot { border-style: dashed; border-color: #b9954a; color: #8a6424; }
+.journey strong { display: block; font-size: 13.5px; color: #1f3b2e; line-height: 1.3; }
+.journey p { margin: 4px 0 0; font-size: 12px; line-height: 1.45; color: #55695b; }
+.journey li.is-done strong { color: #52764c; }
+.journey-link { display: inline-block; margin-top: 8px; font-size: 12.5px; font-weight: 700; color: #24563d; text-decoration: none; }
+.journey-link:hover { text-decoration: underline; }
+.landing-calc { padding-block: clamp(48px,7vw,88px); background: #f3f1e8; }
+.calc-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.05fr); gap: clamp(24px,5vw,64px); align-items: center; }
+.calc-copy h2 { margin: 6px 0 14px; }
+.calc-label { display: block; margin: 22px 0 8px; font-size: 14px; font-weight: 600; color: #33493c; }
+.calc-label output { font: 700 20px/1 var(--deck-detail); color: var(--deck-forest); }
+.calc-range { width: 100%; height: 28px; accent-color: #24563d; cursor: pointer; }
+.calc-scale { display: grid; grid-template-columns: 5fr 10fr 25fr; gap: 4px; margin-top: 4px; font-size: 11px; color: var(--deck-muted); }
+.calc-scale span { padding-top: 6px; border-top: 3px solid #cfd6c0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.calc-scale span:nth-child(2) { border-color: #9fb98a; } .calc-scale span:nth-child(3) { border-color: #24563d; }
+.calc-actions { margin-top: 22px; }
+.calc-out { padding: 22px; border-radius: 22px; background: #fff; border: 1px solid var(--deck-line); box-shadow: 0 18px 50px rgba(31,70,52,.08); }
+.calc-out .money-trail { margin: 14px 0 10px; background: #fbfaf5; }
+.calc-out.is-live .money-seg { animation: none; }
+.calc-out .money-seg { transition: flex-grow .25s ease; }
+.calc-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 13px; color: #495f53; }
+.calc-size { padding: 5px 12px; border-radius: 99px; background: #24563d; color: #fff; font-weight: 700; font-size: 13px; }
+.calc-net { margin: 6px 0 0; font-size: 14px; color: #33493c; }
+.calc-net strong { font: 700 22px/1 var(--deck-detail); color: var(--deck-forest); white-space: nowrap; }
+.rules-stages { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; margin: 4px 0 18px; }
+.rules-stages > div { padding: 14px 16px; border-radius: 14px; border: 1px dashed #cfd6c0; background: #fbfaf5; }
+.rules-stages strong { display: block; font-size: 13px; color: #1f3b2e; margin-bottom: 5px; }
+.rules-stages span { display: block; font-size: 12.5px; line-height: 1.5; color: #4c5a45; }
+.rule-steps { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 6px; margin: 0 0 12px; padding: 8px; border-radius: 18px; background: #eef1e4; position: sticky; top: 70px; z-index: 5; }
+.rule-step { display: grid; justify-items: center; gap: 4px; padding: 10px 6px; border: 0; border-radius: 12px; background: transparent; cursor: pointer; font: inherit; color: #495f53; transition: background-color .15s ease, color .15s ease; }
+.rule-step:hover { background: rgba(255,255,255,.7); }
+.rule-step.is-active { background: #24563d; color: #fff; }
+.rule-step-dot { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #fff; color: #24563d; font-size: 12px; font-weight: 700; }
+.rule-step-name { font-size: 12px; font-weight: 600; text-align: center; line-height: 1.25; }
+.rule-step-count { font-size: 10.5px; opacity: .75; }
+.rule-card .rule-pilot { padding: 0 2px; font-size: 12.5px; color: #5b6a55; }
+.rule-card .rule-pilot strong { color: #7a5417; }
+.own-criterion { display: inline-block; margin-inline-start: 6px; padding: 1px 8px; border-radius: 99px; background: #f3e9cf; color: #7a5417; font-size: 11px; font-style: normal; font-weight: 600; white-space: nowrap; }
+.criteria-note { display: block; margin-top: -4px; line-height: 1.45; }
+@media (prefers-reduced-motion: no-preference) {
+ .rule-card, .level-card, .journey li { transition: box-shadow .2s ease, transform .2s ease, border-color .2s ease; }
+ .rule-card:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(31,70,52,.08); }
+}
+@media (max-width: 900px) {
+ .journey ol { grid-template-columns: repeat(2,minmax(0,1fr)); }
+ .calc-grid { grid-template-columns: minmax(0,1fr); }
+ .rules-stages { grid-template-columns: minmax(0,1fr); }
+ .rule-steps { grid-template-columns: repeat(4,minmax(0,1fr)); position: static; }
+}
+@media (max-width: 560px) {
+ .journey ol { grid-template-columns: minmax(0,1fr); }
+ .journey li:not(.is-current) p { display: none; }
+ .rule-steps { grid-template-columns: repeat(2,minmax(0,1fr)); }
+ .rule-step { grid-template-columns: 26px minmax(0,1fr) auto; justify-items: start; align-items: center; gap: 8px; padding: 8px 10px; }
+ .rule-step-name { text-align: start; }
+ .calc-out { padding: 16px; }
+}

@@ -162,7 +162,7 @@ const translations={
   "Нет настоящих платежей, escrow и банковских интеграций": "Payments are simulated without a banking connection",
   "Нет реальной защищенной авторизации": "Profiles use local demo access",
   "Данные существуют только локально": "Data stays in this browser",
-  "Демо-оценки и работы не являются реальными кейсами": "Ratings and work samples are fictional",
+  "Демо-оценки и работы не являются реальными заказами": "Ratings and work samples are fictional",
   "К списку": "Back to list",
   "Сданный результат": "Submitted deliverable",
   "Сегодня": "Today",
