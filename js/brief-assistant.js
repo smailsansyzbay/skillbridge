@@ -374,7 +374,7 @@ function aside(){
  <dl class="bb-dl">
   <div><dt>${esc(T('Услуга','Қызмет','Service'))}</dt><dd>${esc(srv?loc(srv.title):'—')}</dd></div>
   <div><dt>${esc(T('Размер','Өлшем','Size'))}</dt><dd>${st.custom?esc(T('Размер определит администратор','Өлшемді әкімші анықтайды','Size set by the admin')):tier?`${esc(st.level)} · <b>${esc(window.SBUI.rangeLabel(st.level))}</b>`:esc(T('после уточнений','нақтылаудан кейін','after clarifying'))}</dd></div>
-  <div><dt>${esc(T('Срок','Мерзім','Timing'))}</dt><dd>${esc(st.custom?T('по оценке','баға бойынша','per quote'):T(`${config().deliveryWorkingDays} рабочих дня`,`${config().deliveryWorkingDays} жұмыс күні`,`${config().deliveryWorkingDays} working days`))}</dd></div>
+  <div><dt>${esc(T('Срок','Мерзім','Timing'))}</dt><dd>${esc(st.custom?T('по оценке','баға бойынша','per quote'):T('предложит исполнитель в отклике','орындаушы өтінімде ұсынады','proposed by the performer in the offer'))}</dd></div>
  </dl>
  ${shown.length?`<ul class="bb-card-fields">${shown.map(([key,value])=>`<li>${ico('check')}<span><b>${esc(fieldLabel(sid,key))}:</b> ${esc(value)}</span></li>`).join('')}</ul>`:''}
  ${st.step==='review'?`<p class="bb-card-meta">${ico('shield')}${esc(T(`Критериев приёмки: ${st.criteria.filter(c=>String(c.text).trim()).length} ваших + правила платформы`,`Қабылдау өлшемдері: сіздің ${st.criteria.filter(c=>String(c.text).trim()).length} + платформа ережелері`,`Acceptance: ${st.criteria.filter(c=>String(c.text).trim()).length} of yours + platform rules`))}</p>`:''}

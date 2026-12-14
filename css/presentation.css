@@ -862,3 +862,5 @@ form[data-form="acceptance"] .modal-footer, form[data-form="level-review"] .moda
  .rule-step-name { text-align: start; }
  .calc-out { padding: 16px; }
 }
+
+.late-note{margin-top:6px;color:#8a5a12;font-weight:600}

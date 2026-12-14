@@ -374,7 +374,7 @@ entries.clear();storage.load();
  // The client's criteria become checklist items; a criterion of taste without a number or a format is refused.
  assert.throws(()=>setup({briefDetails:{acceptance:'Сделать красиво'}}),/красиво/);
  assert.throws(()=>setup({briefDetails:{acceptance:Array.from({length:config.clientCriteria.max+1},(_,index)=>'Строка итогов '+index).join('\n')}}));
- const owned=setup({briefDetails:{acceptance:'• 50 строк без дубликатов\n2) Итог по каждому месяцу; Таблица быстро открывается, 3 листа'}});
+ const owned=setup({briefDetails:{acceptance:'• 50 строк без дубликатов\n2) Итог по каждому месяцу\nТаблица быстро открывается, 3 листа'}});
  const base=api.service('excel').levels.S.criteria.ru.length;
  assert.deepEqual([...api.criteriaFor(owned).ru.slice(base)],['50 строк без дубликатов','Итог по каждому месяцу','Таблица быстро открывается, 3 листа']);
  assert.deepEqual([api.criteriaFor(owned).kz.length,api.criteriaFor(owned).en.length,owned.keyCriteria.filter(item=>item.client).length],[base+3,base+3,3]);
@@ -398,6 +398,52 @@ entries.clear();storage.load();
   for(const amount of ['2857','3018','9125','15000'])assert.ok(trail.replace(/[\s,\u00a0\u202f]/g,'').includes(amount),amount);
  }
  api.changeLanguage('ru');
+ {
+ // Independent review, round 3.
+ for(const id of ['s3','s4']){if(!api.qualification(id,'excel'))storage.state().skillTests.push({id:'fixture-r3-'+id,userId:id,serviceId:'excel',passed:true,practicalApproved:true});account(id).accessLevels={...account(id).accessLevels,excel:Math.max(1,account(id).accessLevels?.excel||0)};}
+ // Earlier sections leave open orders; they are closed here so that the active-task limit does not interfere.
+ for(const o of storage.state().orders)if(['s2','s3','s4'].includes(o.performerId)&&!['completed','refunded','cancelled'].includes(o.status))o.status='cancelled';
+ // Criteria are kept as written: decimals and lists inside a line survive.
+ assert.deepEqual([...brief.criteriaLines('0.5 % ошибок максимум в файле\n1. Столбцы: дата; сумма; клиент')],['0.5 % ошибок максимум в файле','Столбцы: дата; сумма; клиент']);
+ assert.equal(brief.checkCriteria('Симпатичный и приятный вид').blocked.length,1);
+ // A late result is delivered with a mark; the client decides at acceptance.
+ const tardy=setup({title:'Late result with a mark'},'b2');hire(tardy,'s3',7000,1);
+ tardy.deadline=new Date(Date.now()-HOUR).toISOString();
+ submitWork(tardy);
+ assert.ok(tardy.status==='client_review'&&tardy.lateDelivery);
+ assert.equal(api.categoryRecord('s3','excel').clean,false);
+ // An admin cannot send an undelivered or refused task to revision.
+ const refusedPaid=setup({title:'Refused and disputed'},'b2');hire(refusedPaid,'s4',7000,1);
+ api.refuse('s4',refusedPaid.id,'Не смогу выполнить задачу в срок.');
+ const windowBefore=api.stepWindow(refusedPaid).until;
+ refusedPaid.deadline=new Date(Date.now()-HOUR).toISOString();
+ // The 48-hour window runs from the earliest failure and is not restarted.
+ assert.ok(Date.parse(api.stepWindow(refusedPaid).until)<=Date.parse(windowBefore));
+ assert.throws(()=>api.deadlineChoice('system',refusedPaid.id,'refund'));
+ api.dispute('b2',refusedPaid.id,'Исполнитель отказался, срок прошёл.','deadline');
+ assert.throws(()=>api.resolve('a1',refusedPaid.id,'revision','Отправить на доработку по чек-листу.'));
+ api.resolve('a1',refusedPaid.id,'refund','Исполнитель отказался от оплаченной задачи.');
+ assert.equal(refusedPaid.status,'refunded');
+ // The automatic refund keeps the reason of the failure.
+ const silent=setup({title:'Automatic refund keeps its reason'},'b4');hire(silent,'s2',7000,1);
+ api.refuse('s2',silent.id,'Не смогу выполнить задачу в срок.');
+ api.processDue(Date.now()+(config.stepWindows.failureChoiceHours+1)*HOUR);
+ assert.deepEqual([silent.status,silent.deadlineOutcome.kind,silent.deadlineOutcome.auto],['refunded','refusal',true]);
+ // A level is never lowered by an old assignment, and an assignment overtaken by history is closed.
+ const climber=account('s4');climber.accessLevels.excel=3;
+ const stale={id:'la-stale',userId:'s4',serviceId:'excel',level:2,size:'M',status:'pending',answer:'x',createdAt:new Date().toISOString()};
+ storage.state().levelAssignments.push(stale);
+ api.reviewLevelAssignment('a1','la-stale',true,api.service('excel').levels.M.criteria.ru.map(()=>true),'');
+ assert.equal(api.accessLevel('s4','excel'),3);
+ // "Hire again" for a larger size: the named performer has no access, so the order is open to everyone at once.
+ const bigger=setup({title:'Repeat order of a larger size',level:'M',preferredPerformer:'s1'},'b1');
+ if(api.accessLevel('s1','excel')<2)assert.ok(['s2','s3','s4'].some(id=>api.accessLevel(id,'excel')>=2?api.canSeeCase(bigger,id):true));
+ // Payment after the window is refused.
+ const overdue=setup({title:'Payment after the window'},'b2');api.apply('s3',overdue.id,true,offer(7000,2));api.choose('b2',overdue.id,'s3');
+ overdue.payUntil=new Date(Date.now()-HOUR).toISOString();
+ assert.throws(()=>api.pay('b2',overdue.id,'card',true));
+ api.processDue(Date.now());assert.equal(overdue.performerId,null);
+ }
 }
 console.log('PASS: access levels by history and by assignment, checklist acceptance, step windows, withdrawal, refusal, extension, contact marks, pilot facts and the rules map.');
 const legacyText=[

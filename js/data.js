@@ -223,6 +223,7 @@ function pay(actor,oid,provider='card',representative=false){return mutate(()=>{
  const o=order(oid);
  requireThat(canPay(o,actor)&&o.status==='awaiting_payment'&&!o.demoPayment&&o.performerId&&Number.isSafeInteger(o.price)&&!o.clarifications?.some(round=>!round.answers),'paymentUnavailable');
  requireThat(['card','invoice'].includes(provider),'invalidPaymentMethod');
+ requireThat(!o.payUntil||Date.parse(o.payUntil)>Date.now(),'paymentWindowExpired');
  const pricing=quote(o);
  const paidAt=now();
  const deadline=workingDeadline(o.targetWorkingDays,Date.parse(paidAt));
@@ -249,6 +250,7 @@ function apply(actor,oid,signed,offer){return mutate(()=>{
  requireThat(['open_for_performers','accepted_by_performer'].includes(o.status),'applicationsClosed');
  requireThat(canTake(actor)&&user(actor).available,'activeCaseLimit');
  requireThat(signed===true,'acceptContract');
+ refreshLevel(actor,o.serviceId);
  requireThat(canSeeCase(o,actor),'categoryTestRequired');
  requireThat(!applied(o,actor),'alreadyApplied');
  const price=Number(offer?.price),days=Number(offer?.days);
@@ -308,7 +310,8 @@ function choose(actor,oid,performerId){return mutate(()=>{
 function releaseChoice(o,reason){
  const previous=o.performerId;
  (o.releases??=[]).push({performerId:previous,reason,at:now()});
- Object.assign(o,{performerId:null,price:null,targetWorkingDays:null,performerSignedAt:null,chosenAt:null,payUntil:undefined,approval:undefined});
+ Object.assign(o,{performerId:null,price:null,targetWorkingDays:null,performerSignedAt:null,chosenAt:null,payUntil:undefined,approval:undefined,chooseReminded:false});
+ if(reason==='payment_timeout')o.offersUntil=now();
  o.status=offers(o.id).length?'accepted_by_performer':'open_for_performers';
  return previous;
 }
@@ -367,7 +370,7 @@ function deliveryLink(value){
   return url.protocol==='https:'||url.protocol==='http:'?url.href:'';
  }catch{return '';}
 }
-function submit(actor,oid,input){return mutate(()=>{const o=order(oid);requireThat(o.performerId===actor,'taskOwnership');requireThat(['in_progress','revision_requested'].includes(o.status)&&!o.refusal,'submitUnavailable');const body=String(input.text||'').trim();requireThat(body.length>=12,'deliveryLength');const resultLink=deliveryLink(input.link);
+function submit(actor,oid,input){return mutate(()=>{const o=order(oid);requireThat(o.performerId===actor,'taskOwnership');requireThat(['in_progress','revision_requested'].includes(o.status)&&!o.refusal,'submitUnavailable');const late=failureKind(o)==='deadline';const body=String(input.text||'').trim();requireThat(body.length>=12,'deliveryLength');const resultLink=deliveryLink(input.link);
  const file=input.file;
  const kind=deliveryFileKind(file?.name);
  const textFile=kind==='text'&&typeof file.content==='string'&&file.content.length>0&&file.content.length<=131072;
@@ -376,7 +379,7 @@ function submit(actor,oid,input){return mutate(()=>{const o=order(oid);requireTh
  requireThat(attachment||resultLink,'deliveryArtifactRequired');
  const versions=o.deliveryVersions??=(o.delivery?[o.delivery]:[]);o.deliveryVersion=(o.deliveryVersion??o.delivery?.version??0)+1;
  if(o.delivery)o.delivery.superseded=true;
- o.delivery={text:body,link:resultLink,file:attachment,at:now(),by:actor,version:o.deliveryVersion,changeSummary:String(input.changeSummary||'').slice(0,1000),customerVisible:true,superseded:false};versions.push(o.delivery);o.qa=null;o.status='client_review';o.autoAcceptAt=workingDeadline(config.autoAcceptWorkingDays);o.reminderAt=workingDeadline(config.autoAcceptWorkingDays-1);o.reminded=false;log(o,actor,`Submitted version ${o.delivery.version} for acceptance`);notify(o.businessId,'deliverySubmitted',{orderId:o.id});return o;});}
+ o.delivery={text:body,link:resultLink,file:attachment,at:now(),by:actor,version:o.deliveryVersion,changeSummary:String(input.changeSummary||'').slice(0,1000),customerVisible:true,superseded:false};versions.push(o.delivery);o.qa=null;if(late)o.lateDelivery={at:now(),deadline:o.deadline};o.status='client_review';o.autoAcceptAt=workingDeadline(config.autoAcceptWorkingDays);o.reminderAt=workingDeadline(config.autoAcceptWorkingDays-1);o.reminded=false;log(o,actor,`Submitted version ${o.delivery.version} for acceptance`);notify(o.businessId,'deliverySubmitted',{orderId:o.id});return o;});}
 // P3/P4 — a verified specialist is checked against two key criteria.
 function reviewChecklist(o){
  const short=performerStanding(o.performerId).verified;
@@ -440,14 +443,14 @@ function failureKind(o,at=Date.now()){
  if(o.deadline&&Date.parse(o.deadline)<=at)return 'deadline';
  return null;
 }
-const failureSince=o=>o.refusal?o.refusal.at:o.deadline;
+const failureSince=o=>o.refusal&&!(o.deadline&&Date.parse(o.deadline)<Date.parse(o.refusal.at))?o.refusal.at:o.deadline;
 // A performer's extension request is open until the deadline; unanswered, it expires and the deadline rule applies.
 const extensionOpen=(o,at=Date.now())=>!!o.deadlineRequest?.byPerformer&&o.deadlineRequest.decision==='pending'&&Date.parse(o.deadline)>at;
 const deadlineMissed=o=>!!failureKind(o);
 function deadlineChoice(actor,oid,choice){return mutate(()=>{
  const o=order(oid);
  requireThat(o.businessId===actor||actor==='system'&&choice==='refund','chooseCustomerOnly');
- requireThat(deadlineMissed(o),'deadlineChoiceUnavailable');
+ requireThat(deadlineMissed(o)&&(actor!=='system'||Date.parse(failureSince(o))+config.stepWindows.failureChoiceHours*3600000<=Date.now()),'deadlineChoiceUnavailable');
  requireThat(['refund','republish'].includes(choice),'invalidResolution');
  const previous=o.performerId,amount=quote(o).clientTotal,kind=failureKind(o);
  if(choice==='refund'){
@@ -465,7 +468,8 @@ function deadlineChoice(actor,oid,choice){return mutate(()=>{
  (o.republications??=[]).push({at:now(),performerId:previous,price:amount,deadline:o.deadline,kind});
  Object.assign(o,{priority:true,performerId:null,price:null,targetWorkingDays:null,performerSignedAt:null,chosenAt:null,deadline:null,originalDeadline:null,
   demoPayment:false,demoPaymentProvider:undefined,financialSnapshot:undefined,agreedBrief:undefined,paidAt:undefined,confirmedAt:undefined,deadlineRequest:undefined,deadlineNotified:false,openedAt:now(),
-  refusal:undefined,startedAt:undefined,payUntil:undefined,extensionRequested:false,failureNotified:false});
+  refusal:undefined,startedAt:undefined,payUntil:undefined,extensionRequested:false,failureNotified:false,
+  approval:undefined,payerId:undefined,customerSignedAt:undefined,representativeAppointedAt:undefined,replacementRequest:undefined,lateDelivery:undefined,chooseReminded:false,noOffersNotified:false});
  publish(o);
  log(o,actor,'Deadline missed: task re-posted with priority, reserve returned to the client');
  notify(previous,'deadlineRepublished',{orderId:o.id});notifyAdmin('deadlineRepublished',{orderId:o.id});
@@ -486,7 +490,7 @@ function resolve(actor,oid,resolution,reason){return mutate(()=>{
  requireThat(['refund','revision','accept'].includes(resolution),'invalidResolution');
  const detail=String(reason||'').trim().slice(0,1200);
  if(resolution==='revision'){
-  requireThat(o.performerId&&customerRevisions(o)<config.freeRevisions,'revisionQuota');
+  requireThat(o.performerId&&customerRevisions(o)<config.freeRevisions,'revisionQuota');requireThat(o.delivery&&!o.refusal,'qaApprovalRequired');
   o.customerRevisionCount=customerRevisions(o)+1;o.correctionKind='customer';o.status='revision_requested';
  }else if(resolution==='accept'){
   requireThat(o.delivery?.customerVisible,'qaApprovalRequired');acceptAt(o,Date.now());
@@ -545,12 +549,12 @@ function processDue(at=Date.now(),options={}){
    if(!o.failureNotified){notify(o.businessId,'performerFailed',{orderId:o.id});o.failureNotified=true;changed=true;}
    // T-12: the client's money is not left hanging. Without a choice in time the order is refunded in full.
    if(Date.parse(failureSince(o))+config.stepWindows.failureChoiceHours*3600000<=at){
-    const previous=o.performerId;o.status='refunded';o.deadlineOutcome={choice:'refund',at:new Date(at).toISOString(),performerId:previous,kind:failureKind(o,at),auto:true};
+    const previous=o.performerId,kind=failureKind(o,at);o.status='refunded';o.deadlineOutcome={choice:'refund',at:new Date(at).toISOString(),performerId:previous,kind,auto:true};
     record(o,'demo_refund',quote(o).clientTotal);log(o,'system','No choice by the client in time: full refund by default');
     notify(o.businessId,'failureAutoRefund',{orderId:o.id});notify(previous,'deadlineRefund',{orderId:o.id});notifyAdmin('failureAutoRefund',{orderId:o.id});changed=true;continue;
    }
   }
-  if(o.status==='in_progress'&&sla(o,at)?.state==='approaching'&&!o.deadlineNotified){
+  if(windows&&o.status==='in_progress'&&sla(o,at)?.state==='approaching'&&!o.deadlineNotified){
    notify(o.performerId,'deadlineApproaching',{orderId:o.id});o.deadlineNotified=true;changed=true;
   }
   if(o.status==='client_review'&&!o.reminded&&o.reminderAt&&Date.parse(o.reminderAt)<=at&&at<Date.parse(o.autoAcceptAt)){notify(o.businessId,'autoAcceptReminder',{orderId:o.id});o.reminded=true;changed=true;}
@@ -620,10 +624,11 @@ function categoryRecord(uid,sid){
  const dated=accepted.filter(o=>Number.isFinite(Date.parse(o.delivery?.at))&&Number.isFinite(Date.parse(o.originalDeadline||o.deadline)));
  const since=Date.now()-config.failureMarkDays*86400000,fresh=value=>Date.parse(value)>=since;
  const missedAt=all.flatMap(o=>[...(o.deadlineOutcome?.performerId===uid?[o.deadlineOutcome.at]:[]),...(o.republications||[]).filter(item=>item.performerId===uid).map(item=>item.at)]);
+ const lateAt=mine.filter(o=>o.lateDelivery).map(o=>o.lateDelivery.at);
  const lostAt=mine.filter(o=>o.dispute?.resolved&&o.dispute.resolution==='refund').map(o=>o.dispute.resolvedAt);
- const missed=missedAt.length,lostDisputes=lostAt.length;
+ const missed=missedAt.length+lateAt.length,lostDisputes=lostAt.length;
  // Marks older than failureMarkDays no longer close the history path.
- const activeMarks=[...missedAt,...lostAt].filter(fresh),marksUntil=activeMarks.length?new Date(Math.max(...activeMarks.map(Date.parse))+config.failureMarkDays*86400000).toISOString():null;
+ const activeMarks=[...missedAt,...lateAt,...lostAt].filter(fresh),marksUntil=activeMarks.length?new Date(Math.max(...activeMarks.map(Date.parse))+config.failureMarkDays*86400000).toISOString():null;
  return {accepted,ratings,rating:ratings.length?ratings.reduce((sum,value)=>sum+value,0)/ratings.length:null,
   clients:new Set(accepted.map(o=>companyKey(o.businessId))).size,
   onTime:dated.length?dated.filter(o=>Date.parse(o.delivery.at)<=Date.parse(o.deadline)).length/dated.length:null,
@@ -643,12 +648,15 @@ function levelProgress(uid,sid){
  const clients=new Set(counted.map(o=>companyKey(o.businessId))).size;
  // Tasks of the needed size are open to this performer only when the current level already shows them.
  const reachable=config.accessLevels[level].includes(rule.size)&&level>=(config.categoryMinAccessLevel[sid]||1);
- const met={tasks:counted.length>=rule.tasks,clients:clients>=rule.clients,rating:rating!==null&&rating>=rule.rating,clean:record.clean};
+ const met={tasks:counted.length>=rule.tasks,clients:clients>=rule.clients,rating:rating!==null&&ratings.length>=rule.clients&&rating>=rule.rating,clean:record.clean};
  return {level,next,rule,record,pending,granted,reachable,tasks:counted.length,clients,rating,met,eligible:Object.values(met).every(Boolean)};
 }
 function grantLevel(uid,sid,level,by,actor){
  const account=user(uid);
- (account.accessLevels??={})[sid]=level;
+ if(((account.accessLevels??={})[sid]||0)>=level)return false;
+ account.accessLevels[sid]=level;
+ // An assignment for a level already reached by history is closed: it can neither lower the level nor block the next one.
+ for(const item of st().levelAssignments||[])if(item.userId===uid&&item.serviceId===sid&&item.status==='pending'&&item.level<=level&&by!=='assignment')Object.assign(item,{status:'superseded',reviewedAt:now()});
  (account.levelLog??=[]).push({serviceId:sid,level,by,actorId:actor||null,at:now()});
  notify(uid,'levelUp',{serviceId:sid,level});
 }
@@ -703,13 +711,15 @@ function accessLevel(uid,sid){
  const stored=Number(user(uid)?.accessLevels?.[sid]);
  return Number.isInteger(stored)&&stored>=1&&stored<=3?stored:1;
 }
+// The named performer sees a repeat order first for half of the offers window, so the window never ends before others can answer.
+const priorityWindowHours=o=>Math.min(config.priorityHours,config.stepWindows.offersHours[o.level||'M']/2);
 function canSeeCase(o,uid){
  if(!qualification(uid,o.serviceId)||o.declinedBy?.includes(uid))return false;
  if(!['open_for_performers','accepted_by_performer'].includes(o.status))return false;
  if(accessLevel(uid,o.serviceId)<requiredAccessLevel(o))return false;
- if(!o.openedAt||Date.now()-Date.parse(o.openedAt)>=config.priorityHours*3600000)return true;
+ if(!o.openedAt||Date.now()-Date.parse(o.openedAt)>=priorityWindowHours(o)*3600000)return true;
  // "Hire again": the performer named by the client sees the task first, within the repeat limit.
- const eligible=id=>user(id)?.available&&qualification(id,o.serviceId)&&canTake(id)&&!o.declinedBy?.includes(id)&&!repeatLimitReached(o.businessId,id,o.serviceId);
+ const eligible=id=>user(id)?.available&&qualification(id,o.serviceId)&&accessLevel(id,o.serviceId)>=requiredAccessLevel(o)&&canTake(id)&&!o.declinedBy?.includes(id)&&!repeatLimitReached(o.businessId,id,o.serviceId);
  if(o.preferredPerformer&&eligible(o.preferredPerformer))return uid===o.preferredPerformer;
  return true;
 }
