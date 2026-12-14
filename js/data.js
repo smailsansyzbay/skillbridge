@@ -193,7 +193,7 @@ function reviewBrief(actor,oid,approved,reason){return mutate(()=>{
 });}
 function sendQuote(actor,oid,price,level,days){return mutate(()=>{
  const o=order(oid);requireThat(hasRole(actor,'admin')&&o.status==='quote_pending','quoteUnavailable');
- requireThat(Number.isSafeInteger(price)&&price>=config.customCaseMinPrice&&Number.isSafeInteger(days)&&days>0&&days<=365&&service(o.serviceId).levels[level],'invalidQuote');
+ requireThat(Number.isSafeInteger(price)&&price>=config.minOrderPrice&&Number.isSafeInteger(days)&&days>0&&days<=365&&service(o.serviceId).levels[level],'invalidQuote');
  if(days<config.deliveryWorkingDays){
   requireThat(user(actor).available&&st().users.some(u=>u.role==='performer'&&u.available&&qualification(u.id,o.serviceId)&&canTake(u.id)),'urgentUnavailable');
  }
@@ -422,7 +422,7 @@ function performerStanding(uid){
  const completedOrders=st().orders.filter(o=>o.performerId===uid&&o.status==='completed'&&!isSample(o));
  const completedIds=new Set(completedOrders.map(o=>o.id)),completed=completedIds.size;
  const reviews=st().reviews.filter(r=>r.performerId===uid&&completedIds.has(r.orderId)),rating=reviews.length?reviews.reduce((sum,r)=>sum+r.rating,0)/reviews.length:null;
- return {rating,completed,paused:rating!==null&&rating<config.pauseBelowRating,
+ return {rating,completed,paused:false,
  verified:completed>=config.shortCheck.minCases&&rating>=config.shortCheck.minRating,
  limit:rating>=config.secondActiveCase.minRating?config.verifiedCaseLimit:config.activeCaseLimit};
 }
