@@ -864,3 +864,6 @@ form[data-form="acceptance"] .modal-footer, form[data-form="level-review"] .moda
 }
 
 .late-note{margin-top:6px;color:#8a5a12;font-weight:600}
+
+.offer-mark{display:block;margin-top:2px;color:#9a4a1c;font-weight:600}
+.finance-table tr.is-total th,.finance-table tr.is-total td{font-weight:800;border-top:2px solid var(--ink,#16342b)}

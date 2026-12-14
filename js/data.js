@@ -59,7 +59,7 @@ const applied=(o,uid)=>st().applications.some(item=>item.orderId===o.id&&item.pe
 const visible=(o,uid)=>!!user(uid)&&(hasRole(uid,'admin')||o.businessId===uid||o.performerId===uid||!!o.approval&&canApprove(o,uid)||['open_for_performers','accepted_by_performer'].includes(o.status)&&applied(o,uid));
 function publish(o){
  o.status=st().applications.some(item=>item.orderId===o.id)?'accepted_by_performer':'open_for_performers';o.openedAt??=now();
- o.offersUntil=calendarDeadline(config.stepWindows.offersHours[o.level||'M']);o.noOffersNotified=false;o.chooseReminded=false;
+ o.offersUntil=workingDeadline(config.stepWindows.offersDays[o.level||'M']);o.noOffersNotified=false;o.chooseReminded=false;
  st().users.filter(u=>u.role==='performer'&&u.available&&canSeeCase(o,u.id)).forEach(u=>notify(u.id,'eligibleCase',{orderId:o.id}));
 }
 function requestPayment(o){
@@ -227,7 +227,7 @@ function pay(actor,oid,provider='card',representative=false){return mutate(()=>{
  const pricing=quote(o);
  const paidAt=now();
  const deadline=workingDeadline(o.targetWorkingDays,Date.parse(paidAt));
- Object.assign(o,{demoPaymentProvider:provider,demoPayment:true,customerSignedAt:paidAt,paidAt,confirmedAt:paidAt,status:'confirmed',deadline,originalDeadline:deadline,payUntil:undefined});
+ Object.assign(o,{demoPaymentProvider:provider,demoPayment:true,customerSignedAt:paidAt,paidAt,confirmedAt:paidAt,status:'in_progress',startedAt:paidAt,deadline,originalDeadline:deadline,payUntil:undefined});
  if(provider==='invoice')o.demoInvoice='DEMO-INV-'+o.id;
  // F-08: the client appoints SkillBridge as authorised representative and remains the tax agent (a sample in the demo).
  if(representative)o.representativeAppointedAt=paidAt;
@@ -265,16 +265,16 @@ function apply(actor,oid,signed,offer){return mutate(()=>{
 function extendOffers(actor,oid){return mutate(()=>{
  const o=order(oid);
  requireThat(o.businessId===actor&&['open_for_performers','accepted_by_performer'].includes(o.status)&&o.offersUntil&&Date.parse(o.offersUntil)<=Date.now(),'extendOffersUnavailable');
- o.offersUntil=calendarDeadline(config.stepWindows.offersHours[o.level||'M']);o.noOffersNotified=false;o.chooseReminded=false;
+ o.offersUntil=workingDeadline(config.stepWindows.offersDays[o.level||'M']);o.noOffersNotified=false;o.chooseReminded=false;
  log(o,actor,'Offer window extended');
  return o;
 });}
 // Which step window runs now and when it ends (T-10). Shown on the order page.
 function stepWindow(o){
  if(o.status==='open_for_performers'&&o.offersUntil)return {kind:'offers',until:o.offersUntil};
- if(o.status==='accepted_by_performer'&&o.offersUntil)return {kind:'choose',until:new Date(Date.parse(o.offersUntil)+config.stepWindows.chooseHours[o.level||'M']*3600000).toISOString()};
+ if(o.status==='accepted_by_performer'&&o.offersUntil)return {kind:'choose',until:workingDeadline(config.stepWindows.chooseDays,Date.parse(o.offersUntil))};
  if(['awaiting_payment','approval_pending'].includes(o.status)&&o.payUntil)return {kind:'pay',until:o.payUntil};
- if(failureKind(o))return {kind:'failure',until:new Date(Date.parse(failureSince(o))+config.stepWindows.failureChoiceHours*3600000).toISOString()};
+ if(failureKind(o))return {kind:'failure',until:failureUntil(o)};
  if(['confirmed','in_progress'].includes(o.status)&&o.deadline)return {kind:'work',until:o.deadline};
  if(o.status==='disputed'&&o.dispute?.dueAt&&!o.dispute.resolved)return {kind:'dispute',until:o.dispute.dueAt};
  if(o.status==='client_review'&&o.autoAcceptAt)return {kind:'review',until:o.autoAcceptAt};
@@ -300,7 +300,7 @@ function choose(actor,oid,performerId){return mutate(()=>{
  requireThat(canTake(performerId,oid)&&user(performerId).available,'specialistUnavailable');
  requireThat(!repeatLimitReached(actor,performerId,o.serviceId),'repeatLimit');
  Object.assign(o,{performerId,price:offer.price,targetWorkingDays:offer.days,performerSignedAt:offer.signedAt,chosenAt:now()});
- o.payUntil=calendarDeadline(config.stepWindows.payHours[o.level||'M']);
+ o.payUntil=workingDeadline(config.stepWindows.payDays);
  requestPayment(o);
  log(o,actor,`Client chose ${user(performerId).name}`);
  notify(performerId,'offerChosen',{orderId:o.id});
@@ -336,16 +336,6 @@ function refuse(actor,oid,reason){return mutate(()=>{
  notify(o.businessId,'performerRefused',{orderId:o.id});notifyAdmin('performerRefused',{orderId:o.id});
  return o;
 });}
-// T-10: the client may cancel a paid order with a full refund until the performer starts the work.
-function cancelBeforeStart(actor,oid){return mutate(()=>{
- const o=order(oid);
- requireThat(o.businessId===actor&&o.status==='confirmed'&&o.demoPayment===true&&!failureKind(o),'cancelBeforeStartUnavailable');
- o.status='refunded';o.cancelledBeforeStart={at:now(),performerId:o.performerId};
- record(o,'demo_refund',quote(o).clientTotal);
- log(o,actor,'Client cancelled before the work started: full refund');
- notify(o.performerId,'cancelledBeforeStart',{orderId:o.id});notifyAdmin('cancelledBeforeStart',{orderId:o.id});
- return o;
-});}
 // T-10: the performer asks for more time once per order; the client decides. A refusal keeps the deadline.
 function requestExtension(actor,oid,days,reason){return mutate(()=>{
  const o=order(oid);
@@ -357,7 +347,10 @@ function requestExtension(actor,oid,days,reason){return mutate(()=>{
  notify(o.businessId,'extensionRequested',{orderId:o.id});
  return o;
 });}
-function start(actor,oid){return mutate(()=>{const o=order(oid);requireThat(o.performerId===actor,'taskOwnership');requireThat(o.status==='confirmed'&&o.demoPayment&&o.performerSignedAt&&!o.refusal,'startUnavailable');o.status='in_progress';o.startedAt=now();log(o,actor,'Performer started work');notify(o.businessId,'workStarted',{orderId:o.id});return o;});}
+function start(actor,oid){return mutate(()=>{const o=order(oid);requireThat(o.performerId===actor,'taskOwnership');
+ // T-15: work starts at payment. The call stays for orders saved by an earlier build in the 'confirmed' state.
+ if(o.status==='in_progress'&&o.demoPayment&&!o.refusal)return o;
+ requireThat(o.status==='confirmed'&&o.demoPayment&&o.performerSignedAt&&!o.refusal,'startUnavailable');o.status='in_progress';o.startedAt=now();log(o,actor,'Performer started work');notify(o.businessId,'workStarted',{orderId:o.id});return o;});}
 const customerRevisions=o=>o.customerRevisionCount??o.revisionCount??0;
 function deliveryFileKind(name){
  if(typeof name!=='string')return '';
@@ -432,8 +425,10 @@ function accept(actor,oid,checks){return mutate(()=>{const o=order(oid);requireT
  requireThat(Array.isArray(checks)&&checks.length===total&&checks.every(value=>value===true),'checklistRequired');
  o.acceptance={checks:[...checks],at:now(),by:actor};
  acceptAt(o,Date.now());log(o,actor,'SME accepted deliverable');notifyAdmin('readyForPayout',{orderId:o.id});notify(o.performerId,'clientAccepted',{orderId:o.id});return o;});}
-function dispute(actor,oid,reason,kind='other',criterion){return mutate(()=>{const o=order(oid);requireThat(o.businessId===actor,'disputeCustomerOnly');requireThat((['client_review','revision_requested'].includes(o.status)||kind==='deadline'&&['confirmed','in_progress'].includes(o.status)&&Date.parse(o.deadline)<=Date.now()),'disputeUnavailable');requireThat(disputeReasons.includes(kind)&&String(reason||'').trim().length>=14,'disputeReason');o.dispute={kind,reason:String(reason).slice(0,1500),by:actor,createdAt:now(),resolved:false,dueAt:workingDeadline(config.disputeDecisionWorkingDays)};
- if(Number.isInteger(criterion)&&criterion>=0&&criterion<criteriaFor(o).ru.length)o.dispute.criterion=criterion;
+function dispute(actor,oid,reason,kind='other',criterion){return mutate(()=>{const o=order(oid);requireThat(o.businessId===actor,'disputeCustomerOnly');requireThat(['client_review','revision_requested'].includes(o.status),'disputeUnavailable');requireThat(disputeReasons.includes(kind)&&String(reason||'').trim().length>=14,'disputeReason');o.dispute={kind,reason:String(reason).slice(0,1500),by:actor,createdAt:now(),resolved:false,dueAt:workingDeadline(config.disputeDecisionWorkingDays)};
+ // T-15: a dispute continues the item named in the revision request; without one it names the item chosen at acceptance.
+ const named=Number.isInteger(o.customerRevision?.criterion)?o.customerRevision.criterion:criterion;
+ if(Number.isInteger(named)&&named>=0&&named<criteriaFor(o).ru.length)o.dispute.criterion=named;
  o.status='disputed';log(o,actor,'SME opened dispute');notifyAdmin('disputeOpened',{orderId:o.id});return o;});}
 // B-11 п. 3: when the deadline is missed the client chooses a full refund or re-posting the task with priority.
 function failureKind(o,at=Date.now()){
@@ -443,6 +438,10 @@ function failureKind(o,at=Date.now()){
  if(o.deadline&&Date.parse(o.deadline)<=at)return 'deadline';
  return null;
 }
+// T-15: the client has failureChoiceDays working days to choose. A late result that was delivered stays on review, and the
+// client may still take the refund or re-post until the result is accepted.
+const failureUntil=o=>workingDeadline(config.stepWindows.failureChoiceDays,Date.parse(failureSince(o)));
+const lateChoiceOpen=o=>o.status==='client_review'&&!!o.lateDelivery&&o.demoPayment===true;
 const failureSince=o=>o.refusal&&!(o.deadline&&Date.parse(o.deadline)<Date.parse(o.refusal.at))?o.refusal.at:o.deadline;
 // A performer's extension request is open until the deadline; unanswered, it expires and the deadline rule applies.
 const extensionOpen=(o,at=Date.now())=>!!o.deadlineRequest?.byPerformer&&o.deadlineRequest.decision==='pending'&&Date.parse(o.deadline)>at;
@@ -450,9 +449,9 @@ const deadlineMissed=o=>!!failureKind(o);
 function deadlineChoice(actor,oid,choice){return mutate(()=>{
  const o=order(oid);
  requireThat(o.businessId===actor||actor==='system'&&choice==='refund','chooseCustomerOnly');
- requireThat(deadlineMissed(o)&&(actor!=='system'||Date.parse(failureSince(o))+config.stepWindows.failureChoiceHours*3600000<=Date.now()),'deadlineChoiceUnavailable');
+ requireThat(lateChoiceOpen(o)&&actor!=='system'||deadlineMissed(o)&&(actor!=='system'||Date.parse(failureUntil(o))<=Date.now()),'deadlineChoiceUnavailable');
  requireThat(['refund','republish'].includes(choice),'invalidResolution');
- const previous=o.performerId,amount=quote(o).clientTotal,kind=failureKind(o);
+ const previous=o.performerId,amount=quote(o).clientTotal,kind=failureKind(o)||'deadline';
  if(choice==='refund'){
   o.status='refunded';o.deadlineOutcome={choice,at:now(),performerId:previous,kind,auto:actor==='system'};
   record(o,'demo_refund',amount);
@@ -469,7 +468,7 @@ function deadlineChoice(actor,oid,choice){return mutate(()=>{
  Object.assign(o,{priority:true,performerId:null,price:null,targetWorkingDays:null,performerSignedAt:null,chosenAt:null,deadline:null,originalDeadline:null,
   demoPayment:false,demoPaymentProvider:undefined,financialSnapshot:undefined,agreedBrief:undefined,paidAt:undefined,confirmedAt:undefined,deadlineRequest:undefined,deadlineNotified:false,openedAt:now(),
   refusal:undefined,startedAt:undefined,payUntil:undefined,extensionRequested:false,failureNotified:false,
-  approval:undefined,payerId:undefined,customerSignedAt:undefined,representativeAppointedAt:undefined,replacementRequest:undefined,lateDelivery:undefined,chooseReminded:false,noOffersNotified:false});
+  delivery:undefined,autoAcceptAt:undefined,reminderAt:undefined,approval:undefined,payerId:undefined,customerSignedAt:undefined,representativeAppointedAt:undefined,replacementRequest:undefined,lateDelivery:undefined,chooseReminded:false,noOffersNotified:false});
  publish(o);
  log(o,actor,'Deadline missed: task re-posted with priority, reserve returned to the client');
  notify(previous,'deadlineRepublished',{orderId:o.id});notifyAdmin('deadlineRepublished',{orderId:o.id});
@@ -537,7 +536,7 @@ function processDue(at=Date.now(),options={}){
   if(windows&&o.status==='open_for_performers'&&o.offersUntil&&Date.parse(o.offersUntil)<=at&&!o.noOffersNotified&&!isSample(o)){
    notify(o.businessId,'noOffers',{orderId:o.id});o.noOffersNotified=true;changed=true;
   }
-  if(windows&&o.status==='accepted_by_performer'&&o.offersUntil&&Date.parse(o.offersUntil)+config.stepWindows.chooseHours[o.level||'M']*3600000<=at&&!o.chooseReminded&&!isSample(o)){
+  if(windows&&o.status==='accepted_by_performer'&&o.offersUntil&&Date.parse(workingDeadline(config.stepWindows.chooseDays,Date.parse(o.offersUntil)))<=at&&!o.chooseReminded&&!isSample(o)){
    notify(o.businessId,'chooseReminder',{orderId:o.id});o.chooseReminded=true;changed=true;
   }
   if(windows&&['awaiting_payment','approval_pending'].includes(o.status)&&o.payUntil&&Date.parse(o.payUntil)<=at&&o.performerId){
@@ -548,7 +547,7 @@ function processDue(at=Date.now(),options={}){
    if(o.deadlineRequest?.byPerformer&&o.deadlineRequest.decision==='pending'){o.deadlineRequest.decision='expired';o.deadlineRequest.decidedAt=new Date(at).toISOString();changed=true;}
    if(!o.failureNotified){notify(o.businessId,'performerFailed',{orderId:o.id});o.failureNotified=true;changed=true;}
    // T-12: the client's money is not left hanging. Without a choice in time the order is refunded in full.
-   if(Date.parse(failureSince(o))+config.stepWindows.failureChoiceHours*3600000<=at){
+   if(Date.parse(failureUntil(o))<=at){
     const previous=o.performerId,kind=failureKind(o,at);o.status='refunded';o.deadlineOutcome={choice:'refund',at:new Date(at).toISOString(),performerId:previous,kind,auto:true};
     record(o,'demo_refund',quote(o).clientTotal);log(o,'system','No choice by the client in time: full refund by default');
     notify(o.businessId,'failureAutoRefund',{orderId:o.id});notify(previous,'deadlineRefund',{orderId:o.id});notifyAdmin('failureAutoRefund',{orderId:o.id});changed=true;continue;
@@ -629,7 +628,8 @@ function categoryRecord(uid,sid){
  const missed=missedAt.length+lateAt.length,lostDisputes=lostAt.length;
  // Marks older than failureMarkDays no longer close the history path.
  const activeMarks=[...missedAt,...lateAt,...lostAt].filter(fresh),marksUntil=activeMarks.length?new Date(Math.max(...activeMarks.map(Date.parse))+config.failureMarkDays*86400000).toISOString():null;
- return {accepted,ratings,rating:ratings.length?ratings.reduce((sum,value)=>sum+value,0)/ratings.length:null,
+ const recentMarks=[...missedAt,...lateAt].filter(fresh).length;
+ return {recentMarks,accepted,ratings,rating:ratings.length?ratings.reduce((sum,value)=>sum+value,0)/ratings.length:null,
   clients:new Set(accepted.map(o=>companyKey(o.businessId))).size,
   onTime:dated.length?dated.filter(o=>Date.parse(o.delivery.at)<=Date.parse(o.deadline)).length/dated.length:null,
   firstPass:accepted.length?accepted.filter(o=>customerRevisions(o)===0).length/accepted.length:null,
@@ -712,7 +712,7 @@ function accessLevel(uid,sid){
  return Number.isInteger(stored)&&stored>=1&&stored<=3?stored:1;
 }
 // The named performer sees a repeat order first for half of the offers window, so the window never ends before others can answer.
-const priorityWindowHours=o=>Math.min(config.priorityHours,config.stepWindows.offersHours[o.level||'M']/2);
+const priorityWindowHours=o=>config.priorityHours/2;
 function canSeeCase(o,uid){
  if(!qualification(uid,o.serviceId)||o.declinedBy?.includes(uid))return false;
  if(!['open_for_performers','accepted_by_performer'].includes(o.status))return false;
@@ -906,6 +906,8 @@ function pilotFacts(scope=()=>true){
  return {sample:paid.length,cancelledBeforeStart:orders.filter(o=>o.cancelledBeforeStart).length,mix,averageOrder:divide(paid.reduce((sum,o)=>sum+quote(o).clientTotal,0),paid.length),
   disputes:divide(disputed.length,paid.length),refunds:divide(refunded.length,paid.length),
   ordersPerClient:divide(paid.length,companies.size),payingClients:companies.size,contacts,
+  // The model prices every order at the midpoint of its range; bidding below it lowers the contribution (doc. 32).
+  priceToMidpoint:divide(paid.reduce((sum,o)=>{const [low,high]=config.ranges[o.level]||[];return sum+(low?quote(o).clientTotal/((low+high)/2):1);},0),paid.length),
   payingPerContacts:contacts?companies.size/contacts*a.contacts:null,contribution};
 }
 function setPilotContacts(actor,value){return mutate(()=>{
@@ -924,5 +926,5 @@ function stats(uid){
   complete:orders.filter(o=>o.status==='completed').length,pending:orders.filter(o=>['qa_review','client_review','disputed'].includes(o.status)).length,
   unread:data.notifications.filter(x=>x.userId===uid&&!x.read).length,payouts:total('performer_net_payout'),commissions:total('platform_commission')};
 }
-window.SBData={failureSince,extensionOpen,withdrawOffer,refuse,cancelBeforeStart,requestExtension,extendOffers,stepWindow,failureKind,categoryRecord,levelProgress,submitLevelAssignment,reviewLevelAssignment,levelAssignments,assignmentSize,hasContacts,pilotFacts,setPilotContacts,deadlineChoice,deadlineMissed,choose,offers,applied,repeatCount,repeatLimitReached,accessLevel,requiredAccessLevel,canTake,canReplace,deliveryFileKind,deliveryLink,isSample,isWorkSample,inPilotSession,acceptDemoContract,submitDemoDelivery,acceptDemoDelivery,requestReplacement,operations,responsible,calendarDeadline,drafts,saveDraft,duplicateDraft,deleteDraft,convertDraft,askClarification,answerClarification,respondToDispute,decideScope,reviewBrief,analytics,disputeReasons,withdrawConsent,canApprove,canPay,decideApproval,companyKey,proposeDeadline,answerDeadline,sla,customerRevisions,requestQaCall,reviewChecklist,reviewPractical,performerStanding,replacePerformer,canSeeCase,quote,chargeQuote,criteriaFor,sendQuote,answerQuote,decline,split,schedulePayout,processDue,user,service,order,hasRole,visible,qualification,share,commission,priceFor,createOrder,pay,cancel,apply,start,submit,revision,accept,dispute,resolve,release,review,message,unreadMessages,markThreadRead,test,updateProfile,markRead,markAllRead,changeLanguage,getPortfolio,stats,id,workingDeadline};
+window.SBData={failureSince,failureUntil,lateChoiceOpen,extensionOpen,withdrawOffer,refuse,requestExtension,extendOffers,stepWindow,failureKind,categoryRecord,levelProgress,submitLevelAssignment,reviewLevelAssignment,levelAssignments,assignmentSize,hasContacts,pilotFacts,setPilotContacts,deadlineChoice,deadlineMissed,choose,offers,applied,repeatCount,repeatLimitReached,accessLevel,requiredAccessLevel,canTake,canReplace,deliveryFileKind,deliveryLink,isSample,isWorkSample,inPilotSession,acceptDemoContract,submitDemoDelivery,acceptDemoDelivery,requestReplacement,operations,responsible,calendarDeadline,drafts,saveDraft,duplicateDraft,deleteDraft,convertDraft,askClarification,answerClarification,respondToDispute,decideScope,reviewBrief,analytics,disputeReasons,withdrawConsent,canApprove,canPay,decideApproval,companyKey,proposeDeadline,answerDeadline,sla,customerRevisions,requestQaCall,reviewChecklist,reviewPractical,performerStanding,replacePerformer,canSeeCase,quote,chargeQuote,criteriaFor,sendQuote,answerQuote,decline,split,schedulePayout,processDue,user,service,order,hasRole,visible,qualification,share,commission,priceFor,createOrder,pay,cancel,apply,start,submit,revision,accept,dispute,resolve,release,review,message,unreadMessages,markThreadRead,test,updateProfile,markRead,markAllRead,changeLanguage,getPortfolio,stats,id,workingDeadline};
 })();

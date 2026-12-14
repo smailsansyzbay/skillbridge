@@ -42,9 +42,9 @@ const config={
  levelRules:{2:{size:'S',tasks:3,clients:2,rating:4.5},3:{size:'M',tasks:5,clients:3,rating:4.7}},
  // One limit of active tasks for every performer: it protects clients' deadlines and does not depend on rating or level (T-12).
  activeTaskLimit:2,
- // Step windows of the order (B-10: "the offer window is limited, short for S"). Pilot hypotheses (T-12): an S order
- // reaches the start of work within 36 hours at the latest, shorter than the task itself is long only for S by design.
- stepWindows:{offersHours:{S:12,M:24,L:48},chooseHours:{S:12,M:24,L:24},payHours:{S:12,M:24,L:24},failureChoiceHours:48},
+ // Step windows of the order (B-10: "the offer window is limited"). Pilot hypotheses (T-15): every window is counted in
+ // working days, like acceptance, payout and the dispute decision, so that a weekend never closes a step.
+ stepWindows:{offersDays:{S:1,M:1,L:2},chooseDays:1,payDays:1,failureChoiceDays:2},
  extensionMaxDays:3,
  // A refusal, a missed deadline or a lost dispute closes the history path to the next level for this many days (T-12).
  failureMarkDays:90,

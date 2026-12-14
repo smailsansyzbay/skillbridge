@@ -53,7 +53,7 @@ async function exercise(browser,width,number,exercise){
   await handoff();await click('apply');if(price)await fill('offerPrice',String(price));await field('signed').check();await submit();await state(id,'accepted_by_performer');
   await handoff();await click('open-assign');await page.locator('.modal input[name="performerId"]').first().check();await submit();await state(id,'awaiting_payment');
   const total=Number(await page.locator('.modal [data-customer-total]').getAttribute('data-customer-total'));
-  await field('representative').check();await field('checkout-consent').check();await submit();await state(id,'confirmed');
+  await field('representative').check();await field('checkout-consent').check();await submit();await state(id,'in_progress');
   assert.equal((await ledger(id)).find(row=>row.type==='held').amount,total);
   return total;
  };
@@ -124,7 +124,7 @@ const cases={
   const id=await create({custom:true});await state(id,'quote_pending');await handoff();await click('send-quote');await field('level').selectOption('M');await submit();
   await state(id,'quote_sent');await handoff();await click('quote-decision','[data-accept="yes"]');await state(id,'open_for_performers');
   assert.equal((await order(id)).level,'M');assert.equal((await order(id)).price,null);assert.equal(await hire(id,12000),12000);
-  await handoff();await click('start-work');
+  await handoff();
   await click('open-submit');await fill('text',explanation);await field('result-link').fill('https://example.com/deliverable');await submit();
   await review(id);await accept(id);await payout(id);
   const completed=await order(id),amounts=completed.financialSnapshot.amounts;
@@ -228,7 +228,7 @@ const cases={
  '17 catalog M through payout':async({page,create,handoff,click,fill,submit,state,hire,order,field,review,accept,payout,route,ledger})=>{
   const id=await create({category:'catalog',level:'M'});
   await state(id,'open_for_performers');assert.equal(await hire(id),15000);
-  await handoff();await click('start-work');
+  await handoff();
   await click('open-submit');await fill('text',explanation);await field('result-link').fill('https://example.com/catalog');await submit();
   await review(id);await accept(id);await payout(id);
   const q=(await order(id)).financialSnapshot.amounts;

@@ -109,15 +109,15 @@ const {chromium}=require(process.env.PW_MODULE||'playwright-core');
    assert.ok(await page.locator('.modal [data-money-trail]').count()>=0);
    await page.locator('.modal [name="representative"]').check();await page.locator('.modal [name="checkout-consent"]').check();
    await page.locator('.modal [type="submit"]').click();
-   await status(id,'confirmed');
+   await status(id,'in_progress');
    assert.ok(await page.locator('#content [data-money-trail]').first().isVisible());
    assert.equal(await page.locator('[data-step-timer]').getAttribute('data-step-timer'),'work');
-   assert.ok(await page.locator('[data-action="cancel-before-start"]').isVisible());
+   assert.equal(await page.locator('[data-action="cancel-before-start"]').count(),0);
    await fits();
 
    /* 5. Work, a message with contacts, delivery; acceptance needs every checklist item. */
    await as('s2','orders/'+id);
-   await click('start-work');await status(id,'in_progress');
+   assert.equal(await page.locator('[data-action="start-work"]').count(),0);
    assert.ok(await page.locator('[data-action="open-extension"]').isVisible());
    assert.ok(await page.locator('[data-action="open-refuse"]').isVisible());
    await page.locator('form[data-form="message"] [name="text"]').fill('Мой телеграм @aruzhan_demo, напишите туда.');

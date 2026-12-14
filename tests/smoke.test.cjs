@@ -49,6 +49,26 @@ assert.equal(config.minOrderPrice,5000);
 for(const [level,price,ok] of [['S',4999,false],['S',5000,true],['S',10000,true],['S',10001,false],['M',9999,false],['M',20000,true],['L',20000,true],['L',45000,true],['L',45001,false],['M',15000.5,false]]){
  assert.equal(inRange(level,price),ok,level+' '+price);
 }
+// The site's formulas against the workbook SkillBridge_Financial_Model_v10.xlsx (sheets Assumptions and Unit Economics, base scenario).
+{
+ const a=config.modelAssumptions,workbook={S:[7500,889.6429],M:[15000,2021.7857],L:[32500,4618.1221]};
+ let weighted=0,average=0;
+ for(const [size,[price,expected]] of Object.entries(workbook)){
+  const q=calculate(price);
+  // Unit Economics rows 40–48: fee after refunds − acquiring − payout after refunds − expected dispute cost.
+  const contribution=(q.commission-q.payoutFee)*(1-a.refunds)-q.cardFee-a.disputes*a.disputeAdminCost;
+  assert.ok(Math.abs(contribution-expected)<1,size+' contribution '+contribution);
+  weighted+=a.mix[size]*contribution;average+=a.mix[size]*price;
+ }
+ assert.equal(average,a.averageOrder);                       // Unit Economics C5 = 12,125
+ assert.ok(Math.abs(weighted-1585.5311)<1);                  // Unit Economics C10
+ assert.equal(Math.round(weighted),a.contribution);          // 1,586
+ assert.equal(a.payingPerContacts,Math.round(0.10*a.contacts)); // Assumptions C30 × 2 sellers × 30 contacts
+ assert.deepEqual([a.ordersPerClientMonth,a.disputes,a.refunds,a.disputeAdminCost],[1.25,0.10,0.05,1000]); // Assumptions C35, C24–C26
+ assert.deepEqual([a.clientValueNeeded,a.clientValueBase],[20129,9738]); // Rubric answers B33; Unit Economics C13
+ assert.deepEqual([config.payoutFeeRate,config.payoutFeeMin],[0.01,150]); // Assumptions C22, C23
+ assert.equal(calculate(15000).cardFee,450);                 // Assumptions C20: 3.0%
+}
 console.log('PASS: service fee, withholdings, price ranges and the minimum order.');
 assert.deepEqual([...config.coreCategories,...config.pilotCategories],['prices','excel','catalog','information','content']);
 assert.deepEqual([...config.popularCategories],['prices','excel','catalog']);
@@ -105,7 +125,7 @@ assert.throws(()=>api.choose('b1',first.id,'s3'));
 api.choose('b1',first.id,'s2');
 assert.deepEqual([first.status,first.price,first.targetWorkingDays,first.performerId],['awaiting_payment',8000,2,'s2']);
 api.pay('b1',first.id,'card',true);
-assert.equal(first.status,'confirmed');
+assert.equal(first.status,'in_progress');
 assert.ok(first.representativeAppointedAt);
 assert.equal(first.deadline,api.workingDeadline(2,Date.parse(first.paidAt)));
 assert.equal(api.quote(first).clientTotal,8000);
@@ -289,8 +309,9 @@ entries.clear();storage.load();
  assert.throws(()=>api.submitLevelAssignment('s4','content',answer));
  // Offer withdrawal and the payment window.
  const waiting=setup();
- assert.ok(Date.parse(waiting.offersUntil)-Date.now()>config.stepWindows.offersHours.S*HOUR-60000);
- assert.ok(config.stepWindows.offersHours.S+config.stepWindows.chooseHours.S+config.stepWindows.payHours.S<=36,'an S task reaches the start of work within 36 hours');
+ // T-15: every step window is counted in working days.
+ assert.ok(Date.parse(waiting.offersUntil)-Date.now()>=config.stepWindows.offersDays.S*24*HOUR-60000);
+ assert.deepEqual([config.stepWindows.offersDays.S,config.stepWindows.offersDays.L,config.stepWindows.payDays,config.stepWindows.failureChoiceDays],[1,2,1,2]);
  assert.equal(api.stepWindow(waiting).kind,'offers');
  api.apply('s1',waiting.id,true,offer(7000,1));api.apply('s2',waiting.id,true,offer(8000,1));
  api.withdrawOffer('s2',waiting.id);
@@ -298,21 +319,16 @@ entries.clear();storage.load();
  assert.throws(()=>api.withdrawOffer('s2',waiting.id));
  api.choose('b1',waiting.id,'s1');
  assert.equal(api.stepWindow(waiting).kind,'pay');
- api.processDue(Date.now()+(config.stepWindows.payHours.S+1)*HOUR);
+ api.processDue(Date.parse(waiting.payUntil)+HOUR);
  assert.deepEqual([waiting.status,waiting.performerId,waiting.price,waiting.releases.at(-1).reason],['accepted_by_performer',null,null,'payment_timeout']);
  assert.ok(storage.state().notifications.some(n=>n.userId==='s1'&&n.key==='choiceReleased'&&n.params.orderId===waiting.id));
- // Paid, not started: the client may cancel with a full refund; a late start gives the client the choice.
+ // T-15: work starts at payment and there is no cancellation after payment (B-11 п. 4: two refund grounds).
  api.choose('b1',waiting.id,'s1');api.pay('b1',waiting.id,'card',true);
- assert.equal(api.failureKind(waiting),null);
- assert.equal(api.stepWindow(waiting).kind,'work');
- api.cancelBeforeStart('b1',waiting.id);
- assert.deepEqual([waiting.status,ledger(waiting,'demo_refund').amount],['refunded',7000]);
- assert.equal(api.categoryRecord('s1','excel').missed,0);
- // An order cancelled before the work started is not a deal of the pair: the repeat limit ignores it.
- assert.equal(api.repeatCount('b1','s1','excel'),2);
+ assert.deepEqual([waiting.status,api.failureKind(waiting),api.stepWindow(waiting).kind,typeof api.cancelBeforeStart],['in_progress',null,'work','undefined']);
+ assert.equal(Date.parse(waiting.startedAt),Date.parse(waiting.paidAt));
+ submitWork(waiting);settle(waiting);
  // Extension by the performer: once per order, the client decides, a refusal keeps the deadline and opens no dispute.
  const long=setup({},'b2');hire(long,'s1',7000,2);
- assert.throws(()=>api.cancelBeforeStart('b2',long.id));
  assert.throws(()=>api.requestExtension('s1',long.id,config.extensionMaxDays+1,'A fictional reason for more time.'));
  const before=long.deadline;
  api.requestExtension('s1',long.id,1,'A fictional reason for more time.');
@@ -341,7 +357,7 @@ entries.clear();storage.load();
  assert.throws(()=>api.answerDeadline('b2',stuck.id,true));
  api.processDue(Date.now()+HOUR);
  assert.deepEqual([stuck.status,stuck.deadlineRequest.decision],['in_progress','expired']);
- api.processDue(Date.now()+(config.stepWindows.failureChoiceHours+1)*HOUR);
+ api.processDue(Date.parse(api.failureUntil(stuck))+HOUR);
  assert.deepEqual([stuck.status,stuck.deadlineOutcome.auto,ledger(stuck,'demo_refund').amount,api.responsible(stuck)],['refunded',true,7000,null]);
  // The demo "advance" button (windows:false) moves acceptance and payouts only.
  const kept=setup({},'b2');api.apply('s2',kept.id,true,offer(7000,1));api.choose('b2',kept.id,'s2');
@@ -364,7 +380,7 @@ entries.clear();storage.load();
  // Pilot facts use the model formula; contacts are entered by the admin.
  const facts=api.pilotFacts();
  assert.equal(facts.sample,storage.state().orders.filter(o=>!api.isSample(o)&&(o.demoPayment||o.status==='refunded'&&o.financialSnapshot)&&!o.cancelledBeforeStart).length);
- assert.equal(facts.cancelledBeforeStart,1);
+ assert.equal(facts.cancelledBeforeStart,0);
  assert.ok(facts.mix.S>0&&facts.disputes>0&&facts.refunds>0&&Number.isFinite(facts.contribution));
  assert.throws(()=>api.setPilotContacts('b1',30));
  api.setPilotContacts('a1',30);
@@ -412,22 +428,35 @@ entries.clear();storage.load();
  submitWork(tardy);
  assert.ok(tardy.status==='client_review'&&tardy.lateDelivery);
  assert.equal(api.categoryRecord('s3','excel').clean,false);
+ // T-15: the late result does not take the choice away. The client may accept it by the checklist, take the refund or re-post.
+ assert.equal(api.lateChoiceOpen(tardy),true);
+ assert.throws(()=>api.deadlineChoice('system',tardy.id,'refund'));
+ api.processDue(Date.parse(api.failureUntil({...tardy,status:'in_progress'}))+HOUR,{windows:true});
+ assert.ok(['client_review','approved'].includes(tardy.status),'a delivered late result is never refunded automatically');
+ const tardy2=setup({title:'Late result refused by the client'},'b2');hire(tardy2,'s3',7000,1);
+ tardy2.deadline=new Date(Date.now()-HOUR).toISOString();submitWork(tardy2);
+ api.deadlineChoice('b2',tardy2.id,'refund');
+ assert.deepEqual([tardy2.status,tardy2.deadlineOutcome.kind,ledger(tardy2,'demo_refund').amount],['refunded','deadline',7000]);
+ const tardy3=setup({title:'Late result, re-posted'},'b2');hire(tardy3,'s3',7000,1);
+ tardy3.deadline=new Date(Date.now()-HOUR).toISOString();submitWork(tardy3);
+ api.deadlineChoice('b2',tardy3.id,'republish');
+ assert.deepEqual([tardy3.status,tardy3.performerId,tardy3.delivery,tardy3.priority],['open_for_performers',null,undefined,true]);
  // An admin cannot send an undelivered or refused task to revision.
  const refusedPaid=setup({title:'Refused and disputed'},'b2');hire(refusedPaid,'s4',7000,1);
  api.refuse('s4',refusedPaid.id,'Не смогу выполнить задачу в срок.');
  const windowBefore=api.stepWindow(refusedPaid).until;
  refusedPaid.deadline=new Date(Date.now()-HOUR).toISOString();
- // The 48-hour window runs from the earliest failure and is not restarted.
+ // The choice window runs from the earliest failure and is not restarted.
  assert.ok(Date.parse(api.stepWindow(refusedPaid).until)<=Date.parse(windowBefore));
  assert.throws(()=>api.deadlineChoice('system',refusedPaid.id,'refund'));
- api.dispute('b2',refusedPaid.id,'Исполнитель отказался, срок прошёл.','deadline');
- assert.throws(()=>api.resolve('a1',refusedPaid.id,'revision','Отправить на доработку по чек-листу.'));
- api.resolve('a1',refusedPaid.id,'refund','Исполнитель отказался от оплаченной задачи.');
+ // T-15: a failure is not a dispute. The client chooses; the admin is not involved.
+ assert.throws(()=>api.dispute('b2',refusedPaid.id,'Исполнитель отказался, срок прошёл.','deadline'));
+ api.deadlineChoice('b2',refusedPaid.id,'refund');
  assert.equal(refusedPaid.status,'refunded');
  // The automatic refund keeps the reason of the failure.
  const silent=setup({title:'Automatic refund keeps its reason'},'b4');hire(silent,'s2',7000,1);
  api.refuse('s2',silent.id,'Не смогу выполнить задачу в срок.');
- api.processDue(Date.now()+(config.stepWindows.failureChoiceHours+1)*HOUR);
+ api.processDue(Date.parse(api.failureUntil(silent))+HOUR);
  assert.deepEqual([silent.status,silent.deadlineOutcome.kind,silent.deadlineOutcome.auto],['refunded','refusal',true]);
  // A level is never lowered by an old assignment, and an assignment overtaken by history is closed.
  const climber=account('s4');climber.accessLevels.excel=3;
