@@ -224,7 +224,7 @@ function pay(actor,oid,provider='card'){return mutate(()=>{
  record(o,'held',pricing.clientTotal);
  record(o,'freedom_card_fee',pricing.cardFee);
  o.payerId=actor;
- log(o,actor,provider==='invoice'?'Invoice DEMO: payment held':'Freedom Pay DEMO: payment held');
+ log(o,actor,provider==='invoice'?'Invoice DEMO: payment held':'Card DEMO: payment held');
  notify(o.businessId,'paymentConfirmed',{orderId:o.id});
  notifyAdmin('paymentConfirmed',{orderId:o.id});
  return o;
@@ -355,7 +355,7 @@ function split(actor,oid){return mutate(()=>{
  const o=order(oid);requireThat(hasRole(actor,'admin')&&o.status==='approved','settlementUnavailable');
  const q=quote(o);
  for(const [type,amount] of Object.entries({split_performer_gross:q.performerGross,social_payment:q.socialPayment,platform_commission:q.commission,freedom_card_fee:q.cardFee,freedom_payout_fee:q.payoutFee,simplified_tax:q.tax,platform_contribution:q.contribution}))record(o,type,amount);
- o.status='split_done';log(o,actor,'Freedom Pay · Split DEMO');return o;
+ o.status='split_done';log(o,actor,'Split DEMO');return o;
 });}
 function schedulePayout(actor,oid){return mutate(()=>{
  const o=order(oid);requireThat(hasRole(actor,'admin')&&o.status==='split_done','payoutScheduleUnavailable');
@@ -365,7 +365,7 @@ function schedulePayout(actor,oid){return mutate(()=>{
 function completePayout(o,actor){
  o.demoPayout=true;o.status='completed';o.paidOutAt=now();
  if(o.inputFile){delete o.inputFile.content;o.inputFile.removed=true;o.inputFile.removedAt=now();}
- record(o,'performer_net_payout',quote(o).performerNet);log(o,actor,'Freedom Pay DEMO payout complete');notify(o.performerId,'payoutCompleted',{orderId:o.id});return o;
+ record(o,'performer_net_payout',quote(o).performerNet);log(o,actor,'DEMO payout complete');notify(o.performerId,'payoutCompleted',{orderId:o.id});return o;
 }
 function release(actor,oid){return mutate(()=>{
  const o=order(oid);requireThat(hasRole(actor,'admin')&&o.status==='payout_pending','payoutUnavailable');

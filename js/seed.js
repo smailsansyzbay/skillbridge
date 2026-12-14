@@ -3,8 +3,8 @@
 'use strict';
 const date=(hours=0)=>new Date(Date.now()+hours*3600e3).toISOString();
 window.SBSeed={
- schemaVersion:6,
- meta:{appName:'SkillBridge',schemaVersion:6,personaSeedVersion:1,demoMode:true,createdAt:date(),lastModified:date()},
+ schemaVersion:7,
+ meta:{appName:'SkillBridge',schemaVersion:7,personaSeedVersion:1,demoMode:true,createdAt:date(),lastModified:date()},
  settings:{language:'ru',currency:'KZT',timezone:'Asia/Almaty',nonWorkingDates:[],model:window.SBModel.config},
  users:[
   {id:'demo-employee',role:'business',name:'DEMO · Employee',company:'DEMO · North Workshop',companyMembership:{companyId:'demo-north',role:'employee'},skills:[],available:true,demo:true},

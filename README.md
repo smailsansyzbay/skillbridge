@@ -2,7 +2,7 @@
 
 SkillBridge is a static, browser-local demo marketplace for small businesses in Almaty. Choose a fictional customer, specialist or coordinator. Payments, documents and taxes in the app are simulations.
 
-The current build follows the defence deck *SkillBridge v8.1 Finance r2* and the Financial Model’s *Прайс v3*. [The model config](js/model.js) is the source for package prices, hours, scope limits, rates and working-day rules. The fixed catalog price is the total customer payment.
+The current build is being moved to financial model v10 (frozen 14 Dec 2026). [The model config](js/model.js) is the source for the S/M/L price ranges, the 19.05% service fee inside the client price, the civil-law contract withholdings, scope guides and working-day rules. The price range is the total customer payment; the performer offers a price inside it. The order flow still follows the earlier build until the next update (offers with price and deadline, choice by the client, acceptance by checklist).
 
 ## AI Brief Builder
 
@@ -21,7 +21,7 @@ See [business rules](docs/BUSINESS_RULES.md), [walkthroughs](docs/DEMO_SCENARIOS
 
 ## Storage and preview
 
-Schema 6 archives older local data at `skillbridge_demo_before_schema_6_v1` before replacing the active dataset with current fictional examples. The current interface language carries over. Import and backup restore accept current-schema files.
+Schema 7 archives older local data at `skillbridge_demo_before_schema_7_v1` before replacing the active dataset with current fictional examples. The current interface language carries over. Import and backup restore accept current-schema files.
 
 Use the Vercel branch preview for review. Production is deployed from `main`.
 

@@ -1,7 +1,7 @@
 (function(){
 'use strict';
 const KEY='skillbridge_demo_v1', SNAP='skillbridge_demo_previous_snapshot_v1';
-const ARCHIVE='skillbridge_demo_before_schema_6_v1';
+const ARCHIVE='skillbridge_demo_before_schema_7_v1';
 const schema=window.SBSeed.meta.schemaVersion;
 const config=window.SBModel.config;
 const clone=value=>JSON.parse(JSON.stringify(value));
@@ -26,7 +26,7 @@ function isData(data){
   &&data.orders.every(order=>isId(order.id)&&statuses.includes(order.status)&&categories.has(order.serviceId)
    &&config.levels.includes(order.level)&&(!order.demoPayment||order.financialSnapshot?.version===config.modelVersion
    &&['card','invoice'].includes(order.financialSnapshot.provider)&&isRecord(order.financialSnapshot.amounts)
-   &&amounts.every(field=>Number.isFinite(order.financialSnapshot.amounts[field]))))
+   &&amounts.every(field=>field==='withholdings'?isRecord(order.financialSnapshot.amounts[field]):Number.isFinite(order.financialSnapshot.amounts[field]))))
   &&data.ledger.every(row=>isId(row.orderId)&&typeof row.type==='string'&&Number.isFinite(row.amount));
 }
 

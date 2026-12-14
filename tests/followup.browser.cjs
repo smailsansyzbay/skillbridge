@@ -202,7 +202,7 @@ const cases={
   await click('save-json');
   const file=await download;
   const json=await fs.readFile(await file.path(),'utf8');
-  assert.equal(JSON.parse(json).meta.schemaVersion,6);
+  assert.equal(JSON.parse(json).meta.schemaVersion,7);
   await route(null,'');
   await click('reset-defense');await click('confirm-action');
   assert.equal(await page.evaluate(id=>SBStorage.state().orders.some(order=>order.id===id),id),false);
@@ -221,17 +221,17 @@ const cases={
  },
  '17 catalog M through payout':async({page,create,handoff,click,fill,submit,state,pay,order,field,qa,accept,payout,route,ledger})=>{
   const id=await create({category:'catalog',level:'M'});
-  await state(id,'awaiting_payment');assert.equal(await pay(id),32000);
+  await state(id,'awaiting_payment');assert.equal(await pay(id),15000);
   await handoff();await click('publish-case');await handoff();await click('apply');await field('signed').check();await submit();
   await handoff();await click('open-assign');await submit();await handoff();await click('start-work');
   await click('open-submit');await fill('text',explanation);await field('result-link').fill('https://example.com/catalog');await submit();
   await qa(id);await accept(id);await payout(id);
   const q=(await order(id)).financialSnapshot.amounts;
-  assert.deepEqual([q.clientTotal,q.performerGross,q.performerNet,q.commission],[32000,27200,26112,4800]);
+  assert.deepEqual([q.clientTotal,q.performerGross,q.performerNet,q.commission],[15000,12143,9125,2857]);
   const recorded=await ledger(id);
   assert.equal(recorded.find(row=>row.type==='platform_contribution').amount,q.contribution);
   await route('a1','finance');
-  assert.match(await page.locator('[data-finance-total="commission"] strong').innerText(),/4 800/);
+  assert.match(await page.locator('[data-finance-total="commission"] strong').innerText(),/2 857/);
  },
 
 };

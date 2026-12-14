@@ -49,7 +49,7 @@ const dictionary={
  quoteUnavailable:["Оценка недоступна.", "Баға ұсынысы қолжетімсіз.", "Quote unavailable."],
  invalidQuote:["Проверьте цену, уровень и срок.", "Бағаны, деңгейді және мерзімді тексеріңіз.", "Invalid quote."],
  paymentUnavailable:["Оплата недоступна.", "Төлем қолжетімсіз.", "Payment unavailable."],
- invalidPaymentMethod:["Выберите допустимый способ оплаты Freedom Pay · DEMO.", "Freedom Pay · DEMO төлемінің жарамды әдісін таңдаңыз.", "Invalid payment method for Freedom Pay · DEMO."],
+ invalidPaymentMethod:["Выберите допустимый способ демо-оплаты.", "Демо төлемнің жарамды әдісін таңдаңыз.", "Invalid demo payment method."],
  paymentNotHeld:["Оплата по кейсу не удерживается.", "Кейс төлемі әлі ұсталған жоқ.", "Case is not held."],
  insufficientPermissions:["Недостаточно прав.", "Рұқсат жеткіліксіз.", "Insufficient permissions."],
  unpaidCancellationOnly:["Так можно отменить только неоплаченный заказ.", "Бұл тәсілмен тек төленбеген тапсырысты жоюға болады.", "Only unpaid orders can be cancelled by this action."],

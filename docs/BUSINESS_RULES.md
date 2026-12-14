@@ -1,12 +1,14 @@
 # SkillBridge business rules
 
-The current prototype follows the defence deck *SkillBridge v8.1 Finance r2*, particularly pages 106, 107 and 125, and the Financial Model worksheet *Прайс v3*. The catalog and calculations share [the model config](../js/model.js).
+The prototype follows the decisions approved on 14–15 Dec 2026 (model v10). The catalogue and calculations share [the model config](../js/model.js).
 
-- SMEs in Almaty can order a fixed-price S, M or L case. The catalog price is the entire customer payment. A coordinator can quote custom work, including urgent work when a specialist and reviewer are free.
-- The customer pays before work starts. Simulated Freedom Pay card checkout or a demo invoice holds the amount. The platform is an agent and records its commission as revenue. Total case value is a memorandum GMV figure.
-- Screened, self-employed specialists accept or decline case terms. SkillBridge withholds and remits the configured social payment on their behalf. The split and payout happen after acceptance, according to the configured working-day window.
-- The brief is fixed at payment. The first in-scope mismatch is corrected and reviewed again within the included revision allowance. If correction fails or the deadline is missed, a backup specialist can fulfil the case, with the additional time defined in the model. The original specialist receives no payout.
-- New requirements are a new paid case. A coordinator can approve a full refund before settlement only when SkillBridge cannot deliver. The original held amount is returned; the provider acceptance cost remains recorded.
-- Rating and active-case thresholds are in the model config. The prototype retains category tests, practical approval, NDA, review feedback and local portfolio consent.
-- The interface simulates payment, withholding, documents and quality decisions. No bank or government system is connected.
-- AI Brief Builder drafts a brief from the customer's own words. It suggests a service, questions, field values and acceptance criteria; the catalog sets the size and price; the customer reviews every field and submits the existing order form. Platform criteria stay locked. Out-of-scope work is refused. Without AI the same flow runs as a labelled DEMO template. See [AI Brief Builder](AI_BRIEF_BUILDER.md).
+- Catalogue: 4 core categories and 1 pilot category, named by business result. Three popular tasks are shown on the first page.
+- Price: preliminary ranges S 5,000–10,000 ₸, M 10,000–20,000 ₸, L 20,000–45,000 ₸. Minimum order 5,000 ₸. The performer offers a price inside the range. M always includes analysis and conclusions.
+- Money: one service fee of 19.05% inside the client price, paid by the client. No commission is taken from the performer.
+- Performer: civil-law contract with the client. Withholdings of 24.85% (pension 10%, medical insurance 2%, social contributions 5% of the amount after pension, income tax 10% of the remainder); rates to be verified. Example: 15,000 ₸ → 12,143 ₸ contract price → 9,125 ₸ on the card.
+- SkillBridge is an intermediary: it prepares the contract, the act, the withholding calculation and the data for form 200.00. The client confirms, files and remains the tax agent.
+- Guarantees: acceptance by the brief checklist within 3 working days, one free revision, refund if the deadline is missed or the checklist is not met after the revision; an admin settles disputes. SkillBridge's liability for its own errors is limited to the full order price (to be confirmed by a lawyer).
+- Performers: 18+, anywhere in Kazakhstan, access by a skill test per task category; access levels open S, then S and M, then S, M and L. Access is not paused by rating.
+- The site is a demo prototype: no payment provider is connected and no IINs, contracts or acts are collected. Payment reserve and guaranteed payout belong to the platform stage.
+
+Still to be updated in the order flow: offers with price and deadline, choice of the performer by the client, removal of the reviewer and backup-performer steps, repeat-order limit.
