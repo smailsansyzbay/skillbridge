@@ -1,5 +1,5 @@
 'use strict';
-/* Durable usage limits for the public AI endpoint.
+/* Durable usage limits for the public AI endpoint. A limit set to 0 blocks AI calls (it never means "unlimited").
    Store: Upstash Redis over REST (works with the Vercel Marketplace integration), no npm dependency.
    Without a durable store the endpoint refuses AI calls on Vercel (fail closed); the in-memory
    store is only for local development or when BRIEF_ALLOW_MEMORY_LIMITS=1 is set explicitly. */
@@ -84,7 +84,7 @@ function ipHash(ip){return crypto.createHmac('sha256',secret()).update(String(ip
 /* ---------- Limits ---------- */
 async function budgetState(s,cfg=settings()){
  const spent=await s.get('bb:usd:'+month());
- return {spent,exhausted:cfg.monthlyBudgetMicro>0&&spent>=cfg.monthlyBudgetMicro};
+ return {spent,exhausted:spent>=cfg.monthlyBudgetMicro};
 }
 /* Checks every limit before a provider call and reserves the worst-case cost.
    Returns {ok:true,reservation} or {ok:false,error,retryAfter}. */
@@ -94,14 +94,14 @@ async function admit(s,ip,estimatedInputTokens){
  const shortKey=`bb:ip:${who}:${tenMinutes()}`;
  const dayKey=`bb:ipd:${who}:${day()}`;
  const shortCount=await s.incr(shortKey,1,660);
- if(cfg.ip10min&&shortCount>cfg.ip10min)return {ok:false,error:'rate_limited',retryAfter:600-Math.floor(Date.now()/1000)%600};
+ if(shortCount>cfg.ip10min)return {ok:false,error:'rate_limited',retryAfter:600-Math.floor(Date.now()/1000)%600};
  const dayCount=await s.incr(dayKey,1,90000);
- if(cfg.ipDay&&dayCount>cfg.ipDay)return {ok:false,error:'rate_limited',retryAfter:3600};
+ if(dayCount>cfg.ipDay)return {ok:false,error:'rate_limited',retryAfter:3600};
  const calls=await s.incr('bb:calls:'+day(),1,90000);
- if(cfg.dailyCalls&&calls>cfg.dailyCalls)return {ok:false,error:'budget_exhausted'};
+ if(calls>cfg.dailyCalls)return {ok:false,error:'budget_exhausted'};
  const reserve=Math.ceil(estimatedInputTokens*cfg.priceIn+cfg.maxTokens*cfg.priceOut);
  const spent=await s.incr('bb:usd:'+month(),reserve,40*86400);
- if(cfg.monthlyBudgetMicro&&spent>cfg.monthlyBudgetMicro){await s.incr('bb:usd:'+month(),-reserve,40*86400);return {ok:false,error:'budget_exhausted'};}
+ if(spent>cfg.monthlyBudgetMicro){await s.incr('bb:usd:'+month(),-reserve,40*86400);return {ok:false,error:'budget_exhausted'};}
  return {ok:true,reservation:reserve};
 }
 /* Replaces the reservation with the real cost from the API usage block. */

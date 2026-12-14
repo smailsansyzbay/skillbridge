@@ -49,13 +49,16 @@ async function readBody(req){
 }
 const fake=()=>process.env.BRIEF_FAKE_PROVIDER==='1'&&!process.env.VERCEL;
 
+/* GET is public: cache the budget lookup briefly so health checks cannot drain the store quota. */
+let budgetCache={at:0,value:null};
 async function availability(){
  const cfg=limits.settings();
  if(!process.env.ANTHROPIC_API_KEY&&!fake())return {ok:true,ai:'off',reason:'not_configured'};
  const store=limits.store();
  if(!store)return {ok:true,ai:'off',reason:'limits_not_configured'};
  try{
-  const budget=await limits.budgetState(store,cfg);
+  let budget=Date.now()-budgetCache.at<30000?budgetCache.value:null;
+  if(!budget){budget=await limits.budgetState(store,cfg);budgetCache={at:Date.now(),value:budget};}
   if(budget.exhausted)return {ok:true,ai:'off',reason:'budget_exhausted'};
  }catch{return {ok:true,ai:'off',reason:'limits_unavailable'};}
  return {ok:true,ai:'online',reason:'ok',model:fake()?'fake-local':cfg.model,durableLimits:store.durable};
@@ -94,7 +97,7 @@ async function handler(req,res){
   const input=validInput(body,E);
   if(!input)return fail(res,400,'bad_request');
   stage=input.stage;
-  const texts=[input.text,...(input.answers||[]).map(item=>item.answer),...Object.values(input.fields||{})];
+  const texts=[input.text,...(input.answers||[]).flatMap(item=>[item.question,item.answer]),...Object.values(input.fields||{})];
   if(texts.some(value=>E.privacy(value)))return fail(res,422,'pii_detected');
   if(!process.env.ANTHROPIC_API_KEY&&!fake())return fail(res,503,'not_configured');
   const store=limits.store();
@@ -107,7 +110,7 @@ async function handler(req,res){
   }
   const cfg=limits.settings();
   const system=stage==='analyze'?prompt.analyzeSystem(input.lang):prompt.composeSystem(input.lang,input.sid,input.custom);
-  const user=stage==='analyze'?prompt.analyzeUser(input.text):prompt.composeUser(input.text,input.fields,input.answers);
+  const user=stage==='analyze'?prompt.analyzeUser(input.text,input.hint):prompt.composeUser(input.text,input.fields,input.answers);
   const estimate=Math.ceil((system.length+user.length)/2.2)+600;
   let admission;
   try{
@@ -117,7 +120,7 @@ async function handler(req,res){
     return fail(res,429,'session_limit');
    }
   }catch{return fail(res,503,'limits_unavailable');}
-  if(!admission.ok){code=admission.error;return fail(res,429,admission.error,admission.retryAfter?{retryAfter:admission.retryAfter}:{});}
+  if(!admission.ok){if(admission.error==='budget_exhausted')budgetCache={at:0,value:null};code=admission.error;return fail(res,429,admission.error,admission.retryAfter?{retryAfter:admission.retryAfter}:{});}
   const schema=prompt.schemas()[stage];
   let result;
   try{
@@ -126,8 +129,9 @@ async function handler(req,res){
     :await callClaude({system,user,schema,model:cfg.model,maxTokens:cfg.maxTokens});
   }catch(error){
    const usage=error instanceof ProviderError?error.usage:null;
-   try{await limits.settle(store,admission.reservation,usage||{});}catch{}
    code=error instanceof ProviderError?error.code:'server_error';
+   /* A timed-out call may still be billed, so it keeps its full reservation. */
+   if(code!=='timeout'){try{await limits.settle(store,admission.reservation,usage||{});}catch{}}
    return fail(res,code==='timeout'?504:502,code);
   }
   try{await limits.settle(store,admission.reservation,result.usage);}catch{}
@@ -149,4 +153,4 @@ async function handler(req,res){
 
 module.exports=handler;
 module.exports.default=handler;
-module.exports._internal={availability,validInput,originAllowed};
+module.exports._internal={availability,validInput,originAllowed,resetBudgetCache:()=>{budgetCache={at:0,value:null};}};

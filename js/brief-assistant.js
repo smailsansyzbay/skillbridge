@@ -13,7 +13,7 @@ const loc=value=>window.SBUI?.loc?window.SBUI.loc(value):value?.ru||value;
 const service=sid=>window.SBData?.service(sid);
 const config=()=>window.SBModel.config;
 const API='api/brief';
-const ANALYZE_TIMEOUT=12000,COMPOSE_TIMEOUT=15000,HEALTH_TIMEOUT=3500;
+const ANALYZE_TIMEOUT=16000,COMPOSE_TIMEOUT=18000,HEALTH_TIMEOUT=3500;
 
 const examples=()=>[
  T('Найти 20 поставщиков упаковки в Алматы и собрать их цены, минимальную партию и доставку','Алматыдағы 20 қаптама жеткізушісін тауып, бағасын, ең аз партиясын және жеткізу шарттарын жинау','Find 20 packaging suppliers in Almaty with their prices, minimum order and delivery terms'),
@@ -25,7 +25,10 @@ const examples=()=>[
 /* ---------- State ---------- */
 const fresh=()=>({step:'describe',text:'',hint:null,sid:null,custom:false,reason:'',status:null,outside:null,fields:{},questions:[],answers:{},extra:[],columns:'',result:null,level:null,recommended:null,criteria:[],assumptions:[],session:null,notice:null,error:null,busy:false,usedAi:false,edited:false,model:null,phase:0,fellBack:false});
 let st=fresh();
-let open=false,lastFocus=null,timer=null,request=null;
+let open=false,lastFocus=null,timer=null,request=null,runId=0;
+/* Each analyse/compose run gets a token; Cancel, close and a new run invalidate older ones. */
+const stale=run=>run!==runId;
+function cancelRun(){runId++;if(request){request.cancelled=true;request.abort();}}
 const health={checked:0,ai:false,reason:'unchecked',model:null};
 const urlDemo=()=>/(?:^|[?&])ai=demo(?:&|$)/.test(location.search);
 const forcedDemo=()=>urlDemo()||health.forceDemo===true;
@@ -35,12 +38,13 @@ const aiMode=()=>health.ai&&!forcedDemo();
 async function call(payload,timeout){
  const controller=new AbortController();request=controller;
  const timeoutId=setTimeout(()=>controller.abort(),timeout);
+ controller.cancelled=false;
  try{
   const response=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload),signal:controller.signal,credentials:'same-origin',cache:'no-store'});
   let data=null;try{data=await response.json();}catch{}
   if(!response.ok||!data?.ok)return {error:data?.error||'provider_unavailable',retryAfter:data?.retryAfter};
   return data;
- }catch(error){return {error:error?.name==='AbortError'?'timeout':'network'};}
+ }catch(error){return {error:error?.name==='AbortError'?(controller.cancelled?'cancelled':'timeout'):'network'};}
  finally{clearTimeout(timeoutId);if(request===controller)request=null;}
 }
 async function checkHealth(force=false){
@@ -59,9 +63,8 @@ const errorText=code=>({
  pii_detected:T('Уберите из описания персональные данные: телефоны, e-mail, ИИН, номера карт и пароли.','Сипаттамадан дербес деректерді алып тастаңыз: телефон, e-mail, ЖСН, карта нөмірі және құпиясөз.','Remove personal data from the description: phone numbers, e-mails, IINs, card numbers and passwords.'),
  rate_limited:T('Слишком много запросов. Подождите минуту или продолжите в DEMO-режиме.','Сұраныс тым көп. Бір минут күтіңіз немесе DEMO режимінде жалғастырыңыз.','Too many requests. Wait a minute or continue in DEMO mode.'),
  budget_exhausted:T('Лимит ИИ на сегодня исчерпан. Продолжаем в DEMO-режиме.','Бүгінгі ЖИ лимиті таусылды. DEMO режимінде жалғастырамыз.','Today’s AI limit is used up. Continuing in DEMO mode.'),
- session_limit:T('Для этого брифа ИИ уже использован дважды. Начните новый бриф или продолжите вручную.','Бұл бриф үшін ЖИ екі рет қолданылды. Жаңа бриф бастаңыз немесе қолмен жалғастырыңыз.','AI was already used twice for this brief. Start a new brief or continue manually.')
+ session_limit:T('Сессия ИИ для этого брифа завершилась (лимит, 30 минут или смена сети). Бриф собран по шаблону — проверьте его или начните заново.','Бұл бриф үшін ЖИ сессиясы аяқталды (лимит, 30 минут немесе желі ауысты). Бриф үлгі бойынша жасалды — тексеріңіз немесе қайта бастаңыз.','The AI session for this brief has ended (limit, 30 minutes or a network change). The brief was built from a template — review it or start again.')
 })[code]||T('ИИ сейчас недоступен — продолжаем в DEMO-режиме (шаблон, не ИИ).','ЖИ қазір қолжетімсіз — DEMO режимінде жалғастырамыз (үлгі, ЖИ емес).','AI is unavailable right now — continuing in DEMO mode (template, not AI).');
-const fallbackCodes=new Set(['provider_unavailable','provider_busy','provider_auth','timeout','network','not_configured','limits_not_configured','invalid_output','incomplete','refused','budget_exhausted','bad_request','server_error']);
 
 /* ---------- Flow ---------- */
 function startPhases(){
@@ -77,13 +80,16 @@ async function analyze(){
  if(text.length<15){st.error=T('Опишите задачу хотя бы одним предложением (от 15 символов).','Тапсырманы кемінде бір сөйлеммен сипаттаңыз (15 таңбадан).','Describe the task in at least one sentence (15+ characters).');render();focusFirstError();return;}
  const pii=E().privacy(text);
  if(pii){st.error=errorText('pii_detected');render();focusFirstError();return;}
+ const run=++runId;
  Object.assign(st,{step:'analyzing',busy:true,questions:[],answers:{},result:null,fields:{},extra:[],columns:'',session:null,usedAi:false,status:null,outside:null,custom:false,model:null});
  render();startPhases();
  await checkHealth();
+ if(stale(run))return;
  let outcome=null;
  const started=Date.now();
  if(aiMode()){
   const data=await call({stage:'analyze',lang:lang(),text,hint:st.hint},ANALYZE_TIMEOUT);
+  if(stale(run)||data.error==='cancelled')return;
   if(data.ok){
    const result=E().normalizeAnalyze(data.result);
    outcome={...result,ai:true};st.session=data.session||null;st.model=data.model||health.model;
@@ -95,6 +101,7 @@ async function analyze(){
   const sid=st.hint&&E().SERVICES.includes(st.hint)&&!c.outside?st.hint:c.sid;
   outcome={status:c.outside?'out_of_scope':sid?'ok':'needs_info',sid,reason:c.outside?E().outsideReason(c.outside,lang()):'',fields:sid?E().extract(sid,text,lang()):{},questions:[],ai:false};
   const wait=1700-(Date.now()-started);if(wait>0)await sleep(wait);
+  if(stale(run))return;
  }
  stopPhases();st.phase=4;st.busy=false;st.usedAi=outcome.ai;
  if(outcome.status==='out_of_scope'){Object.assign(st,{step:'outside',outside:outcome.reason||E().outsideReason('software',lang())});render();focusHeading();return;}
@@ -128,12 +135,14 @@ async function compose(){
  }
  const applied=E().applyAnswers(st.sid,st.fields,st.questions,readAnswers());
  st.fields=applied.fields;st.extra=applied.extra;st.columns=applied.columns;
+ const run=++runId;
  st.step='composing';st.busy=true;render();startPhases();
  const started=Date.now();
  let result=null;
  if(aiMode()&&st.usedAi&&st.session){
   const answers=st.questions.map(q=>({question:q.text,answer:String(st.answers[q.id]??'').trim()||'—'}));
   const data=await call({stage:'compose',lang:lang(),text:st.text,session:st.session,sid:st.sid,custom:st.custom,fields:st.fields,answers},COMPOSE_TIMEOUT);
+  if(stale(run)||data.error==='cancelled')return;
   if(data.ok){const normalized=E().normalizeCompose(data.result,st.sid);if(E().isUsableCompose(normalized)){result=normalized;st.model=data.model||st.model;}else st.notice={kind:'warn',text:errorText('invalid_output')};}
   else{st.notice={kind:'warn',text:errorText(data.error)};st.fellBack=true;if(data.error==='rate_limited'||data.error==='budget_exhausted')health.forceDemo=true;st.usedAi=false;}
  }
@@ -141,6 +150,7 @@ async function compose(){
   result=E().composeDemo({sid:st.sid,text:st.text,fields:st.fields,extra:st.extra,columns:st.columns,lang:lang()});
   st.usedAi=false;
   const wait=1500-(Date.now()-started);if(wait>0)await sleep(wait);
+  if(stale(run))return;
  }else{
   /* The customer's explicit answers always win over the model's values. */
   result.fields={...result.fields,...E().applyAnswers(st.sid,{},st.questions,readAnswers()).fields};
@@ -440,7 +450,7 @@ function openBuilder(options={}){
 }
 function close(keepState=false){
  if(!open)return;
- open=false;stopPhases();request?.abort();
+ open=false;stopPhases();cancelRun();
  document.body.classList.remove('bb-open');
  if(rootEl)rootEl.innerHTML='';
  if(!keepState&&st.busy)st=fresh();
@@ -489,7 +499,7 @@ function onClick(event){
  if(!el){if(event.target.matches('[data-bb-backdrop]'))close(true);return;}
  const d=el.dataset;
  if('bbClose' in d){close(true);return;}
- if('bbCancel' in d){request?.abort();stopPhases();st.busy=false;st.step=st.result?'review':st.sid?'clarify':'describe';render();return;}
+ if('bbCancel' in d){cancelRun();stopPhases();st.busy=false;st.step=st.result?'review':st.sid?'clarify':'describe';render();return;}
  if('bbBack' in d){st.error=null;st.notice=null;st.step=st.step==='review'?'clarify':'describe';render();focusHeading();return;}
  if('bbNext' in d){if(el.getAttribute('aria-disabled')==='true'){st.error=T('Опишите задачу хотя бы одним предложением (от 15 символов).','Тапсырманы кемінде бір сөйлеммен сипаттаңыз (15 таңбадан).','Describe the task in at least one sentence (15+ characters).');render();focusFirstError();return;}if(st.step==='describe')analyze();else if(st.step==='clarify')compose();else if(st.step==='review')handoff();return;}
  if('bbExample' in d){st.text=examples()[+d.bbExample]||'';st.error=null;render();const t=document.getElementById('bb-text');t?.focus();t?.setSelectionRange(t.value.length,t.value.length);return;}

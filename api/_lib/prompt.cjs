@@ -68,7 +68,11 @@ ${catalogText()}`;
 }
 
 function wrap(tag,value){return `<${tag}>\n${String(value).replace(/<\/?(customer_request|known_fields|answers)>/gi,'')}\n</${tag}>`;}
-function analyzeUser(text){return wrap('customer_request',text);}
+function analyzeUser(text,hint){
+ const parts=[wrap('customer_request',text)];
+ if(hint)parts.push(`The customer opened this assistant from the order form of service "${hint}". Prefer it when the request fits it; otherwise choose the service that fits.`);
+ return parts.join('\n\n');
+}
 function composeUser(text,fields,answers){
  return [wrap('customer_request',text),wrap('known_fields',JSON.stringify(fields)),wrap('answers',answers.map((item,index)=>`${index+1}. ${item.question} — ${item.answer}`).join('\n')||'—')].join('\n\n');
 }

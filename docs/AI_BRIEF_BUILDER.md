@@ -32,9 +32,9 @@ When AI is unavailable (no key, no durable limits, provider error, timeout, rate
 
 ## Claude API
 
-- Model `claude-haiku-5-5` (change with `BRIEF_MODEL`), `output_config.format` = JSON schema (structured outputs), `output_config.effort` = `low`, thinking disabled on Haiku, `max_tokens` 1,400.
+- Model `claude-haiku-5-5` (change with `BRIEF_MODEL`), `output_config.format` = JSON schema (structured outputs), `output_config.effort` = `low`, thinking disabled on Haiku, `max_tokens` 1,400. Sonnet or Opus run with adaptive thinking, so with `BRIEF_MODEL` set to them raise `BRIEF_MAX_TOKENS` (for example to 3,000) and the budget, or answers may end as `incomplete`.
 - Schemas list every key with `additionalProperties: false`; the server and the browser normalise again: only known services and fields, digits for numbers, length limits, at most three AI questions and five criteria.
-- `stop_reason` `refusal` or `max_tokens`, invalid JSON, HTTP errors and timeouts (11 s on the server, 12–15 s in the browser) return an error code; the browser continues in DEMO mode.
+- `stop_reason` `refusal` or `max_tokens`, invalid JSON, HTTP errors and timeouts (11 s on the server, 16–18 s in the browser) return an error code; the browser continues in DEMO mode.
 - The customer text is wrapped in data tags; the prompt tells the model to ignore instructions inside them.
 
 ## Cost and abuse protection
@@ -48,9 +48,9 @@ When AI is unavailable (no key, no durable limits, provider error, timeout, rate
 | AI calls per brief | 2 | fixed |
 | Request body | 8 KB | fixed |
 
-Each call reserves its worst-case cost before the request and settles to the real `usage` afterwards. Counters live in Upstash Redis (`UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN`, or the `KV_REST_API_*` pair from the Vercel Marketplace). **On Vercel, AI is off without this store (fail closed)**; a store outage also stops AI calls. The in-memory store is for local development, or for a preview when `BRIEF_ALLOW_MEMORY_LIMITS=1` is set on purpose. Also set a spend limit in the Claude Console as the final cap.
+A value of `0` blocks AI calls for that layer (it never means unlimited); `BRIEF_MONTHLY_BUDGET_USD=0` switches AI off. Each call reserves its worst-case cost before the request and settles to the real `usage` afterwards; a timed-out call keeps its full reservation, because the provider may still bill it. Counters live in Upstash Redis (`UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN`, or the `KV_REST_API_*` pair from the Vercel Marketplace). **On Vercel, AI is off without this store (fail closed)**; a store outage also stops AI calls. The in-memory store is for local development, or for a preview when `BRIEF_ALLOW_MEMORY_LIMITS=1` is set on purpose. Also set a spend limit in the Claude Console as the final cap.
 
-Same-origin `Origin` check, `POST` only with JSON, `Cache-Control: no-store`, IPs stored only as salted hashes. Logs hold the stage, error code and duration, never the request text or model output.
+The `Origin` check only stops other websites from calling the endpoint from a visitor's browser; a script can send any header, so the real protection is the IP, daily and budget limits above. `POST` only with JSON, `Cache-Control: no-store`, IPs stored only as salted hashes. Logs hold the stage, error code and duration, never the request text or model output.
 
 Estimated cost with Haiku 5.5 ($0.10 input / $0.50 output per million tokens): about $0.001–0.002 per brief.
 

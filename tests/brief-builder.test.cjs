@@ -144,6 +144,7 @@ const analyzeBody={stage:'analyze',lang:'ru',text:'Собрать цены на 
   }
   throw new Error('unexpected fetch '+url);
  };
+ handler._internal.resetBudgetCache(); /* a new store in the same process */
  r=await call('GET');assert.equal(r.data.ai,'online');assert.equal(r.data.durableLimits,true);
  r=await call('POST',analyzeBody,{host:'sb.example',origin:'https://sb.example'});assert.equal(r.status,200);assert.equal(r.data.model,'claude-haiku-5-5');
  const spent=[...counters].find(([key])=>key.startsWith('bb:usd:'))[1];
@@ -154,5 +155,17 @@ const analyzeBody={stage:'analyze',lang:'ru',text:'Собрать цены на 
  global.fetch=realFetch;
 
  assert.equal(limits.readSession('x.y','1.1.1.1'),null);
+
+ /* Audit regressions: 0 blocks instead of meaning unlimited; hint reaches the prompt; question text is PII-checked. */
+ {
+  const saved={...process.env};
+  process.env.BRIEF_MONTHLY_BUDGET_USD='0';process.env.BRIEF_DAILY_CALL_LIMIT='0';
+  const mem=new Map();const zeroStore={durable:false,incr:async(k,v)=>{const n=(mem.get(k)||0)+v;mem.set(k,n);return n;},get:async k=>mem.get(k)||0,once:async()=>true};
+  assert.equal((await limits.budgetState(zeroStore)).exhausted,true,'budget 0 = AI off');
+  assert.equal((await limits.admit(zeroStore,'10.1.1.1',100)).ok,false,'limit 0 blocks');
+  for(const k of Object.keys(process.env))if(!(k in saved))delete process.env[k];Object.assign(process.env,saved);
+ }
+ assert.ok(require('../api/_lib/prompt.cjs').analyzeUser('Собрать цены у конкурентов','prices').includes('"prices"'),'hint in prompt');
+ assert.ok(!require('../api/_lib/prompt.cjs').analyzeUser('Собрать цены у конкурентов',null).includes('order form'));
  console.log('PASS: Brief Builder engine, schemas, endpoint, privacy, sessions, rate and budget limits, durable store.');
 })().catch(error=>{console.error(error);process.exit(1);});
