@@ -85,7 +85,7 @@ const scenarios=[
    assert.equal(order.title,'Мониторинг цен конкурентов на Kaspi');
    assert.equal(order.briefAssist.edited,true);
    assert.ok(['ai','demo'].includes(order.briefAssist.mode));
-   assert.equal(order.price,await page.evaluate(()=>window.SBModel.config.packages.prices.M.price),'price comes from the catalog');
+   assert.equal(order.price,null,'the assistant never sets the price: it comes from the chosen offer');assert.equal(order.status,'open_for_performers');
 
    /* 3. Out-of-scope work is refused honestly, with no way to the order form. */
    await begin('ru','Подготовить налоговую декларацию для ТОО за прошлый год');
