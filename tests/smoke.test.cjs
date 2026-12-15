@@ -83,7 +83,7 @@ for(const serviceId of Object.keys(config.packages)){
  assert.deepEqual(actual,[[7500,6071,4563],[15000,12143,9125],[32500,26310,19772]],serviceId);
 }
 for(const [lang,formatted] of [['ru','9 125 ₸'],['kz','9 125 ₸'],['en','9,125 ₸']]){
- api.changeLanguage(lang);assert.equal(ui.money(9125),formatted);
+ api.changeLanguage(lang);assert.equal(ui.money(9125).replace(/\u00a0/g,' '),formatted);
 }
 assert.match(ui.netBreakdown(15000),/9[\s,]125.*12[\s,]143.*1[\s,]214.*243.*546.*1[\s,]014/);
 for(const banned of [/бестселлер/i,/эскроу|escrow/i,/AI[- ]powered/i,/дешевле|cheaper/i,/15\s?% \+ 5\s?%/,/самозанят/i,/Freedom Pay/]){

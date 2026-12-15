@@ -40,7 +40,7 @@ const translations={
   "Подробное техническое задание": "Detailed brief",
   "Что нужно получить? Укажите исходные данные, состав результата и критерии приемки.": "Describe the source materials, expected deliverable and acceptance criteria.",
   "Дополнительные условия": "Additional requirements",
-  "Файл с исходными данными (необязательно, до 128 KB для текстовых файлов)": "Source file (optional, up to 128 KB for text content)",
+  "Файл с исходными данными (необязательно, до 128 КБ для текстовых файлов)": "Source file (optional, up to 128 KB for text content)",
   "Только синтетические данные. Для бинарных файлов сохраняются только метаданные.": "Use fictional data. Only metadata is saved for binary files.",
   "Оплата на следующем шаге — имитация; банковские карты не требуются.": "The next step simulates payment. No bank card is needed.",
   "Создать заказ": "Create order",
@@ -297,7 +297,7 @@ function calendarDate(value,{timeZone,includeDay=true}={}){
  return new Intl.DateTimeFormat(locale(),{...options,timeZone}).format(value);
 }
 function displayName(account){
- if(account?.id==='a1')return text('Администратор SkillBridge (demo)','SkillBridge әкімшісі (demo)','SkillBridge Admin (demo)');
+ if(account?.id==='a1')return text('Администратор SkillBridge · DEMO','SkillBridge әкімшісі · DEMO','SkillBridge admin · DEMO');
  return account?.name??'';
 }
 window.SBI18n={text,english,locale,calendarDate,missingKeys,displayName};

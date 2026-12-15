@@ -119,6 +119,7 @@ const {chromium}=require(process.env.PW_MODULE||'playwright-core');
    /* 5. Work, a message with contacts, delivery; acceptance needs every checklist item. */
    await as('s2','orders/'+id);
    assert.equal(await page.locator('[data-action="start-work"]').count(),0);
+   await page.locator('.trouble-menu > summary').click();
    assert.ok(await page.locator('[data-action="open-extension"]').isVisible());
    assert.ok(await page.locator('[data-action="open-refuse"]').isVisible());
    await page.locator('.order-tab[data-tab="chat"]').click();
@@ -149,6 +150,7 @@ const {chromium}=require(process.env.PW_MODULE||'playwright-core');
    /* 6. Refusal after payment gives the client the refund or re-posting choice. */
    const second=await page.evaluate(()=>{const o=SBData.createOrder('b2',{pilotSession:sessionStorage.getItem('sb-pilot-session'),serviceId:'excel',level:'S',title:'Проверка формул в отчёте',brief:'Проверьте формулы в таблице и исправьте ошибки расчёта.',materialsReady:true,materialsRights:true,caseRules:true,structuredBrief:{sheets:'1'}});SBData.apply('s1',o.id,true,{price:7000,days:2});SBData.choose('b2',o.id,'s1');SBData.pay('b2',o.id,'card',true);return o.id;});
    await as('s1','orders/'+second);
+   await page.evaluate(()=>document.querySelectorAll('.trouble-menu').forEach(menu=>menu.open=true));
    await click('open-refuse');
    await page.locator('.modal [name="reason"]').fill('Заболел и не смогу выполнить задачу в срок.');
    await page.locator('.modal [type="submit"]').click();

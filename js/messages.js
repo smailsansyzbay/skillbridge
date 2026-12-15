@@ -87,6 +87,7 @@ const dictionary={
  activeCaseLimit:["Сначала завершите одну из задач: больше 2 задач сразу брать нельзя — правило одно для всех.", "Алдымен тапсырмалардың бірін аяқтаңыз: бір уақытта 2 белсенді тапсырмадан артық болмайды — ереже бәріне ортақ.", "Finish one of your tasks first: nobody can have more than 2 active tasks at a time."],
  acceptContract:['Примите условия соглашения исполнителя.','Орындаушы келісімінің шарттарын қабылдаңыз.','Accept the performer agreement.'],
  categoryTestRequired:["Сначала пройдите тест этой категории.", "Алдымен осы санаттың тестінен өтіңіз.", "First pass the test for this category."],
+ accessLevelRequired:["Эта задача открыта исполнителям более высокого уровня. Как его получить — в паспорте навыков.", "Бұл тапсырма жоғары деңгейдегі орындаушыларға ашық. Оны қалай алуға болатыны — дағды паспортында.", "This task is open to performers of a higher level. Your skill passport shows how to get there."],
  alreadyApplied:["Вы уже откликнулись.", "Өтінімді бұрын жібердіңіз.", "You have already applied."],
  matchingUnavailable:["Выбрать исполнителя пока нельзя: откликов нет или выбор уже сделан.", "Тапсырыс бойынша орындаушыны таңдау әзірге мүмкін емес: өтінім жоқ немесе таңдау жасалған.", "You cannot choose a performer yet: there are no offers, or the choice is already made."],
  qualifiedSpecialistRequired:["Выберите исполнителя с подтверждённым навыком для этой услуги.", "Осы қызмет бойынша дағдысы расталған орындаушыны таңдаңыз.", "Select a performer qualified for the service."],

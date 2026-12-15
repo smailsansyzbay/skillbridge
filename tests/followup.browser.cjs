@@ -106,7 +106,7 @@ const cases={
    await open('b1',id);assert.ok(await page.locator('[data-dispute-item]').count()===0);await click('open-dispute');assert.ok(await page.locator('.modal [data-dispute-item]').isVisible());
    await fill('reason',explanation);await submit();await state(id,'disputed');
    await handoff();await route('a1','disputes');await click('open-resolve','[data-oid="'+id+'"]');
-   await field('resolution').selectOption(resolution);await fill('reason',explanation);await submit();
+   await page.locator(`.modal input[name="resolution"][value="${resolution}"]`).check();await fill('reason',explanation);await submit();
    await state(id,resolution==='refund'?'refunded':'approved');
    assert.equal((await order(id)).dispute.resolution,resolution);
    if(resolution==='refund'){
@@ -147,6 +147,7 @@ const cases={
   const current=await order(id);
   assert.equal(await page.locator('[data-action="propose-deadline"]').count(),0,'the admin does not propose deadlines: the performer asks, the client decides');
   await open('s2',id);
+  await page.evaluate(()=>document.querySelectorAll('.trouble-menu').forEach(menu=>menu.open=true));
   await click('open-extension');await fill('days','2');await fill('reason',explanation);await submit();await open('b1',id);
   await click('deadline-decision','[data-accept="yes"]');
   const extended=await order(id);assert.equal(extended.deadline,extended.deadlineRequest.proposedDeadline);
@@ -180,7 +181,7 @@ const cases={
    await click('open-test','[data-sid="'+sid+'"]');
    await page.waitForFunction(sid=>window.SBTestBank?.[sid]&&document.querySelector('.modal [name="q0"]'),sid);
    const answers=await page.evaluate(sid=>SBTestBank[sid].map(question=>({correct:question.correct,count:question.a.length})),sid);
-   for(const [i,item] of answers.entries())await field('q'+i).filter({visible:true}).nth(pass?item.correct:(item.correct+1)%item.count).check();
+   for(const [i,item] of answers.entries())await page.locator(`.modal [name="q${i}"][value="${pass?item.correct:(item.correct+1)%item.count}"]`).check();
    await fill('practical',explanation);await submit();
    assert.equal(await page.locator(pass?'.assessment-result.passed':'.assessment-result.retry').count(),1);
    await click('close-modal');

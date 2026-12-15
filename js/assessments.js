@@ -114,9 +114,9 @@ const banks={
         "en": "The work looks polished and ready to submit, but you have not checked it against the brief or verified that the files open."
       },
       "q": {
-        "ru": "Как подготовить результат к проверке QA-менеджером?",
-        "kz": "Нәтижені QA-менеджер тексеруіне қалай дайындайсыз?",
-        "en": "How should you prepare the delivery for the QA manager?"
+        "ru": "Как подготовить результат к приёмке клиентом?",
+        "kz": "Нәтижені клиент қабылдауына қалай дайындайсыз?",
+        "en": "How should you prepare the delivery for the client's acceptance?"
       },
       "a": [
         {
@@ -125,9 +125,9 @@ const banks={
           "en": "Check every criterion, verify files and access, summarise the work and note any limitations."
         },
         {
-          "ru": "Отправлю сразу — все проверки выполнит QA-менеджер.",
-          "kz": "Бірден жіберемін, барлық тексеруді QA-менеджер жасайды.",
-          "en": "Submit immediately and leave every check to the QA manager."
+          "ru": "Отправлю сразу — проверит клиент при приёмке.",
+          "kz": "Бірден жіберемін, барлығын клиент қабылдауда тексереді.",
+          "en": "Submit right away and leave every check to the client at acceptance."
         },
         {
           "ru": "Приложу только красивый скриншот, чтобы быстрее получить одобрение.",
@@ -256,9 +256,9 @@ const banks={
         "en": "The work looks polished and ready to submit, but you have not checked it against the brief or verified that the files open."
       },
       "q": {
-        "ru": "Как подготовить результат к проверке QA-менеджером?",
-        "kz": "Нәтижені QA-менеджер тексеруіне қалай дайындайсыз?",
-        "en": "How should you prepare the delivery for the QA manager?"
+        "ru": "Как подготовить результат к приёмке клиентом?",
+        "kz": "Нәтижені клиент қабылдауына қалай дайындайсыз?",
+        "en": "How should you prepare the delivery for the client's acceptance?"
       },
       "a": [
         {
@@ -267,9 +267,9 @@ const banks={
           "en": "Check every criterion, verify files and access, summarise the work and note any limitations."
         },
         {
-          "ru": "Отправлю сразу — все проверки выполнит QA-менеджер.",
-          "kz": "Бірден жіберемін, барлық тексеруді QA-менеджер жасайды.",
-          "en": "Submit immediately and leave every check to the QA manager."
+          "ru": "Отправлю сразу — проверит клиент при приёмке.",
+          "kz": "Бірден жіберемін, барлығын клиент қабылдауда тексереді.",
+          "en": "Submit right away and leave every check to the client at acceptance."
         },
         {
           "ru": "Приложу только красивый скриншот, чтобы быстрее получить одобрение.",
@@ -398,9 +398,9 @@ const banks={
         "en": "The work looks polished and ready to submit, but you have not checked it against the brief or verified that the files open."
       },
       "q": {
-        "ru": "Как подготовить результат к проверке QA-менеджером?",
-        "kz": "Нәтижені QA-менеджер тексеруіне қалай дайындайсыз?",
-        "en": "How should you prepare the delivery for the QA manager?"
+        "ru": "Как подготовить результат к приёмке клиентом?",
+        "kz": "Нәтижені клиент қабылдауына қалай дайындайсыз?",
+        "en": "How should you prepare the delivery for the client's acceptance?"
       },
       "a": [
         {
@@ -409,9 +409,9 @@ const banks={
           "en": "Check every criterion, verify files and access, summarise the work and note any limitations."
         },
         {
-          "ru": "Отправлю сразу — все проверки выполнит QA-менеджер.",
-          "kz": "Бірден жіберемін, барлық тексеруді QA-менеджер жасайды.",
-          "en": "Submit immediately and leave every check to the QA manager."
+          "ru": "Отправлю сразу — проверит клиент при приёмке.",
+          "kz": "Бірден жіберемін, барлығын клиент қабылдауда тексереді.",
+          "en": "Submit right away and leave every check to the client at acceptance."
         },
         {
           "ru": "Приложу только красивый скриншот, чтобы быстрее получить одобрение.",
@@ -540,9 +540,9 @@ const banks={
         "en": "The work looks polished and ready to submit, but you have not checked it against the brief or verified that the files open."
       },
       "q": {
-        "ru": "Как подготовить результат к проверке QA-менеджером?",
-        "kz": "Нәтижені QA-менеджер тексеруіне қалай дайындайсыз?",
-        "en": "How should you prepare the delivery for the QA manager?"
+        "ru": "Как подготовить результат к приёмке клиентом?",
+        "kz": "Нәтижені клиент қабылдауына қалай дайындайсыз?",
+        "en": "How should you prepare the delivery for the client's acceptance?"
       },
       "a": [
         {
@@ -551,9 +551,9 @@ const banks={
           "en": "Check every criterion, verify files and access, summarise the work and note any limitations."
         },
         {
-          "ru": "Отправлю сразу — все проверки выполнит QA-менеджер.",
-          "kz": "Бірден жіберемін, барлық тексеруді QA-менеджер жасайды.",
-          "en": "Submit immediately and leave every check to the QA manager."
+          "ru": "Отправлю сразу — проверит клиент при приёмке.",
+          "kz": "Бірден жіберемін, барлығын клиент қабылдауда тексереді.",
+          "en": "Submit right away and leave every check to the client at acceptance."
         },
         {
           "ru": "Приложу только красивый скриншот, чтобы быстрее получить одобрение.",
@@ -682,9 +682,9 @@ const banks={
         "en": "The work looks polished and ready to submit, but you have not checked it against the brief or verified that the files open."
       },
       "q": {
-        "ru": "Как подготовить результат к проверке QA-менеджером?",
-        "kz": "Нәтижені QA-менеджер тексеруіне қалай дайындайсыз?",
-        "en": "How should you prepare the delivery for the QA manager?"
+        "ru": "Как подготовить результат к приёмке клиентом?",
+        "kz": "Нәтижені клиент қабылдауына қалай дайындайсыз?",
+        "en": "How should you prepare the delivery for the client's acceptance?"
       },
       "a": [
         {
@@ -693,9 +693,9 @@ const banks={
           "en": "Check every criterion, verify files and access, summarise the work and note any limitations."
         },
         {
-          "ru": "Отправлю сразу — все проверки выполнит QA-менеджер.",
-          "kz": "Бірден жіберемін, барлық тексеруді QA-менеджер жасайды.",
-          "en": "Submit immediately and leave every check to the QA manager."
+          "ru": "Отправлю сразу — проверит клиент при приёмке.",
+          "kz": "Бірден жіберемін, барлығын клиент қабылдауда тексереді.",
+          "en": "Submit right away and leave every check to the client at acceptance."
         },
         {
           "ru": "Приложу только красивый скриншот, чтобы быстрее получить одобрение.",
@@ -824,9 +824,9 @@ const banks={
         "en": "The work looks polished and ready to submit, but you have not checked it against the brief or verified that the files open."
       },
       "q": {
-        "ru": "Как подготовить результат к проверке QA-менеджером?",
-        "kz": "Нәтижені QA-менеджер тексеруіне қалай дайындайсыз?",
-        "en": "How should you prepare the delivery for the QA manager?"
+        "ru": "Как подготовить результат к приёмке клиентом?",
+        "kz": "Нәтижені клиент қабылдауына қалай дайындайсыз?",
+        "en": "How should you prepare the delivery for the client's acceptance?"
       },
       "a": [
         {
@@ -835,9 +835,9 @@ const banks={
           "en": "Check every criterion, verify files and access, summarise the work and note any limitations."
         },
         {
-          "ru": "Отправлю сразу — все проверки выполнит QA-менеджер.",
-          "kz": "Бірден жіберемін, барлық тексеруді QA-менеджер жасайды.",
-          "en": "Submit immediately and leave every check to the QA manager."
+          "ru": "Отправлю сразу — проверит клиент при приёмке.",
+          "kz": "Бірден жіберемін, барлығын клиент қабылдауда тексереді.",
+          "en": "Submit right away and leave every check to the client at acceptance."
         },
         {
           "ru": "Приложу только красивый скриншот, чтобы быстрее получить одобрение.",
@@ -966,9 +966,9 @@ const banks={
         "en": "The work looks polished and ready to submit, but you have not checked it against the brief or verified that the files open."
       },
       "q": {
-        "ru": "Как подготовить результат к проверке QA-менеджером?",
-        "kz": "Нәтижені QA-менеджер тексеруіне қалай дайындайсыз?",
-        "en": "How should you prepare the delivery for the QA manager?"
+        "ru": "Как подготовить результат к приёмке клиентом?",
+        "kz": "Нәтижені клиент қабылдауына қалай дайындайсыз?",
+        "en": "How should you prepare the delivery for the client's acceptance?"
       },
       "a": [
         {
@@ -977,9 +977,9 @@ const banks={
           "en": "Check every criterion, verify files and access, summarise the work and note any limitations."
         },
         {
-          "ru": "Отправлю сразу — все проверки выполнит QA-менеджер.",
-          "kz": "Бірден жіберемін, барлық тексеруді QA-менеджер жасайды.",
-          "en": "Submit immediately and leave every check to the QA manager."
+          "ru": "Отправлю сразу — проверит клиент при приёмке.",
+          "kz": "Бірден жіберемін, барлығын клиент қабылдауда тексереді.",
+          "en": "Submit right away and leave every check to the client at acceptance."
         },
         {
           "ru": "Приложу только красивый скриншот, чтобы быстрее получить одобрение.",
@@ -1108,9 +1108,9 @@ const banks={
         "en": "The work looks polished and ready to submit, but you have not checked it against the brief or verified that the files open."
       },
       "q": {
-        "ru": "Как подготовить результат к проверке QA-менеджером?",
-        "kz": "Нәтижені QA-менеджер тексеруіне қалай дайындайсыз?",
-        "en": "How should you prepare the delivery for the QA manager?"
+        "ru": "Как подготовить результат к приёмке клиентом?",
+        "kz": "Нәтижені клиент қабылдауына қалай дайындайсыз?",
+        "en": "How should you prepare the delivery for the client's acceptance?"
       },
       "a": [
         {
@@ -1119,9 +1119,9 @@ const banks={
           "en": "Check every criterion, verify files and access, summarise the work and note any limitations."
         },
         {
-          "ru": "Отправлю сразу — все проверки выполнит QA-менеджер.",
-          "kz": "Бірден жіберемін, барлық тексеруді QA-менеджер жасайды.",
-          "en": "Submit immediately and leave every check to the QA manager."
+          "ru": "Отправлю сразу — проверит клиент при приёмке.",
+          "kz": "Бірден жіберемін, барлығын клиент қабылдауда тексереді.",
+          "en": "Submit right away and leave every check to the client at acceptance."
         },
         {
           "ru": "Приложу только красивый скриншот, чтобы быстрее получить одобрение.",
@@ -1250,9 +1250,9 @@ const banks={
         "en": "The work looks polished and ready to submit, but you have not checked it against the brief or verified that the files open."
       },
       "q": {
-        "ru": "Как подготовить результат к проверке QA-менеджером?",
-        "kz": "Нәтижені QA-менеджер тексеруіне қалай дайындайсыз?",
-        "en": "How should you prepare the delivery for the QA manager?"
+        "ru": "Как подготовить результат к приёмке клиентом?",
+        "kz": "Нәтижені клиент қабылдауына қалай дайындайсыз?",
+        "en": "How should you prepare the delivery for the client's acceptance?"
       },
       "a": [
         {
@@ -1261,9 +1261,9 @@ const banks={
           "en": "Check every criterion, verify files and access, summarise the work and note any limitations."
         },
         {
-          "ru": "Отправлю сразу — все проверки выполнит QA-менеджер.",
-          "kz": "Бірден жіберемін, барлық тексеруді QA-менеджер жасайды.",
-          "en": "Submit immediately and leave every check to the QA manager."
+          "ru": "Отправлю сразу — проверит клиент при приёмке.",
+          "kz": "Бірден жіберемін, барлығын клиент қабылдауда тексереді.",
+          "en": "Submit right away and leave every check to the client at acceptance."
         },
         {
           "ru": "Приложу только красивый скриншот, чтобы быстрее получить одобрение.",
@@ -1392,9 +1392,9 @@ const banks={
         "en": "The work looks polished and ready to submit, but you have not checked it against the brief or verified that the files open."
       },
       "q": {
-        "ru": "Как подготовить результат к проверке QA-менеджером?",
-        "kz": "Нәтижені QA-менеджер тексеруіне қалай дайындайсыз?",
-        "en": "How should you prepare the delivery for the QA manager?"
+        "ru": "Как подготовить результат к приёмке клиентом?",
+        "kz": "Нәтижені клиент қабылдауына қалай дайындайсыз?",
+        "en": "How should you prepare the delivery for the client's acceptance?"
       },
       "a": [
         {
@@ -1403,9 +1403,9 @@ const banks={
           "en": "Check every criterion, verify files and access, summarise the work and note any limitations."
         },
         {
-          "ru": "Отправлю сразу — все проверки выполнит QA-менеджер.",
-          "kz": "Бірден жіберемін, барлық тексеруді QA-менеджер жасайды.",
-          "en": "Submit immediately and leave every check to the QA manager."
+          "ru": "Отправлю сразу — проверит клиент при приёмке.",
+          "kz": "Бірден жіберемін, барлығын клиент қабылдауда тексереді.",
+          "en": "Submit right away and leave every check to the client at acceptance."
         },
         {
           "ru": "Приложу только красивый скриншот, чтобы быстрее получить одобрение.",

@@ -276,7 +276,8 @@ function apply(actor,oid,signed,offer){return mutate(()=>{
  requireThat(canTake(actor)&&user(actor).available,'activeCaseLimit');
  requireThat(signed===true,'acceptContract');
  refreshLevel(actor,o.serviceId);
- requireThat(canSeeCase(o,actor),'categoryTestRequired');
+ requireThat(qualification(actor,o.serviceId),'categoryTestRequired');
+ requireThat(canSeeCase(o,actor),'accessLevelRequired');
  requireThat(!applied(o,actor),'alreadyApplied');
  const price=Number(offer?.price),days=Number(offer?.days);
  requireThat(window.SBModel.inRange(o.level,price),'offerPriceRange');
@@ -483,6 +484,7 @@ function deadlineChoice(actor,oid,choice){return mutate(()=>{
  }
  // The reserve goes back to the client; the same brief is posted again and shown first to performers.
  const data=st();
+ // The demo ledger keeps one entry of each type per order, so the first payment is cleared before the new one; the lost card fee of a re-posted order is not shown (the model counts it in the refund share).
  data.ledger=data.ledger.filter(row=>row.orderId!==o.id);
  data.applications=data.applications.filter(item=>item.orderId!==o.id);
  (o.declinedBy??=[]).push(previous);
