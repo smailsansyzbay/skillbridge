@@ -1,4 +1,4 @@
-/* SkillBridge AI Brief Builder engine.
+/* SkillBridge Brief Builder engine (template mode in the demo; the provider path is optional and off by default).
    Pure logic shared by the browser (Demo Mode, validation, handoff) and the Vercel function (normalisation).
    No DOM, no storage, no network. Prices always come from js/model.js, never from the engine or the AI. */
 (function(root){
@@ -35,26 +35,98 @@ function privacy(text){
  return null;
 }
 
-/* ---------- Classification (Demo Mode) ---------- */
+/* ---------- Classification (template mode) ---------- */
 // Categories are named by business result (B-08): prices = price and supplier comparison (procurement side),
 // information = competitor analysis (market side), excel = spreadsheets and price lists, catalog = product cards,
 // content = sales and ad reports (pilot, NDA and anonymised exports only).
-const lexicon={
- prices:['поставщик','закуп','коммерческ','цен','прайс поставщ','стоимост','жеткізуші','баға','бағас','supplier','vendor','price','pricing','quote'],
- information:['конкурент','рынок','рынк','ассортимент','акци','мониторинг','бәсекелес','нарық','competitor','market','assortment','promotion','monitor'],
- excel:['excel','эксель','таблиц','формул','сводн','google sheets','гугл','прайс','кесте','формула','spreadsheet','formula','pivot','csv','xlsx','sheet','price list'],
- content:['отчёт','отчет','выгрузк','дашборд','продаж','реклам','конверси','есеп','сату','жарнама','report','sales','ad spend','campaign','dashboard'],
- catalog:['карточ','каталог','описани товар','описания товар','kaspi','каспи','маркетплейс','sku','артикул','тауар','product card','catalog','catalogue','product description','listing']
+// Each signal is a word stem with a weight. Stems that name the result ("прайс", "наценка", "карточка", "конкурент",
+// "отчёт") weigh more than generic words ("цена"). Context rules below adjust a few known collisions.
+const RX=(source,flags='iu')=>new RegExp(source.replace(/\(\?<W\)/g,'(?<![\\p{L}\\d])').replace(/\(\?W>\)/g,'(?![\\p{L}\\d])'),flags);
+const MONTHS='январ|феврал|март|апрел|ма[йяе]|июн|июл|август|сентябр|октябр|ноябр|декабр';
+const signals={
+ excel:[
+  [RX('прайс|price ?list|pricelist|прейскурант'),3],
+  [RX('наценк|надбавк|markup|үстеме'),3],
+  [RX('(?<W)остат(ок|к|ки)|қалдық|(?<W)stock(?W>)|inventory'),3],
+  [RX('(?<W)меню(?W>)'),2],
+  [RX('склад|қойма|warehouse'),2],
+  [RX('таблиц|кесте|spreadsheet|(?<W)sheets?(?W>)'),2],
+  [RX('excel|эксель|ексель|xlsx|(?<W)csv(?W>)|google sheets|гугл[- ]?таблиц'),3],
+  [RX('формул|formula|пересчита'),2],
+  [RX('сводн|pivot|жиынтық'),1.5],
+  [RX('себестоим|техкарт|технологическ\\S* карт|өзіндік құн|unit cost'),2.5],
+  [RX('(?<W)марж|margin'),2],
+  [RX('дубл|пуст\\S* ячейк|един\\S* формат|разн\\S* формат|почистить|привести в порядок|ретке келтір|перебить|clean ?up|tidy'),1.5],
+  [RX('(?<W)уч[её]т|есепке ал|tracking|(?<W)track'),1.5],
+  [RX('график|диаграм|chart'),1]
+ ],
+ prices:[
+  [RX('поставщик|дистрибьют|жеткізуш|supplier|vendor|distributor|wholesaler|оптов\\S* баз'),3],
+  [RX('закуп|сатып ал|purchas|procure|sourcing'),3],
+  [RX('коммерческ\\S* предложени|(?<W)кп(?W>)|(?<W)quotes?(?W>)|quotation'),3],
+  [RX('сравн\\S* (\\S+ )?(цен|стоимост)|бағасын салыстыр|compare (prices|quotes|costs)|price comparison|дешев|выгодн|лучш\\S* (цен|услови)|(?<W)cheap'),2],
+  [RX('(?<W)цен|баға|(?<W)price|pricing|стоимост|поч[её]м'),1]
+ ],
+ information:[
+  [RX('конкурент|бәсекелес|competitor|(?<W)rival'),4],
+  [RX('у других|други[ех] (продав|магазин|кофейн|салон|кафе|компан|пекар)|other (sellers|shops|stores|bakeries|cafes)|похож\\S* (товар|магазин|кофейн|салон)'),4],
+  [RX('(?<W)рын(ок|ка|ке|ку)(?W>)|нарық|(?<W)market(?W>)'),2.5],
+  // "соседние пекарни", "сравнить с нашими": other businesses compared with the client's own.
+  [RX('соседн|рядом с нами|с нашими|с нашим|чем у нас|nearby (cafes|shops|bakeries|stores)|(?<W)vs (us|our)'),3],
+  [RX('(?<W)акци[ийяюе]|promotion'),1],
+  [RX('мониторинг|monitor'),1],
+  [RX('ассортимент|assortment'),1],
+  [RX('обзор|изучить'),0.5]
+ ],
+ catalog:[
+  [RX('карточ|product cards?|(?<W)listings?(?W>)'),4],
+  [RX('описани\\S* (для )?(\\d+ )?товар|product descriptions?|тауар сипаттама'),3],
+  [RX('kaspi|каспи|wildberries|вайлдберриз|(?<W)wb(?W>)|ozon|озон|маркетплейс|marketplace|satu\\.kz|halyk market|интернет-магазин|online store|сайт\\S* магазин'),2,'marketplace'],
+  [RX('характеристик|атрибут|specs|specification'),1.5],
+  [RX('артикул|(?<W)sku(?W>)'),1],
+  [RX('каталог|catalog'),1],
+  [RX('загрузить|выложить|залить|upload|перенести товар'),1],
+  [RX('(?<W)назван'),0.5]
+ ],
+ content:[
+  [RX('отч[её]т|(?<W)report|(?<W)есеп(?!ке)'),3],
+  [RX('выгрузк|экспорт|(?<W)export|жүктеме'),2],
+  [RX('продаж|продава|продал|выручк|(?<W)сату(?W>)|(?<W)sales(?W>)|revenue'),2],
+  [RX('реклам|жарнама|(?<W)ads(?W>)|ad spend|campaign|таргет|кампани'),2],
+  [RX('дашборд|dashboard'),2.5],
+  [RX('динамик|окупаем|(?<W)roi(?W>)|romi|конверси|(?<W)cpc(?W>)|(?<W)cpl(?W>)|клик|(?<W)ctr(?W>)|охват|заявк'),1.5],
+  [RX('посчитать|подсчитать|проанализировать|итоги|сколько принес'),1],
+  [RX('(?<W)(за|в) ((\\d+ )?(месяц|недел|квартал|полугоди|год)|прошл|'+MONTHS+')|monthly|per month|за период'),1.5],
+  [RX('(?<W)1[сc](?W>)|(?<W)касс|(?<W)pos(?W>)|(?<W)crm(?W>)|црм'),1]
+ ]
 };
+const PRICE_WORD=RX('(?<W)цен|баға|(?<W)price|стоимост|поч[её]м');
+const DATA_DELIVERABLE=RX('прайс|таблиц|кесте|spreadsheet|excel|эксель|отч[её]т|(?<W)report|карточ|выгрузк|конкурент|бәсекелес|competitor|поставщик|жеткізуш|supplier|описани\\S* товар');
+const contextRules=[
+ // "прайс для Instagram-магазина", "наш прайс", "прайс с наценкой": the client's own price list.
+ {re:RX('(наш|свой|мой|новый|обновить) прайс|прайс\\S*( |-лист\\S* )(для|с наценк|на \\d)|в прайс|price list (for|with)'),add:{excel:2}},
+ // "таблица цен", "таблицу с ценами": a price table, which may also be a comparison (two chips if a supplier is named).
+ {re:RX('таблиц\\S* (с )?цен'),add:{excel:1.5}},
+ // "прайсы поставщиков": supplier price lists to compare.
+ {re:RX('прайс\\S* (\\S+ )?(поставщик|дистрибьют)'),add:{prices:2}},
+ // Prices of competitors are competitor analysis, not a purchase comparison.
+ {re:RX('^(?!.*(поставщик|жеткізуш|supplier|закуп)).*(конкурент|бәсекелес|competitor)'),add:{information:2}},
+ // Uploading goods to a marketplace is a product-card task.
+ {re:RX('(загруз|выложи|залить|залей|перенести|размест)\\S*[^.]{0,40}(kaspi|каспи|wildberries|(?<W)wb(?W>)|ozon|озон|маркетплейс|marketplace)'),add:{catalog:2}}
+];
 const outside=[
- {key:'accounting',re:/(бухгалтер|налогов|декларац|бухучёт|бухучет|салық|есеп беру|accounting|tax return|tax filing|bookkeeping)/i},
- {key:'legal',re:/(юрист|юридическ|исков|составить договор|судеб|заң|заңгер|lawyer|legal advice|lawsuit|draft a contract)/i},
- {key:'access',re:/(доступ к (аккаунт|банк|кабинет)|войти в (мой )?(аккаунт|кабинет)|перевести деньги|access to (my )?(account|bank)|transfer money|аккаунтқа кіру)/i},
- {key:'academic',re:/(диплом|курсов(ая|ую)|эссе|реферат|домашн(ее|юю) задани|контрольн|дипломдық|курстық|essay|thesis|homework|coursework|assignment for (my )?(class|university))/i},
- {key:'reviews',re:/(фейков|накрут|написать отзыв|отзывы от имени|спам|рассылк[аи] спам|жалған пікір|fake review|write reviews|spam)/i},
- {key:'onsite',re:/(на месте|в офисе|постоянн(ый|ого|ую) сотрудник|на полный день|вакансия|full[- ]time|on[- ]site|орнында|тұрақты қызметкер)/i},
- {key:'content',re:/((^|[^а-яё])пост(ы|ов|а|ам)?([^а-яё]|$)|instagram|инстаграм|баннер|сторис|smm|контент-план|жарияланым|(^|[^a-z])posts?([^a-z]|$)|banner|stories|ad copy)/i},
- {key:'software',re:/(разработ(ать|ка) (сайт|приложени|бот)|написать (код|программ)|создать сайт|мобильное приложение|сайт жасау|build (a )?(website|app)|develop (a )?(website|app))/i}
+ {key:'accounting',re:RX('бухгалтер|налогов|декларац|бухуч[её]т|салық|accounting|tax return|tax filing|bookkeeping|форм\\S*\\s*(910|200|220|300|100|701)(?!\\d)|(?<W)кгд(?W>)|(?<W)эсф(?W>)|зарплатн\\S* ведомост|начисл\\S* зарплат')},
+ {key:'legal',re:RX('юрист|юридическ|исков|составить договор|судеб|(?<W)заң|заңгер|lawyer|legal advice|lawsuit|draft a contract')},
+ {key:'access',re:RX('доступ к (наш\\S* |мо\\S* )?(аккаунт|банк|кабинет|почт)|(войти|зайти|зайдите|войдите) в (наш\\S* |мо\\S* |ваш\\S* )?(аккаунт|кабинет|почт)|перевести деньги|access to (my |our )?(account|bank)|transfer money|аккаунтқа кіру|парол|(?<W)логин|құпиясөз|password|(?<W)login(?W>)')},
+ {key:'academic',re:RX('диплом|курсов(ая|ую|ой)(?! разниц)|курсач|эссе|реферат|лабораторн\\S* работ|домашн(ее|юю) задани|контрольн(ая|ую) работ|дипломдық|курстық|essay|thesis|homework|coursework|assignment for (my )?(class|university)')},
+ {key:'reviews',re:RX('фейков|накрут|написать отзыв|отзывы от имени|(?<W)спам|жалған пікір|fake review|write reviews|(?<W)spam')},
+ {key:'onsite',re:RX('(?<W)на месте(?W>)|в офисе|постоянн(ый|ого|ую) сотрудник|на полный день|вакансия|full[- ]time|on[- ]site|орнында|тұрақты қызметкер')},
+ {key:'software',re:RX('(разработ|создать|сделать|написать|запрограммир|сверстать)\\S*\\s+(?:[\\p{L}-]+\\s+)?(?:telegram-|телеграм-|чат-)?(бот(а|ы|ов)?(?![\\p{L}])|сайт|лендинг|приложени|интернет-магазин)|чат-бот|мобильн\\S* приложени|написать (код|программ)|сайт жасау|(build|develop|make|create) (a |an )?(\\w+ )?(website|app|bot|landing page)(?![a-z])')}
+];
+// Creative and design work: refused only when no data deliverable is named in the same request.
+const creative=[
+ {key:'content',re:RX('(?<W)пост(ы|ов|а|ам|ами)?(?W>)|баннер|сторис|(?<W)stories(?W>)|(?<W)рилс|(?<W)reels(?W>)|(?<W)smm(?W>)|(?<W)смм(?W>)|контент-план|жарияланым|(?<W)posts?(?W>)|banner|ad copy|креатив|(текст\\S*|подпис\\S*) для (реклам|пост|instagram|инстаграм|соцсет)|рекламн\\S* текст|(настро|запуст)\\S* (таргет\\S*|рекламу|рекламн)|таргетированн|(вести|ведение|продвиж\\S*|раскрут\\S*) (наш\\S* |мо\\S* )?(instagram|инстаграм|соцсет|страниц|аккаунт|tiktok|тикток)|снять (видео|ролик)|видеоролик|монтаж видео')},
+ {key:'design',re:RX('логотип|(?<W)logo|фирменн\\S* стил|брендбук|айдентик|визитк|(?<W)brand ?book|дизайн\\S* (сайта|упаковк|меню|визит|макет)|нарисовать|иллюстрац|(design|draw) (a |the |my |our )?(logo|flyer|menu|brand)')}
 ];
 function outsideReason(key,lang){
  const reasons={
@@ -65,68 +137,199 @@ function outsideReason(key,lang){
   reviews:['Поддельные отзывы, накрутки и спам запрещены правилами платформы.','Жалған пікірлер, жасанды белсенділік және спам платформа ережелерімен тыйым салынған.','Fake reviews, artificial engagement and spam are not allowed.'],
   onsite:['Работа на месте и постоянные должности не входят в формат разовых задач.','Орнында жұмыс пен тұрақты қызметтер бір реттік тапсырмалар форматына кірмейді.','On-site work and ongoing roles are outside the one-off task format.'],
   content:['Создание постов, баннеров и рекламных материалов не входит в каталог: SkillBridge берёт стандартные задачи с данными — цены, таблицы, карточки товаров, анализ конкурентов и отчёты.','Жарияланымдар, баннерлер мен жарнама материалдарын жасау каталогқа кірмейді: SkillBridge деректермен жұмыс істейтін стандартты тапсырмаларды алады — баға, кесте, тауар карточкалары, бәсекелестерді талдау және есептер.','Creating posts, banners and advertising materials is not in the catalogue: SkillBridge takes standard data tasks — prices, spreadsheets, product cards, competitor analysis and reports.'],
+  design:['Логотипы, фирменный стиль и другая дизайн-работа не входят в каталог: SkillBridge берёт стандартные задачи с данными — цены, таблицы, карточки товаров, анализ конкурентов и отчёты.','Логотип, фирмалық стиль және басқа дизайн жұмыстары каталогқа кірмейді: SkillBridge деректермен жұмыс істейтін стандартты тапсырмаларды алады — баға, кесте, тауар карточкалары, бәсекелестерді талдау және есептер.','Logos, brand identity and other design work are not in the catalogue: SkillBridge takes standard data tasks — prices, spreadsheets, product cards, competitor analysis and reports.'],
   software:['Разработка сайтов, приложений и ботов пока не входит в каталог SkillBridge.','Сайт, қосымша және бот әзірлеу әзірге SkillBridge каталогына кірмейді.','Website, app and bot development is not in the SkillBridge catalog yet.']
  };
  const row=reasons[key]||reasons.software;
  return pick(lang,...row);
 }
+// Order used only to keep equal scores in a stable order; equal or close scores always come back as two alternatives.
+const PRIORITY=['excel','prices','catalog','information','content'];
+const CLOSE=1.5;
+/* Returns {sid, outside, scores, alternatives, ambiguous, confidence, excluded}.
+   sid: the best service or null. alternatives: two service ids (best first) when the two best scores are within 1.5
+   points, or when only a generic word about prices was found; the interface shows them as two choice chips.
+   confidence: 'high' | 'low' | 'none'. excluded: out-of-scope parts of a request that also names a data task. */
 function classify(text){
- const value=String(text||'').toLowerCase();
- for(const rule of outside)if(rule.re.test(value))return {sid:null,outside:rule.key,scores:{}};
- const scores=Object.fromEntries(SERVICES.map(id=>[id,(lexicon[id]||[]).reduce((sum,stem)=>sum+(value.includes(stem)?1:0),0)]));
- if(/(поставщик|supplier|vendor|жеткізуші|закуп)/.test(value))scores.prices+=1.5;
- if(/(конкурент|competitor|бәсекелес)/.test(value))scores.information+=3;
- if(/(сайт|магазин|маркетплейс|kaspi|каспи|website|store).*(цен|price|баға)|(цен|price|баға).*(сайт|магазин|маркетплейс|website|store)/.test(value))scores.prices+=1.5;
- if(/(график|диаграм|chart|диаграмма)/.test(value))scores.excel+=1;
- const best=Object.entries(scores).sort((a,b)=>b[1]-a[1])[0];
- return {sid:best&&best[1]>0?best[0]:null,outside:null,scores};
+ const value=String(text||'').toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ');
+ const empty={sid:null,scores:{},alternatives:[],ambiguous:false,confidence:'none',excluded:[]};
+ for(const rule of outside)if(rule.re.test(value))return {...empty,outside:rule.key};
+ const priceWord=PRICE_WORD.test(value);
+ const scores=Object.fromEntries(SERVICES.map(id=>[id,(signals[id]||[]).reduce((sum,[re,weight,tag])=>{
+  if(!re.test(value))return sum;
+  // A marketplace name next to a price word is about whose prices to collect, not about product cards.
+  return sum+(tag==='marketplace'&&priceWord?0.5:weight);
+ },0)]));
+ for(const rule of contextRules)if(rule.re.test(value))for(const [id,add] of Object.entries(rule.add))scores[id]+=add;
+ // Collecting prices on a marketplace or website without naming suppliers or competitors: whose prices is unclear.
+ if(priceWord&&/(собра|мониторинг|сравн|проверить|узнать|collect|check|compare)/.test(value)&&/(kaspi|каспи|wildberries|ozon|озон|маркетплейс|marketplace|сайт|website)/.test(value)&&!scores.information&&!/(поставщик|жеткізуш|supplier|закуп)/.test(value)){scores.information+=2;scores.prices+=1.5;}
+ const excluded=[];
+ for(const rule of creative)if(rule.re.test(value)){
+  if(!DATA_DELIVERABLE.test(value))return {...empty,scores,outside:rule.key};
+  excluded.push(rule.key);
+ }
+ const ranked=SERVICES.map(id=>[id,Math.round(scores[id]*10)/10]).sort((a,b)=>b[1]-a[1]||PRIORITY.indexOf(a[0])-PRIORITY.indexOf(b[0]));
+ const [first,second]=ranked;
+ if(!first||first[1]<=0)return {...empty,scores,outside:null,excluded};
+ let alternatives=[];
+ if(second[1]>0&&first[1]-second[1]<=CLOSE)alternatives=[first[0],second[0]];
+ // Only a generic word about prices ("разобраться с ценами"): a price list or a comparison.
+ else if(first[1]<2&&priceWord&&['prices','excel'].includes(first[0]))alternatives=[first[0],first[0]==='prices'?'excel':'prices'];
+ const ambiguous=alternatives.length===2;
+ return {sid:first[0],outside:null,scores,alternatives,ambiguous,confidence:ambiguous||first[1]<3?'low':'high',excluded};
 }
 
 /* ---------- Extraction ---------- */
+const WORD_NUMBERS={'один':1,'одна':1,'одну':1,'одного':1,'одной':1,'два':2,'две':2,'двух':2,'три':3,'трех':3,'трёх':3,'четыре':4,'четырех':4,'четырёх':4,'пять':5,'пяти':5,'шесть':6,'шести':6,'семь':7,'семи':7,'восемь':8,'восьми':8,'девять':9,'девяти':9,'десять':10,'десяти':10,'бір':1,'екі':2,'үш':3,'төрт':4,'бес':5,'алты':6,'жеті':7,'сегіз':8,'тоғыз':9,'one':1,'two':2,'three':3,'four':4,'five':5,'six':6,'seven':7,'eight':8,'nine':9,'ten':10};
+const NUMBER='(\\d{1,4}|'+Object.keys(WORD_NUMBERS).join('|')+')';
 const numberNear=(text,nouns)=>{
- const match=String(text).match(new RegExp('(\\d{1,4})\\s*(?:'+nouns+')','i'));
- return match?String(Number(match[1])):'';
+ const match=String(text).match(RX('(?<![\\p{L}\\d])'+NUMBER+'\\s*(?:[\\p{L}-]+\\s+)?(?:'+nouns+')'));
+ if(!match)return '';
+ const raw=match[1].toLowerCase();
+ return String(/^\d+$/.test(raw)?Number(raw):WORD_NUMBERS[raw]);
 };
+const ITEM_NOUNS='позици|товар|sku|артикул|наименован|строк|блюд|штук|шт(?![\\p{L}])|item|product|row|тауар|позиция|дана';
 const regions=[['алмат','Алматы','Алматы','Almaty'],['almaty','Алматы','Алматы','Almaty'],['астан','Астана','Астана','Astana'],['astana','Астана','Астана','Astana'],['шымкент','Шымкент','Шымкент','Shymkent'],['казахстан','Казахстан','Қазақстан','Kazakhstan'],['қазақстан','Казахстан','Қазақстан','Kazakhstan'],['kazakhstan','Казахстан','Қазақстан','Kazakhstan']];
 function regionOf(text,lang){const value=String(text).toLowerCase();const row=regions.find(([stem])=>value.includes(stem));return row?pick(lang,row[1],row[2],row[3]):'';}
+/* Title of the brief: the client's first clause, without filler words; the verb stays ("Привести в порядок прайс-лист"). */
+function titleOf(text){
+ let value=clean(text,400).replace(/^(мне |нам |нужно |надо |нужен |нужна |нужны |необходимо |хочу |хотим |помогите |пожалуйста |please |i need (to )?|we need (to )?|маған |бізге )+/i,'');
+ value=value.replace(/[.!?,;:]+$/,'');
+ if(value.length>70){const cut=value.search(/[,:;—]/);if(cut>=15)value=value.slice(0,cut);}
+ if(value.length>110)value=value.slice(0,107).replace(/\s+\S*$/,'')+'…';
+ return value.charAt(0).toUpperCase()+value.slice(1);
+}
 function topicOf(text){
- let value=clean(text,400).replace(/^(мне |нам |нужно |надо |хочу |помогите |пожалуйста |please |i need (to )?|we need (to )?|маған |бізге |керек )+/i,'');
+ let value=clean(text,400).replace(/^(мне |нам |нужно |надо |нужен |нужна |нужны |необходимо |хочу |помогите |пожалуйста |please |i need (to )?|we need (to )?|маған |бізге |керек )+/i,'');
  value=value.replace(/^(найти и сравнить|найти|найди|собрать|сделать|подготовить|заполнить|составить|создать|написать|сравнить|find|collect|make|prepare|build|create|write|compare|fill in|табу|жинау|дайындау|толтыру)\s+/i,'');
  value=value.replace(/\s+(и|and|және)\s+(сравнить|собрать|составить|сделать|подготовить|оформить|прислать|compare|collect|send|prepare|салыстыру|жинау)(?=[\s,.;:!?]|$).*$/i,'');
  value=value.replace(/\s+(в|во|in)\s+(алматы|астане|астана|шымкенте|казахстане|almaty|astana|shymkent|kazakhstan)(?=[\s,.;:!?]|$)/i,'');
  value=value.replace(/[.!?,;:]+$/,'');
- if(value.length>70){const cut=value.search(/,|\s(и|және|and)\s/);if(cut>=20)value=value.slice(0,cut);}
+ if(value.length>70){const cut=value.search(/[,:;]|\s(и|және|and)\s/);if(cut>=20)value=value.slice(0,cut);}
  if(value.length>110)value=value.slice(0,107).replace(/\s+\S*$/,'')+'…';
  return value.charAt(0).toUpperCase()+value.slice(1);
 }
+/* Things a client names in one sentence. Each entry: stem, then the label in ru, kz, en. */
+const ATTRIBUTES=[
+ [RX('(?<W)цен|(?<W)price|баға|стоимост'),'цена','баға','price'],
+ [RX('миним\\S* (парти|заказ)|min(imum)? order|ең аз партия'),'минимальная партия','ең аз партия','minimum order'],
+ [RX('доставк|delivery|жеткізу(?!ш)'),'доставка','жеткізу','delivery'],
+ [RX('услови\\S* оплат|отсрочк|payment terms|төлем шарт'),'условия оплаты','төлем шарттары','payment terms'],
+ [RX('срок\\S* поставк|lead time|жеткізу мерзім'),'срок поставки','жеткізу мерзімі','lead time'],
+ [RX('наличи|availability|қолда бар'),'наличие','қолда бары','availability'],
+ [RX('(?<W)акци|promotion|скидк|discount|жеңілдік'),'акции','акциялар','promotions'],
+ [RX('ассортимент|assortment'),'ассортимент','ассортимент','assortment'],
+ [RX('(?<W)меню(?W>)'),'меню','мәзір','menu'],
+ [RX('рейтинг|отзыв|rating|reviews'),'рейтинг и отзывы','рейтинг пен пікірлер','rating and reviews'],
+ [RX('(?<W)услови(?!\\S* оплат)|(?<W)terms(?W>)|(?<W)шарт'),'условия','шарттар','terms']
+];
+const COLUMNS=[
+ [RX('(?<W)остат(ок|к|ки)|қалдық|(?<W)stock(?W>)|inventory'),'Остаток','Қалдық','Stock'],
+ [RX('себестоим|unit cost|өзіндік құн'),'Себестоимость','Өзіндік құн','Unit cost'],
+ [RX('штрих-?код|barcode'),'Штрихкод','Штрихкод','Barcode'],
+ [RX('оптов\\S* цен|wholesale price'),'Оптовая цена','Көтерме баға','Wholesale price'],
+ [RX('розничн\\S* цен|(?<W)розниц|retail price'),'Розничная цена','Бөлшек баға','Retail price'],
+ [RX('(?<W)марж|margin'),'Маржа','Маржа','Margin']
+];
+const METRICS=[
+ [RX('выручк|revenue|түсім'),'выручка','түсім','revenue'],
+ [RX('средн\\S* чек|average (check|order)'),'средний чек','орташа чек','average order value'],
+ [RX('(количеств|числ)\\S* заказ|number of orders'),'количество заказов','тапсырыс саны','number of orders'],
+ [RX('(?<W)расход|ad spend|(?<W)spend(?W>)|шығын'),'расход','шығын','spend'],
+ [RX('клик|click'),'клики','кликтер','clicks'],
+ [RX('заявк|(?<W)leads?(?W>)'),'заявки','өтінімдер','leads'],
+ [RX('охват|(?<W)reach(?W>)'),'охват','қамту','reach'],
+ [RX('конверси|conversion'),'конверсия','конверсия','conversion'],
+ [RX('окупаем|romi|(?<W)roi(?W>)|сколько принес'),'окупаемость (ROMI)','өтелімділік (ROMI)','return on ad spend (ROMI)'],
+ [RX('(?<W)марж|margin'),'маржа','маржа','margin'],
+ [RX('прибыл|profit|пайда'),'прибыль','пайда','profit']
+];
+// Labels found in the text, in the order the client wrote them.
+function found(list,text,lang){
+ return list.map(([re,ru,kz,en])=>{const m=String(text).match(re);return m?{at:m.index,label:pick(lang,ru,kz,en)}:null;}).filter(Boolean).sort((a,b)=>a.at-b.at).map(item=>item.label);
+}
+const MARKETPLACES=[['kaspi','Kaspi'],['каспи','Kaspi'],['wildberries','Wildberries'],['вайлдберриз','Wildberries'],['ozon','Ozon'],['озон','Ozon'],['satu.kz','Satu.kz'],['halyk market','Halyk Market']];
+const marketplaceOf=text=>(MARKETPLACES.find(([stem])=>String(text).toLowerCase().includes(stem))||[])[1]||'';
+const MONTH_NAMES=[['январ','январь','қаңтар','January'],['феврал','февраль','ақпан','February'],['март','март','наурыз','March'],['апрел','апрель','сәуір','April'],['ма','май','мамыр','May'],['июн','июнь','маусым','June'],['июл','июль','шілде','July'],['август','август','тамыз','August'],['сентябр','сентябрь','қыркүйек','September'],['октябр','октябрь','қазан','October'],['ноябр','ноябрь','қараша','November'],['декабр','декабрь','желтоқсан','December']];
+const PERIOD_UNITS=[['месяц',['месяц','месяца','месяцев'],'ай',['month','months']],['недел',['неделя','недели','недель'],'апта',['week','weeks']],['квартал',['квартал','квартала','кварталов'],'тоқсан',['quarter','quarters']],['полугоди',['полугодие','полугодия','полугодий'],'жарты жыл',['half-year','half-years']],['год',['год','года','лет'],'жыл',['year','years']]];
+/* "за ноябрь", "в декабре", "за 3 месяца", "за прошлый месяц" -> a period in the language of the brief. */
+function periodOf(text,lang='ru'){
+ const value=String(text).toLowerCase();
+ const month=value.match(RX('(?<W)(за|в)\\s+('+MONTHS+')\\S*'));
+ if(month){const row=MONTH_NAMES.find(([stem])=>month[2].startsWith(stem));return row?pick(lang,row[1],row[2],row[3]):'';}
+ const span=value.match(RX('(?<W)за\\s+(?:(\\d+|прошл\\S*|последн\\S*)\\s+)?(месяц|недел|квартал|полугоди|год)\\S*'));
+ if(!span)return '';
+ const unit=PERIOD_UNITS.find(([stem])=>span[2].startsWith(stem));
+ const n=/^\d+$/.test(span[1]||'')?Number(span[1]):0,last=/^(прошл|последн)/.test(span[1]||'');
+ if(n)return pick(lang,`${n} ${plural(n,...unit[1])}`,`${n} ${unit[2]}`,`${n} ${n===1?unit[3][0]:unit[3][1]}`);
+ if(last)return pick(lang,`прошлый ${unit[1][0]}`.replace('прошлый неделя','прошлая неделя').replace('прошлый полугодие','прошлое полугодие'),`өткен ${unit[2]}`,`last ${unit[3][0]}`);
+ return pick(lang,unit[1][0],unit[2],unit[3][0]);
+}
+const markupOf=text=>{
+ const m=String(text).match(RX('(?:наценк|надбавк|markup|үстеме)[^.;\\n]{0,30}?(\\d{1,3}(?:[.,]\\d+)?)\\s*%|(\\d{1,3}(?:[.,]\\d+)?)\\s*%[^.;\\n]{0,20}?(?:наценк|надбавк|markup|үстеме)'));
+ return m?(m[1]||m[2]).replace(',','.'):'';
+};
+const groupOf=text=>{const m=String(text).match(RX('(?<W)по (каждому |каждой )?(менеджер|точк|филиал|магазин|категори|канал|кампани|месяц|недел|дням|дн[яе]м|сотрудник|продавц)[\\p{L}]*'));return m?m[0].toLowerCase():'';};
+function languageOf(text,lang){
+ const value=String(text).toLowerCase();
+ if(RX('русск\\S* и (на )?казах|казах\\S* и (на )?русск|орыс және қазақ|қазақ және орыс|russian and kazakh|kazakh and russian|на двух языках').test(value))return pick(lang,'Русский и казахский','Орыс және қазақ тілдері','Russian and Kazakh');
+ if(RX('на казахском|қазақша|қазақ тілінде|in kazakh').test(value))return pick(lang,'Казахский','Қазақ тілі','Kazakh');
+ if(RX('на русском|орысша|in russian').test(value))return pick(lang,'Русский','Орыс тілі','Russian');
+ return '';
+}
+const lengthOf=text=>{const m=String(text).match(RX('(?:до|не более|не длиннее|максимум|up to|max(?:imum)?)\\s*(\\d{2,4})\\s*(?:знак|символ|character|таңба)'));return m?m[1]:'';};
+const CLEANUP=RX('привести в порядок|почистить|очистить|разн\\S* формат|един\\S* формат|ретке келтір|clean ?up|tidy|перебить');
 function extract(sid,text,lang){
  const out={};
  const region=regionOf(text,lang);
  const set=(key,value)=>{if(value&&fieldDef(sid,key))out[key]=String(value);};
+ const low=String(text).toLowerCase();
  switch(sid){
-  case 'excel':
-   set('sheets',numberNear(text,'лист|sheet|парақ'));
+  case 'excel':{
+   set('sheets',numberNear(text,'лист(?!ь)|sheet|парақ'));
    set('charts',numberNear(text,'график|диаграм|chart'));
+   set('sources',numberNear(text,'файл|выгрузк|file'));
    set('purpose',topicOf(text));
-   if(/google|гугл/i.test(text))set('output','Google Sheets');else if(/xlsx|excel|эксель/i.test(text))set('output','XLSX');
-   break;
-  case 'information':
-   set('records',numberNear(text,'поставщик|компани|запис|контакт|магазин|клиент|организац|supplier|compan|record|lead|vendor|жеткізуші|компания|дүкен'));
+   if(/google|гугл/i.test(text))set('output','Google Sheets');else if(/xlsx|excel|эксель/i.test(text))set('output','XLSX');else if(/(?<![a-z])csv/i.test(text))set('output','CSV');
+   if(/pdf/i.test(text))set('input','PDF');else if(/(?<![\p{L}\d])1[сc](?![\p{L}\d])/iu.test(text))set('input','1С');
+   const markup=markupOf(text);
+   const formulas=[markup?pick(lang,`наценка ${markup} %`,`үстеме баға ${markup} %`,`${markup}% markup`):RX('наценк|надбавк|markup|үстеме').test(low)?pick(lang,'наценка','үстеме баға','markup'):'',RX('себестоим|unit cost|өзіндік құн').test(low)?pick(lang,'себестоимость','өзіндік құн','unit cost'):''].filter(Boolean);
+   set('formulas',formulas.join(', '));
+   const cleaning=[CLEANUP.test(low)?pick(lang,'единый формат данных','деректердің бірыңғай пішімі','one data format'):'',RX('дубл|duplicate').test(low)?pick(lang,'без дублей','қайталаусыз','no duplicates'):'',RX('пуст\\S* ячейк|empty cell|blank cell').test(low)?pick(lang,'пустые ячейки помечены','бос ұяшықтар белгіленген','empty cells marked'):''].filter(Boolean);
+   set('cleaning',cleaning.join(', '));
+   break;}
+  case 'information':{
+   set('records',numberNear(text,ITEM_NOUNS+'|услуг|service')||numberNear(text,'поставщик|компани|запис|контакт|магазин|клиент|организац|кофе|салон|пекар|supplier|compan|record|lead|vendor|жеткізуші|компания|дүкен'));
    set('topic',topicOf(text));set('region',region);set('topics','1');
-   break;
-  case 'prices':
-   set('count',numberNear(text,'товар|позици|sku|артикул|наименован|product|item|тауар|атау'));
-   set('sources',numberNear(text,'поставщик|сайт|источник|магазин|маркетплейс|supplier|vendor|website|source|store|жеткізуші|дереккөз'));
+   const attrs=found(ATTRIBUTES,text,lang);
+   if(attrs.length>=2)set('fields',String(attrs.length));
+   break;}
+  case 'prices':{
+   set('count',numberNear(text,ITEM_NOUNS+'|наименован|атау'));
+   set('sources',numberNear(text,'поставщик|дистрибьют|сайт|источник|магазин|маркетплейс|баз|компани|supplier|vendor|website|source|store|compan|жеткізуші|дереккөз'));
    set('region',region);
    if(/₸|тенге|теңге|kzt|tenge/i.test(text))set('currency','KZT');
-   break;
-  case 'content':
-   set('count',numberNear(text,'выгруз|файл|отчёт|отчет|месяц|export|file|report|month|жүктеме|есеп'));
-   break;
-  case 'catalog':
-   set('count',numberNear(text,'карточ|товар|позици|sku|артикул|card|product|item|тауар'));
-   if(/kaspi|каспи/i.test(text))set('structure',pick(lang,'По шаблону Kaspi','Kaspi үлгісі бойынша','Kaspi template'));
-   break;
+   const attrs=found(ATTRIBUTES,text,lang);
+   if(attrs.length>=2)set('attributes',attrs.join(', '));
+   break;}
+  case 'content':{
+   set('count',numberNear(text,'выгруз|файл|отчёт|отчет|export|file|report|жүктеме|есеп'));
+   const ads=RX('реклам|жарнама|(?<W)ads(?W>)|campaign|таргет|кампани').test(low),sales=RX('продаж|продава|выручк|(?<W)сату|sales|revenue').test(low);
+   if(ads||sales)set('formats',ads&&sales?pick(lang,'Продажи и реклама','Сату және жарнама','Sales and advertising'):ads?pick(lang,'Реклама','Жарнама','Advertising'):pick(lang,'Продажи','Сату','Sales'));
+   set('period',periodOf(text,lang));
+   const metrics=found(METRICS,text,lang);
+   if(metrics.length)set('metrics',metrics.join(', '));
+   const source=/(?<![\p{L}\d])1[сc](?![\p{L}\d])/iu.test(text)?'1С':/касс|(?<![a-z])pos(?![a-z])/i.test(text)?pick(lang,'касса','касса','POS'):/instagram|инстаграм/i.test(text)?'Instagram Ads':/google ads/i.test(text)?'Google Ads':marketplaceOf(text);
+   set('source',source);
+   break;}
+  case 'catalog':{
+   set('count',numberNear(text,'карточ|'+ITEM_NOUNS+'|card'));
+   const market=marketplaceOf(text);
+   if(market)set('structure',pick(lang,`По шаблону ${market}`,`${market} үлгісі бойынша`,`${market} template`));
+   set('language',languageOf(text,lang));
+   const length=lengthOf(text);if(length)set('length',pick(lang,`до ${length} знаков`,`${length} таңбаға дейін`,`up to ${length} characters`));
+   if(/фото|photo|сурет/i.test(text))set('images',pick(lang,'Фото предоставляет клиент','Фотоны клиент береді','Photos provided by the client'));
+   break;}
  }
  return out;
 }
@@ -225,94 +428,223 @@ function fieldsForLevel(sid,level,fields){
 }
 function validateFor(sid,level,custom,fields){return brief.validate(sid,level,custom,custom?Object.fromEntries(brief.fields[sid].map(([key])=>[key,String(fields?.[key]??'')])):fieldsForLevel(sid,level,fields));}
 
-/* ---------- Demo compose ---------- */
+/* ---------- Criteria: standard items of a size, deduplication ---------- */
+const plural=(n,one,few,many)=>{const v=Math.abs(Number(n))%100,u=v%10;return v>10&&v<20?many:u===1?one:u>=2&&u<=4?few:many;};
+const ruN=(n,one,few,many)=>`${n} ${plural(n,one,few,many)}`;
+const enN=(n,one,many)=>`${n} ${Number(n)===1?one:many}`;
+const normCriterion=value=>String(value).toLowerCase().replace(/ё/g,'е').replace(/(\d)\s+%/g,'$1%').replace(/[^\p{L}\p{N}%]+/gu,' ').trim();
+// Concepts that the standard items of a size already check: a client criterion about the same concept is not repeated.
+const CONCEPTS=[
+ ['sample',/выборк|іріктем|sample/i],
+ ['duplicates',/дубл|дубликат|қайталан|duplicate/i],
+ ['format',/согласованн\S* формат|келісілген пішім|agreed format/i],
+ ['access',/доступн\S* клиент|клиентке қолжетімді|accessible to the client/i],
+ ['required',/обязательн\S* (пол|атрибут)|міндетті (өріс|атрибут)|required (fields|attributes)/i],
+ ['verify',/сверен\S* с данн|деректерге сай|деректерімен салыстырыл|checked against the client/i]
+];
+const conceptOf=text=>(CONCEPTS.find(([,re])=>re.test(text))||[])[0]||null;
+/* The standard checklist items of a catalog size, as the order will show them (in one language). */
+function standardCriteria(sid,level,lang){
+ let svc=null;
+ try{svc=root.SBData?.service?.(sid)||null;}catch(error){svc=null;}
+ svc=svc||root.SBSeed?.services?.find(item=>item.id===sid)||null;
+ const items=svc?.levels?.[level]?.criteria;
+ if(!items)return [];
+ return [...(items[LANGS.includes(lang)?lang:'ru']||items.ru||[])];
+}
+/* Removes empty, vague (B-11 п. 1), repeated and near-repeated criteria. With a size, also removes criteria that
+   repeat a standard item of that size (same text or same concept, e.g. the 10% sample). Without a size, only the
+   exact text of a standard item of any size is removed. Order is kept. */
+function dedupeCriteria(sid,level,list,lang){
+ const standard=SERVICES.includes(sid)?(level?[level]:LEVELS).flatMap(item=>LANGS.flatMap(code=>standardCriteria(sid,item,code))):[];
+ const seen=new Set(standard.map(normCriterion));
+ const concepts=new Set(level?standard.map(conceptOf).filter(Boolean):[]);
+ const out=[];
+ for(const item of list||[]){
+  const text=clean(item?.text??item,LIMITS.criterion);
+  if(text.length<5)continue;
+  const key=normCriterion(text);
+  if(!key||seen.has(key))continue;
+  if(brief.checkCriteria&&brief.checkCriteria(text).blocked.length)continue;
+  const concept=conceptOf(text);
+  if(concept&&concepts.has(concept))continue;
+  seen.add(key);if(concept)concepts.add(concept);
+  out.push(text);
+ }
+ return out;
+}
+
+/* ---------- Template compose ---------- */
+/* The brief keeps the client's sentence word for word. Each requirement the client stated (numbers, columns,
+   markup, formats of data, languages, periods, metrics) becomes one checkable criterion; template checks only fill
+   the list up to three. At most five criteria: the standard items of the size are added by the order itself. */
+const MAX_CRITERIA=5,MIN_CRITERIA=3;
 function composeDemo({sid,text,fields,extra,columns,lang}){
  const f=fields||{};
- const topic=topicOf(text);
- const region=f.region?pick(lang,` (регион: ${f.region})`,` (${f.region})`,` in ${f.region}`):'';
- let title='',body='',deliverable='',criteria=[],assumptions=[];
+ const raw=clean(text,LIMITS.text);
+ const low=raw.toLowerCase();
+ const topic=titleOf(raw);
+ const fit=SERVICES.includes(sid)?levelFor(sid,f):{};
+ const level=fit.level||null;
+ const own=[],base=[];
+ const req=(ru,kz,en)=>own.push(pick(lang,ru,kz,en));
+ const tpl=(ru,kz,en)=>base.push(pick(lang,ru,kz,en));
+ const region=f.region||'';
+ const group=groupOf(raw);
+ const groupCriterion=()=>{if(group)req(`Результат посчитан отдельно ${group}`,`Нәтиже клиент сұрағандай бөлінген: «${group}»`,`Results are split as the client asked: “${group}”`);};
+ const quoteList=list=>list.map(item=>pick(lang,`«${item}»`,`«${item}»`,`“${item}”`)).join(', ');
+ let action='',source='',deliverable='',assumptions=[];
  switch(sid){
   case 'excel':{
-   const sheets=f.sheets||'1',charts=Number(f.charts||0);
-   title=pick(lang,'Таблица: ','Кесте: ','Spreadsheet: ')+(f.purpose||topic);
-   body=pick(lang,
-    `Подготовить таблицу: ${f.purpose||topic}. Листов: ${sheets}.${charts?` Графиков: ${charts}.`:''} Исходные данные предоставляет клиент. Формат результата: ${f.output||'XLSX'}.`,
-    `Кесте дайындау: ${f.purpose||topic}. Парақ саны: ${sheets}.${charts?` Диаграмма саны: ${charts}.`:''} Бастапқы деректерді клиент береді. Нәтиже пішімі: ${f.output||'XLSX'}.`,
-    `Build a spreadsheet: ${f.purpose||topic}. Sheets: ${sheets}.${charts?` Charts: ${charts}.`:''} The client provides the source data. Output format: ${f.output||'XLSX'}.`);
-   deliverable=pick(lang,`${f.output||'XLSX'}, листов: ${sheets}`,`${f.output||'XLSX'}, парақ: ${sheets}`,`${f.output||'XLSX'}, ${sheets} sheet(s)`);
-   criteria=[
-    pick(lang,'Все формулы считаются без ошибок (#REF!, #DIV/0!, #VALUE!)','Барлық формулалар қатесіз есептеледі (#REF!, #DIV/0!, #VALUE!)','All formulas calculate without errors (#REF!, #DIV/0!, #VALUE!)'),
-    pick(lang,`Таблица содержит ${sheets} лист(а) со структурой из брифа`,`Кестеде брифтегі құрылыммен ${sheets} парақ бар`,`The workbook has ${sheets} sheet(s) with the structure from the brief`),
-    ...(charts?[pick(lang,`${charts} график(а) с подписями осей и легендой`,`Осьтері мен легендасы бар ${charts} диаграмма`,`${charts} chart(s) with axis labels and a legend`)]:[]),
-    pick(lang,'Итоги совпадают с исходными данными при выборочной проверке 10% строк','Жолдардың 10%-ын іріктеп тексергенде қорытынды бастапқы деректерге сай','Totals match the source data on a 10% sample check')];
+   const sheets=Number(f.sheets||0),charts=Number(f.charts||0),files=Number(f.sources||0);
+   const items=Number(numberNear(raw,ITEM_NOUNS)||0);
+   const isPrice=RX('прайс|price ?list|pricelist|прейскурант').test(low);
+   const markup=markupOf(raw);
+   const cols=found(COLUMNS,raw,lang);
+   if(items)req(`Все ${ruN(items,'позиция','позиции','позиций')} из исходных данных есть в ${isPrice?'прайсе':'таблице'}, без пропусков`,`Бастапқы деректердегі барлық ${items} позиция ${isPrice?'прайсқа':'кестеге'} енгізілген, ештеңе түсіп қалмаған`,`All ${enN(items,'item','items')} from the source data are in the ${isPrice?'price list':'table'}, none missing`);
+   if(markup)req(`Наценка ${markup} % посчитана формулой в каждой строке`,`${markup} % үстеме баға әр жолда формуламен есептелген`,`A ${markup}% markup is calculated by formula in every row`);
+   else if(RX('наценк|надбавк|markup|үстеме').test(low))req('Наценка посчитана формулой в каждой строке по правилу из брифа','Үстеме баға әр жолда брифтегі ереже бойынша формуламен есептелген','The markup is calculated by formula in every row, using the rule from the brief');
+   if(cols.length)req(cols.length===1?`Колонка «${cols[0]}» заполнена у каждой позиции`:`Колонки ${quoteList(cols)} заполнены у каждой позиции`,cols.length===1?`«${cols[0]}» бағаны әр позицияда толтырылған`:`${quoteList(cols)} бағандары әр позицияда толтырылған`,cols.length===1?`The “${cols[0]}” column is filled in for every item`:`The ${quoteList(cols)} columns are filled in for every item`);
+   if((isPrice||RX('(?<W)цен|price').test(low))&&(CLEANUP.test(low)||RX('формат\\S* цен').test(low)))req('Все цены записаны числами в одном формате (₸, без текста в ячейке)','Барлық баға бір пішімде санмен жазылған (₸, ұяшықта мәтінсіз)','All prices are numbers in one format (₸, no text in the cell)');
+   else if(RX('артикул|(?<W)sku').test(low)&&CLEANUP.test(low))req('Все артикулы записаны в одном формате','Барлық артикул бір пішімде жазылған','All SKUs are written in one format');
+   if(RX('(?<W)меню(?W>)').test(low))req('Каждая позиция меню — отдельная строка с ценой','Мәзірдің әр позициясы — бағасы бар жеке жол','Every menu item is a separate row with its price');
+   if(files>1||RX('свести|объедин|в одну таблицу|в один файл|біріктір|(?<W)merge|combine').test(low))req(files>1?`Данные из ${ruN(files,'файла','файлов','файлов')} сведены в одну таблицу`:'Все исходные файлы сведены в одну таблицу',files>1?`${files} файлдың деректері бір кестеге біріктірілген`:'Барлық бастапқы файл бір кестеге біріктірілген',files>1?`Data from ${files} files is merged into one table`:'All source files are merged into one table');
+   if(sheets>1)req(`В файле ${ruN(sheets,'лист','листа','листов')}`,`Файлда ${sheets} парақ бар`,`The file has ${sheets} sheets`);
+   if(charts)req(`${ruN(charts,'график','графика','графиков')} с подписями осей и легендой`,`Осьтері мен легендасы бар ${charts} диаграмма`,`${enN(charts,'chart','charts')} with axis labels and a legend`);
+   if(RX('дубл|duplicate').test(low))req('Дубликатов нет: каждая позиция встречается один раз','Қайталанған жол жоқ: әр позиция бір рет кездеседі','No duplicates: every item appears once');
+   if(RX('пуст\\S* ячейк|empty cell|blank cell').test(low))req('Пустых ячеек в обязательных колонках нет: пропуски помечены «нет данных»','Міндетті бағандарда бос ұяшық жоқ: олқылықтар «дерек жоқ» деп белгіленген','No empty cells in required columns: gaps are marked “no data”');
+   groupCriterion();
+   if(!markup&&RX('формул|пересчита|посчита|себестоим|formula').test(low))req('Расчёты сделаны формулами: при изменении исходных данных итог пересчитывается','Есептер формуламен жасалған: бастапқы деректер өзгерсе, нәтиже қайта есептеледі','Calculations use formulas: changing the source data updates the result');
+   tpl('Все формулы считаются без ошибок (#REF!, #DIV/0!, #VALUE!)','Барлық формулалар қатесіз есептеледі (#REF!, #DIV/0!, #VALUE!)','All formulas calculate without errors (#REF!, #DIV/0!, #VALUE!)');
+   tpl('Пропуски в обязательных колонках помечены «нет данных»','Міндетті бағандардағы олқылықтар «дерек жоқ» деп белгіленген','Gaps in required columns are marked “no data”');
+   tpl('У каждой колонки есть заголовок, шапка таблицы закреплена','Әр бағанның тақырыбы бар, кесте тақырыбы бекітілген','Every column has a header and the header row is frozen');
+   const thing=pick(lang,isPrice?'прайс-лист':'таблицу',isPrice?'прайс-парақ':'кесте',isPrice?'price list':'spreadsheet');
+   action=pick(lang,
+    `Что сделать: подготовить ${thing}${items?` на ${ruN(items,'позицию','позиции','позиций')}`:''}${sheets?`, ${ruN(sheets,'лист','листа','листов')}`:''}${charts?`, ${ruN(charts,'график','графика','графиков')}`:''}.`,
+    `Не істеу керек: ${items?items+' позициялық ':''}${thing} дайындау${sheets?`, ${sheets} парақ`:''}${charts?`, ${charts} диаграмма`:''}.`,
+    `What to do: prepare a ${thing}${items?` of ${enN(items,'item','items')}`:''}${sheets?`, ${enN(sheets,'sheet','sheets')}`:''}${charts?`, ${enN(charts,'chart','charts')}`:''}.`);
+   source=pick(lang,`Исходные данные${f.input?` (${f.input})`:''} предоставляет клиент.`,`Бастапқы деректерді${f.input?` (${f.input})`:''} клиент береді.`,`The client provides the source data${f.input?` (${f.input})`:''}.`);
+   deliverable=pick(lang,`${f.output||'XLSX'}${sheets?`, ${ruN(sheets,'лист','листа','листов')}`:''}`,`${f.output||'XLSX'}${sheets?`, ${sheets} парақ`:''}`,`${f.output||'XLSX'}${sheets?`, ${enN(sheets,'sheet','sheets')}`:''}`);
    assumptions=[pick(lang,'Исходный файл и правила расчёта предоставляет клиент.','Бастапқы файл мен есептеу ережелерін клиент береді.','The client provides the source file and calculation rules.')];
    break;}
-  case 'information':{
-   const records=f.records||'20',cols=columns||pick(lang,'цена, ассортимент, акции','баға, ассортимент, акциялар','price, range, promotions');
-   const subject=f.topic||topic;const lower=subject.charAt(0).toLowerCase()+subject.slice(1);
-   title=pick(lang,'Анализ конкурентов: '+lower,'Бәсекелестерді талдау: '+subject,'Competitor analysis: '+subject);
-   body=pick(lang,
-    `Собрать данные о конкурентах (${lower}): ${records} позиций${region}. По каждой позиции: ${cols}. Использовать только публичные источники и указать ссылку на источник для каждой записи. Дать краткие выводы.`,
-    `Бәсекелестер туралы деректер жинау («${f.topic||topic}»): ${records} позиция${region}. Әр позиция бойынша: ${cols}. Тек ашық дереккөздерді пайдаланып, әр жазбаға дереккөз сілтемесін көрсету. Қысқаша қорытынды беру.`,
-    `Collect competitor data (“${f.topic||topic}”): ${records} items${region}. For each item: ${cols}. Use public sources only and add a source link to every record. Give short conclusions.`);
-   deliverable=pick(lang,`${f.output||'XLSX'}: ${records} записей с источниками`,`${f.output||'XLSX'}: дереккөздері бар ${records} жазба`,`${f.output||'XLSX'}: ${records} records with sources`);
-   criteria=[
-    pick(lang,`${records} уникальных записей без дубликатов`,`Қайталанбайтын ${records} жазба`,`${records} unique records with no duplicates`),
-    pick(lang,`У каждой записи заполнены все ${f.fields||'нужные'} поля или стоит пометка «нет данных»`,`Әр жазбада барлық ${f.fields||'қажетті'} өріс толтырылған немесе «дерек жоқ» белгісі бар`,`Every record has all ${f.fields||'required'} fields filled or marked “no data”`),
-    pick(lang,'Для каждой записи указана рабочая ссылка на публичный источник','Әр жазбаға ашық дереккөздің жұмыс істейтін сілтемесі берілген','Each record has a working link to a public source'),
-    pick(lang,'Указана дата сбора данных','Деректер жиналған күн көрсетілген','The data collection date is stated'),
-    pick(lang,'Есть раздел выводов со ссылками на строки таблицы','Кесте жолдарына сілтемесі бар қорытынды бөлімі бар','There is a conclusions section that refers to rows of the table')];
-   assumptions=[pick(lang,'Используются только публичные данные о конкурентах.','Бәсекелестер туралы тек ашық деректер қолданылады.','Only public data about competitors is used.')];
-   break;}
   case 'prices':{
-   const count=f.count||'50',sources=f.sources||'1',currency=f.currency||'KZT';
-   title=pick(lang,'Сравнение цен и поставщиков: ','Бағалар мен жеткізушілерді салыстыру: ','Price and supplier comparison: ')+(f.category||topic);
-   body=pick(lang,
-    `Собрать цены на ${count} позиций категории «${f.category||topic}» у ${sources} поставщик(ов) или сайт(ов)${region}. Цены указать в ${currency}. Для каждой цены — ссылка на источник и дата сбора.`,
-    `«${f.category||topic}» санатындағы ${count} атаудың бағасын ${sources} сайттан жинау${region}. Бағаларды ${currency} валютасында көрсету. Әр бағаға дереккөз сілтемесі мен жиналған күні.`,
-    `Collect prices for ${count} items in “${f.category||topic}” from ${sources} website(s)${region}. Show prices in ${currency}. Add a source link and collection date to every price.`);
-   deliverable=pick(lang,`Таблица: ${count} позиций × ${sources} источник(ов)`,`Кесте: ${count} атау × ${sources} дереккөз`,`Table: ${count} items × ${sources} source(s)`);
-   criteria=[
-    pick(lang,`Цены собраны по всем ${count} позициям`,`Барлық ${count} атау бойынша баға жиналған`,`Prices are collected for all ${count} items`),
-    pick(lang,'У каждой цены есть ссылка на источник и дата сбора','Әр бағаның дереккөз сілтемесі мен жиналған күні бар','Every price has a source link and a collection date'),
-    pick(lang,`Все цены приведены в ${currency}`,`Барлық баға ${currency} валютасында`,`All prices are shown in ${currency}`),
-    pick(lang,'Отсутствующие позиции помечены «нет в наличии»','Жоқ атаулар «қолда жоқ» деп белгіленген','Missing items are marked “not available”')];
+   const count=Number(f.count||0),sources=Number(f.sources||0),currency=f.currency||'KZT';
+   const who=RX('поставщик|дистрибьют|жеткізуш|supplier|vendor|distributor|оптов\\S* баз').test(low)?'supplier':RX('компани|compan').test(low)?'company':RX('магазин|(?<W)store|(?<W)shop|дүкен').test(low)?'store':RX('сайт|website').test(low)?'site':'source';
+   const W={supplier:['поставщика','поставщиков','поставщику','поставщики','поставщик','жеткізушіден','жеткізуші','supplier','suppliers'],company:['компании','компаний','компании','компании','компания','компаниядан','компания','company','companies'],store:['магазина','магазинов','магазину','магазины','магазин','дүкеннен','дүкен','store','stores'],site:['сайта','сайтов','сайту','сайты','сайт','сайттан','сайт','website','websites'],source:['источника','источников','источнику','источники','источник','дереккөзден','дереккөз','source','sources']}[who];
+   const gen=n=>plural(n,W[0],W[1],W[1]);
+   const attrs=found(ATTRIBUTES,raw,lang);
+   if(count||sources)req(
+    count?`Цены собраны ${count===1?'по 1 позиции':`по всем ${count} позициям`}${sources?` у ${sources} ${gen(sources)}`:''}`:`Цены собраны у всех ${sources} ${gen(sources)}`,
+    `${count?`${count} позицияның`:'Барлық позицияның'} бағасы ${sources?`${sources} ${W[5]}`:''} жиналған`.replace(/\s+/g,' '),
+    count?`Prices are collected for all ${enN(count,'item','items')}${sources?` from ${enN(sources,W[7],W[8])}`:''}`:`Prices are collected from all ${enN(sources,W[7],W[8])}`);
+   if(attrs.length>=2)req(`По каждому ${W[2]} указаны: ${attrs.join(', ')} (или «нет данных»)`,`Әр ${W[6]} бойынша көрсетілген: ${attrs.join(', ')} (немесе «дерек жоқ»)`,`For every ${W[7]}: ${attrs.join(', ')} (or “no data”)`);
+   if(region&&(who==='supplier'||who==='store'))req(`Все ${W[3]} — из региона: ${region}`,`Барлық ${W[6]} — ${region} аймағынан`,`All ${W[8]} are in ${region}`);
+   if(RX('сравн|дешев|выгодн|лучш|compare|cheap|(?<W)best|салыстыр').test(low))req(`Для каждой позиции отмечена самая низкая цена и её ${W[4]}`,`Әр позиция бойынша ең төмен баға мен оның ${W[6]} атауы белгіленген`,`The lowest price and its ${W[7]} are marked for every item`);
+   if(RX('минимальн\\S* парти|min(imum)? order|ең аз партия').test(low)&&attrs.length<2)req(`По каждому ${W[2]} указана минимальная партия`,`Әр ${W[6]} бойынша ең аз партия көрсетілген`,`The minimum order is stated for every ${W[7]}`);
+   groupCriterion();
+   tpl('У каждой цены есть ссылка на источник и дата сбора','Әр бағаның дереккөз сілтемесі мен жиналған күні бар','Every price has a source link and a collection date');
+   tpl(`Все цены приведены в ${currency}`,`Барлық баға ${currency} валютасында`,`All prices are shown in ${currency}`);
+   tpl('Отсутствующие позиции помечены «нет в наличии»','Жоқ атаулар «қолда жоқ» деп белгіленген','Missing items are marked “not available”');
+   action=pick(lang,
+    `Что сделать: собрать и сравнить цены${count?` на ${ruN(count,'позицию','позиции','позиций')}`:''}${sources?` у ${sources} ${gen(sources)}`:''}${region?` (регион: ${region})`:''}${f.category?`, категория «${f.category}»`:''}. Цены — в ${currency}, у каждой цены ссылка на источник и дата сбора.`,
+    `Не істеу керек: ${count?`${count} позицияның бағасын `:'бағаларды '}${sources?`${sources} ${W[5]} `:''}жинап, салыстыру${region?` (${region})`:''}${f.category?`, санаты «${f.category}»`:''}. Бағалар ${currency} валютасында, әр бағаға дереккөз сілтемесі мен жиналған күні.`,
+    `What to do: collect and compare prices${count?` for ${enN(count,'item','items')}`:''}${sources?` from ${enN(sources,W[7],W[8])}`:''}${region?` in ${region}`:''}${f.category?`, category “${f.category}”`:''}. Prices in ${currency}, each with a source link and collection date.`);
+   deliverable=count&&sources?pick(lang,`Таблица: ${ruN(count,'позиция','позиции','позиций')} × ${ruN(sources,'источник','источника','источников')}`,`Кесте: ${count} позиция × ${sources} дереккөз`,`Table: ${enN(count,'item','items')} × ${enN(sources,'source','sources')}`):pick(lang,'Таблица цен со ссылками на источники','Дереккөз сілтемелері бар баға кестесі','A price table with source links');
    assumptions=[pick(lang,'Цены фиксируются на дату сбора и могут измениться позже.','Бағалар жиналған күнгі күйінде тіркеледі және кейін өзгеруі мүмкін.','Prices are recorded on the collection date and may change later.')];
    break;}
-  case 'content':{
-   const count=f.count||'1',kind=f.formats||pick(lang,'продажи','сату','sales'),period=f.period||pick(lang,'указывает клиент','клиент көрсетеді','set by the customer'),metrics=f.metrics||columns||pick(lang,'показатели из брифа','брифтегі көрсеткіштер','the metrics from the brief');
-   title=pick(lang,`Отчёт: ${kind}`,`Есеп: ${kind}`,`Report: ${kind}`);
-   body=pick(lang,
-    `Подготовить отчёт (${kind}) по ${count} обезличенным выгрузкам. Период: ${period}. Показатели: ${metrics}. Включить анализ и выводы. Работа только с NDA и обезличенными данными.`,
-    `${count} иесіздендірілген жүктеме бойынша есеп (${kind}) дайындау. Кезең: ${period}. Көрсеткіштер: ${metrics}. Талдау мен қорытындыны қосу. Жұмыс тек NDA-мен және иесіздендірілген деректермен.`,
-    `Prepare a report (${kind}) from ${count} anonymised export(s). Period: ${period}. Metrics: ${metrics}. Include analysis and conclusions. NDA and anonymised data only.`);
-   deliverable=pick(lang,`${f.output||'XLSX'}: отчёт с выводами`,`${f.output||'XLSX'}: қорытындысы бар есеп`,`${f.output||'XLSX'}: a report with conclusions`);
-   criteria=[
-    pick(lang,`Обработаны все ${count} выгрузок`,`Барлық ${count} жүктеме өңделген`,`All ${count} export(s) are processed`),
-    pick(lang,'Итоги совпадают с исходными данными при выборочной проверке 10% строк','Жолдардың 10%-ын іріктеп тексергенде қорытынды бастапқы деректерге сай','Totals match the source data on a 10% sample check'),
-    pick(lang,'Каждый показатель из брифа посчитан и показан в отчёте','Брифтегі әр көрсеткіш есептеліп, есепте көрсетілген','Every metric from the brief is calculated and shown in the report'),
-    pick(lang,'Есть раздел выводов со ссылками на цифры отчёта','Есеп сандарына сілтемесі бар қорытынды бөлімі бар','There is a conclusions section that refers to figures in the report'),
-    pick(lang,'В отчёте нет персональных данных и названий клиентов','Есепте жеке деректер мен клиент атаулары жоқ','The report contains no personal data or client names')];
-   assumptions=[pick(lang,'Выгрузки обезличивает клиент до передачи; задача выполняется только с NDA.','Жүктемелерді клиент бергенге дейін иесіздендіреді; тапсырма тек NDA-мен орындалады.','The client anonymises the exports before sharing; the task is done under an NDA only.')];
+  case 'information':{
+   const records=Number(f.records||0);
+   const comp=Number(numberNear(raw,'конкурент|кофе|магазин|компани|салон|продав|пекар|бәсекелес|competitor|bakeri|shop|store|cafe')||0);
+   const itemsStated=Number(numberNear(raw,ITEM_NOUNS+'|услуг|service')||0);
+   const cols=columns||found(ATTRIBUTES,raw,lang).join(', ');
+   const market=marketplaceOf(raw);
+   if(comp)req(`Данные собраны по ${comp} ${plural(comp,'конкуренту','конкурентам','конкурентам')}`,`${comp} бәсекелес бойынша деректер жиналған`,`Data is collected for ${enN(comp,'competitor','competitors')}`);
+   if(records&&(itemsStated||records!==comp))req(`В таблице ${ruN(records,'уникальная позиция','уникальные позиции','уникальных позиций')}`,`Кестеде ${records} бірегей позиция бар`,`The table has ${enN(records,'unique item','unique items')}`);
+   if(cols)req(`По каждой позиции заполнено: ${cols} (или «нет данных»)`,`Әр позиция бойынша толтырылған: ${cols} (немесе «дерек жоқ»)`,`Every item has: ${cols} (or “no data”)`);
+   else tpl('У каждой записи заполнены все поля из брифа или стоит «нет данных»','Әр жазбада брифтегі барлық өріс толтырылған немесе «дерек жоқ» белгісі бар','Every record has all fields from the brief filled or marked “no data”');
+   if(region)req(`Все конкуренты — из региона: ${region}`,`Барлық бәсекелес — ${region} аймағынан`,`All competitors are in ${region}`);
+   if(market)req(`У каждой позиции есть ссылка на её страницу на ${market}`,`Әр позицияның ${market} сайтындағы бетіне сілтеме бар`,`Every item links to its page on ${market}`);
+   groupCriterion();
+   if(!market)tpl('Для каждой записи указана рабочая ссылка на публичный источник','Әр жазбаға ашық дереккөздің жұмыс істейтін сілтемесі берілген','Each record has a working link to a public source');
+   tpl('Указана дата сбора данных','Деректер жиналған күн көрсетілген','The data collection date is stated');
+   tpl('Есть раздел выводов со ссылками на строки таблицы','Кесте жолдарына сілтемесі бар қорытынды бөлімі бар','There is a conclusions section that refers to rows of the table');
+   const what=cols||pick(lang,'поля из брифа','брифтегі өрістер','the fields from the brief');
+   const shown=records&&(itemsStated||records!==comp)?records:0;
+   action=pick(lang,
+    `Что сделать: собрать данные о конкурентах${comp?` (${ruN(comp,'конкурент','конкурента','конкурентов')})`:''}${shown?`: ${ruN(shown,'позиция','позиции','позиций')}`:''}${region?`, регион: ${region}`:''}. По каждой позиции: ${what}. Только публичные источники, ссылка на источник у каждой записи. Дать краткие выводы.`,
+    `Не істеу керек: бәсекелестер туралы деректер жинау${comp?` (${comp} бәсекелес)`:''}${shown?`: ${shown} позиция`:''}${region?`, аймақ: ${region}`:''}. Әр позиция бойынша: ${what}. Тек ашық дереккөздер, әр жазбаға дереккөз сілтемесі. Қысқаша қорытынды беру.`,
+    `What to do: collect competitor data${comp?` (${enN(comp,'competitor','competitors')})`:''}${shown?`: ${enN(shown,'item','items')}`:''}${region?`, region: ${region}`:''}. For each item: ${what}. Public sources only, with a source link for every record. Give short conclusions.`);
+   deliverable=pick(lang,`${f.output||'XLSX'}: ${records?ruN(records,'запись','записи','записей')+' ':''}с источниками`,`${f.output||'XLSX'}: дереккөздері бар ${records?records+' ':''}жазба`,`${f.output||'XLSX'}: ${records?enN(records,'record','records')+' ':'records '}with sources`);
+   assumptions=[pick(lang,'Используются только публичные данные о конкурентах.','Бәсекелестер туралы тек ашық деректер қолданылады.','Only public data about competitors is used.')];
    break;}
   case 'catalog':{
-   const count=f.count||'10',language=f.language||pick(lang,'русский','орыс тілі','Russian'),length=f.length||pick(lang,'средняя','орташа','medium');
-   title=pick(lang,`Карточки товаров: ${count} шт.`,`Тауар карточкалары: ${count} дана`,`Product cards: ${count}`);
-   body=pick(lang,
-    `Заполнить ${count} карточек товаров: характеристики и описание. Язык описаний: ${language}; длина: ${length}. Исходные данные: ${f.sources||'предоставляет клиент'}.`,
-    `${count} тауар карточкасын толтыру: сипаттамалары мен мәтіні. Сипаттама тілі: ${language}; ұзындығы: ${length}. Бастапқы деректер: ${f.sources||'клиент береді'}.`,
-    `Fill in ${count} product cards: specifications and descriptions. Description language: ${language}; length: ${length}. Source data: ${f.sources||'provided by the customer'}.`);
-   deliverable=pick(lang,`${count} заполненных карточек`,`Толтырылған ${count} карточка`,`${count} completed product cards`);
-   criteria=[
-    pick(lang,`Заполнено ${count} карточек`,`${count} карточка толтырылған`,`${count} cards are completed`),
-    pick(lang,'В каждой карточке заполнены все обязательные атрибуты','Әр карточкада барлық міндетті атрибуттар толтырылған','Every card has all required attributes'),
-    pick(lang,`Описания на языке «${language}», длина — ${length}`,`Сипаттамалар «${language}», ұзындығы — ${length}`,`Descriptions in ${language}, ${length} length`),
-    pick(lang,'Характеристики сверены с данными клиента','Сипаттамалар клиент деректерімен салыстырылған','Specifications are checked against the client’s data')];
+   const count=Number(f.count||0);
+   const market=marketplaceOf(raw);
+   const language=f.language||languageOf(raw,lang);
+   const both=RX('русск\\S* и (на )?казах|казах\\S* и (на )?русск|орыс және қазақ|қазақ және орыс|russian and kazakh|kazakh and russian|на двух языках').test(low)||/(русск|russian|орыс)/i.test(language)&&/(казах|kazakh|қазақ)/i.test(language);
+   const length=lengthOf(raw);
+   const specs=RX('характеристик|атрибут|specs|specification|сипаттамалар').test(low);
+   if(count)req(count===1?'Заполнена 1 карточка товара':`Заполнены все ${ruN(count,'карточка','карточки','карточек')}`,`${count} карточканың барлығы толтырылған`,count===1?'The product card is filled in':`All ${count} cards are filled in`);
+   if(market)req(`Файл соответствует шаблону загрузки ${market}`,`Файл ${market} жүктеу үлгісіне сай`,`The file follows the ${market} upload template`);
+   if(both)req('Описание каждой карточки есть на русском и на казахском','Әр карточканың сипаттамасы орыс және қазақ тілдерінде бар','Every card has a description in Russian and in Kazakh');
+   else if(language)req(`Все описания — на языке: ${language}`,`Барлық сипаттама тілі: ${language}`,`All descriptions are in ${language}`);
+   if(length)req(`Описание каждой карточки — не длиннее ${length} знаков`,`Әр сипаттама ${length} таңбадан аспайды`,`Every description is at most ${length} characters`);
+   else if(f.length)req(`Длина описаний: ${f.length}`,`Сипаттама ұзындығы: ${f.length}`,`Description length: ${f.length}`);
+   if(/фото|photo|сурет/i.test(raw))req('К каждой карточке приложены фото из материалов клиента','Әр карточкаға клиент материалдарындағы фото тіркелген','Every card has photos from the client’s materials');
+   if(specs)req('Характеристики заполнены у каждого товара; неизвестные помечены «нет данных»','Әр тауардың сипаттамалары толтырылған; белгісіздері «дерек жоқ» деп белгіленген','Every product has its specifications filled in; unknown ones are marked “no data”');
+   if(RX('(?<W)назван|(?<W)titles?(?W>)|атау').test(low))req('Названия всех товаров записаны по одной схеме','Барлық тауар атауы бір үлгімен жазылған','All product titles follow one pattern');
+   groupCriterion();
+   tpl('Описания не скопированы с сайтов других продавцов','Сипаттамалар басқа сатушылардың сайттарынан көшірілмеген','Descriptions are not copied from other sellers’ websites');
+   tpl('В названиях и описаниях нет орфографических ошибок','Атаулар мен сипаттамаларда емле қатесі жоқ','Titles and descriptions have no spelling mistakes');
+   if(!specs)tpl('Неизвестные характеристики помечены «нет данных», а не придуманы','Белгісіз сипаттамалар ойдан қосылмай, «дерек жоқ» деп белгіленген','Unknown specifications are marked “no data”, not invented');
+   const languageText=language?(lang==='en'?language:language.charAt(0).toLowerCase()+language.slice(1)):pick(lang,'русский','орыс тілі','Russian');
+   action=pick(lang,
+    `Что сделать: заполнить ${count?ruN(count,'карточку','карточки','карточек')+' товаров':'карточки товаров'}${market?` по шаблону ${market}`:''}: характеристики и описание. Язык описаний: ${languageText}${length?`; длина — до ${length} знаков`:f.length?`; длина: ${f.length}`:''}.`,
+    `Не істеу керек: ${count?count+' ':''}тауар карточкасын${market?` ${market} үлгісі бойынша`:''} толтыру: сипаттамалары мен мәтіні. Сипаттама тілі: ${languageText}${length?`; ұзындығы — ${length} таңбаға дейін`:f.length?`; ұзындығы: ${f.length}`:''}.`,
+    `What to do: fill in ${count?enN(count,'product card','product cards'):'product cards'}${market?` using the ${market} template`:''}: specifications and descriptions. Description language: ${languageText}${length?`; up to ${length} characters`:f.length?`; length: ${f.length}`:''}.`);
+   source=pick(lang,`Исходные данные: ${f.sources||'предоставляет клиент'}.`,`Бастапқы деректер: ${f.sources||'клиент береді'}.`,`Source data: ${f.sources||'provided by the client'}.`);
+   deliverable=count?pick(lang,`${ruN(count,'заполненная карточка','заполненные карточки','заполненных карточек')}`,`Толтырылған ${count} карточка`,`${enN(count,'completed product card','completed product cards')}`):pick(lang,'Заполненные карточки товаров','Толтырылған тауар карточкалары','Completed product cards');
    assumptions=[pick(lang,'Фото и характеристики товаров предоставляет клиент.','Тауар фотосы мен сипаттамаларын клиент береді.','The client provides product photos and specifications.')];
    break;}
+  case 'content':{
+   const count=Number(f.count||0);
+   const kind=f.formats||pick(lang,'продажи','сату','sales');
+   const period=f.period||periodOf(raw,lang);
+   const metrics=f.metrics||columns||found(METRICS,raw,lang).join(', ');
+   if(count)req(count===1?pick(lang,'Обработана 1 выгрузка','1 жүктеме өңделген','The export is processed'):`Обработаны все ${ruN(count,'выгрузка','выгрузки','выгрузок')}`,`${count} жүктеменің барлығы өңделген`,`All ${count} exports are processed`);
+   if(period)req(`Период отчёта — ${period}: данных за другие даты нет`,`Есеп кезеңі — ${period}: басқа күндердің деректері жоқ`,`Report period: ${period}; no data from other dates`);
+   if(metrics)req(`Посчитаны показатели: ${metrics}`,`Көрсеткіштер есептелген: ${metrics}`,`These metrics are calculated: ${metrics}`);
+   if(RX('динамик|trend|тренд|серпін').test(low))req('Динамика показана по периодам: таблица и график','Динамика кезеңдер бойынша көрсетілген: кесте және диаграмма','Trends are shown by period: a table and a chart');
+   if(RX('лучше всего (продава|продал)|(?<W)топ[- ]?\\d|(?<W)топ(?W>)|лидер продаж|best[- ]?sell|(?<W)top (\\d+ )?(products|items)|самы\\S* продаваем').test(low))req('Товары отсортированы по выручке: от большей к меньшей','Тауарлар түсім бойынша кему ретімен сұрыпталған','Products are ranked by revenue, highest first');
+   groupCriterion();
+   tpl('В отчёте нет персональных данных и названий клиентов','Есепте жеке деректер мен клиент атаулары жоқ','The report contains no personal data or client names');
+   if(!metrics)tpl('Каждый показатель из брифа посчитан и показан в отчёте','Брифтегі әр көрсеткіш есептеліп, есепте көрсетілген','Every metric from the brief is calculated and shown in the report');
+   if(level!=='S'||RX('вывод|анализ|проанализ|conclusion|analy|қорытынды|талда').test(low))tpl('Есть раздел выводов со ссылками на цифры отчёта','Есеп сандарына сілтемесі бар қорытынды бөлімі бар','There is a conclusions section that refers to figures in the report');
+   tpl('Итоги отчёта сходятся с суммой по исходным выгрузкам','Есеп қорытындысы бастапқы жүктемелердің сомасымен сәйкес келеді','Report totals add up to the totals of the source exports');
+   const metricText=metrics||pick(lang,'из брифа','брифтегі көрсеткіштер','the metrics from the brief');
+   const periodText=period||pick(lang,'указывает клиент','клиент көрсетеді','set by the client');
+   action=pick(lang,
+    `Что сделать: подготовить отчёт (${kind}) по ${count===1?'1 обезличенной выгрузке':count?count+' обезличенным выгрузкам':'обезличенным выгрузкам'}. Период: ${periodText}. Показатели: ${metricText}. Работа только с NDA и обезличенными данными.`,
+    `Не істеу керек: ${count?count+' ':''}иесіздендірілген жүктеме бойынша есеп (${kind}) дайындау. Кезең: ${periodText}. Көрсеткіштер: ${metricText}. Жұмыс тек NDA-мен және иесіздендірілген деректермен.`,
+    `What to do: prepare a report (${kind}) from ${count?enN(count,'anonymised export','anonymised exports'):'anonymised exports'}. Period: ${periodText}. Metrics: ${metricText}. NDA and anonymised data only.`);
+   source=f.source?pick(lang,`Источник данных: ${f.source}.`,`Дерек көзі: ${f.source}.`,`Data source: ${f.source}.`):'';
+   deliverable=pick(lang,`${f.output||'XLSX'}: отчёт${level==='S'?'':' с выводами'}`,`${f.output||'XLSX'}: ${level==='S'?'есеп':'қорытындысы бар есеп'}`,`${f.output||'XLSX'}: a report${level==='S'?'':' with conclusions'}`);
+   assumptions=[pick(lang,'Выгрузки обезличивает клиент до передачи; задача выполняется только с NDA.','Жүктемелерді клиент бергенге дейін иесіздендіреді; тапсырма тек NDA-мен орындалады.','The client anonymises the exports before sharing; the task is done under an NDA only.')];
+   break;}
  }
+ // A request that also asks for posts, banners or design keeps only the data task and says what is left out.
+ const value=low.replace(/ё/g,'е');
+ if(creative[0].re.test(value))assumptions.push(pick(lang,'Посты, баннеры и рекламные тексты в задачу не входят.','Жарияланымдар, баннерлер мен жарнама мәтіндері тапсырмаға кірмейді.','Posts, banners and ad copy are not part of this task.'));
+ if(creative[1].re.test(value))assumptions.push(pick(lang,'Логотипы и дизайн в задачу не входят.','Логотип пен дизайн тапсырмаға кірмейді.','Logos and design are not part of this task.'));
+ const clientItems=dedupeCriteria(sid,level,own,lang).slice(0,MAX_CRITERIA);
+ const criteria=[...clientItems];
+ for(const item of dedupeCriteria(sid,level,[...clientItems,...base],lang).slice(clientItems.length)){if(criteria.length>=MIN_CRITERIA)break;criteria.push(item);}
+ const lead=pick(lang,`Задача клиента: «${raw}»`,`Клиенттің тапсырмасы: «${raw}»`,`Client’s request: “${raw}”`);
  const notes=(extra||[]).map(item=>`${item.question} — ${item.answer}`);
- return {title:clean(title,LIMITS.title),brief:cleanBlock(body+(notes.length?'\n'+notes.join('\n'):''),LIMITS.brief),deliverable:clean(deliverable,LIMITS.line),goal:'',audience:'',fields:{...fields},criteria:criteria.map(item=>clean(item,LIMITS.criterion)),assumptions};
+ const body=[lead,action,source,...notes].filter(Boolean).join('\n');
+ const serviceTitle=(serviceSummary(lang).find(item=>item.id===sid)||{}).title||'';
+ const title=topic.length>=5?topic:serviceTitle+(topic?': '+topic:'');
+ return {title:clean(title,LIMITS.title),brief:cleanBlock(body,LIMITS.brief),deliverable:clean(deliverable,LIMITS.line),goal:'',audience:'',fields:{...fields},criteria:criteria.map(item=>clean(item,LIMITS.criterion)),criteriaSource:criteria.map((_,index)=>index<clientItems.length?'client':'template'),assumptions};
 }
 
 /* ---------- AI output normalisation (server and client) ---------- */
@@ -348,8 +680,9 @@ function normalizeAnalyze(raw){
  }
  return {status:status==='ok'&&!sid?'needs_info':status,sid,reason:clean(raw?.reason,240),fields:normalizeFields(sid,raw?.fields),questions:qs};
 }
-function normalizeCompose(raw,sid){
- const criteria=asArray(raw?.criteria).map(item=>clean(item,LIMITS.criterion)).filter(item=>item.length>=8).slice(0,5);
+/* level is optional: with it, criteria that repeat a standard item of that size are removed as well. */
+function normalizeCompose(raw,sid,level){
+ const criteria=dedupeCriteria(sid,level||null,asArray(raw?.criteria).map(item=>clean(item,LIMITS.criterion)).filter(item=>item.length>=8)).slice(0,5);
  const assumptions=asArray(raw?.assumptions).map(item=>clean(item,LIMITS.line)).filter(item=>item.length>=8).slice(0,3);
  return {title:clean(raw?.title,LIMITS.title),brief:cleanBlock(raw?.brief,LIMITS.brief),deliverable:clean(raw?.deliverable,LIMITS.line),goal:clean(raw?.goal,LIMITS.line),audience:clean(raw?.audience,LIMITS.line),fields:normalizeFields(sid,raw?.fields),criteria,assumptions};
 }
@@ -375,5 +708,5 @@ function serviceSummary(lang){
  });
 }
 
-root.SBBriefEngine=Object.freeze({SERVICES,LEVELS,FIELD_KEYS,LIMITS,LANGS,privacy,classify,outsideReason,extract,questions,applyAnswers,levelFor,validateFor,fieldsForLevel,composeDemo,normalizeAnalyze,normalizeCompose,isUsableCompose,draftValues,serviceSummary,topicOf,pick});
+root.SBBriefEngine=Object.freeze({SERVICES,LEVELS,FIELD_KEYS,LIMITS,LANGS,privacy,classify,outsideReason,extract,questions,applyAnswers,levelFor,validateFor,fieldsForLevel,composeDemo,normalizeAnalyze,normalizeCompose,isUsableCompose,draftValues,serviceSummary,topicOf,pick,standardCriteria,dedupeCriteria});
 })(typeof window!=='undefined'?window:globalThis);
