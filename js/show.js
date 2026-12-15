@@ -41,6 +41,8 @@ function seed(){
  past(HISTORY[0],PERFORMER,8000,5);past(HISTORY[1],PERFORMER,9000,5);past(HISTORY[0],OTHER,6500,4);
  api().apply(PERFORMER,o.id,true,{price:PRICE,days:2});
  api().apply(OTHER,o.id,true,{price:9000,days:1});
+ // The prepared history is old news: performers start the tour without a pile of unread notifications.
+ [PERFORMER,OTHER].forEach(uid=>{try{api().markAllRead(uid);}catch(error){}});
  ssSet(OID,o.id);
  return o.id;
 }
