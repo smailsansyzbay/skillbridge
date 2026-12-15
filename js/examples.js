@@ -61,7 +61,7 @@ function render(service){
  const [before,after]={excel,information,content,prices,catalog}[service.id](demo);
  const label=local('DEMO · иллюстративный пример на вымышленных данных','DEMO · ойдан шығарылған деректерге негізделген үлгі','DEMO · illustrative example using fictional data');
  const {loc,money,timing}=window.SBUI;
- return `<section class="surface work-example" data-example="${escape(service.id)}"><h3>${local('Пример работы','Жұмыс үлгісі','Work example')}</h3><p class="tag demo">${escape(label)}</p><p>${local('Пакет','Пакет','Package')} ${demo.level} · ${window.SBUI.rangeLabel(demo.level)}</p><div class="example-comparison"><section><h4>${local('Было','Бұрын','Before')}</h4>${before}</section><section><h4>${local('Стало','Кейін','After')}</h4>${after}</section></div><details><summary>${local('Критерии приёмки','Қабылдау талаптары','Acceptance checklist')}</summary>${list(loc(tier.criteria))}</details></section>`;
+ return `<section class="surface work-example" data-example="${escape(service.id)}"><h2 class="ck-ex-title">${local('Пример результата','Нәтиже мысалы','Example result')}</h2><p class="tag demo">${escape(label)}</p><p class="ck-small">${local(`Размер ${demo.level}`,`${demo.level} өлшемі`,`Size ${demo.level}`)} · ${window.SBUI.rangeLabel(demo.level)}</p><div class="example-comparison"><section><h4>${local('Было','Бұрын','Before')}</h4>${before}</section><section><h4>${local('Стало','Кейін','After')}</h4>${after}</section></div><details><summary>${local('Критерии приёмки','Қабылдау талаптары','Acceptance checklist')}</summary>${list(loc(tier.criteria))}</details></section>`;
 }
 window.SBExamples={render};
 })();
