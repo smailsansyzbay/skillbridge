@@ -46,6 +46,8 @@ const config={
  // working days, like acceptance, payout and the dispute decision, so that a weekend never closes a step.
  stepWindows:{offersDays:{S:1,M:1,L:2},chooseDays:1,payDays:1,failureChoiceDays:2},
  extensionMaxDays:3,
+ // The longest deadline a performer may offer: twice the guide of the size (B-09: S a day, M up to 3 days, L 5–7 days).
+ offerDaysMax:{S:3,M:7,L:14},
  // T-15: the performer fixes the named checklist item within this many working days; after that the missed-deadline rule applies.
  revisionWorkingDays:2,
  // A refusal, a missed deadline or a lost dispute closes the history path to the next level for this many days (T-12).

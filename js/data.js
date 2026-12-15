@@ -145,7 +145,7 @@ for(const key of ['goal','audience','deliverables','materials','acceptance']){
 }
 // B-10 step 5, B-17 п. 1: the client's own criteria are checklist items next to the standard ones of the size.
 // The same filter as in the brief assistant: no phones, IINs, e-mails or passwords in a brief that performers will read.
- const personal=window.SBBriefEngine?.privacy?.([input.brief,input.notes,...Object.values(briefDetails)].filter(Boolean).join('\n'));
+ const personal=window.SBBriefEngine?.privacy?.([input.title,input.brief,input.notes,...Object.values(briefDetails)].filter(Boolean).join('\n'));
  requireThat(!personal,'personalDataInBrief');
  const own=window.SBBrief.checkCriteria(briefDetails.acceptance);
 requireThat(own.lines.length<=config.clientCriteria.max,'clientCriteriaCount');
@@ -268,7 +268,7 @@ function apply(actor,oid,signed,offer){return mutate(()=>{
  requireThat(!applied(o,actor),'alreadyApplied');
  const price=Number(offer?.price),days=Number(offer?.days);
  requireThat(window.SBModel.inRange(o.level,price),'offerPriceRange');
- requireThat(Number.isInteger(days)&&days>=1&&days<=60,'deadlineRange');
+ requireThat(Number.isInteger(days)&&days>=1&&days<=config.offerDaysMax[o.level||'M'],'deadlineRange');
  st().applications.unshift({id:id('app'),orderId:oid,performerId:actor,price,days,signedAt:now(),createdAt:now()});
  o.status='accepted_by_performer';
  log(o,actor,'Performer sent an offer');
@@ -503,6 +503,7 @@ function resolve(actor,oid,resolution,reason){return mutate(()=>{
  requireThat(o.status==='disputed'&&o.dispute&&!o.dispute.resolved,'noOpenDispute');
  requireThat(['refund','revision','accept'].includes(resolution),'invalidResolution');
  const detail=String(reason||'').trim().slice(0,1200);
+ requireThat(detail.length>=12,'decisionReasonRequired');
  if(resolution==='revision'){
   requireThat(o.performerId&&customerRevisions(o)<config.freeRevisions,'revisionQuota');requireThat(o.delivery&&!o.refusal,'qaApprovalRequired');
   o.customerRevisionCount=customerRevisions(o)+1;o.correctionKind='customer';o.status='revision_requested';

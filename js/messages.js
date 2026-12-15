@@ -73,7 +73,7 @@ const dictionary={
  acceptTerms:["Подтвердите условия заказа и права на материалы.", "Тапсырыс шарттарын қабылдап, материалдарға құқығыңызды растаңыз.", "Order terms and material rights must be accepted."],
  acceptScope:["Подтвердите, что заказ не входит в список исключений.", "Тапсырыс қабылданбайтын жұмыстар тізіміне кірмейтінін растаңыз.", "Confirm the order is outside the excluded work list."],
  invalidLevel:["Выберите допустимый уровень.", "Жарамды деңгейді таңдаңыз.", "Invalid level."],
- deadlineRange:["Срок: от 1 до 60 рабочих дней.", "Мерзім 1–60 жұмыс күні аралығында болуы керек.", "Enter a deadline of 1–60 working days."],
+ deadlineRange:["Срок в рабочих днях: от 1 до 3 для S, до 7 для M, до 14 для L.", "Мерзім жұмыс күнімен: S үшін 1–3, M үшін 7-ге дейін, L үшін 14-ке дейін.", "Deadline in working days: 1 to 3 for S, up to 7 for M, up to 14 for L."],
  offerPriceRange:["Цена должна быть внутри диапазона размера задачи и не ниже минимального заказа.", "Баға тапсырма өлшемінің диапазоны ішінде және ең төменгі тапсырыстан кем болмауы керек.", "The price must be inside the range for the task size and not below the minimum order."],
  deadlineChoiceUnavailable:["Выбор доступен клиенту, когда срок оплаченной задачи истёк.", "Таңдау төленген тапсырманың мерзімі өткенде клиентке қолжетімді.", "The choice is available to the client once the deadline of a paid task has passed."],
  chooseCustomerOnly:["Исполнителя выбирает клиент.", "Орындаушыны клиент таңдайды.", "The client chooses the performer."],

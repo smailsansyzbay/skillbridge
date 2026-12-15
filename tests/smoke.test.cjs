@@ -534,6 +534,16 @@ console.log('PASS: access levels by history and by assignment, checklist accepta
  for(const value of ['890','2 022','4 618'])assert.ok(html.replace(/ | /g,' ').includes(value),'left to the platform: '+value);
  assert.equal(ui.rulesData().find(rule=>rule.id==='refund').title,'Возврат — в двух случаях');
  assert.equal(typeof api.cancelBeforeStart,'undefined');
+ // Final verification: taste words are refused in any word order, a format word does not excuse them, a number does.
+ for(const line of ['Таблица красивая','Красивая таблица в XLSX','Кесте әдемі болсын','Professional and clean design'])assert.equal(brief.checkCriteria(line).blocked.length,1,line);
+ assert.equal(brief.checkCriteria('Аккуратная таблица: 3 листа, 0 пустых строк').blocked.length,0);
+ // Personal data in the title is refused as well; an offer cannot promise more days than twice the guide of the size.
+ assert.throws(()=>setup({title:'Таблица, тел. +7 701 123 45 67'},'b2'),/телефон/);
+ const wide=setup({title:'Offer deadline ceiling'},'b4');
+ assert.throws(()=>api.apply('s2',wide.id,true,offer(7000,40)));
+ assert.deepEqual([config.offerDaysMax.S,config.offerDaysMax.M,config.offerDaysMax.L],[3,7,14]);
+ // A dispute decision needs a reason of its own.
+ assert.throws(()=>api.resolve('a1',wide.id,'refund',''));
 }
 console.log('PASS: round 4 rules — working-day windows, holidays, personal data, marks, review at acceptance, dispute and revision deadlines, legacy states, cross-tab sync, workbook rows.');
 const legacyText=[
