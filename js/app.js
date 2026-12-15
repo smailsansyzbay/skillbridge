@@ -667,7 +667,7 @@ async function submitForm(form,submitter){const fd=new FormData(form,submitter),
   if(!fd.has('representative')||form.querySelector('[name="checkout-consent"]')&&!fd.has('checkout-consent'))throw Error(window.SBMessages.render('acceptTerms'));
   o=window.SBData.pay(uid,o.id,val('provider'),fd.has('representative'));
   state.modal=null;returnFocus=null;pendingFocus=null;state.route='order-detail';state.orderId=o.id;render();window.scrollTo?.({top:0});
-  success(term(`DEMO-оплата подтверждена: ${ui().money(o.price)}. Работа началась, срок — ${ui().dueText(o.deadline)}.`,`DEMO төлем расталды: ${ui().money(o.price)}. Жұмыс басталды, мерзімі — ${ui().dueText(o.deadline)}.`,`DEMO payment confirmed: ${ui().money(o.price)}. Work has started; the deadline is ${ui().dueText(o.deadline)}.`));
+  success(term(`DEMO-оплата подтверждена: ${ui().money(o.price)}. Работа началась, срок — ${ui().dueText(o.deadline)}.`,`DEMO төлем расталды: ${ui().money(o.price)}. Жұмыс басталды, мерзімі — ${ui().dueText(o.deadline)}.`,`DEMO payment confirmed: ${ui().money(o.price)}. Work has started; the deadline is ${ui().dueDate(o.deadline)}.`));
   return;
  }
  case 'reject-decision':
@@ -944,6 +944,8 @@ async function clicked(el){const action=el.dataset.action,oid=el.dataset.oid,sid
 const SBApp={orderTab:()=>state.orderTab&&state.orderTab.oid===state.orderId&&['task','chat','money','history'].includes(state.orderTab.tab)?state.orderTab.tab:'task',setOrderTab:(tab,oid)=>{state.orderTab={oid:oid||state.orderId,tab};},focusRule:()=>state.focusRule||'',ruleStep:()=>state.ruleStep||0,landingCategory:()=>state.landingCategory,quickDemoEnabled:()=>new URLSearchParams(location.search).get('qa')==='1',catalogDepartment:()=>state.catalogDepartment,canGoBack:()=>navigation.index>0,canGoForward:()=>navigation.index<navigation.latest,saveFailed:()=>toast(term('Не удалось сохранить изменения в этом браузере: хранилище заполнено или недоступно.','Өзгерістерді осы браузерде сақтау мүмкін болмады: қойма толы немесе қолжетімсіз.','The changes could not be saved in this browser: storage is full or unavailable.'),true),uid:()=>state.uid,route:()=>state.route,orderId:()=>state.orderId,mobileOpen:()=>state.mobile,filters:()=>state.filters,inboxState:()=>state.inbox,render,navigate,choose,open,close,reset:resetDemo,leave:()=>{state.uid=null;state.modal=null;try{sessionStorage.removeItem('sb-current-user');}catch(error){}savePersona();}};
 SBApp.pilotSession=()=>pilotSession;
 SBApp.toast=toast;
+// The chat refusal note goes away as soon as the text is edited.
+document.addEventListener('input',e=>{const f=e.target.closest?.('form[data-form="message"]');if(f&&f.querySelector('.chat-error')){f.querySelector('.chat-error').remove();e.target.removeAttribute('aria-invalid');e.target.removeAttribute('aria-describedby');}});
 SBApp.consentCopy=consentCopy;
 window.SBApp=SBApp;
 function refreshOrderTier(form){
