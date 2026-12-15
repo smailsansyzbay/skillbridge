@@ -400,7 +400,7 @@ function revision(actor,oid,reason,details){return mutate(()=>{
  o.customerRevision=request;
  o.correctionKind='customer';
  o.status='revision_requested';
- o.deadline=workingDeadline(config.revisionWorkingDays);o.deadlineNotified=false;o.failureNotified=false;
+ {const fixBy=workingDeadline(config.revisionWorkingDays);if(!o.deadline||Date.parse(o.deadline)<Date.parse(fixBy)){o.deadline=fixBy;o.deadlineNotified=false;o.failureNotified=false;}}
  o.qa={...(o.qa||{}),clientRevisionReason:text};
  log(o,actor,'Client requested in-scope revision',text);
  notify(o.performerId,'clientCorrection',{orderId:o.id,reason:text});
