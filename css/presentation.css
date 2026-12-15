@@ -1349,3 +1349,37 @@ body.is-show #toast-root{display:none}
 
 /* long names and words never widen a page */
 .btn,.order-move-text strong,.inbox-thread-title,.inbox-head-info,.profile-head h3,.offer-main strong,.side-user{overflow-wrap:anywhere;min-width:0}
+
+/* ===== Final round 1, second pass ===== */
+/* every dialog keeps its action row on screen; the body scrolls under it */
+.modal{scroll-padding-bottom:84px}
+.modal form .modal-footer{position:sticky;bottom:0;z-index:2;background:#fcfdf9;padding:12px 0;border-top:1px solid var(--deck-line)}
+/* the secondary button on a closed order: light ground, dark text */
+.app-shell .order-secondary .btn-primary{background:#f0f5ee;color:#23523c;border-color:#a9bbad}
+.app-shell .order-secondary .btn-primary:hover:not(:disabled){background:#e2ecdf;box-shadow:none}
+.page-top [data-bb-open] .ic.ic-line{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+body.is-show .order-payment-section{scroll-margin-top:300px}
+@media (max-width:640px){body.is-show .order-payment-section{scroll-margin-top:150px}}
+/* type floor: nothing in the workspace is set below 12 px */
+html body :is(.nav-count,.side-meta,.header-demo,.header-demo b,.footer-admin,.passport-state,.bb-entry-badge,.eyebrow,.inbox-day-divider span,.inbox-message-meta span,.inbox-message-avatar,.inbox-message-author,.inbox-compose-bottom span,.inbox-head-actions .tag){font-size:12px}
+html body .app-shell :is(dt,figcaption span){font-size:12px}
+.app-shell .inbox-message-avatar{color:#143d32}
+p.warn.case-limit-hint{color:#6b4a00}
+/* a very long name or word wraps instead of widening the page */
+.app-shell,.modal{overflow-wrap:break-word}
+.app-shell :is(h1,h2,h3,h4,p,dd,td,th,li,strong,a){overflow-wrap:break-word}
+.app-shell .nav-count{white-space:nowrap;overflow-wrap:normal}
+/* tour on a phone: two caption lines, receipt clear of the sticky action */
+@media (max-width:640px){
+  .show-text span{-webkit-line-clamp:2}
+  body.is-show [data-order-receipt]{scroll-margin-top:90px}
+}
+/* a dialog whose form starts below a summary: the form's rows join the dialog body, so the action row can stick from the first screen */
+.modal-body>form:not([class]){display:contents}
+.modal-body>form:not([class])>*{margin-top:14px}
+.modal-body>form:not([class])>.modal-footer{margin-top:16px}
+@media (max-width:640px){body.is-show .modal,body.is-show .modal.wide{max-height:calc(100dvh - 170px)}}
+.profile-head>div{min-width:0}
+.profile-head :is(h3,p),.demo-handoff>span,.operations-row .actions>span,.operations-row :is(strong,span),.order-row :is(strong,span){overflow-wrap:anywhere;min-width:0}
+.order-status-section .metric-line>strong{word-break:break-word}
+.modal .checkout-option input[type=radio]{min-width:20px;min-height:20px}

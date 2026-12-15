@@ -28,7 +28,7 @@ const order=()=>{try{return api().order(sessionStorage.getItem(OID));}catch(erro
 const stages=['offers','paid','delivered','accepted','closed'];
 function seed(){
  // The visitor's own demo data is kept aside and comes back when the tour ends.
- try{if(sessionStorage.getItem(BACKUP)===null)sessionStorage.setItem(BACKUP,localStorage.getItem(STORE)||'');}catch(error){}
+ try{if(localStorage.getItem(BACKUP)===null)localStorage.setItem(BACKUP,localStorage.getItem(STORE)||'');}catch(error){}
  app().reset();
  const o=api().createOrder(CLIENT,{pilotSession:app().pilotSession(),serviceId:'excel',level:'S',
   title:T('Сводная таблица остатков по трём складам','Үш қойма бойынша қалдықтардың жиынтық кестесі','Stock summary table for three warehouses'),
@@ -72,14 +72,14 @@ const steps=()=>[
   say:T('Цена, срок и история. Выберите строку и оплатите (DEMO).','Баға, мерзім және тарих. Жолды таңдап, төлеңіз (DEMO).','Price, deadline and history. Pick a row and pay (DEMO).'),
   go:()=>{const id=reach('offers');app().choose(CLIENT,{route:'order-detail',oid:id});if(api().order(id).status==='accepted_by_performer')app().open('assign',{oid:id});}},
  {title:T('Исполнитель: сколько придёт на карту','Орындаушы: картаға қанша түседі','Performer: what reaches the card'),
-  say:T('Исполнитель видит чек-лист и выплату после удержаний.','Орындаушы чек-листті және ұстап қалулардан кейінгі төлемді көреді.','The performer sees the checklist and the payout after withholdings.'),
-  go:()=>{const id=reach('paid');app().choose(api().order(id).performerId||PERFORMER,{route:'order-detail',oid:id});}},
+  say:T('Исполнитель заранее видит, что удержат и сколько придёт.','Орындаушы не ұсталатынын және қанша түсетінін алдын ала көреді.','The performer sees in advance what is withheld and what arrives.'),
+  go:()=>{const id=reach('paid');app().choose(api().order(id).performerId||PERFORMER,{route:'order-detail',oid:id});focusOn('.order-payment-section');}},
  {title:T('Приёмка открывает выплату','Қабылдау төлемді ашады','Acceptance opens the payout'),
   say:T('Отметьте все пункты — выплата откроется.','Барлық тармақты белгілеңіз — төлем ашылады.','Tick every item and the payout opens.'),
   go:()=>{const id=reach('delivered');app().choose(CLIENT,{route:'order-detail',oid:id});if(api().order(id).status==='client_review')app().open('acceptance',{oid:id});}},
  {title:T('Чек закрытого заказа','Жабылған тапсырыстың чегі','Receipt of the closed order'),
   say:T('Куда ушли деньги клиента. Всё — DEMO.','Клиент ақшасы қайда кетті. Бәрі — DEMO.','Where the client\'s money went. All of it is DEMO.'),
-  go:()=>{const id=reach('closed');app().choose(CLIENT,{route:'order-detail',oid:id});}},
+  go:()=>{const id=reach('closed');app().choose(CLIENT,{route:'order-detail',oid:id});if(innerWidth<=640)focusOn('[data-order-receipt]');}},
  {title:T('Чего мы пока не знаем','Әзірге нені білмейміз','What we do not know yet'),
   say:T('Четыре открытых вопроса и что измерит пилот.','Төрт ашық сұрақ және пилот нені өлшейді.','Four open questions and what the pilot measures.'),
   go:()=>{app().leave();app().navigate('about');focusOn('[data-open-questions]');}}
@@ -106,14 +106,16 @@ function goTo(index,fresh){
 }
 // Going back rebuilds the order up to the earlier step, so every step always shows the state it describes.
 const start=()=>goTo(0,true);
-const next=()=>goTo(current()+1,false);
+// A double click on Next must not skip a step.
+let moved=0;
+const next=()=>{const now=Date.now();if(now-moved<450)return;moved=now;goTo(current()+1,false);};
 const prev=()=>{const target=Math.max(0,current()-1);goTo(target,true);};
 function exit(){
  sessionStorage.removeItem(KEY);sessionStorage.removeItem(OID);
- let backup=null;try{backup=sessionStorage.getItem(BACKUP);sessionStorage.removeItem(BACKUP);}catch(error){}
+ let backup=null;try{backup=localStorage.getItem(BACKUP);localStorage.removeItem(BACKUP);}catch(error){}
  app().leave();
- if(backup){try{localStorage.setItem(STORE,backup);}catch(error){}location.hash='#/';location.reload();return;}
- bar();app().navigate('landing');
+ if(backup!==null){try{if(backup)localStorage.setItem(STORE,backup);else localStorage.removeItem(STORE);}catch(error){}history.replaceState(null,'',location.pathname+location.search);location.reload();return;}
+ bar();app().navigate('landing');window.scrollTo(0,0);
 }
 
 // When the presenter finishes a step by hand (pays, accepts), the tour moves on by itself.
@@ -144,6 +146,6 @@ window.SBShow={start,next,prev,exit,active:()=>current()>=0,refresh:bar};
 window.addEventListener('DOMContentLoaded',()=>setTimeout(()=>{
  if(new URLSearchParams(location.search).get('show')==='1'){const params=new URLSearchParams(location.search);params.delete('show');history.replaceState(null,'',location.pathname+(params.size?'?'+params:'')+location.hash);start();}
  else if(current()>=0){try{steps()[current()].go();}catch(error){console.error(error);}bar();}
- else bar();
+ else{try{const kept=localStorage.getItem(BACKUP);if(kept!==null){localStorage.removeItem(BACKUP);if(kept)localStorage.setItem(STORE,kept);else localStorage.removeItem(STORE);location.reload();return;}}catch(error){}bar();}
 },0));
 })();

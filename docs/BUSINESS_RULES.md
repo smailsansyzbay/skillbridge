@@ -53,4 +53,7 @@ Numbers in this section are pilot hypotheses kept in `js/model.js`; they are not
 - **Personal data in an order (T-17).** The refusal of phone numbers, IINs, e-mails, messenger links and passwords now covers every text field of the order form, including the task parameters.
 - **Performer before the choice (T-17).** After offering, the performer's order page shows the offered price and deadline and the payout computed from that price; without an offer it is labelled as an example for the middle of the range.
 - **Withholding lines.** The four lines are rounded separately as in model v10 (1,214 + 243 + 546 + 1,014 for a 15,000 ₸ order); the page shows the total withheld (3,018 ₸) and says that the lines can differ from it by 1–2 ₸.
+- **Dialogs (T-17).** The action row of every dialog stays on screen while the body scrolls; a dialog opens at its top. A field with personal data is opened and marked even inside a folded section.
+- **Tour details (T-17).** A double click on Next moves one step; the kept data of the visitor returns on exit or on the next ordinary visit if the tab was closed mid-tour.
+- **Corporate purchase messages (T-17).** After choosing a performer an employee is told that the manager approves the purchase; a declined purchase is named as such on the order.
 - **Not on the site (platform stage or outside the product):** identity checks of clients and performers, partial payment inside the site, real skill tests and level assignments written by the team.

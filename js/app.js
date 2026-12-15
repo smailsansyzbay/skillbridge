@@ -221,7 +221,7 @@ function modalContent(){const m=state.modal;if(!m)return '';const uid=state.uid,
  }
  case 'case-contract':{
   const o=getOrder(m.oid);title=term('Ваш отклик','Өтініміңіз','Your offer');
-  body=`<p class="warn">${term('ДЕМО — не является юридическим документом','ДЕМО — заңдық құжат емес','DEMO — not a legal document')}</p><h3>${esc(ui().orderTitle(o))}</h3><p>${ui().clientCopy(o.brief,window.SBData.isSample(o))}</p><p>${esc(ui().loc(service(o.serviceId)?.title))} · ${o.level} · ${term('цена клиента','клиент бағасы','client price')} ${ui().rangeLabel(o.level)} · ${esc(ui().deadlineGuide(o.level))}</p><form data-form="case-contract" class="form-grid"><input type="hidden" name="oid" value="${esc(o.id)}">${formField('offerPrice',term('Ваша цена, ₸','Сіздің бағаңыз, ₸','Your price, ₸'),String(service(o.serviceId).levels[o.level].price),'number',`min="${Math.max(config.minOrderPrice,config.ranges[o.level][0])}" max="${config.ranges[o.level][1]}" step="1" required data-offer-price`)}${formField('offerDays',term('Срок, рабочих дней с оплаты','Мерзім, төлемнен бастап жұмыс күндері','Deadline, working days after payment'),String(config.deadlineGuide[o.level][1]),'number','min="1" max="60" step="1" required')}<div class="span2" data-offer-net>${ui().withholdingDetails(o,window.SBModel.calculate(service(o.serviceId).levels[o.level].price))}</div><div class="span2"><details class="contract-preview"><summary>${term('Соглашение исполнителя','Орындаушы келісімі','Performer agreement')}</summary><div>${contractClauses(o)}</div></details></div><label class="check-row span2"><input type="checkbox" name="signed" required>${term('Принимаю задачу на условиях договора ГПХ с клиентом; расчёт удержаний готовит SkillBridge','Тапсырманы клиентпен азаматтық-құқықтық шарт талаптарымен қабылдаймын; ұстап қалулар есебін SkillBridge дайындайды','I accept the task under a civil-law contract with the client; SkillBridge prepares the withholding calculation')}</label>${actions(term('Отправить отклик','Өтінім жіберу','Send the offer'))}</form>`;break;
+  body=`<p class="warn">${term('ДЕМО — не является юридическим документом','ДЕМО — заңдық құжат емес','DEMO — not a legal document')}</p><h3>${esc(ui().orderTitle(o))}</h3><p>${ui().clientCopy(o.brief,window.SBData.isSample(o))}</p><p>${esc(ui().loc(service(o.serviceId)?.title))} · ${o.level} · ${term('цена клиента','клиент бағасы','client price')} ${ui().rangeLabel(o.level)} · ${esc(ui().deadlineGuide(o.level))}</p><form data-form="case-contract" class="form-grid"><input type="hidden" name="oid" value="${esc(o.id)}">${formField('offerPrice',term('Ваша цена, ₸','Сіздің бағаңыз, ₸','Your price, ₸'),String(service(o.serviceId).levels[o.level].price),'number',`min="${Math.max(config.minOrderPrice,config.ranges[o.level][0])}" max="${config.ranges[o.level][1]}" step="1" required data-offer-price`)}${formField('offerDays',term('Срок, рабочих дней с оплаты','Мерзім, төлемнен бастап жұмыс күндері','Deadline, working days after payment'),String(config.deadlineGuide[o.level][1]),'number','min="1" max="30" step="1" required')}<div class="span2" data-offer-net>${ui().withholdingDetails(o,window.SBModel.calculate(service(o.serviceId).levels[o.level].price))}</div><div class="span2"><details class="contract-preview"><summary>${term('Соглашение исполнителя','Орындаушы келісімі','Performer agreement')}</summary><div>${contractClauses(o)}</div></details></div><label class="check-row span2"><input type="checkbox" name="signed" required>${term('Берусь за задачу по договору ГПХ с клиентом. Расчёт удержаний готовит SkillBridge.','Тапсырманы клиентпен азаматтық-құқықтық шарт бойынша аламын. Ұстап қалулар есебін SkillBridge дайындайды.','I take the task under a civil-law contract with the client. SkillBridge prepares the withholding calculation.')}</label>${actions(term('Отправить отклик','Өтінім жіберу','Send the offer'))}</form>`;break;
  }
  case 'test':{
   const srv=service(m.sid);if(!srv)return '';
@@ -310,7 +310,7 @@ function modalContent(){const m=state.modal;if(!m)return '';const uid=state.uid,
    ['refund',term('Срок сорван или чек-лист не выполнен — полный возврат клиенту · DEMO','Мерзім бұзылды немесе чек-лист орындалмады — клиентке толық қайтару · DEMO','Deadline missed or checklist not met — full refund to the client · DEMO'),o.demoPayment],
    ['accept',term('Работа соответствует чек-листу — выплата исполнителю','Жұмыс чек-листке сай — орындаушыға төлем','Work meets the checklist — pay the performer'),o.delivery?.customerVisible]
   ];
-  body=`<p>${ui().refundPolicy()}</p>${ui().failureRules()}<div class="warn">${esc(o.dispute?.reason)}</div><form data-form="resolve"><input type="hidden" name="oid" value="${esc(o.id)}"><label class="field">${term('Решение администратора по чек-листу','Әкімшінің чек-лист бойынша шешімі','Admin decision against the checklist')}<select name="resolution">${outcomes.filter(([, ,allowed])=>allowed).map(([key,label])=>`<option value="${key}">${esc(label)}</option>`).join('')}</select></label>${textarea('reason',term('Обоснование решения','Шешімнің негіздемесі','Reason for decision'),'','maxlength="1200"')}${actions(term('Применить решение','Шешімді сақтау','Save decision'))}</form>`;break;
+  body=`<div class="warn">${esc(o.dispute?.reason)}</div><details class="rule-more"><summary>${term('Правила возврата и доработки','Қайтару және түзету ережелері','Refund and revision rules')}</summary><p>${ui().refundPolicy()}</p>${ui().failureRules()}</details><form data-form="resolve"><input type="hidden" name="oid" value="${esc(o.id)}"><label class="field">${term('Решение администратора по чек-листу','Әкімшінің чек-лист бойынша шешімі','Admin decision against the checklist')}<select name="resolution">${outcomes.filter(([, ,allowed])=>allowed).map(([key,label])=>`<option value="${key}">${esc(label)}</option>`).join('')}</select></label>${textarea('reason',term('Обоснование решения','Шешімнің негіздемесі','Reason for decision'),'','maxlength="1200"')}${actions(term('Применить решение','Шешімді сақтау','Save decision'))}</form>`;break;
  }
  case 'review':{
   const o=getOrder(m.oid),performer=window.SBData.user(o.performerId);
@@ -352,7 +352,7 @@ function persistDraft(form,file){
  return draft;
 }
 function show(){const root=$('#app');if(!root)return;try{paint(root);}catch(error){console.error(error);root.innerHTML='<div class="boot boot-error" role="alert"><p>SkillBridge · DEMO</p><p>'+esc(term('Сохранённые демо-данные не удалось открыть.','Сақталған демо деректерді ашу мүмкін болмады.','The saved demo data could not be opened.'))+'</p><a class="btn btn-primary" href="?demo=reset">'+esc(term('Сбросить демо-данные','Демо деректерді қалпына келтіру','Reset the demo data'))+'</a></div>';}}
-function paint(root){document.documentElement.lang=({ru:'ru',kz:'kk',en:'en'})[d().settings.language];let markup='';if(state.route==='not-found'){markup=ui().notFound();}else if(state.restricted){const {role}=state.restricted;markup=ui().shell(ui().restrictedRoute(role,demoActor(role)));}else if(!state.uid&&['faq','about','rules'].includes(state.route)){markup=ui().publicPage(state.route);}else if(state.route==='landing'||!state.uid){markup=ui().landing();}else{markup=ui().shell(ui().renderContent());}root.innerHTML=markup+(state.modal?modalContent():'');root.querySelectorAll('form[data-form]').forEach(form=>{form.noValidate=true;});{const meta=document.querySelector('meta[name="description"]');if(meta)meta.setAttribute('content',term('SkillBridge — демо-прототип: небольшие цифровые задачи для компаний Алматы, размеры S, M и L, приёмка по чек-листу. Оплаты и документы — симуляция.','SkillBridge — демо-прототип: Алматы компанияларына арналған шағын цифрлық тапсырмалар, S, M және L өлшемдері, чек-лист бойынша қабылдау. Төлемдер мен құжаттар — симуляция.','SkillBridge — demo prototype: small digital tasks for Almaty companies in sizes S, M and L, accepted by checklist. Payments and documents are simulated.'));const skip=document.querySelector('.skip-link');if(skip)skip.textContent=term('К содержанию','Мазмұнға өту','Skip to content');const pill=root.querySelector('a.header-demo');if(pill)pill.setAttribute('aria-label',term('Демо-прототип: без оплат и документов','Демо-прототип: төлем мен құжат жоқ','Demo prototype: no payments or documents'));}restoreDraftForm();showBrandImages(root);if(state.modal?.type==='order'){const form=root.querySelector('[data-form="create-order"]');if(form)refreshOrderTier(form);}document.body.classList.toggle('modal-active',!!state.modal);document.body.classList.toggle('workspace-active',state.route!=='landing'&&!!state.uid);if(state.route==='messages')requestAnimationFrame(scrollInbox);{const heading=state.route==='landing'||!state.uid&&!['faq','about','rules'].includes(state.route)?'':(root.querySelector('.page-top h1, .app-header .header-title, main h1')?.textContent||'').trim();document.title=(heading?heading+' · ':'')+term('SkillBridge — демо-прототип','SkillBridge — демо-прототип','SkillBridge — demo prototype');}if(state.modal){const focus=root.querySelector('.modal :is(input:not([type=hidden]):not([type=checkbox]):not([type=radio]),select,textarea)')||root.querySelector('.modal :is(button,input:not([type=hidden]))');if(focus)focus.focus({preventScroll:true});}else if(returnFocus){const target=document.querySelector(returnFocus);returnFocus=null;if(target)target.focus({preventScroll:true});}}
+function paint(root){document.documentElement.lang=({ru:'ru',kz:'kk',en:'en'})[d().settings.language];let markup='';if(state.route==='not-found'){markup=ui().notFound();}else if(state.restricted){const {role}=state.restricted;markup=ui().shell(ui().restrictedRoute(role,demoActor(role)));}else if(!state.uid&&['faq','about','rules'].includes(state.route)){markup=ui().publicPage(state.route);}else if(state.route==='landing'||!state.uid){markup=ui().landing();}else{markup=ui().shell(ui().renderContent());}root.innerHTML=markup+(state.modal?modalContent():'');root.querySelectorAll('form[data-form]').forEach(form=>{form.noValidate=true;});{const meta=document.querySelector('meta[name="description"]');if(meta)meta.setAttribute('content',term('SkillBridge — демо-прототип: небольшие цифровые задачи для компаний Алматы, размеры S, M и L, приёмка по чек-листу. Оплаты и документы — симуляция.','SkillBridge — демо-прототип: Алматы компанияларына арналған шағын цифрлық тапсырмалар, S, M және L өлшемдері, чек-лист бойынша қабылдау. Төлемдер мен құжаттар — симуляция.','SkillBridge — demo prototype: small digital tasks for Almaty companies in sizes S, M and L, accepted by checklist. Payments and documents are simulated.'));const skip=document.querySelector('.skip-link');if(skip)skip.textContent=term('К содержанию','Мазмұнға өту','Skip to content');const pill=root.querySelector('a.header-demo');if(pill)pill.setAttribute('aria-label',term('Демо-прототип: без оплат и документов','Демо-прототип: төлем мен құжат жоқ','Demo prototype: no payments or documents'));}restoreDraftForm();showBrandImages(root);if(state.modal?.type==='order'){const form=root.querySelector('[data-form="create-order"]');if(form)refreshOrderTier(form);}document.body.classList.toggle('modal-active',!!state.modal);document.body.classList.toggle('workspace-active',state.route!=='landing'&&!!state.uid);if(state.route==='messages')requestAnimationFrame(scrollInbox);{const heading=state.route==='landing'||!state.uid&&!['faq','about','rules'].includes(state.route)?'':(root.querySelector('.page-top h1, .app-header .header-title, main h1')?.textContent||'').trim();document.title=(heading?heading+' · ':'')+term('SkillBridge — демо-прототип','SkillBridge — демо-прототип','SkillBridge — demo prototype');}if(!state.modal)paintedModal=null;if(state.modal){const focus=root.querySelector('.modal :is(input:not([type=hidden]):not([type=checkbox]):not([type=radio]),select,textarea)')||root.querySelector('.modal :is(button,input:not([type=hidden]))');if(focus)focus.focus({preventScroll:true});if(paintedModal!==state.modal.type){const box=root.querySelector('.modal');if(box)box.scrollTop=0;}paintedModal=state.modal.type;}else if(returnFocus){const target=document.querySelector(returnFocus);returnFocus=null;if(target)target.focus({preventScroll:true});}}
 const navigation={index:0,latest:0,restoring:false};
 try{navigation.latest=Number(sessionStorage.getItem('sb-route-latest'))||0;}catch{}
 const routes=new Set('rules landing dashboard catalog customer-finance orders messages notifications profile order-detail faq about opportunities mytasks screening portfolio earnings admin-orders admin-performers admin-screening disputes finance data'.split(' '));
@@ -435,7 +435,7 @@ function chooseAccount(uid){
  }
  choose(uid);
 }
-let returnFocus=null,pendingFocus=null;
+let returnFocus=null,pendingFocus=null;let paintedModal=null;
 function open(type,meta={}){if(!state.modal)pendingFocus=focusSelector(document.activeElement);state.modal={type,...meta};render(true);}
 function focusSelector(el){
  if(!el||!el.matches?.('[data-action]'))return null;
@@ -447,7 +447,7 @@ function dirty(){
  if(!form)return false;
  return [...form.querySelectorAll('textarea,input[type=text],input[type=number],input[type=url]')].some(field=>field.value.trim()!==(field.defaultValue||'').trim());
 }
-function close(){state.modal=null;returnFocus=pendingFocus;pendingFocus=null;render(true);}
+function close(){paintedModal=null;state.modal=null;returnFocus=pendingFocus;pendingFocus=null;render(true);}
 // Closing by the cross, the backdrop or Escape: typed text is not dropped without a question.
 function dismiss(){
  if(state.modal&&dirty()&&!window.confirm(term('Закрыть окно? Введённый текст не сохранится.','Терезені жабу керек пе? Енгізілген мәтін сақталмайды.','Close the dialog? The text you entered will not be saved.')))return;
@@ -455,7 +455,7 @@ function dismiss(){
 }
 function tryAction(fn,success){try{let x=fn();if(success)toast(success);render(true);return x;}catch(e){toast(e.message||term('Операция не выполнена.','Әрекет орындалмады.'),true);}}
 const success=msg=>toast(msg||term('Сохранено.','Сақталды.','Saved.'));
-const confirmAction=(question,fn,label=term('Подтвердить','Растау','Confirm'))=>open('confirm-action',{question,fn,label});
+const confirmAction=(question,fn,label=term('Подтвердить','Растау','Confirm'),done='')=>open('confirm-action',{question,fn,label,done});
 // P7/P14 — printable demo documents use the case quote.
 function caseDocuments(o){
  const role=getUser()?.role,ready=['approved','split_done','payout_pending','completed'].includes(o.status);
@@ -600,6 +600,18 @@ async function submitForm(form,submitter){const fd=new FormData(form,submitter),
  case 'create-order':{
   const modal=state.modal;
   if(!checkScope(form))return;
+  // Personal data is refused by the data layer too; here the field itself is shown, even inside a folded section.
+  for(const field of form.querySelectorAll('input[type="text"],input:not([type]),textarea')){
+   const text=field.value.trim();
+   if(!text||/^\d{1,6}$/.test(text)||!window.SBBriefEngine?.privacy?.(text))continue;
+   form.querySelectorAll('.field-error').forEach(node=>node.remove());
+   field.setAttribute('aria-invalid','true');field.closest('details')?.setAttribute('open','');
+   const note=document.createElement('small');note.className='field-error';note.setAttribute('role','alert');
+   note.textContent=term('Здесь телефон, почта, ИИН или пароль. Уберите: бриф видят все исполнители.','Мұнда телефон, пошта, ЖСН немесе құпиясөз бар. Алып тастаңыз: брифті барлық орындаушы көреді.','This holds a phone number, e-mail, IIN or password. Remove it: every performer can read the brief.');
+   (field.closest('.field,label')||field).insertAdjacentElement(field.closest('.field,label')?'beforeend':'afterend',note);
+   field.focus({preventScroll:true});field.scrollIntoView({block:'center'});
+   return;
+  }
   const file=await prepareFile(fd.get('source') instanceof File&&fd.get('source').size?fd.get('source'):null)||window.SBData.drafts(uid).find(item=>item.id===modal?.draftId)?.file;
   const o=window.SBData.createOrder(uid,{pilotSession,quickDemo:modal?.quickDemo,draftId:modal?.draftId,serviceId:val('sid'),repeatId:val('repeatId'),preferredPerformer:state.modal?.preferredPerformer,custom:val('custom')==='yes',level:val('level')||'M',materialsReady:fd.has('materialsReady'),materialsRights:fd.has('materialsRights'),caseRules:fd.has('caseRules'),scopeAccepted:fd.has('scopeAccepted'),title:val('title'),brief:val('brief'),briefDetails:Object.fromEntries(['goal','audience','deliverables','materials','acceptance'].map(key=>[key,val(key)])),structuredBrief:Object.fromEntries([...fd.entries()].filter(([key])=>key.startsWith('scope-')).map(([key,value])=>[key.slice(6),value])),notes:val('notes'),inputFile:file});state.modal=null;state.orderId=o.id;state.route='order-detail';render();success(term('Заказ создан. Следующий шаг указан в карточке.','Тапсырыс жасалды. Келесі қадам карточкада көрсетілген.','Order created. Check the order for the next step.'));return;
  }
@@ -662,7 +674,10 @@ async function submitForm(form,submitter){const fd=new FormData(form,submitter),
  case 'profile':window.SBData.updateProfile(uid,{name:val('name'),bio:val('bio'),available:fd.has('available'),company:val('company'),field:val('field')});break;
  default:throw Error('Unknown form: '+type);
  }
- state.modal=null;returnFocus=pendingFocus;pendingFocus=null;render(true);success(doneText(type));
+ state.modal=null;returnFocus=pendingFocus;pendingFocus=null;render(true);
+ let said=doneText(type);
+ if(type==='assign'){try{if(window.SBData.order(val('oid')).status==='approval_pending')said=term('Исполнитель выбран. Теперь покупку согласует руководитель.','Орындаушы таңдалды. Енді сатып алуды басшы келіседі.','Performer chosen. The purchase now goes to your manager for approval.');}catch{}}
+ success(said);
  }catch(e){toast(e.message||term('Не удалось сохранить форму.','Пішінді сақтау мүмкін болмады.','The form could not be saved.'),true);}
 }
 // What exactly happened, instead of a generic "Saved".
@@ -726,7 +741,9 @@ async function clicked(el){const action=el.dataset.action,oid=el.dataset.oid,sid
  case 'language':if(!['ru','kz','en'].includes(el.dataset.language))break;{
   // A dialog with typed text survives the change of language: the fields are filled again by name.
   const form=document.querySelector('.modal form'),kept=form?[...form.elements].filter(field=>field.name&&!['hidden','file','submit','button'].includes(field.type)).map(field=>[field.name,field.type,field.type==='checkbox'||field.type==='radio'?field.checked:field.value,field.value]):[];
+  const chat=document.querySelector('form[data-form="message"] [name="text"]')?.value||'';
   window.SBData.changeLanguage(el.dataset.language);render(true);window.SBShow?.refresh();
+  if(chat){const box=document.querySelector('form[data-form="message"] [name="text"]');if(box&&!box.value)box.value=chat;}
   const again=document.querySelector('.modal form');
   if(again)kept.forEach(([name,type,value,raw])=>{const list=[...again.elements].filter(field=>field.name===name&&field.type===type);const field=type==='radio'?list.find(item=>item.value===raw):list[0];if(!field)return;if(type==='checkbox'||type==='radio'){if(field.checked!==value){field.checked=value;field.dispatchEvent(new Event('change',{bubbles:true}));}}else if(field.value!==value){field.value=value;field.dispatchEvent(new Event('input',{bubbles:true}));}});
   break;}
@@ -788,7 +805,7 @@ async function clicked(el){const action=el.dataset.action,oid=el.dataset.oid,sid
  case 'print-order-document':if(document.querySelector('.printable-order-document'))window.print();break;
  case 'view-case-document':open('case-documents',{oid,key:el.dataset.key});break;
  case 'send-quote':open('coordinator-quote',{oid});break;
- case 'corporate-decision':if(el.dataset.accept==='yes')tryAction(()=>window.SBData.decideApproval(state.uid,oid,true));else confirmAction(term('Отклонить покупку? Заказ будет закрыт, исполнители получат уведомление.','Сатып алудан бас тарту керек пе? Тапсырыс жабылады, орындаушылар хабарлама алады.','Decline the purchase? The order will be closed and the performers will be notified.'),()=>window.SBData.decideApproval(state.uid,oid,false));break;
+ case 'corporate-decision':if(el.dataset.accept==='yes')tryAction(()=>window.SBData.decideApproval(state.uid,oid,true));else confirmAction(term('Отклонить покупку? Заказ будет закрыт, исполнители получат уведомление.','Сатып алудан бас тарту керек пе? Тапсырыс жабылады, орындаушылар хабарлама алады.','Decline the purchase? The order will be closed and the performers will be notified.'),()=>window.SBData.decideApproval(state.uid,oid,false),undefined,term('Покупка отклонена, заказ закрыт.','Сатып алу қабылданбады, тапсырыс жабылды.','The purchase is declined and the order is closed.'));break;
  case 'quote-decision':tryAction(()=>window.SBData.answerQuote(state.uid,oid,el.dataset.accept==='yes'));break;
  case 'split-case':tryAction(()=>window.SBData.split(state.uid,oid));break;
  case 'schedule-payout':tryAction(()=>window.SBData.schedulePayout(state.uid,oid));break;
@@ -803,18 +820,18 @@ async function clicked(el){const action=el.dataset.action,oid=el.dataset.oid,sid
  case 'open-resolve':open('resolve',{oid});break;
  case 'open-review':open('review',{oid});break;
  case 'confirm-action':{
-  const fn=state.modal?.fn;
-  if(fn){state.modal=null;tryAction(fn,term('Готово','Дайын','Done'));}
+  const fn=state.modal?.fn,done=state.modal?.done;
+  if(fn){state.modal=null;tryAction(fn,done||term('Готово','Дайын','Done'));}
   break;
  }
  case 'close-modal':close();break;
- case 'deadline-republish':confirmAction(term('Опубликовать задачу заново с приоритетом? Резерв вернётся вам (в демо — симуляция), оплата — после выбора нового исполнителя.','Тапсырманы басымдықпен қайта жариялау керек пе? Резерв сізге қайтарылады (демода — симуляция), төлем — жаңа орындаушы таңдалғаннан кейін.','Re-post the task with priority? The reserve returns to you (simulated in the demo); payment follows the choice of a new performer.'),()=>window.SBData.deadlineChoice(state.uid,oid,'republish'));break;
- case 'deadline-refund':confirmAction(term('Вернуть всю сумму и закрыть заказ? В демо — симуляция.','Соманы толық қайтарып, тапсырысты жабу керек пе? Демода — симуляция.','Refund the full amount and close the order? Simulated in the demo.'),()=>window.SBData.deadlineChoice(state.uid,oid,'refund'));break;
- case 'cancel-order':confirmAction(term('Отменить неоплаченный DEMO заказ?','Төленбеген DEMO тапсырысын тоқтату керек пе?'),()=>window.SBData.cancel(state.uid,oid));break;
+ case 'deadline-republish':confirmAction(term('Опубликовать задачу заново с приоритетом? Резерв вернётся вам (в демо — симуляция), оплата — после выбора нового исполнителя.','Тапсырманы басымдықпен қайта жариялау керек пе? Резерв сізге қайтарылады (демода — симуляция), төлем — жаңа орындаушы таңдалғаннан кейін.','Re-post the task with priority? The reserve returns to you (simulated in the demo); payment follows the choice of a new performer.'),()=>window.SBData.deadlineChoice(state.uid,oid,'republish'),undefined,term('Задача снова опубликована с приоритетом · DEMO','Тапсырма басымдықпен қайта жарияланды · DEMO','The task is posted again with priority · DEMO'));break;
+ case 'deadline-refund':confirmAction(term('Вернуть всю сумму и закрыть заказ? В демо — симуляция.','Соманы толық қайтарып, тапсырысты жабу керек пе? Демода — симуляция.','Refund the full amount and close the order? Simulated in the demo.'),()=>window.SBData.deadlineChoice(state.uid,oid,'refund'),undefined,term('Деньги возвращены клиенту · DEMO','Ақша клиентке қайтарылды · DEMO','The money is refunded to the client · DEMO'));break;
+ case 'cancel-order':confirmAction(term('Отменить неоплаченный DEMO заказ?','Төленбеген DEMO тапсырысын тоқтату керек пе?'),()=>window.SBData.cancel(state.uid,oid),undefined,term('Заказ отменён.','Тапсырыс тоқтатылды.','The order is cancelled.'));break;
  case 'start-work':tryAction(()=>window.SBData.start(state.uid,oid),term('Работа начата.','Жұмыс басталды.'));break;
  case 'client-approve':open('acceptance',{oid});break;
  case 'sort-offers':open('assign',{oid,sort:el.dataset.sort});break;
- case 'withdraw-offer':confirmAction(term('Отозвать отклик? Клиент увидит, что вы больше не участвуете.','Өтінімді қайтарып алу керек пе? Клиент сіздің қатыспайтыныңызды көреді.','Withdraw the offer? The client will see that you no longer take part.'),()=>window.SBData.withdrawOffer(state.uid,oid),term('Отозвать отклик','Өтінімді қайтарып алу','Withdraw the offer'));break;
+ case 'withdraw-offer':confirmAction(term('Отозвать отклик? Клиент увидит, что вы больше не участвуете.','Өтінімді қайтарып алу керек пе? Клиент сіздің қатыспайтыныңызды көреді.','Withdraw the offer? The client will see that you no longer take part.'),()=>window.SBData.withdrawOffer(state.uid,oid),term('Отозвать отклик','Өтінімді қайтарып алу','Withdraw the offer'),term('Отклик отозван.','Өтінім қайтарып алынды.','The offer is withdrawn.'));break;
  case 'open-refuse':open('refuse',{oid});break;
  case 'open-extension':open('extension',{oid});break;
  
@@ -823,7 +840,7 @@ async function clicked(el){const action=el.dataset.action,oid=el.dataset.oid,sid
  case 'open-level-review':open('level-review',{assignment:el.dataset.assignment});break;
  case 'rule-step':state.ruleStep=Number(el.dataset.step)||0;state.focusRule='';render(true);break;
  case 'open-rule':state.focusRule=el.dataset.rule||'';state.ruleStep=0;navigate('rules');requestAnimationFrame(()=>document.getElementById('rule-'+state.focusRule)?.scrollIntoView({block:'center'}));break;
- case 'release':confirmAction(term('Зафиксировать DEMO выплату? Реальные деньги не переводятся.','Демо төлемін сақтау керек пе?'),()=>window.SBData.release(state.uid,oid));break;
+ case 'release':confirmAction(term('Зафиксировать DEMO выплату? Реальные деньги не переводятся.','Демо төлемін сақтау керек пе?'),()=>window.SBData.release(state.uid,oid),undefined,term('Выплата записана · DEMO','Төлем жазылды · DEMO','Payout recorded · DEMO'));break;
  case 'read-all':tryAction(()=>window.SBData.markAllRead(state.uid));break;
  case 'open-notification':window.SBData.markRead(state.uid,el.dataset.nid);navigate('order-detail',oid);break;
  case 'withdraw-consent':confirmAction(term('Отозвать согласие на публикацию отзыва? Отзыв исчезнет из профиля исполнителя.','Пікірді жариялауға келісімді қайтарып алу керек пе? Пікір орындаушы профилінен жойылады.','Withdraw the consent to publish the review? The review will disappear from the performer\'s profile.'),()=>window.SBData.withdrawConsent(state.uid,oid));break;
