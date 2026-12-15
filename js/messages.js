@@ -1,6 +1,10 @@
 (function(){
 'use strict';
 const dictionary={
+ // Ultimate round: materials of a brief. Kazakh lines need a native check.
+ testCooldown:['Следующая попытка теста откроется на следующий рабочий день.','Тесттің келесі әрекеті келесі жұмыс күні ашылады.','The next test attempt opens on the next working day.'],
+ materialsLink:['Материалы: вставьте ссылку, которая начинается с https://.','Материалдар: https:// деп басталатын сілтеме қойыңыз.','Materials: paste a link that starts with https://.'],
+ materialsFile:['Материалы: укажите имя файла, от 3 до 120 символов.','Материалдар: файл атауын көрсетіңіз, 3–120 таңба.','Materials: give the file name, 3–120 characters.'],
  // T-12 (chat 7, 15 Dec 2026). Kazakh lines need a native check.
  criterionNotCheckable:['Критерий «{text}» нельзя проверить: замените слово-оценку числом, форматом или фактом — например, «50 строк без дубликатов, файл XLSX».','«{text}» критерийін тексеру мүмкін емес: бағалау сөзін санмен, пішіммен немесе дерекпен ауыстырыңыз — мысалы, «қайталанбайтын 50 жол, XLSX файлы».','The criterion "{text}" cannot be checked: replace the vague word with a number, a format or a fact, for example "50 rows without duplicates, an XLSX file".'],
  clientCriteriaCount:['Не больше 6 собственных критериев: по одному на строку.','Өз критерийлеріңіз 6-дан аспауы керек: әр жолға біреуден.','No more than 6 criteria of your own, one per line.'],

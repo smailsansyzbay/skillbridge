@@ -115,10 +115,11 @@ const contextRules=[
  {re:RX('(загруз|выложи|залить|залей|перенести|размест)\\S*[^.]{0,40}(kaspi|каспи|wildberries|(?<W)wb(?W>)|ozon|озон|маркетплейс|marketplace)'),add:{catalog:2}}
 ];
 const outside=[
+// Academic work first: a coursework on accounting is refused as academic work, not as accounting.
+ {key:'academic',re:RX('диплом|курсов(ая|ую|ой)(?! разниц)|курсач|эссе|реферат|лабораторн\\S* работ|домашн(ее|юю) задани|контрольн(ая|ую) работ|дипломдық|курстық|essay|thesis|homework|coursework|assignment for (my )?(class|university)')},
  {key:'accounting',re:RX('бухгалтер|налогов|декларац|бухуч[её]т|салық|accounting|tax return|tax filing|bookkeeping|форм\\S*\\s*(910|200|220|300|100|701)(?!\\d)|(?<W)кгд(?W>)|(?<W)эсф(?W>)|зарплатн\\S* ведомост|начисл\\S* зарплат')},
  {key:'legal',re:RX('юрист|юридическ|исков|составить договор|судеб|(?<W)заң|заңгер|lawyer|legal advice|lawsuit|draft a contract')},
  {key:'access',re:RX('доступ к (наш\\S* |мо\\S* )?(аккаунт|банк|кабинет|почт)|(войти|зайти|зайдите|войдите) в (наш\\S* |мо\\S* |ваш\\S* )?(аккаунт|кабинет|почт)|перевести деньги|access to (my |our )?(account|bank)|transfer money|аккаунтқа кіру|парол|(?<W)логин|құпиясөз|password|(?<W)login(?W>)')},
- {key:'academic',re:RX('диплом|курсов(ая|ую|ой)(?! разниц)|курсач|эссе|реферат|лабораторн\\S* работ|домашн(ее|юю) задани|контрольн(ая|ую) работ|дипломдық|курстық|essay|thesis|homework|coursework|assignment for (my )?(class|university)')},
  {key:'reviews',re:RX('фейков|накрут|написать отзыв|отзывы от имени|(?<W)спам|жалған пікір|fake review|write reviews|(?<W)spam')},
  {key:'onsite',re:RX('(?<W)на месте(?W>)|в офисе|постоянн(ый|ого|ую) сотрудник|на полный день|вакансия|full[- ]time|on[- ]site|орнында|тұрақты қызметкер')},
  {key:'software',re:RX('(разработ|создать|сделать|написать|запрограммир|сверстать)\\S*\\s+(?:[\\p{L}-]+\\s+)?(?:telegram-|телеграм-|чат-)?(бот(а|ы|ов)?(?![\\p{L}])|сайт|лендинг|приложени|интернет-магазин)|чат-бот|мобильн\\S* приложени|написать (код|программ)|сайт жасау|(build|develop|make|create) (a |an )?(\\w+ )?(website|app|bot|landing page)(?![a-z])')}
@@ -437,8 +438,8 @@ const normCriterion=value=>String(value).toLowerCase().replace(/ё/g,'е').repla
 const CONCEPTS=[
  ['sample',/выборк|іріктем|sample/i],
  ['duplicates',/дубл|дубликат|қайталан|duplicate/i],
- ['format',/согласованн\S* формат|келісілген пішім|agreed format/i],
- ['access',/доступн\S* клиент|клиентке қолжетімді|accessible to the client/i],
+ ['format',/согласованн\S* формат|келісілген пішім|agreed format|формат\S* из брифа|бриф пішімі|brief's format/i],
+ ['access',/доступн\S* клиент|клиентке қолжетімді|accessible to the client|без запроса доступа|рұқсат сұратпай|without an access request/i],
  ['required',/обязательн\S* (пол|атрибут)|міндетті (өріс|атрибут)|required (fields|attributes)/i],
  ['verify',/сверен\S* с данн|деректерге сай|деректерімен салыстырыл|checked against the client/i]
 ];
@@ -639,12 +640,60 @@ function composeDemo({sid,text,fields,extra,columns,lang}){
  const clientItems=dedupeCriteria(sid,level,own,lang).slice(0,MAX_CRITERIA);
  const criteria=[...clientItems];
  for(const item of dedupeCriteria(sid,level,[...clientItems,...base],lang).slice(clientItems.length)){if(criteria.length>=MIN_CRITERIA)break;criteria.push(item);}
- const lead=pick(lang,`Задача клиента: «${raw}»`,`Клиенттің тапсырмасы: «${raw}»`,`Client’s request: “${raw}”`);
+ const lead=pick(lang,`Со слов клиента: «${raw}»`,`Клиенттің сөзімен: «${raw}»`,`In the client’s words: “${raw}”`);
  const notes=(extra||[]).map(item=>`${item.question} — ${item.answer}`);
  const body=[lead,action,source,...notes].filter(Boolean).join('\n');
  const serviceTitle=(serviceSummary(lang).find(item=>item.id===sid)||{}).title||'';
- const title=topic.length>=5?topic:serviceTitle+(topic?': '+topic:'');
+ const short=shortTitle(sid,fields,raw,lang);
+ const title=short||(topic.length>=5?topic:serviceTitle+(topic?': '+topic:''));
  return {title:clean(title,LIMITS.title),brief:cleanBlock(body,LIMITS.brief),deliverable:clean(deliverable,LIMITS.line),goal:'',audience:'',fields:{...fields},criteria:criteria.map(item=>clean(item,LIMITS.criterion)),criteriaSource:criteria.map((_,index)=>index<clientItems.length?'client':'template'),assumptions};
+}
+
+/* A short order title from the brief, not the client's first sentence: "Прайс-лист: сантехника, 150 позиций, наценка 30 %". */
+function shortTitle(sid,fields,raw,lang){
+ const text=String(raw||'').replace(/\s+/g,' ').trim(),low=text.toLowerCase().replace(/ё/g,'е');
+ const num=re=>{const m=low.match(re);return m?Number(m[1]):null;};
+ const count=Number(fields?.count||fields?.records)||num(/(\d{1,5})\s*(?:позиц|строк|товар|наименован|sku|артикул|items?\b|rows?\b|products?\b|тауар|жол)/i);
+ const markupM=low.match(/(?:наценк\S*|markup|үстеме\S*)\D{0,12}(\d{1,3})\s*(?:%|процент|percent|пайыз)|(\d{1,3})\s*(?:%|процент\S*|percent|пайыз)\s*(?:наценк|markup|үстеме)/i);
+ const markup=markupM?Number(markupM[1]||markupM[2]):null;
+ const stock=/остат|қалдық|\bstock\b/i.test(low);
+ const n=(value,one,few,many)=>`${value} ${plural(value,one,few,many)}`;
+ let subject='';
+ if(lang==='ru'){const m=low.match(/(?:прайс(?:-лист)?|таблиц\S*|карточк\S*|цен[уыа]?|описани\S*)\s+(на|для|по)\s+([а-яa-z][а-яa-z\- ]{2,40})/i);
+  if(m){const words=m[2].split(/\s+(?:для|в|во|около|примерно|из|с|у|на|по|и)\s+/)[0].trim().split(/\s+/).slice(0,2).join(' ');if(!/^(наш|нашу|наши|мой|мою|меня|нас)$/i.test(words))subject=`${m[1]} ${words}`;}}
+ else if(lang==='en'){const m=low.match(/(?:price list|table|cards|prices|descriptions)\s+(for|of|on)\s+([a-z][a-z\- ]{2,30})/i);
+  if(m){const words=m[2].split(/\s+(?:for|in|from|with|at|about|and)\s+/)[0].trim().split(/\s+/).slice(0,2).join(' ');if(!/^(the|a|an|our|my|\d+.*)$/i.test(words)&&!/^\d/.test(words))subject=`${m[1]} ${words}`;}}
+ const parts=[];
+ const items=(ru,kz,en)=>count?pick(lang,n(count,...ru),`${count} ${kz}`,`${count} ${count===1?en[0]:en[1]}`):'';
+ let head='';
+ if(sid==='excel'){
+  head=/прайс|price|баға/i.test(low)?pick(lang,'Прайс-лист','Прайс-парақ','Price list'):pick(lang,'Таблица','Кесте','Spreadsheet');
+  parts.push(items(['позиция','позиции','позиций'],'позиция',['item','items']));
+  if(markup)parts.push(pick(lang,`наценка ${markup} %`,`үстеме ${markup} %`,`${markup}% markup`));
+  if(stock)parts.push(pick(lang,'остатки','қалдықтар','stock'));
+ }else if(sid==='prices'){
+  head=pick(lang,'Сравнение цен','Бағаларды салыстыру','Price comparison');
+  parts.push(items(['позиция','позиции','позиций'],'позиция',['item','items']));
+  const src=Number(fields?.sources)||null;if(src)parts.push(pick(lang,n(src,'поставщик','поставщика','поставщиков'),`${src} жеткізуші`,`${src} ${src===1?'supplier':'suppliers'}`));
+ }else if(sid==='catalog'){
+  const market=(low.match(/kaspi|wildberries|ozon|instagram/i)||[])[0],site=/сайт|website|сайтқа/i.test(low);
+  const where=market?market[0].toUpperCase()+market.slice(1):'';
+  head=market?pick(lang,`Карточки товаров для ${where}`,`${where} үшін тауар карточкалары`,`${where} product cards`):site?pick(lang,'Карточки товаров для сайта','Сайтқа арналған тауар карточкалары','Product cards for the website'):pick(lang,'Карточки товаров','Тауар карточкалары','Product cards');
+  if(market||site)subject='';
+  parts.push(items(['товар','товара','товаров'],'тауар',['product','products']));
+ }else if(sid==='information'){
+  head=pick(lang,'Анализ конкурентов','Бәсекелестерді талдау','Competitor analysis');
+  parts.push(items(['позиция','позиции','позиций'],'позиция',['item','items']));
+ }else if(sid==='content'){
+  head=/реклам|ads?\b|жарнам/i.test(low)?pick(lang,'Отчёт по рекламе','Жарнама есебі','Ad report'):pick(lang,'Отчёт по продажам','Сату есебі','Sales report');
+  if(fields?.period)parts.push(String(fields.period).slice(0,20));
+  const exp=Number(fields?.count)||null;
+  if(exp)parts.push(pick(lang,n(exp,'выгрузка','выгрузки','выгрузок'),`${exp} жүктеме`,`${exp} ${exp===1?'export':'exports'}`));
+ }
+ if(subject)head+=' '+subject;
+ const tail=[...new Set(parts.filter(Boolean))];
+ if(!head||!tail.length&&!subject)return '';
+ return clean(tail.length?`${head}: ${tail.join(', ')}`:head,70);
 }
 
 /* ---------- AI output normalisation (server and client) ---------- */

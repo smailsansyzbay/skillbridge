@@ -291,3 +291,12 @@ dialog.policy-document h2{font:600 20px/26px var(--f-display);margin:0 0 12px}
  body.is-show .modal-overlay:has(.modal.checkout-modal,.modal [data-offer-sent],.modal form[data-form="case-contract"]){padding-bottom:calc(var(--show-panel-h,196px) + env(safe-area-inset-bottom,0px))!important}
  body.is-show .modal-overlay:has(.modal.checkout-modal,.modal [data-offer-sent],.modal form[data-form="case-contract"]) .modal{max-height:calc(100dvh - var(--show-panel-h,196px) - 24px)!important;border-radius:var(--r-2)!important}
 }
+/* Materials of the brief (ultimate round): link, DEMO file name or "after the choice". */
+.bb-mat-opts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.bb-mat-opt{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 14px;border:1.5px solid var(--rule-2);border-radius:var(--r-2);background:var(--sheet);font:500 14px/20px var(--f-text);cursor:pointer}
+.bb-mat-opt:hover{background:var(--bg)}
+.bb-mat-opt.is-selected{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.bb-mat-opt input{margin:0;width:18px;height:18px;accent-color:var(--ink)}
+.bb-mat-opt:focus-within{outline:2px solid var(--pechat);outline-offset:2px}
+.bb-mat-name{margin:8px 0 0;font-size:14px;overflow-wrap:anywhere}
+.bb-docs-note{margin:8px 0 0}

@@ -22,7 +22,7 @@ const examples=()=>[
 ];
 
 /* ---------- State ---------- */
-const fresh=()=>({step:'describe',text:'',hint:null,levelHint:null,sid:null,custom:false,reason:'',status:null,outside:null,fields:{},questions:[],answers:{},extra:[],columns:'',result:null,level:null,recommended:null,criteria:[],assumptions:[],alternatives:[],ambiguous:false,picked:false,showServices:false,excluded:[],consents:{rules:false,docs:false},session:null,notice:null,error:null,busy:false,usedAi:false,edited:false,model:null});
+const fresh=()=>({step:'describe',text:'',hint:null,levelHint:null,sid:null,custom:false,reason:'',status:null,outside:null,fields:{},questions:[],answers:{},extra:[],columns:'',result:null,level:null,recommended:null,criteria:[],assumptions:[],alternatives:[],ambiguous:false,picked:false,showServices:false,excluded:[],consents:{rules:false},materials:{kind:'later',value:'',note:''},session:null,notice:null,error:null,busy:false,usedAi:false,edited:false,model:null});
 let st=fresh();
 let open=false,lastFocus=null,timer=null,request=null,runId=0;
 /* Each analyse/compose run gets a token; Cancel, close and a new run invalidate older ones. */
@@ -73,7 +73,7 @@ async function analyze(){
  if(text.length<15){st.error=T('Опишите задачу хотя бы одним предложением (от 15 символов).','Тапсырманы кемінде бір сөйлеммен сипаттаңыз (15 таңбадан).','Describe the task in at least one sentence (15+ characters).');render();focusFirstError();return;}
  if(E().privacy(text)){st.error=errorText('pii_detected');render();focusFirstError();return;}
  const run=++runId;
- Object.assign(st,{step:'analyzing',busy:true,questions:[],answers:{},result:null,fields:{},extra:[],columns:'',session:null,usedAi:false,status:null,outside:null,custom:false,model:null,alternatives:[],ambiguous:false,consents:{rules:false,docs:false}});
+ Object.assign(st,{step:'analyzing',busy:true,questions:[],answers:{},result:null,fields:{},extra:[],columns:'',session:null,usedAi:false,status:null,outside:null,custom:false,model:null,alternatives:[],ambiguous:false,consents:{rules:false},materials:{kind:'later',value:'',note:''}});
  render();
  const started=Date.now();
  const c=E().classify(text);
@@ -180,7 +180,11 @@ function publish(){
  if(vagueIndex>=0)return fail(T('Этот пункт не проверить «да/нет»: замените оценку числом, форматом или фактом.','Бұл тармақты «иә/жоқ» деп тексеру мүмкін емес: бағалауды санмен, пішіммен немесе дерекпен ауыстырыңыз.','This item cannot be checked yes/no: replace the judgement with a number, a format or a fact.'),'bb-crit-'+vagueIndex);
  const piiField=[title,body,...Object.values(r.fields||{}),...criteria,...st.assumptions,r.goal,r.audience,r.deliverable].find(value=>value&&E().privacy(String(value)));
  if(piiField)return fail(errorText('pii_detected'));
- if(!st.consents.rules||!st.consents.docs)return fail(T('Отметьте оба согласия — без них задачу не опубликовать.','Екі келісімді де белгілеңіз — оларсыз тапсырма жарияланбайды.','Tick both consents: the task cannot be published without them.'),!st.consents.rules?'bb-consent-rules':'bb-consent-docs');
+ const mat=st.materials||{kind:'later'};
+ if(mat.kind==='link'&&!/^https?:\/\/[^\s]{3,}$/i.test(String(mat.value||'').trim()))return fail(T('Материалы: вставьте ссылку, которая начинается с https://, или выберите «Передам после выбора исполнителя».','Материалдар: https:// деп басталатын сілтеме қойыңыз немесе «Орындаушы таңдалғаннан кейін беремін» нұсқасын таңдаңыз.','Materials: paste a link that starts with https://, or choose “I will pass them after choosing a performer”.'),'bb-mat-link');
+ if(mat.kind==='file'&&String(mat.value||'').trim().length<3)return fail(T('Материалы: выберите файл (в демо сохраняется только имя) или другой вариант.','Материалдар: файлды таңдаңыз (демода тек атауы сақталады) немесе басқа нұсқаны таңдаңыз.','Materials: pick a file (the demo keeps only its name) or another option.'),'bb-mat-file');
+ if(E().privacy(String(mat.value||'')+'\n'+String(mat.note||'')))return fail(errorText('pii_detected'),'bb-mat-note');
+ if(!st.consents.rules)return fail(T('Отметьте согласие с правилами заказа — без него задачу не опубликовать.','Тапсырыс ережелерімен келісімді белгілеңіз — онсыз тапсырма жарияланбайды.','Tick the order rules consent: the task cannot be published without it.'),'bb-consent-rules');
  const values=E().draftValues({sid:st.sid,level:st.level,custom:st.custom,result:r,criteria:criteria.map(text=>({text})),assumptions:st.assumptions.filter(a=>String(a).trim()),lang:lang()});
  const structured=Object.fromEntries(Object.entries(values).filter(([key])=>key.startsWith('scope-')).map(([key,value])=>[key.slice(6),value]));
  const assist={mode:'demo',model:'',version:1,at:new Date().toISOString(),edited:st.edited,criteria:criteria.length};
@@ -189,7 +193,7 @@ function publish(){
   o=window.SBData.createOrder(uid,{pilotSession:window.SBApp.pilotSession?.(),serviceId:st.sid,custom:st.custom===true,level:st.custom?'M':st.level,
    materialsReady:true,materialsRights:true,caseRules:true,documentsAccepted:true,scopeAccepted:st.custom===true,
    title:values.title,brief:values.brief,briefDetails:{goal:values.goal||'',audience:values.audience||'',deliverables:values.deliverables||'',materials:'',acceptance:values.acceptance||''},
-   structuredBrief:structured,notes:values.notes||'',assist});
+   structuredBrief:structured,notes:values.notes||'',assist,materials:{kind:mat.kind,value:String(mat.value||'').trim(),note:String(mat.note||'').trim()}});
  }catch(error){return fail(String(error?.message||error));}
  close(true,'nav');
  st=fresh();
@@ -199,7 +203,7 @@ function publish(){
   :o.status==='quote_pending'?T(`${id} отправлен: размер предложит администратор.`,`${id} жіберілді: өлшемді әкімші ұсынады.`,`${id} is sent: the admin will propose the size.`)
   :T(`${id} отправлен на проверку брифа администратору.`,`${id} әкімшіге бриф тексеруіне жіберілді.`,`${id} is sent to the admin for a brief check.`);
  window.SBApp.toast?.(msg);
- requestAnimationFrame(()=>window.scrollTo?.({top:0}));
+ requestAnimationFrame(()=>{window.scrollTo?.({top:0});const h1=document.querySelector('#app h1');if(h1){h1.setAttribute('tabindex','-1');h1.focus({preventScroll:true});}});
 }
 /* "Заполнить вручную": the manual form gets the typed text; nothing is saved as a draft until the client types there. */
 function manual(){
@@ -335,9 +339,22 @@ function checklist(){
 function consents(){
  const copy=window.SBApp?.consentCopy;
  if(!copy)return '';
- return `<section class="bb-section bb-consents-sec"><h4 id="bb-consents-h">${esc(T('Согласия для этого заказа','Осы тапсырысқа келісімдер','Consents for this order'))}</h4><fieldset class="bb-consents" data-consents aria-labelledby="bb-consents-h">
- <div class="bb-check-row"><input type="checkbox" id="bb-consent-rules" data-bb-consent="rules" ${st.consents.rules?'checked':''}><label for="bb-consent-rules">${esc(copy.rules(st.custom))}</label></div>
- <div class="bb-check-row"><input type="checkbox" id="bb-consent-docs" data-bb-consent="docs" ${st.consents.docs?'checked':''}><span><label for="bb-consent-docs">${esc(copy.docsLabel())}</label>: ${copy.docsLinks()}</span></div></fieldset></section>`;
+ return `<section class="bb-section bb-consents-sec"><h4 id="bb-consents-h">${esc(T('Согласие для этого заказа','Осы тапсырысқа келісім','Consent for this order'))}</h4><fieldset class="bb-consents" data-consents aria-labelledby="bb-consents-h">
+ <div class="bb-check-row"><input type="checkbox" id="bb-consent-rules" data-bb-consent="rules" ${st.consents.rules?'checked':''}><label for="bb-consent-rules">${esc(copy.rules(st.custom))}</label></div></fieldset>
+ <p class="bb-muted bb-docs-note">${esc(copy.profileDocs())}: ${copy.docsLinks()}</p></section>`;
+}
+// Materials: a link, a DEMO file (only its name is kept) or "after the choice". Nothing is uploaded.
+function materials(){
+ const m=st.materials||(st.materials={kind:'later',value:'',note:''});
+ const opt=(kind,label)=>`<label class="bb-mat-opt ${m.kind===kind?'is-selected':''}"><input type="radio" id="bb-matkind-${kind}" name="bb-mat-kind" value="${kind}" data-bb-mat-kind ${m.kind===kind?'checked':''}><span>${esc(label)}</span></label>`;
+ const detail=m.kind==='link'?`<div class="bb-field"><label for="bb-mat-link">${esc(T('Ссылка на исходные данные','Бастапқы деректерге сілтеме','Link to the source data'))}</label><input id="bb-mat-link" type="url" inputmode="url" maxlength="300" placeholder="https://" data-bb-mat="value" value="${esc(m.value)}"></div>`
+  :m.kind==='file'?`<div class="bb-field"><label for="bb-mat-file">${esc(T('Файл с исходными данными · DEMO','Бастапқы деректер файлы · DEMO','Source data file · DEMO'))}</label><input id="bb-mat-file" type="file" data-bb-mat-file aria-describedby="bb-mat-file-hint">${m.value?`<p class="bb-mat-name" data-bb-mat-name>${esc(m.value)} <span class="ck-demo">DEMO</span></p>`:''}<small class="bb-hint" id="bb-mat-file-hint">${esc(T('В демо файл не загружается: сохраняется только его имя.','Демода файл жүктелмейді: тек атауы сақталады.','In the demo the file is not uploaded: only its name is kept.'))}</small></div>`
+  :`<p class="bb-muted">${esc(T('Исполнитель получит материалы в журнале заказа после того, как вы его выберете.','Орындаушы материалдарды сіз оны таңдағаннан кейін тапсырыс журналында алады.','The performer gets the materials in the order journal after you choose them.'))}</p>`;
+ return `<section class="bb-section bb-materials" aria-labelledby="bb-mat-h"><h4 id="bb-mat-h">${esc(T('Материалы','Материалдар','Materials'))}</h4>
+ <p class="bb-sub">${esc(T('Исходный файл, прайс или выгрузка. Их увидит только выбранный исполнитель и администратор. Без паролей и персональных данных.','Бастапқы файл, прайс не жүктеме. Оларды тек таңдалған орындаушы мен әкімші көреді. Құпиясөз бен жеке деректерсіз.','The source file, price list or export. Only the chosen performer and the admin see them. No passwords or personal data.'))}</p>
+ <div class="bb-mat-opts" role="radiogroup" aria-labelledby="bb-mat-h">${opt('link',T('Ссылка','Сілтеме','Link'))}${opt('file',T('Файл · DEMO','Файл · DEMO','File · DEMO'))}${opt('later',T('Передам после выбора исполнителя','Орындаушы таңдалғаннан кейін беремін','I will pass them after choosing a performer'))}</div>
+ ${detail}
+ ${m.kind==='later'?'':`<div class="bb-field"><label for="bb-mat-note">${esc(T('Что в материалах — необязательно','Материалдарда не бар — міндетті емес','What is in the materials (optional)'))}</label><input id="bb-mat-note" maxlength="300" data-bb-mat="note" value="${esc(m.note)}"></div>`}</section>`;
 }
 function viewReview(){
  const r=st.result,srv=service(st.sid),scope=scopeCheck();
@@ -350,6 +367,7 @@ function viewReview(){
  <section class="bb-section" aria-labelledby="bb-size-h"><h4 id="bb-size-h">${esc(T('Размер и цена','Өлшемі мен бағасы','Size and price'))}</h4>${sizeBlock(srv,scope)}${scopeFields(scope)}
   <p class="bb-muted bb-price-note">${esc(T('Цену внутри диапазона и срок предложат исполнители в откликах. Платите после выбора · DEMO.','Диапазон ішіндегі баға мен мерзімді орындаушылар өтінімде ұсынады. Таңдағаннан кейін төлейсіз · DEMO.','Performers offer a price within the range and a deadline. You pay after choosing · DEMO.'))}</p></section>
  ${checklist()}
+ ${materials()}
  ${st.assumptions.length||st.excluded?.length?`<details class="bb-more"><summary>${esc(T(`Допущения брифа (${st.assumptions.length})`,`Бриф болжамдары (${st.assumptions.length})`,`Brief assumptions (${st.assumptions.length})`))}</summary><ul class="bb-assumptions">${assumptions}</ul></details>`:''}
  <details class="bb-more bb-context"><summary>${esc(T('Контекст для исполнителя — необязательно','Орындаушыға контекст — міндетті емес','Context for the performer — optional'))}</summary>
   <div class="bb-field"><label for="bb-goal">${esc(T('Цель и контекст','Мақсат пен контекст','Goal and context'))}</label><input id="bb-goal" data-bb-result="goal" maxlength="200" value="${esc(r.goal)}"></div>
@@ -471,6 +489,7 @@ function onInput(event){
   return;
  }
  if(target.dataset.bbCriterion!==undefined){const c=st.criteria[+target.dataset.bbCriterion];if(c){c.text=target.value;c.edited=true;st.edited=true;const li=target.closest('li');const tag=li?.querySelector('.bb-tag');if(tag&&!tag.classList.contains('is-user')){tag.className='bb-tag is-user';tag.textContent=T('ваш','сіздікі','yours');}li?.classList.add('is-edited');}return;}
+ if(target.dataset.bbMat){st.materials[target.dataset.bbMat]=target.value;return;}
  if(target.dataset.bbAssumption!==undefined){st.assumptions[+target.dataset.bbAssumption]=target.value;st.edited=true;return;}
 }
 function onChange(event){
@@ -478,6 +497,8 @@ function onChange(event){
  if(!open||!target.closest('#bb-root'))return;
  if(target.matches('[data-bb-level]')){st.level=target.value;refreshCriteria();rerenderKeepFocus();announce(T(`Размер ${st.level}`,`${st.level} өлшемі`,`Size ${st.level}`));return;}
  if(target.matches('input[type="radio"][data-bb-answer]')){st.answers[target.dataset.bbAnswer]=target.value;rerenderKeepFocus();return;}
+ if(target.matches('[data-bb-mat-kind]')){st.materials.kind=target.value;st.materials.value='';if(st.error){st.error=null;}rerenderKeepFocus();return;}
+ if(target.matches('[data-bb-mat-file]')){const file=target.files?.[0];st.materials.value=file?String(file.name).slice(0,120):'';rerenderKeepFocus();announce(file?T('Файл выбран: ','Файл таңдалды: ','File chosen: ')+file.name:'');return;}
  if(target.matches('[data-bb-consent]')){st.consents[target.dataset.bbConsent]=target.checked;if(st.error){st.error=null;document.getElementById('bb-error')?.remove();}return;}
 }
 function onClick(event){

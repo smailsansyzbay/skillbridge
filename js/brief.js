@@ -38,7 +38,7 @@ const fields={
  prices:[
   ['category','Категория товаров или услуг','Тауар немесе қызмет санаты','Product or service category'],
   ['count','Число товаров','Тауар саны','Number of products','number'],
-  ['sources','Число сайтов','Сайт саны','Number of websites','number'],
+  ['sources','Число источников (поставщиков, сайтов)','Дереккөз саны (жеткізушілер, сайттар)','Number of sources (suppliers, websites)','number'],
   ['region','География','География','Geographic scope'],
   ['currency','Валюта','Валюта','Currency'],
   ['attributes','Поля данных','Дерек өрістері','Required attributes'],

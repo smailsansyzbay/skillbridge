@@ -1328,3 +1328,26 @@ body[data-show-step="1"] [data-calc-out],body[data-show-step="2"] [data-dash] .c
  .model-table :is(td,th){border:0}
  .model-table td.num,.model-table th.num{text-align:left}
 }
+/* Materials of the brief on the order page and in the dispute view */
+.ck-materials{margin:12px 0;padding:12px 16px;border:1px dashed var(--rule-2);border-radius:var(--r-2);background:var(--sheet)}
+.ck-materials.is-compact{margin:0;padding:0;border:0;background:none}
+.ck-materials p{margin:0}
+.ck-materials p+p{margin-top:4px}
+.ck-materials-head{font-weight:600;font-size:14px}
+.ck-materials.is-compact .ck-materials-head{display:none}
+.ck-materials-link,.ck-materials-file{overflow-wrap:anywhere}
+.ck-evidence-k{font-weight:600}
+.step-timer-off{color:var(--ink-3)}
+.ck-materials svg{display:inline-block;vertical-align:-3px;width:16px;height:16px}
+/* Typography (ultimate round): Cyrillic meta labels in Golos, not 12 px mono; mono stays for codes, sizes, DEMO, the
+   receipt header, checklist numbers and times. One face per sentence in the deadline line. */
+.ck-mono:not(time):not(.ck-check-n),.eyebrow,.ck-row-id,.ck-row-when,.ck-end small,.ck-turn,.ck-own,.ck-accept-count,
+.ck-app .ck-brief .brief-group h4,.ck-table thead th,.ck-evidence dt,.ck-pp-figs dt,.ck-plan dt,.demo-account-group h3,
+.money-trail figcaption,.assessment-progress,.assessment-question legend,.ck-app .ck-dash .journey>header span,
+.ck-app .ck-dash .bb-entry-badge,.ck-app .ck-move .step-timer strong,.ck-app .demo-handoff strong,.ck-calc-min{
+ font-family:var(--f-text);font-size:14px;line-height:20px;letter-spacing:0;text-transform:none}
+.ck-own,.ck-turn,.ck-end small,.ck-table thead th,.ck-evidence dt{font-size:12px;line-height:16px;font-weight:500}
+.ck-app .ck-move .step-timer strong{font-weight:500;color:var(--ink-2)}
+.ck-app .ck-move .step-timer p{margin-left:4px}
+time.ck-mono{font-size:12px}
+.locked-tasks{margin-top:40px}

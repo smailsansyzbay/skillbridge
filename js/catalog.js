@@ -9,12 +9,12 @@ const n=(id,level,key)=>limit(id,level,key);
 const launch={
  excel:{S:{number:'01',checks:[
   tr('Дубликатов нет: проверка по ключевому столбцу','Қайталанған жол жоқ: негізгі баған бойынша тексеріледі','No duplicates: checked by the key column'),
-  tr(percent(config.acceptance.formatRate)+' строк в согласованном формате','Келісілген пішімге сай жолдардың үлесі: '+percent(config.acceptance.formatRate),percent(config.acceptance.formatRate)+' of rows follow the agreed format'),
+  tr(percent(config.acceptance.formatRate)+' строк в формате из брифа: столбцы, даты, числа','Жолдардың '+percent(config.acceptance.formatRate)+' бриф пішімінде: бағандар, күндер, сандар',percent(config.acceptance.formatRate)+' of rows follow the brief\'s format: columns, dates, numbers'),
   tr('Выборка '+percent(config.acceptance.sampleRate)+' строк совпадает с исходными данными','Жолдардың '+percent(config.acceptance.sampleRate)+' іріктемесі бастапқы деректерге сәйкес','A '+percent(config.acceptance.sampleRate)+' sample of rows matches the source data')
  ]}},
  catalog:{M:{number:'02',checks:[
-  tr('Заполнены все обязательные поля','Барлық міндетті өріс толтырылған','All required fields are complete'),
-  tr('Каждая карточка сверена с данными клиента','Әр тауар карточкасы клиент берген деректерге сай','Every card is checked against the client’s data')
+  tr('Заполнены все обязательные поля шаблона площадки из брифа','Брифте көрсетілген алаң үлгісінің барлық міндетті өрісі толтырылған','Every required field of the marketplace template named in the brief is filled in'),
+  tr('Каждая карточка сверена с данными клиента: цена, артикул, размеры','Әр карточка клиент деректерімен салыстырылған: баға, артикул, өлшемдер','Every card is checked against the client’s data: price, SKU, dimensions')
  ]}}
 };
 // Titles follow decision B-08 (named by business result). Scope lines are working proposals for the demo.
@@ -45,14 +45,20 @@ const cards=[
   L:tr(`До ${n('content','L','count')} обезличенных выгрузок: отчёт с динамикой, анализ и рекомендации. Только с NDA`,`${n('content','L','count')} иесіздендірілген жүктемеге дейін: динамикасы бар есеп, талдау және ұсыныстар. Тек NDA-мен`,`Up to ${n('content','L','count')} anonymised exports: a report with trends, analysis and recommendations. NDA required`)
  }]
 ];
-const common=[
- tr('Результат соответствует согласованному формату','Нәтиже келісілген пішімге сай','Output follows the agreed format'),
- tr('Файлы или ссылки доступны клиенту','Файлдар немесе сілтемелер клиентке қолжетімді','Files or links are accessible to the client')
-];
+// Standard items of a size: each one is checked yes/no against the brief, never "the agreed format" in general.
+const linkOpens=tr('Ссылка на результат открывается без запроса доступа','Нәтиже сілтемесі рұқсат сұратпай ашылады','The result link opens without an access request');
+const fileOpens=tr('Файл в формате из брифа (XLSX или Google Sheets) открывается без ошибок','Бриф пішіміндегі файл (XLSX не Google Sheets) қатесіз ашылады','The file in the brief\'s format (XLSX or Google Sheets) opens without errors');
+const standard={
+ prices:[fileOpens,linkOpens],
+ excel:[fileOpens,linkOpens],
+ catalog:[tr('Файл в шаблоне площадки из брифа загружается без ошибок','Брифтегі алаң үлгісіндегі файл қатесіз жүктеледі','The file in the marketplace template named in the brief uploads without errors'),linkOpens],
+ information:[fileOpens,linkOpens],
+ content:[tr('Отчёт в формате из брифа (XLSX и страница выводов) открывается без ошибок','Бриф пішіміндегі есеп (XLSX және қорытынды беті) қатесіз ашылады','The report in the brief\'s format (XLSX and a page of conclusions) opens without errors'),linkOpens]
+};
 const services=cards.map(([id,icon,title,scopes])=>{
  const levels=Object.fromEntries(config.levels.map(level=>{
   const sample=launch[id]?.[level];
-  const checks=sample?.checks||common;
+  const checks=sample?.checks||standard[id];
   // The scope line describes the size (deliverable); the checklist holds only items that can be ticked.
   const criteria=[...checks];
   return [level,{...config.packages[id][level],deliverable:scopes[level],pilotCase:sample?.number,
@@ -62,7 +68,16 @@ const services=cards.map(([id,icon,title,scopes])=>{
  return {id,department:id,icon,title,detail:scopes.M,deliverable:scopes.M,criteria:levels.M.criteria,price:levels.M.price,levels};
 });
 const departments=services.map(({id,icon,title,detail})=>({id,icon,title,description:detail}));
-function enrich(data){data.services=JSON.parse(JSON.stringify(services));return data;}
+// Seed orders carry only the client's own checklist items; the standard items of the size come from here,
+// and an accepted seed order has one tick per item.
+function seedChecklist(o){
+ if(!Array.isArray(o.seedCriteria)||o.criteria)return;
+ const level=services.find(item=>item.id===o.serviceId)?.levels[o.level];if(!level)return;
+ o.criteria=Object.fromEntries(['ru','kz','en'].map(lang=>[lang,[...level.criteria[lang],...o.seedCriteria.map(item=>item[lang]||item.ru)]]));
+ o.keyCriteria=[...level.criteriaMeta,...o.seedCriteria.map((_,index)=>({index:level.criteriaMeta.length+index,key:false,client:true}))];
+ if(o.acceptance?.checks)o.acceptance.checks=Array(o.criteria.ru.length).fill(true);
+}
+function enrich(data){data.services=JSON.parse(JSON.stringify(services));(data.orders||[]).forEach(seedChecklist);return data;}
 enrich(window.SBSeed);
 window.SBCatalog={departments,enrich};
 })();
