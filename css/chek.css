@@ -1428,3 +1428,21 @@ body.route-order-detail .ck-new-task,.ck-app[data-route="order-detail"] .ck-new-
 @media (max-width:760px){.page-top .btn{white-space:normal;height:auto;min-height:44px;padding-top:10px;padding-bottom:10px;line-height:20px}.ck-section-head{flex-wrap:wrap}.ck-section-head .btn{white-space:normal;height:auto}}
 .ck-ba-after{overflow-x:auto}
 @media (max-width:360px){.ck-filter .ck-seg{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}.ck-filter .ck-seg button{min-width:0;overflow-wrap:anywhere}}
+/* ===== 27. Sheets keep their action on screen (all sizes; presentation included) ===== */
+@media (min-width:761px){
+ .modal.is-sheet .modal-footer{position:sticky;bottom:0;background:var(--sheet);border-top:1px solid var(--rule);margin:16px -24px 0;padding:12px 24px;z-index:2}
+}
+body.is-show .modal-overlay .modal{max-height:calc(100% - 12px)!important;top:auto!important;transform:none}
+@media (max-width:760px){
+ body.is-show .modal-overlay{align-items:flex-end}
+ body.is-show .modal-overlay .modal{margin-top:auto}
+}
+@media (max-width:760px){
+ .modal.is-sheet .modal-footer,.modal.checkout-modal .modal-footer{flex-wrap:nowrap}
+ .modal .modal-footer .btn[data-action="close-modal"]{flex:0 0 auto;padding:0 16px}
+ .modal.checkout-modal .modal-footer .btn[data-action="close-modal"]{display:none}
+ .modal.checkout-modal .modal-footer .btn{flex:1 1 auto;min-width:0;white-space:normal}
+}
+/* In the tour the client's onboarding checklist describes other orders, so it stays out of the way. */
+body.is-show [data-journey]{display:none}
+.ck-tab span{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

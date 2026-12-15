@@ -286,11 +286,6 @@ dialog.policy-document h2{font:600 20px/26px var(--f-display);margin:0 0 12px}
  .ckf-foot .btn{flex:1}
  .ckf-done{gap:12px}
 }
-/* Presentation mode on phones: the tour panel sits at the bottom, so the pay and offer sheets end above it and their buttons stay reachable. */
-@media (max-width:760px){
- body.is-show .modal-overlay:has(.modal.checkout-modal,.modal [data-offer-sent],.modal form[data-form="case-contract"]){padding-bottom:calc(var(--show-panel-h,196px) + env(safe-area-inset-bottom,0px))!important}
- body.is-show .modal-overlay:has(.modal.checkout-modal,.modal [data-offer-sent],.modal form[data-form="case-contract"]) .modal{max-height:calc(100dvh - var(--show-panel-h,196px) - 24px)!important;border-radius:var(--r-2)!important}
-}
 /* Materials of the brief (ultimate round): link, DEMO file name or "after the choice". */
 .bb-mat-opts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
 .bb-mat-opt{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 14px;border:1.5px solid var(--rule-2);border-radius:var(--r-2);background:var(--sheet);font:500 14px/20px var(--f-text);cursor:pointer}
