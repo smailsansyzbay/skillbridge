@@ -39,9 +39,9 @@ const banks={
     },
     {
       "scenario": {
-        "ru": "Заказчик согласовал общий результат, но не указал формат файла и точный объём. В чате он пишет: «Сделайте как лучше».",
+        "ru": "Клиент согласовал общий результат, но не указал формат файла и точный объём. В чате он пишет: «Сделайте как лучше».",
         "kz": "Жалпы нәтиже келісілді, бірақ файл форматы мен нақты көлемі көрсетілмеді. Чатта «Өзіңіз дұрыс деп жасаңыз» делінген.",
-        "en": "The customer agreed the broad outcome but not the file format or exact scope. In chat they say, “Use your judgement.”"
+        "en": "The client agreed the broad outcome but not the file format or exact scope. In chat they say, “Use your judgement.”"
       },
       "q": {
         "ru": "Что вы сделаете до начала основной работы?",
@@ -81,7 +81,7 @@ const banks={
       "q": {
         "ru": "Как поступить с материалами клиента?",
         "kz": "Клиент материалдарымен қалай әрекет етесіз?",
-        "en": "How should you handle the customer’s materials?"
+        "en": "How should you handle the client’s materials?"
       },
       "a": [
         {
@@ -97,7 +97,7 @@ const banks={
         {
           "ru": "Сначала согласую внешнюю передачу; при необходимости использую вымышленный пример без клиентских данных.",
           "kz": "Алдымен сыртқа беруді келісемін; қажет болса клиент деректерінсіз ойдан алынған мысал қолданамын.",
-          "en": "Get permission before any external sharing; use a fictional example without customer data if needed."
+          "en": "Get permission before any external sharing; use a fictional example without client data if needed."
         }
       ],
       "correct": 2,
@@ -114,9 +114,9 @@ const banks={
         "en": "The work looks polished and ready to submit, but you have not checked it against the brief or verified that the files open."
       },
       "q": {
-        "ru": "Как подготовить результат к проверке QA-менеджером?",
-        "kz": "Нәтижені QA-менеджер тексеруіне қалай дайындайсыз?",
-        "en": "How should you prepare the delivery for the QA manager?"
+        "ru": "Как подготовить результат к приёмке клиентом?",
+        "kz": "Нәтижені клиент қабылдауына қалай дайындайсыз?",
+        "en": "How should you prepare the delivery for the client's acceptance?"
       },
       "a": [
         {
@@ -125,9 +125,9 @@ const banks={
           "en": "Check every criterion, verify files and access, summarise the work and note any limitations."
         },
         {
-          "ru": "Отправлю сразу — все проверки выполнит QA-менеджер.",
-          "kz": "Бірден жіберемін, барлық тексеруді QA-менеджер жасайды.",
-          "en": "Submit immediately and leave every check to the QA manager."
+          "ru": "Отправлю сразу — проверит клиент при приёмке.",
+          "kz": "Бірден жіберемін, барлығын клиент қабылдауда тексереді.",
+          "en": "Submit right away and leave every check to the client at acceptance."
         },
         {
           "ru": "Приложу только красивый скриншот, чтобы быстрее получить одобрение.",
@@ -151,9 +151,9 @@ const banks={
         "en": "A café needs a one-year profit forecast. You have three months of sales, rent and purchasing data. Seasonality and future prices are uncertain."
       },
       "q": {
-        "ru": "Как построить модель, которой заказчик сможет пользоваться и которую сможет проверить?",
-        "kz": "Тапсырыс беруші қолдана алатын және тексере алатын модельді қалай құрасыз?",
-        "en": "How would you build a model the customer can use and verify?"
+        "ru": "Как построить модель, которой клиент сможет пользоваться и которую сможет проверить?",
+        "kz": "Клиент қолдана алатын және тексере алатын модельді қалай құрасыз?",
+        "en": "How would you build a model the client can use and verify?"
       },
       "a": [
         {
@@ -181,9 +181,9 @@ const banks={
     },
     {
       "scenario": {
-        "ru": "Заказчик согласовал общий результат, но не указал формат файла и точный объём. В чате он пишет: «Сделайте как лучше».",
+        "ru": "Клиент согласовал общий результат, но не указал формат файла и точный объём. В чате он пишет: «Сделайте как лучше».",
         "kz": "Жалпы нәтиже келісілді, бірақ файл форматы мен нақты көлемі көрсетілмеді. Чатта «Өзіңіз дұрыс деп жасаңыз» делінген.",
-        "en": "The customer agreed the broad outcome but not the file format or exact scope. In chat they say, “Use your judgement.”"
+        "en": "The client agreed the broad outcome but not the file format or exact scope. In chat they say, “Use your judgement.”"
       },
       "q": {
         "ru": "Что вы сделаете до начала основной работы?",
@@ -223,7 +223,7 @@ const banks={
       "q": {
         "ru": "Как поступить с материалами клиента?",
         "kz": "Клиент материалдарымен қалай әрекет етесіз?",
-        "en": "How should you handle the customer’s materials?"
+        "en": "How should you handle the client’s materials?"
       },
       "a": [
         {
@@ -239,7 +239,7 @@ const banks={
         {
           "ru": "Сначала согласую внешнюю передачу; при необходимости использую вымышленный пример без клиентских данных.",
           "kz": "Алдымен сыртқа беруді келісемін; қажет болса клиент деректерінсіз ойдан алынған мысал қолданамын.",
-          "en": "Get permission before any external sharing; use a fictional example without customer data if needed."
+          "en": "Get permission before any external sharing; use a fictional example without client data if needed."
         }
       ],
       "correct": 2,
@@ -256,9 +256,9 @@ const banks={
         "en": "The work looks polished and ready to submit, but you have not checked it against the brief or verified that the files open."
       },
       "q": {
-        "ru": "Как подготовить результат к проверке QA-менеджером?",
-        "kz": "Нәтижені QA-менеджер тексеруіне қалай дайындайсыз?",
-        "en": "How should you prepare the delivery for the QA manager?"
+        "ru": "Как подготовить результат к приёмке клиентом?",
+        "kz": "Нәтижені клиент қабылдауына қалай дайындайсыз?",
+        "en": "How should you prepare the delivery for the client's acceptance?"
       },
       "a": [
         {
@@ -267,9 +267,9 @@ const banks={
           "en": "Check every criterion, verify files and access, summarise the work and note any limitations."
         },
         {
-          "ru": "Отправлю сразу — все проверки выполнит QA-менеджер.",
-          "kz": "Бірден жіберемін, барлық тексеруді QA-менеджер жасайды.",
-          "en": "Submit immediately and leave every check to the QA manager."
+          "ru": "Отправлю сразу — проверит клиент при приёмке.",
+          "kz": "Бірден жіберемін, барлығын клиент қабылдауда тексереді.",
+          "en": "Submit right away and leave every check to the client at acceptance."
         },
         {
           "ru": "Приложу только красивый скриншот, чтобы быстрее получить одобрение.",
@@ -293,9 +293,9 @@ const banks={
         "en": "You built an enquiry bot that works on your computer. Someone else will run it, and its token is currently stored in a local file."
       },
       "q": {
-        "ru": "Что передать вместе с кодом, чтобы заказчик смог безопасно запустить и проверить бота?",
-        "kz": "Тапсырыс беруші ботты қауіпсіз іске қосып тексеруі үшін кодпен бірге не бересіз?",
-        "en": "What should accompany the code so the customer can safely run and test the bot?"
+        "ru": "Что передать вместе с кодом, чтобы клиент смог безопасно запустить и проверить бота?",
+        "kz": "Клиент ботты қауіпсіз іске қосып тексеруі үшін кодпен бірге не бересіз?",
+        "en": "What should accompany the code so the client can safely run and test the bot?"
       },
       "a": [
         {
@@ -304,9 +304,9 @@ const banks={
           "en": "Setup instructions, dependencies, a configuration example without secrets, and results for the main test scenarios."
         },
         {
-          "ru": "Только папку с кодом и действующим токеном, чтобы заказчику не пришлось разбираться в настройках.",
-          "kz": "Тапсырыс беруші баптаумен айналыспауы үшін код пен жұмыс токенін ғана беремін.",
-          "en": "Just send the code folder with the live token to spare the customer configuration work."
+          "ru": "Только папку с кодом и действующим токеном, чтобы клиенту не пришлось разбираться в настройках.",
+          "kz": "Клиент баптаумен айналыспауы үшін код пен жұмыс токенін ғана беремін.",
+          "en": "Just send the code folder with the live token to spare the client configuration work."
         },
         {
           "ru": "Видеозапись работы бота вместо инструкции и исходников.",
@@ -316,16 +316,16 @@ const banks={
       ],
       "correct": 0,
       "explanation": {
-        "ru": "Передаваемый результат должен воспроизводиться у заказчика. Секреты хранятся отдельно, а инструкция и тесты помогают проверить запуск.",
-        "kz": "Нәтиже тапсырыс берушіде де іске қосылуы керек. Құпия деректер бөлек сақталады, нұсқаулық пен тесттер іске қосуды тексеруге көмектеседі.",
-        "en": "The delivery should be reproducible on the customer’s system. Keep secrets separate and include setup instructions and test evidence."
+        "ru": "Передаваемый результат должен воспроизводиться у клиента. Секреты хранятся отдельно, а инструкция и тесты помогают проверить запуск.",
+        "kz": "Нәтиже клиентте де іске қосылуы керек. Құпия деректер бөлек сақталады, нұсқаулық пен тесттер іске қосуды тексеруге көмектеседі.",
+        "en": "The delivery should be reproducible on the client’s system. Keep secrets separate and include setup instructions and test evidence."
       }
     },
     {
       "scenario": {
-        "ru": "Заказчик согласовал общий результат, но не указал формат файла и точный объём. В чате он пишет: «Сделайте как лучше».",
+        "ru": "Клиент согласовал общий результат, но не указал формат файла и точный объём. В чате он пишет: «Сделайте как лучше».",
         "kz": "Жалпы нәтиже келісілді, бірақ файл форматы мен нақты көлемі көрсетілмеді. Чатта «Өзіңіз дұрыс деп жасаңыз» делінген.",
-        "en": "The customer agreed the broad outcome but not the file format or exact scope. In chat they say, “Use your judgement.”"
+        "en": "The client agreed the broad outcome but not the file format or exact scope. In chat they say, “Use your judgement.”"
       },
       "q": {
         "ru": "Что вы сделаете до начала основной работы?",
@@ -365,7 +365,7 @@ const banks={
       "q": {
         "ru": "Как поступить с материалами клиента?",
         "kz": "Клиент материалдарымен қалай әрекет етесіз?",
-        "en": "How should you handle the customer’s materials?"
+        "en": "How should you handle the client’s materials?"
       },
       "a": [
         {
@@ -381,7 +381,7 @@ const banks={
         {
           "ru": "Сначала согласую внешнюю передачу; при необходимости использую вымышленный пример без клиентских данных.",
           "kz": "Алдымен сыртқа беруді келісемін; қажет болса клиент деректерінсіз ойдан алынған мысал қолданамын.",
-          "en": "Get permission before any external sharing; use a fictional example without customer data if needed."
+          "en": "Get permission before any external sharing; use a fictional example without client data if needed."
         }
       ],
       "correct": 2,
@@ -398,9 +398,9 @@ const banks={
         "en": "The work looks polished and ready to submit, but you have not checked it against the brief or verified that the files open."
       },
       "q": {
-        "ru": "Как подготовить результат к проверке QA-менеджером?",
-        "kz": "Нәтижені QA-менеджер тексеруіне қалай дайындайсыз?",
-        "en": "How should you prepare the delivery for the QA manager?"
+        "ru": "Как подготовить результат к приёмке клиентом?",
+        "kz": "Нәтижені клиент қабылдауына қалай дайындайсыз?",
+        "en": "How should you prepare the delivery for the client's acceptance?"
       },
       "a": [
         {
@@ -409,9 +409,9 @@ const banks={
           "en": "Check every criterion, verify files and access, summarise the work and note any limitations."
         },
         {
-          "ru": "Отправлю сразу — все проверки выполнит QA-менеджер.",
-          "kz": "Бірден жіберемін, барлық тексеруді QA-менеджер жасайды.",
-          "en": "Submit immediately and leave every check to the QA manager."
+          "ru": "Отправлю сразу — проверит клиент при приёмке.",
+          "kz": "Бірден жіберемін, барлығын клиент қабылдауда тексереді.",
+          "en": "Submit right away and leave every check to the client at acceptance."
         },
         {
           "ru": "Приложу только красивый скриншот, чтобы быстрее получить одобрение.",
@@ -465,9 +465,9 @@ const banks={
     },
     {
       "scenario": {
-        "ru": "Заказчик согласовал общий результат, но не указал формат файла и точный объём. В чате он пишет: «Сделайте как лучше».",
+        "ru": "Клиент согласовал общий результат, но не указал формат файла и точный объём. В чате он пишет: «Сделайте как лучше».",
         "kz": "Жалпы нәтиже келісілді, бірақ файл форматы мен нақты көлемі көрсетілмеді. Чатта «Өзіңіз дұрыс деп жасаңыз» делінген.",
-        "en": "The customer agreed the broad outcome but not the file format or exact scope. In chat they say, “Use your judgement.”"
+        "en": "The client agreed the broad outcome but not the file format or exact scope. In chat they say, “Use your judgement.”"
       },
       "q": {
         "ru": "Что вы сделаете до начала основной работы?",
@@ -507,7 +507,7 @@ const banks={
       "q": {
         "ru": "Как поступить с материалами клиента?",
         "kz": "Клиент материалдарымен қалай әрекет етесіз?",
-        "en": "How should you handle the customer’s materials?"
+        "en": "How should you handle the client’s materials?"
       },
       "a": [
         {
@@ -523,7 +523,7 @@ const banks={
         {
           "ru": "Сначала согласую внешнюю передачу; при необходимости использую вымышленный пример без клиентских данных.",
           "kz": "Алдымен сыртқа беруді келісемін; қажет болса клиент деректерінсіз ойдан алынған мысал қолданамын.",
-          "en": "Get permission before any external sharing; use a fictional example without customer data if needed."
+          "en": "Get permission before any external sharing; use a fictional example without client data if needed."
         }
       ],
       "correct": 2,
@@ -540,9 +540,9 @@ const banks={
         "en": "The work looks polished and ready to submit, but you have not checked it against the brief or verified that the files open."
       },
       "q": {
-        "ru": "Как подготовить результат к проверке QA-менеджером?",
-        "kz": "Нәтижені QA-менеджер тексеруіне қалай дайындайсыз?",
-        "en": "How should you prepare the delivery for the QA manager?"
+        "ru": "Как подготовить результат к приёмке клиентом?",
+        "kz": "Нәтижені клиент қабылдауына қалай дайындайсыз?",
+        "en": "How should you prepare the delivery for the client's acceptance?"
       },
       "a": [
         {
@@ -551,9 +551,9 @@ const banks={
           "en": "Check every criterion, verify files and access, summarise the work and note any limitations."
         },
         {
-          "ru": "Отправлю сразу — все проверки выполнит QA-менеджер.",
-          "kz": "Бірден жіберемін, барлық тексеруді QA-менеджер жасайды.",
-          "en": "Submit immediately and leave every check to the QA manager."
+          "ru": "Отправлю сразу — проверит клиент при приёмке.",
+          "kz": "Бірден жіберемін, барлығын клиент қабылдауда тексереді.",
+          "en": "Submit right away and leave every check to the client at acceptance."
         },
         {
           "ru": "Приложу только красивый скриншот, чтобы быстрее получить одобрение.",
@@ -572,9 +572,9 @@ const banks={
   "design": [
     {
       "scenario": {
-        "ru": "Заказчику нужны шаблоны постов, которые его команда будет редактировать самостоятельно. Макеты красиво выглядят на вашем экране.",
-        "kz": "Тапсырыс берушіге командасы өзі өңдейтін пост үлгілері қажет. Макеттер өз экраныңызда әдемі көрінеді.",
-        "en": "A customer needs post templates their team can edit themselves. The layouts look good on your screen."
+        "ru": "Клиенту нужны шаблоны постов, которые его команда будет редактировать самостоятельно. Макеты красиво выглядят на вашем экране.",
+        "kz": "Клиентке командасы өзі өңдейтін пост үлгілері қажет. Макеттер өз экраныңызда әдемі көрінеді.",
+        "en": "A client needs post templates their team can edit themselves. The layouts look good on your screen."
       },
       "q": {
         "ru": "Что необходимо проверить перед передачей шаблонов?",
@@ -600,16 +600,16 @@ const banks={
       ],
       "correct": 2,
       "explanation": {
-        "ru": "Заказчик получает рабочий инструмент, а не только красивое превью. Поэтому важны редактируемость, размеры и корректные файлы.",
-        "kz": "Тапсырыс берушіге тек әдемі көрініс емес, жұмыс құралы қажет. Өңдеу мүмкіндігі, өлшемдер мен дұрыс файлдар маңызды.",
-        "en": "The customer needs a usable tool as well as an attractive preview. Editability, dimensions and valid files are part of the result."
+        "ru": "Клиент получает рабочий инструмент, а не только красивое превью. Поэтому важны редактируемость, размеры и корректные файлы.",
+        "kz": "Клиентке тек әдемі көрініс емес, жұмыс құралы қажет. Өңдеу мүмкіндігі, өлшемдер мен дұрыс файлдар маңызды.",
+        "en": "The client needs a usable tool as well as an attractive preview. Editability, dimensions and valid files are part of the result."
       }
     },
     {
       "scenario": {
-        "ru": "Заказчик согласовал общий результат, но не указал формат файла и точный объём. В чате он пишет: «Сделайте как лучше».",
+        "ru": "Клиент согласовал общий результат, но не указал формат файла и точный объём. В чате он пишет: «Сделайте как лучше».",
         "kz": "Жалпы нәтиже келісілді, бірақ файл форматы мен нақты көлемі көрсетілмеді. Чатта «Өзіңіз дұрыс деп жасаңыз» делінген.",
-        "en": "The customer agreed the broad outcome but not the file format or exact scope. In chat they say, “Use your judgement.”"
+        "en": "The client agreed the broad outcome but not the file format or exact scope. In chat they say, “Use your judgement.”"
       },
       "q": {
         "ru": "Что вы сделаете до начала основной работы?",
@@ -649,7 +649,7 @@ const banks={
       "q": {
         "ru": "Как поступить с материалами клиента?",
         "kz": "Клиент материалдарымен қалай әрекет етесіз?",
-        "en": "How should you handle the customer’s materials?"
+        "en": "How should you handle the client’s materials?"
       },
       "a": [
         {
@@ -665,7 +665,7 @@ const banks={
         {
           "ru": "Сначала согласую внешнюю передачу; при необходимости использую вымышленный пример без клиентских данных.",
           "kz": "Алдымен сыртқа беруді келісемін; қажет болса клиент деректерінсіз ойдан алынған мысал қолданамын.",
-          "en": "Get permission before any external sharing; use a fictional example without customer data if needed."
+          "en": "Get permission before any external sharing; use a fictional example without client data if needed."
         }
       ],
       "correct": 2,
@@ -682,9 +682,9 @@ const banks={
         "en": "The work looks polished and ready to submit, but you have not checked it against the brief or verified that the files open."
       },
       "q": {
-        "ru": "Как подготовить результат к проверке QA-менеджером?",
-        "kz": "Нәтижені QA-менеджер тексеруіне қалай дайындайсыз?",
-        "en": "How should you prepare the delivery for the QA manager?"
+        "ru": "Как подготовить результат к приёмке клиентом?",
+        "kz": "Нәтижені клиент қабылдауына қалай дайындайсыз?",
+        "en": "How should you prepare the delivery for the client's acceptance?"
       },
       "a": [
         {
@@ -693,9 +693,9 @@ const banks={
           "en": "Check every criterion, verify files and access, summarise the work and note any limitations."
         },
         {
-          "ru": "Отправлю сразу — все проверки выполнит QA-менеджер.",
-          "kz": "Бірден жіберемін, барлық тексеруді QA-менеджер жасайды.",
-          "en": "Submit immediately and leave every check to the QA manager."
+          "ru": "Отправлю сразу — проверит клиент при приёмке.",
+          "kz": "Бірден жіберемін, барлығын клиент қабылдауда тексереді.",
+          "en": "Submit right away and leave every check to the client at acceptance."
         },
         {
           "ru": "Приложу только красивый скриншот, чтобы быстрее получить одобрение.",
@@ -749,9 +749,9 @@ const banks={
     },
     {
       "scenario": {
-        "ru": "Заказчик согласовал общий результат, но не указал формат файла и точный объём. В чате он пишет: «Сделайте как лучше».",
+        "ru": "Клиент согласовал общий результат, но не указал формат файла и точный объём. В чате он пишет: «Сделайте как лучше».",
         "kz": "Жалпы нәтиже келісілді, бірақ файл форматы мен нақты көлемі көрсетілмеді. Чатта «Өзіңіз дұрыс деп жасаңыз» делінген.",
-        "en": "The customer agreed the broad outcome but not the file format or exact scope. In chat they say, “Use your judgement.”"
+        "en": "The client agreed the broad outcome but not the file format or exact scope. In chat they say, “Use your judgement.”"
       },
       "q": {
         "ru": "Что вы сделаете до начала основной работы?",
@@ -791,7 +791,7 @@ const banks={
       "q": {
         "ru": "Как поступить с материалами клиента?",
         "kz": "Клиент материалдарымен қалай әрекет етесіз?",
-        "en": "How should you handle the customer’s materials?"
+        "en": "How should you handle the client’s materials?"
       },
       "a": [
         {
@@ -807,7 +807,7 @@ const banks={
         {
           "ru": "Сначала согласую внешнюю передачу; при необходимости использую вымышленный пример без клиентских данных.",
           "kz": "Алдымен сыртқа беруді келісемін; қажет болса клиент деректерінсіз ойдан алынған мысал қолданамын.",
-          "en": "Get permission before any external sharing; use a fictional example without customer data if needed."
+          "en": "Get permission before any external sharing; use a fictional example without client data if needed."
         }
       ],
       "correct": 2,
@@ -824,9 +824,9 @@ const banks={
         "en": "The work looks polished and ready to submit, but you have not checked it against the brief or verified that the files open."
       },
       "q": {
-        "ru": "Как подготовить результат к проверке QA-менеджером?",
-        "kz": "Нәтижені QA-менеджер тексеруіне қалай дайындайсыз?",
-        "en": "How should you prepare the delivery for the QA manager?"
+        "ru": "Как подготовить результат к приёмке клиентом?",
+        "kz": "Нәтижені клиент қабылдауына қалай дайындайсыз?",
+        "en": "How should you prepare the delivery for the client's acceptance?"
       },
       "a": [
         {
@@ -835,9 +835,9 @@ const banks={
           "en": "Check every criterion, verify files and access, summarise the work and note any limitations."
         },
         {
-          "ru": "Отправлю сразу — все проверки выполнит QA-менеджер.",
-          "kz": "Бірден жіберемін, барлық тексеруді QA-менеджер жасайды.",
-          "en": "Submit immediately and leave every check to the QA manager."
+          "ru": "Отправлю сразу — проверит клиент при приёмке.",
+          "kz": "Бірден жіберемін, барлығын клиент қабылдауда тексереді.",
+          "en": "Submit right away and leave every check to the client at acceptance."
         },
         {
           "ru": "Приложу только красивый скриншот, чтобы быстрее получить одобрение.",
@@ -891,9 +891,9 @@ const banks={
     },
     {
       "scenario": {
-        "ru": "Заказчик согласовал общий результат, но не указал формат файла и точный объём. В чате он пишет: «Сделайте как лучше».",
+        "ru": "Клиент согласовал общий результат, но не указал формат файла и точный объём. В чате он пишет: «Сделайте как лучше».",
         "kz": "Жалпы нәтиже келісілді, бірақ файл форматы мен нақты көлемі көрсетілмеді. Чатта «Өзіңіз дұрыс деп жасаңыз» делінген.",
-        "en": "The customer agreed the broad outcome but not the file format or exact scope. In chat they say, “Use your judgement.”"
+        "en": "The client agreed the broad outcome but not the file format or exact scope. In chat they say, “Use your judgement.”"
       },
       "q": {
         "ru": "Что вы сделаете до начала основной работы?",
@@ -933,7 +933,7 @@ const banks={
       "q": {
         "ru": "Как поступить с материалами клиента?",
         "kz": "Клиент материалдарымен қалай әрекет етесіз?",
-        "en": "How should you handle the customer’s materials?"
+        "en": "How should you handle the client’s materials?"
       },
       "a": [
         {
@@ -949,7 +949,7 @@ const banks={
         {
           "ru": "Сначала согласую внешнюю передачу; при необходимости использую вымышленный пример без клиентских данных.",
           "kz": "Алдымен сыртқа беруді келісемін; қажет болса клиент деректерінсіз ойдан алынған мысал қолданамын.",
-          "en": "Get permission before any external sharing; use a fictional example without customer data if needed."
+          "en": "Get permission before any external sharing; use a fictional example without client data if needed."
         }
       ],
       "correct": 2,
@@ -966,9 +966,9 @@ const banks={
         "en": "The work looks polished and ready to submit, but you have not checked it against the brief or verified that the files open."
       },
       "q": {
-        "ru": "Как подготовить результат к проверке QA-менеджером?",
-        "kz": "Нәтижені QA-менеджер тексеруіне қалай дайындайсыз?",
-        "en": "How should you prepare the delivery for the QA manager?"
+        "ru": "Как подготовить результат к приёмке клиентом?",
+        "kz": "Нәтижені клиент қабылдауына қалай дайындайсыз?",
+        "en": "How should you prepare the delivery for the client's acceptance?"
       },
       "a": [
         {
@@ -977,9 +977,9 @@ const banks={
           "en": "Check every criterion, verify files and access, summarise the work and note any limitations."
         },
         {
-          "ru": "Отправлю сразу — все проверки выполнит QA-менеджер.",
-          "kz": "Бірден жіберемін, барлық тексеруді QA-менеджер жасайды.",
-          "en": "Submit immediately and leave every check to the QA manager."
+          "ru": "Отправлю сразу — проверит клиент при приёмке.",
+          "kz": "Бірден жіберемін, барлығын клиент қабылдауда тексереді.",
+          "en": "Submit right away and leave every check to the client at acceptance."
         },
         {
           "ru": "Приложу только красивый скриншот, чтобы быстрее получить одобрение.",
@@ -1026,16 +1026,16 @@ const banks={
       ],
       "correct": 1,
       "explanation": {
-        "ru": "Каталог должен отражать данные заказчика. Пробелы и конфликты отмечают, а изменения согласовывают и сохраняют в журнале.",
-        "kz": "Каталог тапсырыс беруші деректерін көрсетуі керек. Бос орындар мен қайшылықтар белгіленіп, өзгерістер келісіліп журналға жазылады.",
-        "en": "A catalog should reflect customer data. Flag gaps and conflicts, agree corrections and keep a change log."
+        "ru": "Каталог должен отражать данные клиента. Пробелы и конфликты отмечают, а изменения согласовывают и сохраняют в журнале.",
+        "kz": "Каталог клиент деректерін көрсетуі керек. Бос орындар мен қайшылықтар белгіленіп, өзгерістер келісіліп журналға жазылады.",
+        "en": "A catalog should reflect client data. Flag gaps and conflicts, agree corrections and keep a change log."
       }
     },
     {
       "scenario": {
-        "ru": "Заказчик согласовал общий результат, но не указал формат файла и точный объём. В чате он пишет: «Сделайте как лучше».",
+        "ru": "Клиент согласовал общий результат, но не указал формат файла и точный объём. В чате он пишет: «Сделайте как лучше».",
         "kz": "Жалпы нәтиже келісілді, бірақ файл форматы мен нақты көлемі көрсетілмеді. Чатта «Өзіңіз дұрыс деп жасаңыз» делінген.",
-        "en": "The customer agreed the broad outcome but not the file format or exact scope. In chat they say, “Use your judgement.”"
+        "en": "The client agreed the broad outcome but not the file format or exact scope. In chat they say, “Use your judgement.”"
       },
       "q": {
         "ru": "Что вы сделаете до начала основной работы?",
@@ -1075,7 +1075,7 @@ const banks={
       "q": {
         "ru": "Как поступить с материалами клиента?",
         "kz": "Клиент материалдарымен қалай әрекет етесіз?",
-        "en": "How should you handle the customer’s materials?"
+        "en": "How should you handle the client’s materials?"
       },
       "a": [
         {
@@ -1091,7 +1091,7 @@ const banks={
         {
           "ru": "Сначала согласую внешнюю передачу; при необходимости использую вымышленный пример без клиентских данных.",
           "kz": "Алдымен сыртқа беруді келісемін; қажет болса клиент деректерінсіз ойдан алынған мысал қолданамын.",
-          "en": "Get permission before any external sharing; use a fictional example without customer data if needed."
+          "en": "Get permission before any external sharing; use a fictional example without client data if needed."
         }
       ],
       "correct": 2,
@@ -1108,9 +1108,9 @@ const banks={
         "en": "The work looks polished and ready to submit, but you have not checked it against the brief or verified that the files open."
       },
       "q": {
-        "ru": "Как подготовить результат к проверке QA-менеджером?",
-        "kz": "Нәтижені QA-менеджер тексеруіне қалай дайындайсыз?",
-        "en": "How should you prepare the delivery for the QA manager?"
+        "ru": "Как подготовить результат к приёмке клиентом?",
+        "kz": "Нәтижені клиент қабылдауына қалай дайындайсыз?",
+        "en": "How should you prepare the delivery for the client's acceptance?"
       },
       "a": [
         {
@@ -1119,9 +1119,9 @@ const banks={
           "en": "Check every criterion, verify files and access, summarise the work and note any limitations."
         },
         {
-          "ru": "Отправлю сразу — все проверки выполнит QA-менеджер.",
-          "kz": "Бірден жіберемін, барлық тексеруді QA-менеджер жасайды.",
-          "en": "Submit immediately and leave every check to the QA manager."
+          "ru": "Отправлю сразу — проверит клиент при приёмке.",
+          "kz": "Бірден жіберемін, барлығын клиент қабылдауда тексереді.",
+          "en": "Submit right away and leave every check to the client at acceptance."
         },
         {
           "ru": "Приложу только красивый скриншот, чтобы быстрее получить одобрение.",
@@ -1140,9 +1140,9 @@ const banks={
   "excel": [
     {
       "scenario": {
-        "ru": "В таблице продаж 100 строк. Некоторые записи выглядят одинаково, но у них различаются дата или номер заказа. Заказчик просит убрать дубликаты.",
+        "ru": "В таблице продаж 100 строк. Некоторые записи выглядят одинаково, но у них различаются дата или номер заказа. Клиент просит убрать дубликаты.",
         "kz": "Сату кестесінде 100 жол бар. Кейбір жазбалар ұқсас, бірақ күні немесе тапсырыс нөмірі өзгеше. Қайталанатындарды жою сұралды.",
-        "en": "A 100-row sales sheet contains similar-looking records with different dates or order IDs. The customer wants duplicates removed."
+        "en": "A 100-row sales sheet contains similar-looking records with different dates or order IDs. The client wants duplicates removed."
       },
       "q": {
         "ru": "Какой порядок действий позволит не потерять корректные продажи?",
@@ -1163,7 +1163,7 @@ const banks={
         {
           "ru": "Отсортирую таблицу и оставлю по одной строке на каждого клиента.",
           "kz": "Кестені сұрыптап, әр клиентке бір жол қалдырамын.",
-          "en": "Sort the sheet and keep one row per customer."
+          "en": "Sort the sheet and keep one row per client."
         }
       ],
       "correct": 0,
@@ -1175,9 +1175,9 @@ const banks={
     },
     {
       "scenario": {
-        "ru": "Заказчик согласовал общий результат, но не указал формат файла и точный объём. В чате он пишет: «Сделайте как лучше».",
+        "ru": "Клиент согласовал общий результат, но не указал формат файла и точный объём. В чате он пишет: «Сделайте как лучше».",
         "kz": "Жалпы нәтиже келісілді, бірақ файл форматы мен нақты көлемі көрсетілмеді. Чатта «Өзіңіз дұрыс деп жасаңыз» делінген.",
-        "en": "The customer agreed the broad outcome but not the file format or exact scope. In chat they say, “Use your judgement.”"
+        "en": "The client agreed the broad outcome but not the file format or exact scope. In chat they say, “Use your judgement.”"
       },
       "q": {
         "ru": "Что вы сделаете до начала основной работы?",
@@ -1217,7 +1217,7 @@ const banks={
       "q": {
         "ru": "Как поступить с материалами клиента?",
         "kz": "Клиент материалдарымен қалай әрекет етесіз?",
-        "en": "How should you handle the customer’s materials?"
+        "en": "How should you handle the client’s materials?"
       },
       "a": [
         {
@@ -1233,7 +1233,7 @@ const banks={
         {
           "ru": "Сначала согласую внешнюю передачу; при необходимости использую вымышленный пример без клиентских данных.",
           "kz": "Алдымен сыртқа беруді келісемін; қажет болса клиент деректерінсіз ойдан алынған мысал қолданамын.",
-          "en": "Get permission before any external sharing; use a fictional example without customer data if needed."
+          "en": "Get permission before any external sharing; use a fictional example without client data if needed."
         }
       ],
       "correct": 2,
@@ -1250,9 +1250,9 @@ const banks={
         "en": "The work looks polished and ready to submit, but you have not checked it against the brief or verified that the files open."
       },
       "q": {
-        "ru": "Как подготовить результат к проверке QA-менеджером?",
-        "kz": "Нәтижені QA-менеджер тексеруіне қалай дайындайсыз?",
-        "en": "How should you prepare the delivery for the QA manager?"
+        "ru": "Как подготовить результат к приёмке клиентом?",
+        "kz": "Нәтижені клиент қабылдауына қалай дайындайсыз?",
+        "en": "How should you prepare the delivery for the client's acceptance?"
       },
       "a": [
         {
@@ -1261,9 +1261,9 @@ const banks={
           "en": "Check every criterion, verify files and access, summarise the work and note any limitations."
         },
         {
-          "ru": "Отправлю сразу — все проверки выполнит QA-менеджер.",
-          "kz": "Бірден жіберемін, барлық тексеруді QA-менеджер жасайды.",
-          "en": "Submit immediately and leave every check to the QA manager."
+          "ru": "Отправлю сразу — проверит клиент при приёмке.",
+          "kz": "Бірден жіберемін, барлығын клиент қабылдауда тексереді.",
+          "en": "Submit right away and leave every check to the client at acceptance."
         },
         {
           "ru": "Приложу только красивый скриншот, чтобы быстрее получить одобрение.",
@@ -1282,9 +1282,9 @@ const banks={
   "research": [
     {
       "scenario": {
-        "ru": "Нужно сравнить пять конкурентов. У одного нет публичного прайса, у другого цена включает дополнительные услуги. Заказчик ожидает сопоставимую таблицу.",
+        "ru": "Нужно сравнить пять конкурентов. У одного нет публичного прайса, у другого цена включает дополнительные услуги. Клиент ожидает сопоставимую таблицу.",
         "kz": "Бес бәсекелесті салыстыру қажет. Біреуінің ашық бағасы жоқ, екіншісінің бағасына қосымша қызметтер кіреді. Салыстырмалы кесте күтілуде.",
-        "en": "You need to compare five competitors. One has no public price; another bundles extra services. The customer expects a comparable table."
+        "en": "You need to compare five competitors. One has no public price; another bundles extra services. The client expects a comparable table."
       },
       "q": {
         "ru": "Как отразить эти различия без выдуманных данных?",
@@ -1310,16 +1310,16 @@ const banks={
       ],
       "correct": 1,
       "explanation": {
-        "ru": "Исследование должно отделять факты от неизвестного. Источники и ограничения помогают заказчику корректно прочитать сравнение.",
+        "ru": "Исследование должно отделять факты от неизвестного. Источники и ограничения помогают клиенту корректно прочитать сравнение.",
         "kz": "Зерттеуде деректер мен белгісіз мәліметтер бөлінуі керек. Дереккөздер мен шектеулер салыстыруды дұрыс түсінуге көмектеседі.",
         "en": "Research should distinguish known facts from missing information. Sources and limitations keep the comparison honest."
       }
     },
     {
       "scenario": {
-        "ru": "Заказчик согласовал общий результат, но не указал формат файла и точный объём. В чате он пишет: «Сделайте как лучше».",
+        "ru": "Клиент согласовал общий результат, но не указал формат файла и точный объём. В чате он пишет: «Сделайте как лучше».",
         "kz": "Жалпы нәтиже келісілді, бірақ файл форматы мен нақты көлемі көрсетілмеді. Чатта «Өзіңіз дұрыс деп жасаңыз» делінген.",
-        "en": "The customer agreed the broad outcome but not the file format or exact scope. In chat they say, “Use your judgement.”"
+        "en": "The client agreed the broad outcome but not the file format or exact scope. In chat they say, “Use your judgement.”"
       },
       "q": {
         "ru": "Что вы сделаете до начала основной работы?",
@@ -1359,7 +1359,7 @@ const banks={
       "q": {
         "ru": "Как поступить с материалами клиента?",
         "kz": "Клиент материалдарымен қалай әрекет етесіз?",
-        "en": "How should you handle the customer’s materials?"
+        "en": "How should you handle the client’s materials?"
       },
       "a": [
         {
@@ -1375,7 +1375,7 @@ const banks={
         {
           "ru": "Сначала согласую внешнюю передачу; при необходимости использую вымышленный пример без клиентских данных.",
           "kz": "Алдымен сыртқа беруді келісемін; қажет болса клиент деректерінсіз ойдан алынған мысал қолданамын.",
-          "en": "Get permission before any external sharing; use a fictional example without customer data if needed."
+          "en": "Get permission before any external sharing; use a fictional example without client data if needed."
         }
       ],
       "correct": 2,
@@ -1392,9 +1392,9 @@ const banks={
         "en": "The work looks polished and ready to submit, but you have not checked it against the brief or verified that the files open."
       },
       "q": {
-        "ru": "Как подготовить результат к проверке QA-менеджером?",
-        "kz": "Нәтижені QA-менеджер тексеруіне қалай дайындайсыз?",
-        "en": "How should you prepare the delivery for the QA manager?"
+        "ru": "Как подготовить результат к приёмке клиентом?",
+        "kz": "Нәтижені клиент қабылдауына қалай дайындайсыз?",
+        "en": "How should you prepare the delivery for the client's acceptance?"
       },
       "a": [
         {
@@ -1403,9 +1403,9 @@ const banks={
           "en": "Check every criterion, verify files and access, summarise the work and note any limitations."
         },
         {
-          "ru": "Отправлю сразу — все проверки выполнит QA-менеджер.",
-          "kz": "Бірден жіберемін, барлық тексеруді QA-менеджер жасайды.",
-          "en": "Submit immediately and leave every check to the QA manager."
+          "ru": "Отправлю сразу — проверит клиент при приёмке.",
+          "kz": "Бірден жіберемін, барлығын клиент қабылдауда тексереді.",
+          "en": "Submit right away and leave every check to the client at acceptance."
         },
         {
           "ru": "Приложу только красивый скриншот, чтобы быстрее получить одобрение.",
@@ -1432,9 +1432,9 @@ banks.information=banks.research.map((question,index)=>index===0?{
 }:question);
 banks.content=banks.marketing.map((question,index)=>index===0?{
  ...question,
- q:localized('Клиент передал шаблон. Что важно сделать перед сдачей?','Клиент үлгі берді. Тапсырар алдында не маңызды?','The customer supplied a template. What must you do before delivery?'),
+ q:localized('Клиент передал шаблон. Что важно сделать перед сдачей?','Клиент үлгі берді. Тапсырар алдында не маңызды?','The client supplied a template. What must you do before delivery?'),
  a:[localized('Заменить фирменные элементы без согласования.','Фирмалық элементтерді келісімсіз ауыстыру.','Replace brand elements without approval.'),localized('Сохранить шаблон, проверить тексты, размеры и доступность файлов.','Үлгіні сақтап, мәтінді, өлшем мен файлдарды тексеру.','Keep the template and check copy, dimensions, and file access.'),localized('Сдать картинки без проверки.','Суреттерді тексермей тапсыру.','Submit images without checking.')],correct:1,
- explanation:localized('Результат должен соответствовать клиентскому шаблону и согласованному формату.','Нәтиже клиент үлгісіне және келісілген форматқа сай болуы керек.','The result must match the customer template and agreed format.')
+ explanation:localized('Результат должен соответствовать клиентскому шаблону и согласованному формату.','Нәтиже клиент үлгісіне және келісілген форматқа сай болуы керек.','The result must match the client template and agreed format.')
 }:question);
 banks.prices=banks.research.map((question,index)=>index===0?{
  ...question,

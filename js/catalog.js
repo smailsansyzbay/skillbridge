@@ -8,13 +8,13 @@ const limit=(id,level,key)=>config.packages[id][level].limits[key];
 const n=(id,level,key)=>limit(id,level,key);
 const launch={
  excel:{S:{number:'01',checks:[
-  tr(config.acceptance.duplicates+' дубликатов (автоматическая проверка)',config.acceptance.duplicates+' қайталанған жол (автоматты тексеріледі)',config.acceptance.duplicates+' duplicates (automatic check)'),
+  tr('Дубликатов нет: проверка по ключевому столбцу','Қайталанған жол жоқ: негізгі баған бойынша тексеріледі','No duplicates: checked by the key column'),
   tr(percent(config.acceptance.formatRate)+' строк в согласованном формате','Келісілген пішімге сай жолдардың үлесі: '+percent(config.acceptance.formatRate),percent(config.acceptance.formatRate)+' of rows follow the agreed format'),
   tr('Выборка '+percent(config.acceptance.sampleRate)+' строк совпадает с исходными данными','Жолдардың '+percent(config.acceptance.sampleRate)+' іріктемесі бастапқы деректерге сәйкес','A '+percent(config.acceptance.sampleRate)+' sample of rows matches the source data')
  ]}},
  catalog:{M:{number:'02',checks:[
   tr('Заполнены все обязательные поля','Барлық міндетті өріс толтырылған','All required fields are complete'),
-  tr('Каждая карточка сверена с данными заказчика','Әр тауар карточкасы тапсырыс беруші берген деректерге сай','Every card is checked against the customer’s data')
+  tr('Каждая карточка сверена с данными клиента','Әр тауар карточкасы клиент берген деректерге сай','Every card is checked against the client’s data')
  ]}}
 };
 // Titles follow decision B-08 (named by business result). Scope lines are working proposals for the demo.
@@ -40,14 +40,14 @@ const cards=[
   L:tr(`До ${n('information','L','records')} позиций: сводка по рынку, анализ и рекомендации`,`${n('information','L','records')} позицияға дейін: нарық бойынша жиынтық, талдау және ұсыныстар`,`Up to ${n('information','L','records')} items: a market summary, analysis and recommendations`)
  }],
  ['content','file',tr('Отчёты по продажам и рекламе · пилот','Сату және жарнама есептері · пилот','Sales and ad reports · pilot'),{
-  S:tr(`${n('content','S','count')} обезличенная выгрузка: сводный отчёт и краткие выводы. Только с NDA`,`${n('content','S','count')} иесіздендірілген дерек жүктемесі: жиынтық есеп және қысқаша қорытынды. Тек NDA-мен`,`${n('content','S','count')} anonymised export: a summary report and short conclusions. NDA required`),
+  S:tr(`${n('content','S','count')} обезличенная выгрузка: сводный отчёт по готовому шаблону, без анализа. Только с NDA`,`${n('content','S','count')} иесіздендірілген дерек жүктемесі: дайын үлгі бойынша жиынтық есеп, талдаусыз. Тек NDA-мен`,`${n('content','S','count')} anonymised export: a summary report from a ready template, without analysis. NDA required`),
   M:tr(`До ${n('content','M','count')} обезличенных выгрузок: отчёт по продажам или рекламе, анализ и выводы. Только с NDA`,`${n('content','M','count')} иесіздендірілген жүктемеге дейін: сату немесе жарнама есебі, талдау және қорытынды. Тек NDA-мен`,`Up to ${n('content','M','count')} anonymised exports: a sales or ad report, analysis and conclusions. NDA required`),
   L:tr(`До ${n('content','L','count')} обезличенных выгрузок: отчёт с динамикой, анализ и рекомендации. Только с NDA`,`${n('content','L','count')} иесіздендірілген жүктемеге дейін: динамикасы бар есеп, талдау және ұсыныстар. Тек NDA-мен`,`Up to ${n('content','L','count')} anonymised exports: a report with trends, analysis and recommendations. NDA required`)
  }]
 ];
 const common=[
  tr('Результат соответствует согласованному формату','Нәтиже келісілген пішімге сай','Output follows the agreed format'),
- tr('Файлы или ссылки доступны заказчику','Файлдар немесе сілтемелер тапсырыс берушіге қолжетімді','Files or links are accessible to the customer')
+ tr('Файлы или ссылки доступны клиенту','Файлдар немесе сілтемелер клиентке қолжетімді','Files or links are accessible to the client')
 ];
 const services=cards.map(([id,icon,title,scopes])=>{
  const levels=Object.fromEntries(config.levels.map(level=>{

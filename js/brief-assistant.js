@@ -152,7 +152,7 @@ async function compose(){
   const wait=1500-(Date.now()-started);if(wait>0)await sleep(wait);
   if(stale(run))return;
  }else{
-  /* The customer's explicit answers always win over the model's values. */
+  /* The client's explicit answers always win over the model's values. */
   result.fields={...result.fields,...E().applyAnswers(st.sid,{},st.questions,readAnswers()).fields};
   for(const [key,value] of Object.entries(st.fields))if(!result.fields[key])result.fields[key]=value;
  }
@@ -191,7 +191,7 @@ function handoff(){
  try{
   const draft=window.SBData.saveDraft(uid,null,st.sid,values,st.custom===true,undefined,assist);
   const target={sid:st.sid,draftId:draft.id,custom:st.custom===true,level:st.custom?undefined:st.level,assisted:true};
-  close(true);
+  close(true,'modal');
   window.SBApp.open('order',target);
   st=fresh();
  }catch(error){st.error=String(error?.message||error);render();}
@@ -203,7 +203,7 @@ function manual(){
  if(String(st.text||'').trim().length)values.brief=String(st.text).trim().slice(0,3500);
  try{
   const draft=Object.keys(values).length?window.SBData.saveDraft(uid,null,sid,values,false):null;
-  close(true);
+  close(true,'modal');
   window.SBApp.open('order',draft?{sid,draftId:draft.id,custom:false,level:'M'}:{sid,level:'M'});
   st=fresh();
  }catch(error){st.error=String(error?.message||error);render();}
@@ -239,7 +239,7 @@ function notice(){
 function viewDescribe(){
  const count=String(st.text||'').length;
  return `<h3 class="bb-h" tabindex="-1">${esc(T('Опишите задачу своими словами','Тапсырманы өз сөзіңізбен сипаттаңыз','Describe your task in your own words'))}</h3>
- <p class="bb-lead">${esc(T('Помощник подберёт услугу из каталога, задаст до четырёх уточняющих вопросов и предложит измеримые критерии приёмки. Цену всегда определяет каталог SkillBridge.','Көмекші каталогтан қызметті таңдап, төрт нақтылаушы сұраққа дейін қояды және өлшенетін қабылдау өлшемдерін ұсынады. Бағаны әрқашан SkillBridge каталогы анықтайды.','The assistant matches a catalog service, asks up to four short questions and proposes measurable acceptance criteria. The SkillBridge catalog always sets the price.'))}</p>
+ <p class="bb-lead">${esc(T('Помощник подберёт услугу из каталога, задаст до четырёх уточняющих вопросов и предложит измеримые критерии приёмки. Цену предлагает исполнитель внутри диапазона размера.','Көмекші каталогтан қызметті таңдап, төрт нақтылаушы сұраққа дейін қояды және өлшенетін қабылдау өлшемдерін ұсынады. Бағаны орындаушы өлшем диапазоны ішінде ұсынады.','The assistant matches a catalog service, asks up to four short questions and proposes measurable acceptance criteria. The performer offers the price within the size range.'))}</p>
  ${notice()}
  <div class="bb-prompt ${st.error?'has-error':''}">
   <label class="sr-only" for="bb-text">${esc(T('Описание задачи','Тапсырма сипаттамасы','Task description'))}</label>
@@ -257,9 +257,9 @@ function viewThinking(){
  const composing=st.step==='composing';
  const steps=composing
   ?[T('Собираю ответы','Жауаптарды жинау','Collecting your answers'),T('Пишу описание задачи','Тапсырма сипаттамасын жазу','Writing the task description'),T('Формулирую критерии приёмки','Қабылдау өлшемдерін тұжырымдау','Drafting acceptance criteria'),T('Проверяю объём и размер','Көлем мен өлшемді тексеру','Checking scope and size')]
-  :[T('Читаю описание','Сипаттаманы оқу','Reading the description'),aiMode()?T('Подбираю услугу из каталога','Каталогтан қызмет таңдау','Matching a catalog service'):T('Сопоставляю с шаблонами каталога','Каталог үлгілерімен салыстыру','Matching catalog templates'),T('Извлекаю параметры','Параметрлерді анықтау','Extracting parameters'),T('Готовлю уточняющие вопросы','Нақтылау сұрақтарын дайындау','Preparing questions')];
+  :aiMode()?[T('Читаю описание','Сипаттаманы оқу','Reading the description'),T('Подбираю услугу из каталога','Каталогтан қызмет таңдау','Matching a catalog service'),T('Извлекаю параметры','Параметрлерді анықтау','Extracting parameters'),T('Готовлю уточняющие вопросы','Нақтылау сұрақтарын дайындау','Preparing questions')]:[T('Подбираю шаблон категории по словам описания','Сипаттама сөздері бойынша санат үлгісін таңдау','Picking the category template from the words of the description'),T('Готовлю вопросы шаблона','Үлгі сұрақтарын дайындау','Preparing the template questions')];
  return `<div class="bb-thinking" aria-busy="true"><div class="bb-orb-wrap"><span class="bb-orb is-pulse">${ico('spark')}</span></div>
- <h3 class="bb-h" tabindex="-1">${esc(composing?T('Составляем бриф…','Бриф құрастырылуда…','Drafting your brief…'):T('Анализируем задачу…','Тапсырма талданып жатыр…','Analysing your task…'))}</h3>
+ <h3 class="bb-h" tabindex="-1">${esc(composing?T('Составляем бриф…','Бриф құрастырылуда…','Drafting your brief…'):aiMode()?T('Анализируем задачу…','Тапсырма талданып жатыр…','Analysing your task…'):T('Подбираем шаблон…','Үлгі таңдалып жатыр…','Picking a template…'))}</h3>
  <ol class="bb-pipeline">${steps.map((label,index)=>`<li class="${index<st.phase?'is-done':index===st.phase?'is-active':''}"><span>${index<st.phase?ico('check'):''}</span>${esc(label)}</li>`).join('')}</ol>
  <p class="bb-muted">${esc(aiMode()?T('Обычно 3–8 секунд','Әдетте 3–8 секунд','Usually 3–8 seconds'):T('Режим шаблонов: бриф собирается по шаблону категории','Үлгі режимі: бриф санат үлгісі бойынша құрастырылады','Template mode: the brief is built from the category template'))}</p></div>`;
 }
@@ -298,7 +298,7 @@ function viewOutside(){
  return `<div class="bb-outside"><span class="bb-outside-icon">${ico('alert')}</span>
  <h3 class="bb-h" tabindex="-1">${esc(T('Это вне каталога SkillBridge','Бұл SkillBridge каталогынан тыс','This is outside the SkillBridge catalog'))}</h3>
  <p class="bb-lead">${esc(st.outside||'')}</p>
- <p class="bb-muted">${esc(T('Мы не создаём заказ, который платформа не сможет честно выполнить. Измените описание или посмотрите каталог.','Платформа адал орындай алмайтын тапсырысты жасамаймыз. Сипаттаманы өзгертіңіз немесе каталогты қараңыз.','We do not create an order the platform cannot honestly deliver. Change the description or browse the catalog.'))}</p>
+ <p class="bb-muted">${esc(T('Такую задачу мы не берём: честно выполнить её на платформе не получится. Измените описание или загляните в каталог.','Платформа адал орындай алмайтын тапсырысты жасамаймыз. Сипаттаманы өзгертіңіз немесе каталогты қараңыз.','We do not take this task: the platform cannot deliver it honestly. Change the description or browse the catalog.'))}</p>
  ${window.SBUI?.exclusions?window.SBUI.exclusions():''}</div>`;
 }
 function criteriaPlatform(){
@@ -328,13 +328,13 @@ function viewReview(){
   :`<div class="bb-sizes" role="radiogroup" aria-label="${esc(T('Размер задачи','Тапсырма өлшемі','Task size'))}">${config().levels.map(level=>{const tier=srv.levels[level];return `<label class="bb-size ${level===st.level?'is-selected':''}"><input type="radio" name="bb-level" value="${level}" data-bb-level ${level===st.level?'checked':''}><span class="bb-size-top"><strong>${level}</strong>${level===st.recommended?`<span class="bb-tag is-rec">${esc(T('рекомендуем','ұсынамыз','recommended'))}</span>`:''}</span><span class="bb-size-price">${esc(window.SBUI.rangeLabel(level))}</span><small>${esc(loc(tier.deliverable))}</small></label>`;}).join('')}</div>
    ${scope.exceeds?`<div class="bb-notice is-warn" role="alert">${ico('alert')}<span>${esc(scope.recommendation?T(`Объём не помещается в ${st.level}. Подходит размер ${scope.recommendation}.`,`Көлем ${st.level} өлшеміне сыймайды. ${scope.recommendation} өлшемі сәйкес.`,`The scope does not fit ${st.level}. Size ${scope.recommendation} fits.`):T('Объём больше любого размера каталога — нужен индивидуальный заказ.','Көлем каталогтың кез келген өлшемінен үлкен — жеке тапсырыс қажет.','The scope exceeds every catalog size — a custom order is needed.'))}</span>${scope.recommendation?`<button type="button" class="btn btn-soft btn-sm" data-bb-pick-level="${scope.recommendation}">${esc(T('Выбрать ','Таңдау: ','Choose ')+scope.recommendation)}</button>`:`<button type="button" class="btn btn-soft btn-sm" data-bb-make-custom>${esc(T('Сделать индивидуальным','Жеке тапсырыс ету','Make it custom'))}</button>`}</div>`:''}
    <p class="bb-muted bb-price-note">${ico('shield')}${esc(T('Помощник предлагает размер и не назначает цену: цену внутри диапазона предложит исполнитель.','Көмекші өлшемді ұсынады және бағаны тағайындамайды: диапазон ішіндегі бағаны орындаушы ұсынады.','The assistant suggests the size and never sets the price: the performer offers a price inside the range.'))}</p>`;
- const crit=st.criteria.map((c,index)=>`<li class="${c.edited?'is-edited':''}">${sourceTag(c)}<input aria-label="${esc(T('Критерий','Өлшем','Criterion')+' '+(index+1))}" data-bb-criterion="${index}" maxlength="${E().LIMITS.criterion}" value="${esc(c.text)}"><button type="button" class="bb-icon-btn" data-bb-remove-criterion="${index}" aria-label="${esc(T('Удалить критерий','Өлшемді жою','Remove criterion')+' '+(index+1))}">${ico('x')}</button>${c.text&&!measurable(c.text)?`<small class="bb-hint">${esc(T('Субъективный критерий: замените числом или проверкой «да/нет»','Субъективті өлшем: санмен немесе «иә/жоқ» тексерісімен ауыстырыңыз','Subjective criterion: replace it with a number or a yes/no check'))}</small>`:''}</li>`).join('');
+ const crit=st.criteria.map((c,index)=>`<li class="${c.edited?'is-edited':''}">${sourceTag(c)}<textarea rows="2" aria-label="${esc(T('Критерий','Өлшем','Criterion')+' '+(index+1))}" data-bb-criterion="${index}" maxlength="${E().LIMITS.criterion}">${esc(c.text)}</textarea><button type="button" class="bb-icon-btn" data-bb-remove-criterion="${index}" aria-label="${esc(T('Удалить критерий','Өлшемді жою','Remove criterion')+' '+(index+1))}">${ico('x')}</button>${c.text&&!measurable(c.text)?`<small class="bb-hint">${esc(T('Субъективный критерий: замените числом или проверкой «да/нет»','Субъективті өлшем: санмен немесе «иә/жоқ» тексерісімен ауыстырыңыз','Subjective criterion: replace it with a number or a yes/no check'))}</small>`:''}</li>`).join('');
  const assumptions=st.assumptions.map((a,index)=>`<li><input aria-label="${esc(T('Допущение','Болжам','Assumption')+' '+(index+1))}" data-bb-assumption="${index}" maxlength="${E().LIMITS.line}" value="${esc(a)}"><button type="button" class="bb-icon-btn" data-bb-remove-assumption="${index}" aria-label="${esc(T('Удалить допущение','Болжамды жою','Remove assumption')+' '+(index+1))}">${ico('x')}</button></li>`).join('');
  return `<div class="bb-review-head"><div><span class="bb-eyebrow">${esc(loc(srv?.title))}</span><h3 class="bb-h" tabindex="-1">${esc(T('Проверьте бриф','Брифті тексеріңіз','Review your brief'))}</h3><p class="bb-muted">${esc(st.usedAi?T('Составлено ИИ. Всё можно изменить — заказ не публикуется автоматически.','ЖИ құрастырды. Барлығын өзгертуге болады — тапсырыс автоматты түрде жарияланбайды.','Drafted by AI. Everything is editable — nothing is published automatically.'):T('Составлено по шаблону. Всё можно изменить; бриф подтверждаете вы.','Үлгі бойынша құрастырылды. Барлығын өзгертуге болады; брифті өзіңіз растайсыз.','Drafted from a template. Everything is editable; you confirm the brief.'))}</p></div></div>
  ${notice()}
  <section class="bb-section"><h4>${esc(T('Суть задачи','Тапсырманың мәні','The task'))}</h4>
   <div class="bb-field"><label for="bb-title-input">${esc(T('Название','Атауы','Title'))}</label><input id="bb-title-input" data-bb-result="title" maxlength="130" value="${esc(r.title)}"></div>
-  <div class="bb-field"><label for="bb-brief-input">${esc(T('Описание для исполнителя','Орындаушыға сипаттама','Description for the specialist'))}</label><textarea id="bb-brief-input" data-bb-result="brief" rows="5" maxlength="3500">${esc(r.brief)}</textarea></div>
+  <div class="bb-field"><label for="bb-brief-input">${esc(T('Описание для исполнителя','Орындаушыға сипаттама','Description for the performer'))}</label><textarea id="bb-brief-input" data-bb-result="brief" rows="5" maxlength="3500">${esc(r.brief)}</textarea></div>
  </section>
  <section class="bb-section"><h4>${esc(T('Параметры результата','Нәтиже параметрлері','Deliverable details'))}</h4><div class="bb-field-grid">${fields}</div></section>
  <section class="bb-section"><h4>${esc(T('Размер и цена','Өлшемі мен бағасы','Size and price'))}</h4>${sizes}</section>
@@ -345,7 +345,7 @@ function viewReview(){
   ${st.criteria.length<6?`<button type="button" class="btn btn-line btn-sm" data-bb-add-criterion>${ico('plus')}${esc(T('Добавить критерий','Өлшем қосу','Add criterion'))}</button>`:''}
  </section>
  ${st.assumptions.length?`<section class="bb-section"><h4>${esc(T('Допущения','Болжамдар','Assumptions'))}</h4><ul class="bb-assumptions">${assumptions}</ul></section>`:''}
- <details class="bb-section bb-context"><summary>${esc(T('Контекст для исполнителя (необязательно)','Орындаушыға контекст (міндетті емес)','Context for the specialist (optional)'))}</summary>
+ <details class="bb-section bb-context"><summary>${esc(T('Контекст для исполнителя (необязательно)','Орындаушыға контекст (міндетті емес)','Context for the performer (optional)'))}</summary>
   <div class="bb-field"><label for="bb-goal">${esc(T('Цель и контекст','Мақсат пен контекст','Goal and context'))}</label><input id="bb-goal" data-bb-result="goal" maxlength="200" value="${esc(r.goal)}"></div>
   <div class="bb-field"><label for="bb-audience">${esc(T('Для кого делаем','Кімге арналған','Who is this for?'))}</label><input id="bb-audience" data-bb-result="audience" maxlength="200" value="${esc(r.audience)}"></div>
   <div class="bb-field"><label for="bb-deliverable">${esc(T('Формат и объём результата','Нәтиженің форматы мен көлемі','Output format and scope'))}</label><input id="bb-deliverable" data-bb-result="deliverable" maxlength="200" value="${esc(r.deliverable)}"></div>
@@ -374,7 +374,7 @@ function aside(){
  <dl class="bb-dl">
   <div><dt>${esc(T('Услуга','Қызмет','Service'))}</dt><dd>${esc(srv?loc(srv.title):'—')}</dd></div>
   <div><dt>${esc(T('Размер','Өлшем','Size'))}</dt><dd>${st.custom?esc(T('Размер определит администратор','Өлшемді әкімші анықтайды','Size set by the admin')):tier?`${esc(st.level)} · <b>${esc(window.SBUI.rangeLabel(st.level))}</b>`:esc(T('после уточнений','нақтылаудан кейін','after clarifying'))}</dd></div>
-  <div><dt>${esc(T('Срок','Мерзім','Timing'))}</dt><dd>${esc(st.custom?T('по оценке','баға бойынша','per quote'):T(`${config().deliveryWorkingDays} рабочих дня`,`${config().deliveryWorkingDays} жұмыс күні`,`${config().deliveryWorkingDays} working days`))}</dd></div>
+  <div><dt>${esc(T('Срок','Мерзім','Timing'))}</dt><dd>${esc(st.custom?T('по оценке','баға бойынша','per quote'):T('предложит исполнитель в отклике','орындаушы өтінімде ұсынады','proposed by the performer in the offer'))}</dd></div>
  </dl>
  ${shown.length?`<ul class="bb-card-fields">${shown.map(([key,value])=>`<li>${ico('check')}<span><b>${esc(fieldLabel(sid,key))}:</b> ${esc(value)}</span></li>`).join('')}</ul>`:''}
  ${st.step==='review'?`<p class="bb-card-meta">${ico('shield')}${esc(T(`Критериев приёмки: ${st.criteria.filter(c=>String(c.text).trim()).length} ваших + правила платформы`,`Қабылдау өлшемдері: сіздің ${st.criteria.filter(c=>String(c.text).trim()).length} + платформа ережелері`,`Acceptance: ${st.criteria.filter(c=>String(c.text).trim()).length} of yours + platform rules`))}</p>`:''}
@@ -443,16 +443,25 @@ function openBuilder(options={}){
  if(text||options.sid||!['clarify','review'].includes(st.step)){st=fresh();st.text=text.slice(0,E().LIMITS.text);st.hint=E().SERVICES.includes(options.sid)?options.sid:null;}
  lastFocus=document.activeElement;
  open=true;document.body.classList.add('bb-open');
+ // Phones: the back gesture closes the assistant instead of leaving the page.
+ if(window.matchMedia?.('(max-width:760px)').matches&&!history.state?.sbBrief){try{history.pushState({...(history.state||{}),sbBrief:true},'',location.href);}catch(error){}}
  render();
  checkHealth().then(()=>{if(open&&!st.busy)rerenderKeepFocus();});
  if(options.autostart&&st.text.trim().length>=15){analyze();return;}
  requestAnimationFrame(()=>{const target=document.getElementById(st.step==='describe'?'bb-text':'bb-main');target?.focus({preventScroll:true});});
 }
-function close(keepState=false){
+let closingFromHistory=false;
+window.addEventListener('popstate',event=>{if(open&&!event.state?.sbBrief){closingFromHistory=true;try{close(true);}finally{closingFromHistory=false;}}});
+function close(keepState=false,handoff=''){
  if(!open)return;
  open=false;stopPhases();cancelRun();
  document.body.classList.remove('bb-open');
  if(rootEl)rootEl.innerHTML='';
+ if(!closingFromHistory&&history.state?.sbBrief){
+  // Handing over to the order dialog or another page: the assistant's history entry is reused instead of going back.
+  if(handoff){const {sbBrief,...rest}=history.state;try{history.replaceState(handoff==='modal'?{...rest,sbOverlay:true}:rest,'',location.href);}catch(error){}}
+  else history.back();
+ }
  if(!keepState&&st.busy)st=fresh();
  if(lastFocus&&document.body.contains(lastFocus))lastFocus.focus({preventScroll:true});
 }
@@ -505,7 +514,7 @@ function onClick(event){
  if('bbExample' in d){st.text=examples()[+d.bbExample]||'';st.error=null;render();const t=document.getElementById('bb-text');t?.focus();t?.setSelectionRange(t.value.length,t.value.length);return;}
  if('bbService' in d){const answers={...st.answers};setService(d.bbService,{},[]);for(const q of st.questions)if(answers[q.id])st.answers[q.id]=answers[q.id];st.reason='';st.error=null;render();focusHeading();return;}
  if('bbManual' in d){manual();return;}
- if('bbCatalog' in d){close();st=fresh();window.SBApp.navigate('catalog');return;}
+ if('bbCatalog' in d){close(false,'nav');st=fresh();window.SBApp.navigate('catalog');return;}
  if('bbAddCriterion' in d){st.criteria.push({text:'',source:'user',edited:true});render();requestAnimationFrame(()=>document.querySelector(`[data-bb-criterion="${st.criteria.length-1}"]`)?.focus());return;}
  if('bbRemoveCriterion' in d){st.criteria.splice(+d.bbRemoveCriterion,1);st.edited=true;render();return;}
  if('bbRemoveAssumption' in d){st.assumptions.splice(+d.bbRemoveAssumption,1);st.edited=true;render();return;}

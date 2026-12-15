@@ -1,0 +1,178 @@
+// Chrome walk through the product-depth rules (T-09 … T-11): level passport and assignment, locked tasks, offer comparison,
+// checklist acceptance, step window, refusal, contact mark, model panel and the rules map. Three languages, phone and desktop.
+const assert=require('node:assert/strict');
+const path=require('node:path');
+const {pathToFileURL}=require('node:url');
+const {chromium}=require(process.env.PW_MODULE||'playwright-core');
+
+(async()=>{
+ const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH});
+ try{
+  const base=process.env.SB_LOCAL_URL||pathToFileURL(path.resolve(__dirname,'../index.html')).href;
+  for(const [lang,width] of [['ru',1280],['kk',375],['en',375],['en',1024]]){
+   const page=await browser.newPage({viewport:{width,height:850}});
+   page.setDefaultTimeout(6000);
+   const errors=[];
+   page.on('pageerror',error=>errors.push(error.message));
+   page.on('console',message=>{if(message.type()==='error'&&!/Failed to load resource/.test(message.text()))errors.push(message.text());});
+   const click=(action,extra='')=>page.locator('[data-action="'+action+'"]'+extra).filter({visible:true}).first().click();
+   const fits=async()=>assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width,'no horizontal scroll at '+width);
+   const as=async(uid,target)=>{
+    await page.evaluate(id=>id?sessionStorage.setItem('sb-current-user',id):sessionStorage.removeItem('sb-current-user'),uid);
+    await page.goto(base+'?lang='+lang+'&t='+Math.random()+'#/'+target);
+    await page.waitForFunction(()=>document.querySelector('#app')?.children.length>0);
+   };
+   const status=(id,value)=>page.waitForFunction(([id,value])=>SBData.order(id).status===value,[id,value]);
+   await page.goto(base+'?demo=reset&lang='+lang);
+   await page.waitForFunction(()=>window.SBData&&document.querySelector('#app')?.children.length>0);
+
+   /* 0. Landing calculator: the same numbers as the model; first-steps card for a client and a performer. */
+   await page.locator('[data-calc-price]').fill('15000');await page.waitForTimeout(350);
+   assert.match((await page.locator('[data-calc-out]').innerText()).replace(/[\s,\u00a0\u202f]/g,''),/2857.*3018.*9125/s);
+   await page.locator('[data-calc-price]').fill('5000');await page.waitForTimeout(350);
+   assert.match((await page.locator('[data-calc-out]').innerText()).replace(/[\s,\u00a0\u202f]/g,''),/952.*3042/s);
+   await fits();
+   await as('s1','dashboard');
+   assert.equal(await page.locator('[data-journey] li').count(),4);
+   await as('b1','dashboard');
+   assert.equal(await page.locator('[data-journey] li.is-current').count(),1);
+   await fits();
+
+   /* 1. Rules map is public; every card links to a section; a "why" link focuses its card. */
+   await as(null,'rules');
+   const cards=await page.locator('[data-rule-card]').count();
+   assert.ok(cards>=15);
+   assert.equal(await page.locator('[data-rule-card] .rule-where').count()>=cards,true);
+   await click('rule-step','[data-step="5"]');
+   const onStep=await page.locator('[data-rule-card]').count();
+   assert.ok(onStep>0&&onStep<cards);
+   assert.ok(await page.locator('[data-rule-card="checklist"]').isVisible());
+   assert.equal(await page.locator('[data-rule-card] .rule-pilot').count(),onStep);
+   await click('rule-step','[data-step="0"]');
+   await fits();
+
+   /* 2. Passport: level 1 in spreadsheets with a path to level 2; the M task is locked. */
+   await as('s1','profile');
+   assert.equal(await page.locator('[data-level-card="excel"]').getAttribute('data-level'),'1');
+   assert.equal(await page.locator('[data-level-card="excel"] .level-meter').count(),3);
+   await fits();
+   await as('s1','opportunities');
+   assert.ok(await page.locator('[data-locked-task="SB-DEF-EX-2"]').isVisible());
+   assert.equal(await page.evaluate(()=>SBData.canSeeCase(SBData.order('SB-DEF-EX-2'),'s1')),false);
+   await fits();
+
+   /* 3. Level assignment: the performer submits, the admin checks every item, level 2 opens the M task. */
+   await as('s1','profile');
+   await click('open-level-assignment','[data-sid="excel"]');
+   await page.locator('.modal [name="answer"]').fill('Соберу три листа в одну таблицу, проверю формулы, добавлю итоговый блок и три вывода с числами.');
+   await page.locator('.modal [type="submit"]').click();
+   await page.locator('[data-level-pending]').waitFor();
+   await as('a1','admin-screening');
+   await click('open-level-review');
+   for(const box of await page.locator('.modal .accept-item input').all())await box.check();
+   await fits();
+   await page.locator('.modal [name="decision"][value="approve"]').click();
+   await page.waitForFunction(()=>SBData.accessLevel('s1','excel')===2);
+   await as('s1','opportunities');
+   assert.equal(await page.locator('[data-locked-task="SB-DEF-EX-2"]').count(),0);
+   await as('s1','profile');
+   await click('open-rule');
+   await page.locator('[data-rule-card="levels"].is-focus').waitFor();
+
+   /* 4. An S order: two offers, comparison with sorting, the client chooses, the performer withdraws, the client chooses again. */
+   const id=await page.evaluate(()=>SBData.createOrder('b1',{pilotSession:sessionStorage.getItem('sb-pilot-session'),serviceId:'excel',level:'S',title:'Сверка продаж за ноябрь',brief:'Сверьте суммы продаж в таблице и отметьте дубликаты и пропуски.',materialsReady:true,materialsRights:true,caseRules:true,structuredBrief:{sheets:'1'},briefDetails:{acceptance:'50 строк без дубликатов\nИтог по каждому месяцу'}}).id);
+   await page.evaluate(id=>{SBData.apply('s1',id,true,{price:8000,days:2});SBData.apply('s2',id,true,{price:6500,days:1});},id);
+   await as('b1','orders/'+id);
+   assert.equal(await page.locator('[data-step-timer]').getAttribute('data-step-timer'),'choose');
+   await click('open-assign');
+   const firstName=()=>page.locator('.modal .offer-compare-row strong').first().innerText();
+   assert.equal(await firstName(),'Arman','offers keep the order of arrival until the client sorts them');
+   await click('sort-offers','[data-sort="price"]');
+   await page.locator('.modal [data-sort="price"][aria-pressed="true"]').waitFor();
+   assert.equal(await firstName(),'Aruzhan Tulegenova');
+   assert.equal(await page.locator('.modal .offer-compare-row').first().locator('.offer-cell').count(),7);
+   await fits();
+   await click('sort-offers','[data-sort="rating"]');
+   await page.locator('.modal [data-sort="rating"][aria-pressed="true"]').waitFor();
+   await page.locator('.modal input[name="performerId"][value="s1"]').check();
+   await page.locator('.modal [type="submit"]').click();
+   await status(id,'awaiting_payment');
+   await as('s1','orders/'+id);
+   await click('withdraw-offer');await click('confirm-action');
+   await status(id,'accepted_by_performer');
+   assert.equal(await page.evaluate(id=>SBData.order(id).performerId,id),null);
+   await as('b1','orders/'+id);
+   await click('open-assign');
+   await page.locator('.modal input[name="performerId"][value="s2"]').check();
+   await page.locator('.modal [type="submit"]').click();
+   await status(id,'awaiting_payment');
+   assert.ok(await page.locator('.modal [data-money-trail]').count()>=0);
+   await page.locator('.modal [name="representative"]').check();await page.locator('.modal [name="checkout-consent"]').check();
+   await page.locator('.modal [type="submit"]').click();
+   await status(id,'in_progress');
+   if(!await page.locator('#content [data-money-trail]').first().isVisible())await page.locator('.order-tab[data-tab="money"]').click();
+   assert.ok(await page.locator('#content [data-money-trail]').first().isVisible());
+   assert.equal(await page.locator('[data-step-timer]').getAttribute('data-step-timer'),'work');
+   assert.equal(await page.locator('[data-action="cancel-before-start"]').count(),0);
+   await fits();
+
+   /* 5. Work, a message with contacts, delivery; acceptance needs every checklist item. */
+   await as('s2','orders/'+id);
+   assert.equal(await page.locator('[data-action="start-work"]').count(),0);
+   await page.locator('.trouble-menu > summary').click();
+   assert.ok(await page.locator('[data-action="open-extension"]').isVisible());
+   assert.ok(await page.locator('[data-action="open-refuse"]').isVisible());
+   await page.locator('.order-tab[data-tab="chat"]').click();
+   await page.locator('form[data-form="message"] [name="text"]').fill('Мой телеграм @aruzhan_demo, напишите туда.');
+   await page.locator('form[data-form="message"] [type="submit"]').click();
+   await page.locator('[data-contact-note]').waitFor();
+   await page.evaluate(id=>SBData.submit('s2',id,{text:'Таблица сверена, дубликаты отмечены.',link:'https://example.com/result'}),id);
+   await as('b1','orders/'+id);
+   await click('client-approve');
+   assert.equal(await page.locator('.modal .accept-item .own-criterion').count(),2,'the client criteria are checklist items');
+   const accept=page.locator('.modal [data-accept-submit]');
+   assert.equal(await accept.isDisabled(),true);
+   const boxes=await page.locator('.modal [data-accept-check]').all();
+   for(const box of boxes.slice(1))await box.check();
+   assert.equal(await accept.isDisabled(),true);
+   await fits();
+   await page.locator('.modal [data-accept-problem]').click();
+   await page.locator('.modal form[data-form="revision"]').waitFor();
+   assert.equal(await page.locator('.modal select[name="criterion"]').inputValue(),'0');
+   await click('close-modal');
+   await click('client-approve');
+   for(const box of await page.locator('.modal [data-accept-check]').all())await box.check();
+   assert.equal(await page.locator('.modal [data-accept-submit]').isDisabled(),false);
+   await page.locator('.modal [data-accept-submit]').click();
+   await status(id,'approved');
+   await page.locator('[data-acceptance-record]').waitFor();
+
+   /* 6. Refusal after payment gives the client the refund or re-posting choice. */
+   const second=await page.evaluate(()=>{const o=SBData.createOrder('b2',{pilotSession:sessionStorage.getItem('sb-pilot-session'),serviceId:'excel',level:'S',title:'Проверка формул в отчёте',brief:'Проверьте формулы в таблице и исправьте ошибки расчёта.',materialsReady:true,materialsRights:true,caseRules:true,structuredBrief:{sheets:'1'}});SBData.apply('s1',o.id,true,{price:7000,days:2});SBData.choose('b2',o.id,'s1');SBData.pay('b2',o.id,'card',true);return o.id;});
+   await as('s1','orders/'+second);
+   await page.evaluate(()=>document.querySelectorAll('.trouble-menu').forEach(menu=>menu.open=true));
+   await click('open-refuse');
+   await page.locator('.modal [name="reason"]').fill('Заболел и не смогу выполнить задачу в срок.');
+   await page.locator('.modal [type="submit"]').click();
+   await page.locator('[data-refused]').waitFor();
+   await as('b2','orders/'+second);
+   assert.equal(await page.locator('[data-deadline-missed]').getAttribute('data-deadline-missed'),'refusal');
+   await click('deadline-republish');await click('confirm-action');
+   await status(second,'open_for_performers');
+   assert.equal(await page.evaluate(()=>SBData.categoryRecord('s1','excel').clean),false);
+
+   /* 7. Admin: the model panel shows session facts and takes the sales contacts. */
+   await as('a1','finance');
+   const panel=page.locator('[data-model-panel]');
+   assert.match(await panel.locator('thead th').nth(2).innerText(),/n=1/);
+   await panel.locator('[name="contacts"]').fill('20');
+   await panel.locator('[type="submit"]').click();
+   await page.waitForFunction(()=>SBData.pilotFacts(()=>true).contacts===20);
+   await fits();
+
+   assert.deepEqual(errors,[]);
+   console.log(lang,width,'product depth passed');
+   await page.close();
+  }
+ }finally{await browser.close();}
+})().catch(error=>{console.error(error);process.exitCode=1;});

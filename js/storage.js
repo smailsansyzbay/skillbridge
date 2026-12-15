@@ -1,7 +1,7 @@
 (function(){
 'use strict';
 const KEY='skillbridge_demo_v1', SNAP='skillbridge_demo_previous_snapshot_v1';
-const ARCHIVE='skillbridge_demo_before_schema_7_v1';
+const ARCHIVE='skillbridge_demo_before_schema_8_v1',REJECTED='skillbridge_demo_rejected_v1';
 const schema=window.SBSeed.meta.schemaVersion;
 const config=window.SBModel.config;
 const clone=value=>JSON.parse(JSON.stringify(value));
@@ -31,10 +31,14 @@ function isData(data){
 }
 
 function normalize(data){
+ // Orders paid in an earlier build waited for a "start" click; work now starts at payment.
+ for(const order of data.orders||[])if(order.status==='confirmed'&&order.demoPayment===true){order.status='in_progress';order.startedAt??=order.paidAt||order.confirmedAt;}
+
  const language=data.settings.language;
  const nonWorkingDates=(Array.isArray(data.settings.nonWorkingDates)?data.settings.nonWorkingDates:[]).filter(date=>typeof date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(date));
  data.settings={...window.SBSeed.settings,language,nonWorkingDates};
  data.drafts??=[];
+ data.levelAssignments??=[];
  for(const order of data.orders){
   order.lastEventStatus??=order.status;
   order.customerRevisionCount??=order.revisionCount??0;
@@ -69,14 +73,30 @@ function load(){
     upgraded=true;
     return current;
    }
+   // A state this build cannot read (newer schema or failed validation) is kept aside before the demo is reseeded.
+   try{localStorage.setItem(REJECTED,raw);}catch{}
   }
  }catch(error){console.warn('SkillBridge: localStorage blocked/unreadable',error);}
  current=initial();save();return current;
+}
+// Another tab of the same browser may have saved a newer state: take it before this tab changes anything.
+function sync(){
+ try{
+  const raw=localStorage.getItem(KEY);
+  if(!raw||!current)return false;
+  const revision=Number(/"revision":(\d+)/.exec(raw)?.[1]),stamp=/"lastModified":"([^"]+)"/.exec(raw)?.[1];
+  if(revision===Number(current.meta.revision)&&stamp===current.meta.lastModified)return false;
+  const data=JSON.parse(raw);
+  if(!isData(data))return false;
+  current=normalize(data);return true;
+ }catch{return false;}
 }
 function state(){return current||load();}
 function save(){
  const data=state();
  data.meta.lastModified=new Date().toISOString();
+ // A counter, not the clock: two saves inside one millisecond must still look different to another tab.
+ data.meta.revision=(Number(data.meta.revision)||0)+1;
  try{
   const raw=localStorage.getItem(KEY);
   if(raw&&!localStorage.getItem(ARCHIVE)){
@@ -109,5 +129,5 @@ function importData(raw){
 function download(){const json=JSON.stringify(state(),null,2);const url=URL.createObjectURL(new Blob([json],{type:'application/json;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='skillbridge-demo-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);return true;}
 async function saveFile(){if('showSaveFilePicker' in window && window.isSecureContext){try{if(!fileHandle)fileHandle=await window.showSaveFilePicker({suggestedName:'skillbridge-demo.json',types:[{description:'SkillBridge JSON',accept:{'application/json':['.json']}}]});const writable=await fileHandle.createWritable();await writable.write(JSON.stringify(state(),null,2));await writable.close();return 'file';}catch(e){if(e.name==='AbortError')return 'cancel';console.warn('Save picker unavailable:',e);download();return 'download';}}download();return 'download';}
 function stats(){const d=state();return {users:d.users.length,orders:d.orders.length,size:new Blob([JSON.stringify(d)]).size,modified:d.meta.lastModified};}
-window.SBStorage={consumeUpgrade,load,state,save,backup,reset,restore,importData,download,saveFile,isData,stats};
+window.SBStorage={sync,consumeUpgrade,load,state,save,backup,reset,restore,importData,download,saveFile,isData,stats};
 })();

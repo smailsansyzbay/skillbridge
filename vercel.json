@@ -7,9 +7,51 @@
       "includeFiles": "js/{model,catalog,brief,brief-engine}.js"
     }
   },
-  "headers": [{
-    "source": "/((?!assets/|css/|js/|data/|public/|api/).*)",
-    "headers": [{"key": "Cache-Control", "value": "no-cache"}]
-  }],
-  "rewrites": [{"source": "/((?!assets/|css/|js/|data/|public/|api/).*)", "destination": "/index.html"}]
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        }
+      ]
+    },
+    {
+      "source": "/((?!assets/|css/|js/|data/|public/|api/).*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/(js|css)/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/((?!assets/|css/|js/|data/|public/|api/).*)",
+      "destination": "/index.html"
+    }
+  ]
 }
