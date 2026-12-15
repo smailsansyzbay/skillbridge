@@ -931,6 +931,11 @@ function initialize(){
   field.disabled=!isBusiness;
   field.required=isBusiness;
  });
+  document.addEventListener('click',e=>{
+   const preset=e.target.closest?.('[data-calc-preset]'),range=document.querySelector('[data-calc-price]');
+   if(!preset||!range)return;
+   range.value=preset.dataset.calcPreset;range.dispatchEvent(new Event('input',{bubbles:true}));
+  });
   document.addEventListener('change',e=>{
    if(!e.target.matches?.('[data-offer-choice]'))return;
    const line=e.target.form?.querySelector('[data-offer-pick]');if(!line)return;
@@ -958,8 +963,9 @@ function initialize(){
    }
   if(e.target.matches?.('[data-calc-price]')){
    const price=Number(e.target.value),box=document.querySelector('[data-calc-out]'),value=document.querySelector('[data-calc-value]');
-   if(box){box.classList.add('is-live');box.innerHTML=ui().calcOut(price);}
+   if(box){box.classList.add('is-live');ui().calcUpdate(box,price);}
    if(value)value.textContent=ui().money(price);
+   document.querySelectorAll('[data-calc-preset]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.calcPreset)===price)));
   }
   if(e.target.matches?.('[data-offer-price]')){
    const box=document.querySelector('[data-offer-net]'),price=Number(e.target.value),o=getOrder(state.modal?.oid);

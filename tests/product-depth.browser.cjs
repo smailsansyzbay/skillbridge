@@ -27,9 +27,9 @@ const {chromium}=require(process.env.PW_MODULE||'playwright-core');
    await page.waitForFunction(()=>window.SBData&&document.querySelector('#app')?.children.length>0);
 
    /* 0. Landing calculator: the same numbers as the model; first-steps card for a client and a performer. */
-   await page.locator('[data-calc-price]').fill('15000');
+   await page.locator('[data-calc-price]').fill('15000');await page.waitForTimeout(350);
    assert.match((await page.locator('[data-calc-out]').innerText()).replace(/[\s,\u00a0\u202f]/g,''),/2857.*3018.*9125/s);
-   await page.locator('[data-calc-price]').fill('5000');
+   await page.locator('[data-calc-price]').fill('5000');await page.waitForTimeout(350);
    assert.match((await page.locator('[data-calc-out]').innerText()).replace(/[\s,\u00a0\u202f]/g,''),/952.*3042/s);
    await fits();
    await as('s1','dashboard');
