@@ -24,7 +24,13 @@ function orderDisplayId(id){
  if(number!==null)return `${L(sample?'Пример':'Заказ',sample?'Үлгі':'Тапсырыс',sample?'Sample':'Order')} ${String(number).padStart(2,'0')}`;
  return `${L('Заказ','Тапсырыс','Order')} · ${value.replace(/^SB-/i,'')}`;
 }
-const clientCopy=(value,sample)=>sample&&lang()!=='ru'&&/\p{Script=Cyrillic}/u.test(value)?'<q lang="ru" data-client-quote>'+h(value)+'</q>':h(value);
+const seedChat={
+ 'Пожалуйста, сохраните исходные цены без округления.':['Бастапқы бағаларды дөңгелектемей сақтаңызшы.','Please keep the source prices without rounding.'],
+ 'Принято, отмечу изменения отдельным списком.':['Қабылданды, өзгерістерді бөлек тізіммен белгілеймін.','Noted, I will mark the changes in a separate list.'],
+ 'Здравствуйте! Подскажите, когда исполнитель сможет начать подготовку карточек?':['Сәлеметсіз бе! Орындаушы карточкаларды дайындауды қашан бастай алады?','Hello! When can a performer start preparing the cards?'],
+ 'Здравствуйте! Задача опубликована: исполнители с пройденным тестом присылают отклики с ценой и сроком. Исполнителя выбираете вы.':['Сәлеметсіз бе! Тапсырма жарияланды: тесттен өткен орындаушылар бағасы мен мерзімі көрсетілген өтінімдер жібереді. Орындаушыны өзіңіз таңдайсыз.','Hello! The task is posted: performers who passed the test send offers with a price and a deadline. You choose the performer.']
+};
+const clientCopy=(value,sample)=>sample&&lang()!=='ru'&&seedChat[value]?h(seedChat[value][lang()==='kz'?0:1]):sample&&lang()!=='ru'&&/\p{Script=Cyrillic}/u.test(value)?'<q lang="ru" data-client-quote>'+h(value)+'</q>':h(value);
 const workSamplesTitle=()=>L('Примеры работ · вымышленные','Жұмыс үлгілері · ойдан алынған','Work samples · fictional');
 const sessionScope=o=>SBData.inPilotSession(o,SBApp.pilotSession());
 // Use a comma for Kazakh even in browsers whose Kazakh number data uses a dot.
@@ -237,15 +243,60 @@ function faqItems(){
 }
 function statCard(val,label,icon,note=''){return `<div class="stat"><div class="topline"><span>${h(label)}</span>${ico(icon)}</div><div class="value">${h(val)}</div><div class="bottomline">${h(note)}</div></div>`;}
 function orderRow(o){const s=SBData.service(o.serviceId),stu=SBData.user(o.performerId),b=SBData.user(o.businessId);return `<div class="order-row"><span class="feature-icon" style="margin:0;width:44px;height:44px;flex-shrink:0">${ico(s?.icon||'package')}</span><div class="order-main"><div class="order-id">${h(orderDisplayId(o.id))} · ${h(date(o.createdAt))}</div><h4>${h(orderTitle(o))}</h4><p>${h(loc(s?.title))} · ${h((me()?.role==='business'?stu?.name:(loc(b?.companyLabel)||b?.company))||t('noPerformer'))}</p></div>${orderStatus(o)}<strong class="order-price">${me()?.role==='performer'?orderNet(o)+' · '+cardLabel():orderPrice(o)}</strong><div class="row-actions">${performerEffort(o)?`<small>${h(performerEffort(o))}</small>`:''}${btn(t('details'),'open-order',{cl:'btn-line',small:true,args:`data-oid="${h(o.id)}"`,icon:'chevron'})}</div></div>`;}
+const eventNames=()=>({
+ 'Performer sent an offer':L('Исполнитель прислал отклик','Орындаушы өтінім жіберді','The performer sent an offer'),
+ 'Performer withdrew the offer':L('Исполнитель отозвал отклик','Орындаушы өтінімін қайтарып алды','The performer withdrew the offer'),
+ 'Performer refused the task':L('Исполнитель отказался от задачи','Орындаушы тапсырмадан бас тартты','The performer refused the task'),
+ 'Performer asked for more time':L('Исполнитель попросил продлить срок','Орындаушы мерзімді ұзартуды сұрады','The performer asked for more time'),
+ 'Performer responded to dispute':L('Исполнитель ответил на спор','Орындаушы дауға жауап берді','The performer responded to the dispute'),
+ 'Deadline decision':L('Клиент решил вопрос о продлении срока','Клиент мерзімді ұзарту мәселесін шешті','The client decided on the extension'),
+ 'Offer window extended':L('Окно откликов продлено','Өтінімдер терезесі ұзартылды','Offer window extended'),
+ 'Payment window expired: the performer is released':L('Срок оплаты истёк: выбор снят','Төлем мерзімі өтті: таңдау алынды','Payment window expired: the choice is released'),
+ 'Client requested in-scope revision':L('Клиент запросил доработку по пункту чек-листа','Клиент чек-лист тармағы бойынша түзету сұрады','The client requested a revision on a checklist item'),
+ 'SME opened dispute':L('Клиент открыл спор по пункту чек-листа','Клиент чек-лист тармағы бойынша дау ашты','The client opened a dispute on a checklist item'),
+ 'Dispute resolved':L('Администратор решил спор','Әкімші дауды шешті','The admin settled the dispute'),
+ 'SME accepted deliverable':L('Клиент принял результат по чек-листу','Клиент нәтижені чек-лист бойынша қабылдады','The client accepted the result by the checklist'),
+ 'Case automatically accepted':L('Результат принят автоматически: срок приёмки истёк','Нәтиже автоматты түрде қабылданды: қабылдау мерзімі өтті','Accepted automatically: the acceptance window ended'),
+ 'Split DEMO':L('Расчёт по заказу · DEMO','Тапсырыс бойынша есеп айырысу · DEMO','Order settled · DEMO'),
+ 'Demo payout scheduled':L('Выплата запланирована · DEMO','Төлем жоспарланды · DEMO','Payout scheduled · DEMO'),
+ 'DEMO payout complete':L('Выплата проведена · DEMO','Төлем жүргізілді · DEMO','Payout recorded · DEMO'),
+ 'Corporate approval decision':L('Компания приняла решение о покупке','Компания сатып алу туралы шешім қабылдады','The company decided on the purchase'),
+ 'Cancelled unpaid order':L('Заказ отменён до оплаты','Тапсырыс төлемге дейін тоқтатылды','Order cancelled before payment'),
+ 'Created draft order':L('Создан черновик заказа','Тапсырыс жобасы жасалды','Draft order created'),
+ 'Clarification requested':L('Запрошено уточнение брифа','Брифті нақтылау сұралды','Brief clarification requested'),
+ 'Clarification answered':L('Клиент ответил на уточнение','Клиент нақтылауға жауап берді','The client answered the clarification'),
+ 'Brief decision':L('Администратор проверил бриф','Әкімші брифті тексерді','The admin reviewed the brief'),
+ 'Custom quote sent':L('Администратор предложил размер задачи','Әкімші тапсырма өлшемін ұсынды','The admin proposed the task size'),
+ 'Size proposal decision':L('Клиент ответил на предложенный размер','Клиент ұсынылған өлшемге жауап берді','The client answered the size proposal'),
+ 'Scope review requested':L('Запрошена проверка объёма','Көлемді тексеру сұралды','Scope review requested'),
+ 'Scope request decided':L('Решение по объёму задачи','Тапсырма көлемі бойынша шешім','Scope request decided'),
+ 'Publication consent withdrawn':L('Согласие на публикацию отозвано','Жариялауға келісім қайтарылды','Publication consent withdrawn'),
+ 'No choice by the client in time: full refund by default':L('Клиент не выбрал в срок: полный возврат · DEMO','Клиент уақытында таңдамады: толық қайтару · DEMO','No choice in time: full refund · DEMO'),
+ 'Deadline missed: full refund chosen by the client':L('Срок сорван: клиент выбрал полный возврат · DEMO','Мерзім бұзылды: клиент толық қайтаруды таңдады · DEMO','Deadline missed: the client chose a full refund · DEMO'),
+ 'Deadline missed: task re-posted with priority, reserve returned to the client':L('Задача опубликована заново с приоритетом, оплата возвращена клиенту · DEMO','Тапсырма басымдықпен қайта жарияланды, төлем клиентке қайтарылды · DEMO','Task re-posted with priority, payment returned to the client · DEMO'),
+ 'Card DEMO: payment held':L('Оплата картой · DEMO: работа началась','Картамен төлем · DEMO: жұмыс басталды','Card payment · DEMO: work started'),
+ 'Invoice DEMO: payment held':L('Оплата по счёту · DEMO: работа началась','Шот бойынша төлем · DEMO: жұмыс басталды','Invoice payment · DEMO: work started')
+});
+function eventName(action){
+ const known=eventNames()[action];
+ if(known)return known;
+ let m;
+ if(m=/^Client chose (.+)$/.exec(action||''))return L(`Клиент выбрал исполнителя: ${m[1]}`,`Клиент орындаушыны таңдады: ${m[1]}`,`The client chose the performer: ${m[1]}`);
+ if(m=/^Rated (\d)\/5$/.exec(action||''))return L(`Оценка ${m[1]} из 5`,`Баға: 5-тен ${m[1]}`,`Rated ${m[1]} of 5`);
+ if(m=/^Submitted version (\d+)/.exec(action||''))return L(`Сдана версия ${m[1]} на приёмку`,`${m[1]}-нұсқа қабылдауға тапсырылды`,`Version ${m[1]} delivered for acceptance`);
+ return L('Заказ обновлён','Тапсырыс жаңартылды','Order updated');
+}
 function eventLabel(event){
  if(event.type==='delivery_submitted'||event.newStatus==='qa_review'&&event.type==='stage_changed')return h(L('Результат сдан на приёмку','Нәтиже тексеруге жіберілді','Result submitted for review'));
  if(event.action==='Demo order created')return h(L('Создан демо-заказ','Демо тапсырыс жасалды','Demo order created'));
  if(event.action==='In progress')return status('in_progress');
 
+ if(event.type==='stage_changed'&&eventNames()[event.action])return h(eventName(event.action));
+ if(event.type==='stage_changed'&&/^(Client chose|Rated|Submitted version)/.test(event.action||''))return h(eventName(event.action));
  if(event.type==='stage_changed')return status(event.newStatus);
  if(event.type==='message_sent')return h(L('Отправлено сообщение','Хабарлама жіберілді','Message sent'));
  if(event.type==='review_left')return h(L('Оставлен отзыв','Пікір қалдырылды','Review submitted'));
- return h(event.action||L('Заказ обновлён','Тапсырыс жаңартылды','Order updated'));
+ return h(eventName(event.action));
 }
 const eventActor=event=>displayName(SBData.user(event.actorId))||L('Система','Жүйе','System');
 function miniFeed(limit=5){const uid=SBApp.uid();const events=d().activityLog.filter(e=>d().orders.some(o=>o.id===e.orderId&&!SBData.isWorkSample(o)&&(me()?.role==='admin'||SBData.visible(o,uid)))).slice(0,limit);return events.length?`<div class="timeline">${events.map(e=>`<div class="timeline-row"><strong>${eventLabel(e)}</strong><small>${h(orderDisplayId(e.orderId))}${SBData.isSample(d().orders.find(o=>o.id===e.orderId))?' · '+h(sampleLabel()):''} · ${h(date(e.createdAt))}</small></div>`).join('')}</div>`:emptyNav(L('Пока нет новых событий.','Әзірге жаңа оқиға жоқ.','No activity yet.'),'clock',t('notifications'),'notifications');}
@@ -511,7 +562,6 @@ function adminPerformers(){const performers=d().users.filter(u=>u.role==='perfor
 function coordinatorEmpty(message,icon){
  return `<div class="empty">${ico(icon)}<strong>${h(message)}</strong>${btn(L('Все заказы','Барлық тапсырыстар','View all orders'),'navigate',{cl:'btn-line',args:'data-route="admin-orders"'})}</div>`;
 }
-function qaPage(){const orders=d().orders.filter(o=>o.status==='qa_review');return `${pageTitle(t('qa'),L('Администратор может отправить работу клиенту только после проверки всех критериев.','Нәтижені чек-лист бойынша тексеріңіз.'))}<div class="surface"><div class="order-list">${orders.length?orders.map(o=>`<div class="order-row"><span class="feature-icon" style="margin:0">${ico('shield')}</span><div class="order-main"><div class="order-id">${h(orderDisplayId(o.id))}</div><h4>${h(orderTitle(o))}</h4><p>${h(SBData.user(o.performerId)?.name)} · ${h(date(o.delivery?.at))}</p></div>${btn(t('runQa'),'open-qa',{args:`data-oid="${o.id}"`,icon:'check'})}${btn(t('details'),'open-order',{cl:'btn-line',small:true,args:`data-oid="${o.id}"`})}</div>`).join(''):coordinatorEmpty(L('Очередь QA пуста.','QA кезегі бос.','No cases are waiting for QA.'),'shield')}</div></div>`;}
 function disputesPage(){const orders=d().orders.filter(o=>o.status==='disputed');return `${pageTitle(t('disputes'),refundPolicy())}${failureRules()}<div class="surface"><div class="order-list">${orders.length?orders.map(o=>`<div class="order-row"><span class="feature-icon" style="margin:0">${ico('alert')}</span><div class="order-main"><div class="order-id">${h(orderDisplayId(o.id))}</div><h4>${h(orderTitle(o))}</h4><p>${h(o.dispute?.reason||'')}</p></div>${status(o.status)}${btn(t('resolveDispute'),'open-resolve',{args:`data-oid="${o.id}"`})}</div>`).join(''):coordinatorEmpty(L('Открытых споров нет.','Ашық дау жоқ.','There are no open disputes.'),'check')}</div></div>`;}
 // P13/P16 — show recorded activity separately from financial-model targets.
 function operationalMetrics(){
@@ -835,8 +885,8 @@ function journey(u){
   steps=[
    [L('Бриф с критериями','Критерийлері бар бриф','Brief with criteria'),mine.length?'done':'todo',L('Опишите задачу и свои критерии приёмки — они станут чек-листом','Тапсырманы және қабылдау критерийлеріңізді сипаттаңыз — олар чек-листке айналады','Describe the task and your acceptance criteria: they become the checklist'),'catalog'],
    [L('Выбор исполнителя','Орындаушыны таңдау','Choice of performer'),mine.some(o=>o.chosenAt||o.performerId)?'done':'todo',L('Сравните отклики: цена, срок, уровень, история','Өтінімдерді салыстырыңыз: баға, мерзім, деңгей, тарих','Compare the offers: price, deadline, level, history'),'orders'],
-   [L('Оплата · DEMO','Төлем · DEMO','Payment · DEMO'),mine.some(o=>o.paidAt||o.demoPayment)?'done':'todo',L('Срок работы считается с оплаты; сбор уже внутри цены','Жұмыс мерзімі төлемнен бастап есептеледі; алым бағаның ішінде','The work deadline runs from payment; the fee is inside the price'),'orders'],
-   [L('Приёмка по чек-листу','Чек-лист бойынша қабылдау','Acceptance by checklist'),mine.some(o=>o.acceptance)?'done':'todo',L(`Отметьте каждый пункт; на проверку — ${timing(config.autoAcceptWorkingDays)}`,`Әр тармақты белгілеңіз; тексеруге — ${timing(config.autoAcceptWorkingDays)}`,`Tick every item; ${timing(config.autoAcceptWorkingDays)} to check`),'orders']
+   [L('Оплата · DEMO','Төлем · DEMO','Payment · DEMO'),mine.some(o=>o.paidAt||o.demoPayment||['refunded','completed'].includes(o.status))?'done':'todo',L('Срок работы считается с оплаты; сбор уже внутри цены','Жұмыс мерзімі төлемнен бастап есептеледі; алым бағаның ішінде','The work deadline runs from payment; the fee is inside the price'),'orders'],
+   [L('Приёмка по чек-листу','Чек-лист бойынша қабылдау','Acceptance by checklist'),mine.some(o=>o.acceptance||['approved','split_done','payout_pending','completed','refunded'].includes(o.status))?'done':'todo',L(`Отметьте каждый пункт; на проверку — ${timing(config.autoAcceptWorkingDays)}`,`Әр тармақты белгілеңіз; тексеруге — ${timing(config.autoAcceptWorkingDays)}`,`Tick every item; ${timing(config.autoAcceptWorkingDays)} to check`),'orders']
   ];
  }
  if(steps.every(([,state])=>state==='done'))return '';
@@ -1109,6 +1159,6 @@ function orderDetail(){const o=SBData.order(SBApp.orderId()),s=SBData.service(o.
   <section class="order-activity-section">${block(`<h3>${h(t('activity'))}</h3>${timeline(o)}`)}${o.review?block(`<h3>${h(t('review'))}</h3>${(()=>{const v=d().reviews.find(r=>r.orderId===o.id);return v?`<div class="review-card"><span class="stars">${'★'.repeat(v.rating)}</span><p>${h(loc(v.text))}</p></div>`:'';})()}`):''}</section>
  </div>`;}
 
-function renderContent(){switch(SBApp.route()){case'dashboard':return dashboard();case'catalog':return catalog();case'orders':return ordersPage(false,false);case'opportunities':return opportunities();case'mytasks':return ordersPage(false,true);case'screening':return screening();case'portfolio':return portfolio();case'earnings':return earnings();case'customer-finance':return customerFinance();case'messages':return messagesPage();case'profile':return profile();case'notifications':return notifications();case'admin-orders':return ordersPage(true,false);case'admin-performers':return adminPerformers();case'admin-screening':return practicalQueue();case'qa':return qaPage();case'disputes':return disputesPage();case'finance':return finance();case'data':return dataPage();case'order-detail':return orderDetail();case'faq':return faqPage();case'about':return about();case'rules':return rulesPage();default:return dashboard();}}
+function renderContent(){switch(SBApp.route()){case'dashboard':return dashboard();case'catalog':return catalog();case'orders':return ordersPage(false,false);case'opportunities':return opportunities();case'mytasks':return ordersPage(false,true);case'screening':return screening();case'portfolio':return portfolio();case'earnings':return earnings();case'customer-finance':return customerFinance();case'messages':return messagesPage();case'profile':return profile();case'notifications':return notifications();case'admin-orders':return ordersPage(true,false);case'admin-performers':return adminPerformers();case'admin-screening':return practicalQueue();case'disputes':return disputesPage();case'finance':return finance();case'data':return dataPage();case'order-detail':return orderDetail();case'faq':return faqPage();case'about':return about();case'rules':return rulesPage();default:return dashboard();}}
 window.SBUI={modelRows,testState,calcOut,journey,numericLocale,moneyTrail,levelTrack,rulesPage,rulesData,skillPassport,stepTimer,orderPrice,orderNet,orderDeadline,rangeLabel,deadlineGuide,netBreakdown,preliminary,publicPage,notFound,restrictedRoute,marketLine,performerEffort,nextDemoActor,routeHref,freedomBrand,withholdingDetails,resultLink,deliveryAttachment,displayName,loginNotice,orderTitle,clientCopy,socialLabel,cardLabel,rate,performerTerms,failureRules,urgentNote,statusProgress,faqItems,pilotTargets,tierExclusions,tierCards,pilotGoals,standingDetails,orderPaymentBreakdown,performerPayout,personaDetails,specialistProfile,exclusions,policyText,refundPolicy,documentTitle,quoteBreakdown,timing,qaContactCard,briefDetails,landing,shell,renderContent,renderLanding:landing,t,loc,money,date,status,ico,h,btn};
 })();
