@@ -2,27 +2,28 @@
    Loaded after every other style sheet; rules here win by order, not by !important. */
 
 :root{
-  --v2-ink:#13221b;
-  --v2-forest:#143d32;
-  --v2-forest-2:#1f5a48;
-  --v2-lime:#d2ea74;
-  --v2-lime-soft:#eef6cf;
-  --v2-paper:#f5f4ee;
-  --v2-card:#ffffff;
-  --v2-line:rgba(20,61,50,.11);
-  --v2-line-2:rgba(20,61,50,.18);
-  --v2-muted:#56685f;
-  --v2-faint:#7d8c84;
-  --v2-gold:#c9a24e;
-  --v2-sage:#a9bfaf;
-  --v2-red:#b0413e;
-  --v2-amber:#a8660b;
-  --v2-r:18px;
-  --v2-r-sm:12px;
-  --v2-shadow:0 1px 2px rgba(19,34,27,.05),0 8px 24px -12px rgba(19,34,27,.12);
-  --v2-sans:"SB Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --v2-serif:"EB Garamond",Georgia,serif;
-  --v2-ease:cubic-bezier(.2,.7,.2,1);
+  /* «Чек» stage 1: the old v2 names now point at the chek.css tokens, so unmigrated pages follow the new palette. */
+  --v2-ink:var(--ink);
+  --v2-forest:var(--ink);
+  --v2-forest-2:var(--pechat);
+  --v2-lime:var(--green-wash);
+  --v2-lime-soft:#F0F6F1;
+  --v2-paper:var(--bg);
+  --v2-card:var(--sheet);
+  --v2-line:var(--rule);
+  --v2-line-2:#C9C6BD;
+  --v2-muted:var(--ink-2);
+  --v2-faint:var(--ink-3);
+  --v2-gold:#9A6A12;
+  --v2-sage:#C9C6BD;
+  --v2-red:var(--danger);
+  --v2-amber:#8A5300;
+  --v2-r:8px;
+  --v2-r-sm:8px;
+  --v2-shadow:none;
+  --v2-sans:var(--f-text);
+  --v2-serif:var(--f-display);
+  --v2-ease:cubic-bezier(.2,.8,.2,1);
 }
 
 /* ---------- Base ---------- */
@@ -34,7 +35,7 @@ body.workspace-active{background:var(--v2-paper)}
 .app-shell :is(p,li,dd){line-height:1.55}
 .app-shell :is(strong,b){font-weight:650}
 .app-shell .money,.app-shell .payout-figure,.app-shell .metric-line strong,.dash-figure strong,.app-shell .value{font-variant-numeric:tabular-nums}
-.app-shell em{font-family:var(--v2-serif);font-style:italic;font-weight:500;letter-spacing:0}
+.app-shell em{font-family:inherit;font-style:normal;font-weight:inherit;letter-spacing:inherit}
 :focus-visible{outline:2px solid var(--v2-forest-2);outline-offset:2px}
 
 /* ---------- Shell: desktop ---------- */
