@@ -244,6 +244,9 @@ function faqItems(){
 function statCard(val,label,icon,note=''){return `<div class="stat"><div class="topline"><span>${h(label)}</span>${ico(icon)}</div><div class="value">${h(val)}</div><div class="bottomline">${h(note)}</div></div>`;}
 function orderRow(o){const s=SBData.service(o.serviceId),stu=SBData.user(o.performerId),b=SBData.user(o.businessId);return `<div class="order-row"><span class="feature-icon" style="margin:0;width:44px;height:44px;flex-shrink:0">${ico(s?.icon||'package')}</span><div class="order-main"><div class="order-id">${h(orderDisplayId(o.id))} · ${h(date(o.createdAt))}</div><h4>${h(orderTitle(o))}</h4><p>${h(loc(s?.title))} · ${h((me()?.role==='business'?stu?.name:(loc(b?.companyLabel)||b?.company))||t('noPerformer'))}</p></div>${orderStatus(o)}<strong class="order-price">${me()?.role==='performer'?orderNet(o)+' · '+cardLabel():orderPrice(o)}</strong><div class="row-actions">${performerEffort(o)?`<small>${h(performerEffort(o))}</small>`:''}${btn(t('details'),'open-order',{cl:'btn-line',small:true,args:`data-oid="${h(o.id)}"`,icon:'chevron'})}</div></div>`;}
 const eventNames=()=>({
+ 'Performer started work':L('Исполнитель начал работу','Орындаушы жұмысты бастады','The performer started work'),
+ 'Coordinator reopened case':L('Администратор вернул заказ в работу','Әкімші тапсырысты жұмысқа қайтарды','The admin reopened the order'),
+ 'Deadline proposed':L('Предложен новый срок','Жаңа мерзім ұсынылды','A new deadline was proposed'),
  'Performer sent an offer':L('Исполнитель прислал отклик','Орындаушы өтінім жіберді','The performer sent an offer'),
  'Performer withdrew the offer':L('Исполнитель отозвал отклик','Орындаушы өтінімін қайтарып алды','The performer withdrew the offer'),
  'Performer refused the task':L('Исполнитель отказался от задачи','Орындаушы тапсырмадан бас тартты','The performer refused the task'),
@@ -282,17 +285,17 @@ function eventName(action){
  if(known)return known;
  let m;
  if(m=/^Client chose (.+)$/.exec(action||''))return L(`Клиент выбрал исполнителя: ${m[1]}`,`Клиент орындаушыны таңдады: ${m[1]}`,`The client chose the performer: ${m[1]}`);
- if(m=/^Rated (\d)\/5$/.exec(action||''))return L(`Оценка ${m[1]} из 5`,`Баға: 5-тен ${m[1]}`,`Rated ${m[1]} of 5`);
+ if(m=/^Rated (\d)\/5$/.exec(action||''))return L(`Оценка ${m[1]} из 5`,`Бағалау: 5-тен ${m[1]}`,`Rated ${m[1]} of 5`);
  if(m=/^Submitted version (\d+)/.exec(action||''))return L(`Сдана версия ${m[1]} на приёмку`,`${m[1]}-нұсқа қабылдауға тапсырылды`,`Version ${m[1]} delivered for acceptance`);
  return L('Заказ обновлён','Тапсырыс жаңартылды','Order updated');
 }
 function eventLabel(event){
+ if(event.action==='Created draft order'&&event.newStatus&&event.newStatus!=='draft')return h(event.newStatus==='open_for_performers'?L('Заказ опубликован: ждём отклики','Тапсырыс жарияланды: өтінімдерді күтеміз','Order posted: waiting for offers'):L('Заказ создан','Тапсырыс жасалды','Order created'));
+ if(event.action&&(eventNames()[event.action]||/^(Client chose|Rated|Submitted version)/.test(event.action)))return h(eventName(event.action));
  if(event.type==='delivery_submitted'||event.newStatus==='qa_review'&&event.type==='stage_changed')return h(L('Результат сдан на приёмку','Нәтиже тексеруге жіберілді','Result submitted for review'));
  if(event.action==='Demo order created')return h(L('Создан демо-заказ','Демо тапсырыс жасалды','Demo order created'));
  if(event.action==='In progress')return status('in_progress');
 
- if(event.type==='stage_changed'&&eventNames()[event.action])return h(eventName(event.action));
- if(event.type==='stage_changed'&&/^(Client chose|Rated|Submitted version)/.test(event.action||''))return h(eventName(event.action));
  if(event.type==='stage_changed')return status(event.newStatus);
  if(event.type==='message_sent')return h(L('Отправлено сообщение','Хабарлама жіберілді','Message sent'));
  if(event.type==='review_left')return h(L('Оставлен отзыв','Пікір қалдырылды','Review submitted'));

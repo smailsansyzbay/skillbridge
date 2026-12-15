@@ -21,7 +21,7 @@ const chargeQuote=quote;
 function log(o,actor,action,reason,previousStatus=o.lastEventStatus??null){
  const createdAt=now();
  const type=o.status==='client_review'&&previousStatus!==o.status&&previousStatus!=='disputed'?'delivery_submitted':previousStatus!==o.status?'stage_changed':action==='Sent a message'?'message_sent':action.startsWith('Rated ')?'review_left':'order_updated';
- st().activityLog.unshift({id:id('evt'),orderId:o.id,actorId:actor,actorRole:user(actor)?.role||'system',type,previousStatus,newStatus:o.status,reason,visibility:action.startsWith('QA ')&&!o.qa?.passed?'internal':'participants',createdAt});
+ st().activityLog.unshift({id:id('evt'),orderId:o.id,actorId:actor,actorRole:user(actor)?.role||'system',type,action,previousStatus,newStatus:o.status,reason,visibility:action.startsWith('QA ')&&!o.qa?.passed?'internal':'participants',createdAt});
  o.lastEventStatus=o.status;
  o.updatedAt=createdAt;
 }
@@ -387,11 +387,6 @@ function submit(actor,oid,input){return mutate(()=>{const o=order(oid);requireTh
  if(o.delivery)o.delivery.superseded=true;
  o.delivery={text:body,link:resultLink,file:attachment,at:now(),by:actor,version:o.deliveryVersion,changeSummary:String(input.changeSummary||'').slice(0,1000),customerVisible:true,superseded:false};versions.push(o.delivery);o.qa=null;if(late)o.lateDelivery={at:now(),deadline:o.deadline};o.status='client_review';o.autoAcceptAt=workingDeadline(config.autoAcceptWorkingDays);o.reminderAt=workingDeadline(config.autoAcceptWorkingDays-1);o.reminded=false;log(o,actor,`Submitted version ${o.delivery.version} for acceptance`);notify(o.businessId,'deliverySubmitted',{orderId:o.id});return o;});}
 // P3/P4 — a verified performer is checked against two key criteria.
-function reviewChecklist(o){
- const short=performerStanding(o.performerId).verified;
- const criteria=criteriaFor(o);
- return {type:short?'short':'full',criteria:Object.fromEntries(Object.entries(criteria).map(([lang,items])=>[lang,short?items.filter((_,index)=>(o.keyCriteria||service(o.serviceId).levels[o.level||'M'].criteriaMeta).some(item=>item.key&&item.index===index)):items]))};
-}
 const disputeReasons=['deadline','missing','format','incomplete','scope','unavailable','other'];
 function revision(actor,oid,reason,details){return mutate(()=>{
  const o=order(oid);
@@ -741,30 +736,6 @@ function canSeeCase(o,uid){
  return true;
 }
 function canReplace(){return false;}
-function replacePerformer(actor,oid,reason){return mutate(()=>{
- const o=order(oid);
- requireThat(hasRole(actor,'admin')&&canReplace(o)&&String(reason||'').trim().length>=12,'replacementReason');
- if(o.status==='disputed'&&o.dispute)Object.assign(o.dispute,{resolved:true,resolution:'replacement',resolvedAt:now(),decisionReason:String(reason).slice(0,1200)});
- if(o.replacementRequest?.pending)Object.assign(o.replacementRequest,{pending:false,resolvedAt:now()});
- o.originalDeadline??=o.deadline;
- (o.replacements??=[]).push({performerId:o.performerId,reason:String(reason).slice(0,1200),replacedAt:now(),originalDeadline:o.originalDeadline,previousDeadline:o.deadline});
- o.deadline=workingDeadline(config.replacementExtraWorkingDays,Math.max(Date.now(),Date.parse(o.deadline)));
- o.status='open_for_performers';o.performerId=null;o.qa=null;o.delivery=null;o.qualityReport=null;delete o.autoAcceptAt;delete o.reminderAt;delete o.performerSignedAt;o.preferredPerformer=null;o.openedAt=now();
- st().applications=st().applications.filter(a=>a.orderId!==oid);
- log(o,actor,'Coordinator reopened case',String(reason).slice(0,1200));
- notify(o.businessId,'specialistReplacement',{orderId:o.id});return o;
-});}
-function proposeDeadline(actor,oid,days,reason){return mutate(()=>{
- const o=order(oid);
- requireThat(hasRole(actor,'admin')&&o.demoPayment&&['open_for_performers','accepted_by_performer','confirmed','in_progress','disputed'].includes(o.status)&&o.deadlineRequest?.decision!=='pending','extensionUnavailable');
- requireThat(Number.isInteger(days)&&days>=1&&days<=30&&String(reason||'').trim().length>=12,'invalidExtension');
- const proposedDeadline=workingDeadline(days,Math.max(Date.now(),Date.parse(o.deadline)));
- const request={previousDeadline:o.deadline,proposedDeadline,proposedAt:now(),reason:String(reason).trim().slice(0,1200),decision:'pending',actorId:actor};
- (o.deadlineRequests??=[]).push(request);
- o.deadlineRequest=request;
- log(o,actor,'Deadline proposed',request.reason);
- return o;
-});}
 function answerDeadline(actor,oid,accepted){return mutate(()=>{
  const o=order(oid),request=o.deadlineRequest;
  requireThat(o.businessId===actor&&request?.decision==='pending'&&['open_for_performers','accepted_by_performer','confirmed','in_progress','disputed'].includes(o.status)&&(!request.byPerformer||extensionOpen(o)),'extensionUnavailable');
@@ -780,15 +751,6 @@ function answerDeadline(actor,oid,accepted){return mutate(()=>{
  log(o,actor,'Deadline decision');
  return o;
 });}
-function requestReplacement(actor,oid,reason){return mutate(()=>{
- const o=order(oid);
- requireThat(hasRole(actor,'performer')&&o.performerId===actor&&['confirmed','in_progress'].includes(o.status)&&!o.replacementRequest?.pending&&String(reason||'').trim().length>=12,'replacementReason');
- o.replacementRequest={pending:true,actorId:actor,reason:String(reason).trim().slice(0,1200),at:now()};
- log(o,actor,'Replacement requested',o.replacementRequest.reason);
- notifyAdmin('replacementRequested',{orderId:o.id});
- return o;
-});}
-// The one-click rehearsal is limited to the fictional Aigerim → Aruzhan example.
 function rehearsalCoordinator(o){
  if(!o.quickDemo)return null;
  return st().users.find(account=>account.role==='admin'&&account.demo)?.id||null;
@@ -943,5 +905,5 @@ function stats(uid){
   complete:orders.filter(o=>o.status==='completed').length,pending:orders.filter(o=>['qa_review','client_review','disputed'].includes(o.status)).length,
   unread:data.notifications.filter(x=>x.userId===uid&&!x.read).length,payouts:total('performer_net_payout'),commissions:total('platform_commission')};
 }
-window.SBData={failureSince,failureUntil,lateChoiceOpen,extensionOpen,withdrawOffer,refuse,requestExtension,extendOffers,stepWindow,failureKind,categoryRecord,levelProgress,submitLevelAssignment,reviewLevelAssignment,levelAssignments,assignmentSize,hasContacts,pilotFacts,setPilotContacts,deadlineChoice,deadlineMissed,choose,offers,applied,repeatCount,repeatLimitReached,accessLevel,requiredAccessLevel,canTake,canReplace,deliveryFileKind,deliveryLink,isSample,isWorkSample,inPilotSession,acceptDemoContract,submitDemoDelivery,acceptDemoDelivery,requestReplacement,operations,responsible,calendarDeadline,drafts,saveDraft,duplicateDraft,deleteDraft,convertDraft,askClarification,answerClarification,respondToDispute,decideScope,reviewBrief,analytics,disputeReasons,withdrawConsent,canApprove,canPay,decideApproval,companyKey,proposeDeadline,answerDeadline,sla,customerRevisions,requestQaCall,reviewChecklist,reviewPractical,performerStanding,replacePerformer,canSeeCase,quote,chargeQuote,criteriaFor,sendQuote,answerQuote,decline,split,schedulePayout,processDue,user,service,order,hasRole,visible,qualification,share,commission,priceFor,createOrder,pay,cancel,apply,start,submit,revision,accept,dispute,resolve,release,review,message,unreadMessages,markThreadRead,test,updateProfile,markRead,markAllRead,changeLanguage,getPortfolio,stats,id,workingDeadline};
+window.SBData={failureSince,failureUntil,lateChoiceOpen,extensionOpen,withdrawOffer,refuse,requestExtension,extendOffers,stepWindow,failureKind,categoryRecord,levelProgress,submitLevelAssignment,reviewLevelAssignment,levelAssignments,assignmentSize,hasContacts,pilotFacts,setPilotContacts,deadlineChoice,deadlineMissed,choose,offers,applied,repeatCount,repeatLimitReached,accessLevel,requiredAccessLevel,canTake,canReplace,deliveryFileKind,deliveryLink,isSample,isWorkSample,inPilotSession,acceptDemoContract,submitDemoDelivery,acceptDemoDelivery,operations,responsible,calendarDeadline,drafts,saveDraft,duplicateDraft,deleteDraft,convertDraft,askClarification,answerClarification,respondToDispute,decideScope,reviewBrief,analytics,disputeReasons,withdrawConsent,canApprove,canPay,decideApproval,companyKey,answerDeadline,sla,customerRevisions,requestQaCall,reviewPractical,performerStanding,canSeeCase,quote,chargeQuote,criteriaFor,sendQuote,answerQuote,decline,split,schedulePayout,processDue,user,service,order,hasRole,visible,qualification,share,commission,priceFor,createOrder,pay,cancel,apply,start,submit,revision,accept,dispute,resolve,release,review,message,unreadMessages,markThreadRead,test,updateProfile,markRead,markAllRead,changeLanguage,getPortfolio,stats,id,workingDeadline};
 })();
