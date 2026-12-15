@@ -1047,3 +1047,55 @@ button.ck-note:hover .ck-note-text{color:var(--ink);text-decoration:underline;te
  .ck-tests tr>*{border:0;padding:0}
  .ck-tests td.is-act{grid-row:1/4;grid-column:2;align-self:center}
 }
+/* ===== 18. Admin ===== */
+.ck-gate{margin:8px 0 12px}
+.ck-gate-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 8px;font-size:14px;color:var(--ink-2)}
+.ck-gate-head b{color:var(--ink);font-variant-numeric:tabular-nums}
+.ck-gate-bar{position:relative;height:12px;background:var(--receipt);box-shadow:inset 0 0 0 1px var(--rule-2);border-radius:var(--r-1)}
+.ck-gate-bar i{position:absolute;left:0;top:0;bottom:0;background:var(--ink);border-radius:var(--r-1) 0 0 var(--r-1)}
+.ck-gate-bar::after{content:"";position:absolute;right:-1px;top:-6px;bottom:-6px;border-right:2px solid var(--danger)}
+.ck-gate-foot{display:flex;justify-content:space-between;margin:4px 0 0;color:var(--ink-3)}
+.ck-plan{display:flex;flex-wrap:wrap;gap:16px 40px;margin:8px 0 0}
+.ck-plan dt{font:400 12px/16px var(--f-mono);letter-spacing:.04em;color:var(--ink-3)}
+.ck-plan dd{margin:2px 0 0}
+.ck-plan b{font:650 24px/30px var(--f-display);font-variant-numeric:tabular-nums}
+.ck-data-figs{margin-bottom:32px}
+.ck-fin th.num,.ck-fin td.num{text-align:right;white-space:nowrap}
+.ck-fin tbody th{font-weight:400;color:var(--ink-2)}
+.ck-fin tr.is-total :is(th,td){font-weight:600;color:var(--ink);border-top:1px solid var(--ink)}
+.ck-contacts{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 12px;margin-top:16px;font-size:14px}
+.ck-contacts label{flex:1 1 100%;color:var(--ink-2)}
+.ck-contacts input{width:140px}
+.ck-kv-t{max-width:720px}
+.ck-kv-t tbody th{font-weight:400;color:var(--ink-2)}
+.ck-kv-t td{text-align:right;white-space:nowrap}
+.ck-zero{max-width:720px;margin-top:4px}
+.ck-zero>summary{font-size:14px;color:var(--pechat);padding:8px 0}
+.ck-zero table{border-top:0}
+.ck-zero td,.ck-zero th{color:var(--ink-3)!important}
+.ck-who{display:flex;gap:12px;align-items:center}
+.ck-who small{display:block;font-weight:400;color:var(--ink-3)}
+.ck-people tbody th{font-weight:500}
+.ck-people td{vertical-align:middle}
+.ck-cat-level{display:block;font-size:14px;line-height:22px}
+.ck-review{padding:16px 0}
+.ck-review blockquote,.ck-dispute blockquote{margin:8px 0 12px;padding:8px 0 8px 12px;border-left:2px solid var(--rule-2);white-space:pre-wrap;color:var(--ink-2)}
+.ck-dispute{padding:20px 0}
+.ck-dispute-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+.ck-dispute-head a{display:flex;flex-direction:column;gap:2px;color:var(--ink);text-decoration:none}
+.ck-dispute-head .is-over{color:var(--danger)}
+.ck-dispute-item{display:flex;gap:8px;margin:12px 0;padding:8px 12px;background:var(--danger-wash);border-radius:var(--r-1);font-weight:500}
+.ck-evidence{display:grid;grid-template-columns:1fr 1fr;gap:12px 32px;margin:0 0 16px}
+.ck-evidence dt{font-size:12px;line-height:16px;font-family:var(--f-mono);color:var(--ink-3);letter-spacing:.04em}
+.ck-evidence dd{margin:4px 0 0;font-size:15px;line-height:22px}
+@media (max-width:760px){
+ .ck-evidence{grid-template-columns:1fr}
+ .ck-people thead{display:none}
+ .ck-people,.ck-people tbody,.ck-people tr,.ck-people th,.ck-people td{display:block;width:auto}
+ .ck-people tr{padding:12px 0;border-bottom:1px solid var(--rule)}
+ .ck-people tr>*{border:0;padding:2px 0;text-align:left}
+ .ck-fin{font-size:13px}
+ .ck-fin :is(th,td){padding-right:8px}
+ .ck-dispute-head{flex-direction:column;gap:4px}
+}
+.ck-per-order>.ck-more{margin:0 0 0 16px}
