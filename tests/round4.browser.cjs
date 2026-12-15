@@ -52,6 +52,7 @@ const {chromium}=require(process.env.PW_MODULE||'playwright-core');
    await as('mytasks/'+id,'s2').catch(()=>{});
    await as('orders/'+id,'s2');
    assert.equal(await strip.getAttribute('data-order-move'),'mine');
+   if(!await page.locator('[data-payout-figure]').isVisible())await page.locator('.order-tab[data-tab="money"]').click();
    assert.ok(await page.locator('[data-payout-figure]').isVisible());
 
    /* 3. Inline validation in the interface language: an empty delivery form marks the field and names the problem. */

@@ -25,8 +25,8 @@ const {chromium}=require(process.env.PW_MODULE||'playwright-core');
    assert.equal(await page.evaluate(id=>SBData.order(id).status,id),'open_for_performers');
    await page.locator('.profile-menu summary').click();await click('logout');
    await click('begin-demo','[data-role="performer"]');await click('switch-account','[data-uid="s2"]');
-   if(await page.locator('.mobile-menu').isVisible())await click('menu');
-   await page.locator('#sidebar [data-route="opportunities"]').click();
+   // Phones reach the section from the tab bar, wider screens from the sidebar.
+   await page.locator('.tabbar [data-route="opportunities"]:visible, #sidebar [data-route="opportunities"]:visible').first().click();
    await click('apply','[data-oid="'+id+'"]');await check('signed');await submit();
    await page.waitForFunction(id=>SBData.order(id).status==='accepted_by_performer',id);
    await click('continue-as');await click('open-assign');

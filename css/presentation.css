@@ -1,36 +1,9 @@
-@font-face {
-  font-family: Lato;
-  src: url("../assets/fonts/Lato-Regular.woff2") format("woff2");
-  font-weight: 400;
-  font-display: swap;
-}
-@font-face {
-  font-family: Lato;
-  src: url("../assets/fonts/Lato-Bold.woff2") format("woff2");
-  font-weight: 700;
-  font-display: swap;
-}
-
-/* Palette and type from the SkillBridge presentation. */
-@font-face {
-  font-family: Cabin;
-  src: url("../assets/fonts/cabin.woff2") format("woff2");
-  font-weight: 400 700;
-  font-display: swap;
-}
-@font-face {
-  font-family: Inter;
-  src: url("../assets/fonts/inter.woff2") format("woff2");
-  font-weight: 400 800;
-  font-display: swap;
-}
-@font-face {
-  font-family: "EB Garamond";
-  src: url("../assets/fonts/eb-garamond-italic.woff2") format("woff2");
-  font-weight: 400 800;
-  font-style: italic;
-  font-display: swap;
-}
+/* One sans (Inter, subset to Latin, Cyrillic and Kazakh) and one italic serif for accents. The old family names point to the same file. */
+@font-face{font-family:"SB Sans";src:url("../assets/fonts/sb-sans.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Lato;src:url("../assets/fonts/sb-sans.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Inter;src:url("../assets/fonts/sb-sans.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Cabin;src:url("../assets/fonts/sb-sans.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"EB Garamond";src:url("../assets/fonts/sb-serif-italic.woff2") format("woff2");font-weight:400 800;font-style:italic;font-display:swap}
 
 :root {
   --deck-paper: #f2f4ef;
@@ -43,7 +16,7 @@
   --deck-sage: #ebefe9;
   --deck-rule: #9bb8aa;
   --deck-line: #d8e3d9;
-  --deck-detail: Lato, Inter, system-ui, sans-serif;
+  --deck-detail: "SB Sans", system-ui, sans-serif;
   --deck-accent: "EB Garamond", Georgia, serif;
 }
 body, .app-shell { font-family: var(--deck-detail); }

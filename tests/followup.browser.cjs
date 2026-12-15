@@ -199,6 +199,8 @@ const cases={
   assert.equal(await page.evaluate(()=>SBData.stats('b1').unread),0);
   await route('s2','profile');
   const profile=page.locator('form[data-form="profile"]');
+  // The performer's profile form sits folded under the skill passport.
+  await page.locator('.profile-edit > summary').click();
   await profile.locator('[name="name"]').fill('Аружан Демо');
   await profile.locator('button[type=submit]').click();
   await page.reload();

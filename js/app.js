@@ -733,6 +733,7 @@ async function clicked(el){const action=el.dataset.action,oid=el.dataset.oid,sid
  case 'history-forward':if(navigation.index<navigation.latest)history.forward();break;
  case 'navigate':navigate(el.dataset.route||'dashboard');break;
  case 'open-order':navigate('order-detail',oid);break;
+ case 'order-tab':state.orderTab={oid:state.orderId,tab:el.dataset.tab};render(true);document.querySelector('.order-tabs')?.scrollIntoView({block:'nearest'});document.querySelector(`.order-tab[data-tab="${el.dataset.tab}"]`)?.focus({preventScroll:true});if(el.dataset.tab==='chat'){const box=document.getElementById('chat-box');if(box)box.scrollTop=box.scrollHeight;}break;
  case 'inbox-thread':state.inbox.threadId=oid;state.inbox.filter='all';state.inbox.mobileChat=true;window.SBData.markThreadRead(state.uid,oid);render(true);scrollInbox();if(window.matchMedia('(max-width:760px)').matches)requestAnimationFrame(()=>$('.inbox-layout')?.scrollIntoView({behavior:'smooth',block:'start'}));break;
  case 'inbox-back':state.inbox.mobileChat=false;render(true);break;
  case 'inbox-filter':state.inbox.filter=el.dataset.filter==='unread'?'unread':'all';state.inbox.mobileChat=false;render(true);break;
@@ -842,7 +843,7 @@ async function clicked(el){const action=el.dataset.action,oid=el.dataset.oid,sid
  case 'open-rule':state.focusRule=el.dataset.rule||'';state.ruleStep=0;navigate('rules');requestAnimationFrame(()=>document.getElementById('rule-'+state.focusRule)?.scrollIntoView({block:'center'}));break;
  case 'release':confirmAction(term('Зафиксировать DEMO выплату? Реальные деньги не переводятся.','Демо төлемін сақтау керек пе?'),()=>window.SBData.release(state.uid,oid),undefined,term('Выплата записана · DEMO','Төлем жазылды · DEMO','Payout recorded · DEMO'));break;
  case 'read-all':tryAction(()=>window.SBData.markAllRead(state.uid));break;
- case 'open-notification':window.SBData.markRead(state.uid,el.dataset.nid);navigate('order-detail',oid);break;
+ case 'open-notification':window.SBData.markRead(state.uid,el.dataset.nid);if(el.dataset.tab)state.orderTab={oid,tab:el.dataset.tab};navigate('order-detail',oid);break;
  case 'withdraw-consent':confirmAction(term('Отозвать согласие на публикацию отзыва? Отзыв исчезнет из профиля исполнителя.','Пікірді жариялауға келісімді қайтарып алу керек пе? Пікір орындаушы профилінен жойылады.','Withdraw the consent to publish the review? The review will disappear from the performer\'s profile.'),()=>window.SBData.withdrawConsent(state.uid,oid));break;
  case 'read-notification':tryAction(()=>window.SBData.markRead(state.uid,el.dataset.nid));break;
  case 'export':window.SBStorage.download();toast(term('JSON экспортирован.','JSON экспортталды.'));break;
@@ -858,7 +859,7 @@ async function clicked(el){const action=el.dataset.action,oid=el.dataset.oid,sid
  }
  }catch(e){toast(e.message||String(e),true);}
 }
-const SBApp={focusRule:()=>state.focusRule||'',ruleStep:()=>state.ruleStep||0,landingCategory:()=>state.landingCategory,quickDemoEnabled:()=>new URLSearchParams(location.search).get('qa')==='1',catalogDepartment:()=>state.catalogDepartment,canGoBack:()=>navigation.index>0,canGoForward:()=>navigation.index<navigation.latest,saveFailed:()=>toast(term('Не удалось сохранить изменения в этом браузере: хранилище заполнено или недоступно.','Өзгерістерді осы браузерде сақтау мүмкін болмады: қойма толы немесе қолжетімсіз.','The changes could not be saved in this browser: storage is full or unavailable.'),true),uid:()=>state.uid,route:()=>state.route,orderId:()=>state.orderId,mobileOpen:()=>state.mobile,filters:()=>state.filters,inboxState:()=>state.inbox,render,navigate,choose,open,close,reset:resetDemo,leave:()=>{state.uid=null;state.modal=null;try{sessionStorage.removeItem('sb-current-user');}catch(error){}savePersona();}};
+const SBApp={orderTab:()=>state.orderTab&&state.orderTab.oid===state.orderId&&['task','chat','money','history'].includes(state.orderTab.tab)?state.orderTab.tab:'task',setOrderTab:(tab,oid)=>{state.orderTab={oid:oid||state.orderId,tab};},focusRule:()=>state.focusRule||'',ruleStep:()=>state.ruleStep||0,landingCategory:()=>state.landingCategory,quickDemoEnabled:()=>new URLSearchParams(location.search).get('qa')==='1',catalogDepartment:()=>state.catalogDepartment,canGoBack:()=>navigation.index>0,canGoForward:()=>navigation.index<navigation.latest,saveFailed:()=>toast(term('Не удалось сохранить изменения в этом браузере: хранилище заполнено или недоступно.','Өзгерістерді осы браузерде сақтау мүмкін болмады: қойма толы немесе қолжетімсіз.','The changes could not be saved in this browser: storage is full or unavailable.'),true),uid:()=>state.uid,route:()=>state.route,orderId:()=>state.orderId,mobileOpen:()=>state.mobile,filters:()=>state.filters,inboxState:()=>state.inbox,render,navigate,choose,open,close,reset:resetDemo,leave:()=>{state.uid=null;state.modal=null;try{sessionStorage.removeItem('sb-current-user');}catch(error){}savePersona();}};
 SBApp.pilotSession=()=>pilotSession;
 window.SBApp=SBApp;
 function refreshOrderTier(form){

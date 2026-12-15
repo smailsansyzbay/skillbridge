@@ -106,7 +106,8 @@ const {chromium} = require(process.env.PW_MODULE || 'playwright-core');
    await page.waitForFunction(()=>SBApp.uid()==='a1');
    await page.goBack();
    await page.waitForFunction(()=>SBApp.uid()==='b1');
-   await click('history-forward');
+   // Phones keep only the back arrow in the header; the forward step is tested where the button is shown.
+   if(await page.locator('[data-action="history-forward"]').isVisible())await click('history-forward');else await page.evaluate(()=>SBApp.forward?SBApp.forward():history.forward());
    await page.waitForFunction(()=>SBApp.uid()==='a1');
    assert.match(page.url(),new RegExp('#/orders/'+oid+'$'));
    if(new URL(base).protocol!=='file:'){
