@@ -1219,3 +1219,70 @@ a.order-row>.order-row-go{grid-column:4;grid-row:1/3}
 .inbox-thread-avatar,.inbox-head-avatar{color:#143d32!important}
 /* the status card no longer leaves a hole beside the taller payment card */
 @media (min-width:1001px){.order-layout .order-status-section{align-self:stretch;display:flex;flex-direction:column}.order-layout .order-status-section>.surface{flex:1;margin-bottom:0}}
+
+/* ===== Final round — presentation mode ===== */
+#show-root{position:fixed;left:0;right:0;bottom:0;z-index:140;display:flex;justify-content:center;padding:0 12px calc(12px + env(safe-area-inset-bottom,0px));pointer-events:none}
+.show-bar{pointer-events:auto;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:14px 18px;width:min(980px,100%);padding:12px 14px 12px 18px;border-radius:18px;background:#0f2f27;color:#eef5ea;box-shadow:0 18px 50px rgba(10,30,24,.35),0 0 0 1px rgba(199,227,107,.25)}
+.show-count{display:flex;align-items:baseline;gap:4px;font-variant-numeric:tabular-nums;color:#c7e36b}
+.show-count b{font-size:26px;line-height:1;letter-spacing:-.03em}
+.show-count span{font-size:13px;opacity:.8}
+.show-text{display:grid;gap:2px;min-width:0}
+.show-text strong{font-size:15px;line-height:1.25}
+.show-text span{font-size:13px;line-height:1.35;color:#c5d6cb}
+.show-dots{display:flex;gap:5px}
+.show-dots i{width:18px;height:4px;border-radius:2px;background:rgba(255,255,255,.18)}
+.show-dots i.is-done{background:#6f9c84}.show-dots i.is-now{background:#c7e36b}
+.show-keys{display:flex;gap:6px}
+.show-keys button{min-width:44px;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid rgba(255,255,255,.22);background:transparent;color:inherit;font:700 14px var(--deck-detail);cursor:pointer;transition:background-color var(--m-1) linear}
+.show-keys button:hover:not(:disabled){background:rgba(255,255,255,.1)}
+.show-keys button:focus-visible{outline:3px solid #c7e36b;outline-offset:2px}
+.show-keys button:disabled{opacity:.35;cursor:default}
+.show-keys .is-next{background:#c7e36b;border-color:#c7e36b;color:#143d32;padding:0 18px}
+.show-keys .is-next:hover:not(:disabled){background:#d6ee86}
+body.is-show #app{padding-bottom:104px}
+body.is-show .modal-overlay{padding-bottom:104px}
+body.is-show .order-primary{bottom:96px}
+@media (max-width:760px){
+  .show-bar{grid-template-columns:auto minmax(0,1fr);gap:8px 12px;padding:10px 12px;border-radius:16px}
+  .show-dots{display:none}
+  .show-keys{grid-column:1/-1}
+  .show-keys .is-next{flex:1}
+  .show-text span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  body.is-show #app{padding-bottom:150px}
+  body.is-show .order-primary{bottom:142px}
+}
+body.is-show .modal-overlay{align-items:flex-start;padding-top:16px}
+body.is-show .modal{max-height:calc(100dvh - 136px)}
+@media (max-width:640px){body.is-show .modal-overlay{align-items:flex-end;padding-top:0;padding-bottom:150px}body.is-show .modal,body.is-show .modal.wide{max-height:calc(100dvh - 170px);border-radius:20px}}
+
+/* ===== Final round — landing: one order in six steps, two sides ===== */
+.landing-how h2,.landing-sides h2{margin:0 0 28px;font-size:clamp(28px,3.4vw,44px);letter-spacing:-.035em;color:var(--sb-primary)}
+.path-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;counter-reset:none;position:relative}
+.path-steps::before{content:"";position:absolute;left:19px;right:19px;top:19px;height:2px;background:linear-gradient(90deg,var(--sb-lime),#6f9c84 60%,var(--sb-primary))}
+.path-steps li{position:relative;padding:0 14px 0 0}
+.path-num{position:relative;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--deck-white);border:2px solid var(--sb-primary);color:var(--sb-primary);font:800 15px var(--deck-detail)}
+.path-steps li:last-child .path-num{background:var(--sb-primary);color:#fff}
+.path-steps h3{margin:14px 0 6px;font-size:16px;letter-spacing:-.01em;color:var(--sb-primary)}
+.path-steps p{margin:0;font-size:13.5px;line-height:1.5;color:var(--deck-muted)}
+.path-note{margin:26px 0 0;font-size:13px;color:var(--deck-muted)}
+.path-note a{font-weight:700;color:var(--sb-primary);text-decoration:none;white-space:nowrap}
+.sides-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.side-card{display:flex;flex-direction:column;gap:18px;padding:26px;border-radius:22px;border:1px solid var(--deck-line);background:var(--deck-white)}
+.side-card.is-business{background:var(--sb-primary);border-color:var(--sb-primary);color:#eef5ea}
+.side-card header{display:flex;align-items:center;gap:12px}
+.side-card h3{margin:0;font-size:22px;letter-spacing:-.02em}
+.side-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#e5efe0;color:var(--sb-primary)}
+.side-card.is-business .side-icon{background:rgba(199,227,107,.18);color:var(--sb-lime)}
+.side-card ul{list-style:none;margin:0;padding:0;display:grid;gap:14px;flex:1}
+.side-card li{display:grid;gap:3px;padding-left:14px;border-left:2px solid var(--sb-lime)}
+.side-card li span{font-size:13px;color:var(--deck-muted)}
+.side-card.is-business li span{color:#b9cdbf}
+.side-card li strong{font-size:15.5px;line-height:1.4;font-weight:600}
+.side-card .btn{align-self:flex-start}
+.side-card.is-business .btn-primary{background:var(--sb-lime);border-color:var(--sb-lime);color:var(--sb-primary)}
+.sides-note{margin:18px 0 0;max-width:86ch;font-size:13px;line-height:1.55;color:var(--deck-muted)}
+.sides-exclusions{margin-top:10px;font-size:13.5px}
+.sides-exclusions summary{cursor:pointer;font-weight:700;color:var(--sb-primary);min-height:44px;display:inline-flex;align-items:center}
+.faq-all{margin-top:14px}
+.landing-cta .actions{flex-wrap:wrap}
+@media (max-width:980px){.path-steps{grid-template-columns:1fr;gap:18px}.path-steps::before{left:19px;right:auto;top:20px;bottom:20px;width:2px;height:auto;background:linear-gradient(180deg,var(--sb-lime),#6f9c84 60%,var(--sb-primary))}.path-steps li{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:14px;padding:0}.path-steps li .path-num{grid-row:1/3}.path-steps h3{margin:8px 0 2px}.sides-grid{grid-template-columns:1fr}}
