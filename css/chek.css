@@ -912,3 +912,76 @@ details.ck-ln[open]>summary .ck-ln-l::after{content:" ⌃"}
 .metric-line{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--rule);font-size:14px;line-height:20px}
 .metric-line>span:first-child{color:var(--ink-2)}
 .metric-line strong{font-variant-numeric:tabular-nums}
+/* ===== 16. Messages and notifications ===== */
+.ck-inbox-h1{font:650 40px/44px var(--f-display);letter-spacing:-.025em;margin:0 0 24px}
+.ck-inbox{display:grid;grid-template-columns:minmax(280px,380px) minmax(0,1fr);gap:0;height:calc(100vh - var(--top-h) - 28px - 160px);min-height:480px;border-top:1px solid var(--ink)}
+.ck-inbox-list{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--rule);padding-right:16px}
+.ck-inbox-tools{display:grid;gap:8px;padding:12px 0}
+.ck-inbox-tools .ck-seg{margin:0;justify-self:start}
+.ck-inbox-tools .ck-search{max-width:none}
+.ck-threads{overflow-y:auto;min-height:0;flex:1}
+.ck-thread{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:start;width:100%;padding:12px 8px;text-align:left;color:inherit}
+.ck-thread:hover{background:var(--sheet)}
+.ck-thread.is-on{background:var(--sheet);box-shadow:inset 3px 0 var(--pechat)}
+.ck-thread .ck-avatar{width:40px;height:40px}
+.ck-thread-body{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ck-thread-top{display:flex;justify-content:space-between;gap:8px;color:var(--ink-3)}
+.ck-thread-title{font-weight:600;font-size:15px;line-height:20px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ck-thread-last{font-size:14px;line-height:20px;color:var(--ink-2);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ck-thread .ck-count{margin-top:22px}
+.ck-inbox-thread{display:flex;flex-direction:column;min-height:0;min-width:0}
+.ck-inbox-head{display:flex;gap:8px;align-items:flex-start;padding:12px 0 12px 24px;border-bottom:1px solid var(--rule)}
+.ck-inbox-back{display:none}
+.ck-inbox-who h2{font:600 20px/26px var(--f-display);margin:2px 0 4px}
+.ck-inbox-who p{margin:0;font-size:14px}
+.ck-inbox-who .ck-status{font-size:14px}
+.ck-feed{list-style:none;margin:0;padding:16px 0 16px 24px;overflow-y:auto;flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
+.ck-day{text-align:center;color:var(--ink-3);margin:8px 0 0}
+.ck-sys{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px dashed var(--rule-2);border-bottom:1px dashed var(--rule-2);font-size:14px;line-height:20px;color:var(--ink-2)}
+.ck-sys.is-stamp{color:var(--pechat);border-color:var(--pechat)}
+.ck-sys time{color:var(--ink-3);white-space:nowrap}
+.ck-msg{display:flex;gap:12px;align-items:flex-start;max-width:min(640px,88%)}
+.ck-msg .ck-avatar{width:32px;height:32px;font-size:12px}
+.ck-msg.is-mine{align-self:flex-end;flex-direction:row-reverse}
+.ck-msg-body{min-width:0}
+.ck-msg-text{background:var(--sheet);padding:8px 12px;border-radius:var(--r-2);box-shadow:0 0 0 1px var(--rule);overflow-wrap:anywhere}
+.ck-msg.is-mine .ck-msg-text{background:var(--pechat-wash);box-shadow:none}
+.ck-msg.is-mine .ck-j-who{text-align:right}
+.ck-msg-text p{margin:0}
+.ck-compose{padding:12px 0 0 24px;border-top:1px solid var(--rule)}
+.ck-compose-form{display:flex;gap:8px;align-items:flex-end}
+.ck-compose-form textarea{flex:1;min-height:44px;max-height:170px;resize:none;field-sizing:content}
+.ck-compose-form .btn{height:44px}
+.ck-compose-foot{display:flex;justify-content:space-between;gap:12px;margin:4px 0 0;font-size:12px;line-height:16px;color:var(--ink-3)}
+.ck-note-day{margin-bottom:24px}
+.ck-note-day h2{margin:0 0 8px;color:var(--ink-3)}
+.ck-note{display:grid;grid-template-columns:8px minmax(0,1fr) auto auto;gap:4px 16px;align-items:baseline;width:100%;padding:12px 0;text-align:left;color:var(--ink-2);min-height:48px}
+button.ck-note:hover .ck-note-text{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.ck-note.is-new{color:var(--ink)}
+.ck-note.is-new .ck-note-text{font-weight:500}
+.ck-note-dot{width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--rule-2);align-self:center}
+.ck-note-dot.is-new{background:var(--pechat);box-shadow:none}
+.ck-note-dot.is-new.is-problem{background:var(--danger)}
+.ck-note-dot.is-new.is-money{background:var(--green)}
+.ck-note-id,.ck-note time{color:var(--ink-3);white-space:nowrap}
+.ck-note .ck-link{grid-column:2;justify-self:start;font-size:14px}
+@media (max-width:1023px){
+ .ck-inbox-h1{font-size:28px;line-height:32px;margin-bottom:12px}
+ .ck-inbox{grid-template-columns:1fr;height:auto;min-height:0;border-top:0}
+ .ck-inbox-list{border:0;padding:0}
+ .ck-inbox .ck-inbox-thread{display:none}
+ .ck-inbox.is-thread-open .ck-inbox-list,.ck-inbox.is-thread-open~*{display:none}
+ .ck-inbox.is-thread-open .ck-inbox-thread{display:flex;height:calc(100dvh - var(--top-h) - 28px - var(--tab-h) - 48px)}
+ .ck-inbox.is-thread-open{margin-top:-8px}
+ .ck-app[data-route="messages"]:has(.is-thread-open) .ck-inbox-h1{display:none}
+ .ck-inbox-back{display:grid;transform:rotate(180deg);margin-left:-8px;width:44px;height:44px}
+ .ck-inbox-head,.ck-feed,.ck-compose{padding-left:0}
+ .ck-inbox-who h2{font-size:17px;line-height:22px}
+ .ck-msg{max-width:100%}
+}
+@media (max-width:760px){
+ .ck-note{grid-template-columns:8px minmax(0,1fr) auto;padding:12px 0}
+ .ck-note-id{grid-column:2;grid-row:2}
+ .ck-note time{grid-row:1;grid-column:3}
+ .ck-compose-foot span:first-child{display:none}
+}
