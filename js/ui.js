@@ -19,7 +19,7 @@ function loginNotice(account){
 const sampleLabel=()=>L('(пример)','(үлгі)','(sample)');
 const orderTitle=o=>loc(o.title)+(SBData.isSample(o)?' '+sampleLabel():'');
 function orderDisplayId(id){
- const value=String(id||''), sample=value.match(/^SB-(?:DEMO|DEF)-(\d+)/i), numeric=value.match(/^SB-(\d+)/i);
+ const value=String(id||''), sample=value.match(/^(?:SB-)?(?:DEMO|DEF)-(?:EX-)?(\d+)/i), numeric=value.match(/^SB-(\d+)/i);
  const number=sample?Number(sample[1]):numeric?Math.max(1,Number(numeric[1])-1000):null;
  if(number!==null)return `${L(sample?'Пример':'Заказ',sample?'Үлгі':'Тапсырыс',sample?'Sample':'Order')} ${String(number).padStart(2,'0')}`;
  return `${L('Заказ','Тапсырыс','Order')} · ${value.replace(/^SB-/i,'')}`;
