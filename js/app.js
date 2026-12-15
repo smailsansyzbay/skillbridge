@@ -85,7 +85,7 @@ function toast(msg,error=false){
   dismissToast=null;
  };
 }
-function modal(title,body,wide=false){return `<div class="modal-overlay" data-modal-backdrop="true"><section class="modal${wide?' wide':''}${state.modal?.type==='pay'?' checkout-modal':''}" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="modal-head"><div><span class="eyebrow">SKILLBRIDGE</span><h2>${esc(title)}</h2></div><button type="button" class="btn btn-line btn-icon" data-action="close-modal" aria-label="${term('Закрыть','Жабу')}">✕</button></div><div class="modal-body">${body}</div></section></div>`;}
+function modal(title,body,wide=false){return `<div class="modal-overlay" data-modal-backdrop="true"><section class="modal${wide?' wide':''}${state.modal?.type==='pay'?' checkout-modal':''}" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="modal-head"><div><h2>${esc(title)}</h2></div><button type="button" class="btn btn-line btn-icon" data-action="close-modal" aria-label="${term('Закрыть','Жабу')}">✕</button></div><div class="modal-body">${body}</div></section></div>`;}
 function getOrderScope(oid,key){return oid?getOrder(oid).structuredBrief?.[key]||'':'';}
 function modalContent(){const m=state.modal;if(!m)return '';const uid=state.uid,u=getUser();let title='',body='',wide=false;
  switch(m.type){
@@ -777,7 +777,7 @@ async function clicked(el){const action=el.dataset.action,oid=el.dataset.oid,sid
  case 'specialist-profile':open('specialist-profile',{uid:el.dataset.user});break;
  case 'preferred-order':if(getUser()?.role==='business')open('order',{sid,preferredPerformer:el.dataset.user});break;
  case 'repeat-case':{const previous=getOrder(oid);if(previous.businessId===state.uid&&previous.status==='completed')open('order',{sid:previous.custom?'custom':previous.serviceId,level:previous.level||'M',repeatId:oid});break;}
- case 'show-policy':{const existing=document.querySelector('#policy-dialog');existing?.remove();const dialog=document.createElement('dialog');dialog.id='policy-dialog';dialog.className='surface policy-document';dialog.innerHTML='<span class="eyebrow">SKILLBRIDGE</span><h2>'+esc(ui().documentTitle(el.dataset.policy))+'</h2>'+ui().policyText(el.dataset.policy)+'<form method="dialog"><button class="btn btn-primary">'+ui().t('close')+'</button></form>';dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();break;}
+ case 'show-policy':{const existing=document.querySelector('#policy-dialog');existing?.remove();const dialog=document.createElement('dialog');dialog.id='policy-dialog';dialog.className='surface policy-document';dialog.innerHTML='<h2>'+esc(ui().documentTitle(el.dataset.policy))+'</h2>'+ui().policyText(el.dataset.policy)+'<form method="dialog"><button class="btn btn-primary">'+ui().t('close')+'</button></form>';dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();break;}
  case 'case-documents':open('case-documents',{oid});break;
  case 'print-order-document':if(document.querySelector('.printable-order-document'))window.print();break;
  case 'view-case-document':open('case-documents',{oid,key:el.dataset.key});break;
