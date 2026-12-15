@@ -230,16 +230,16 @@ function composeDemo({sid,text,fields,extra,columns,lang}){
    const sheets=f.sheets||'1',charts=Number(f.charts||0);
    title=pick(lang,'Таблица: ','Кесте: ','Spreadsheet: ')+(f.purpose||topic);
    body=pick(lang,
-    `Подготовить таблицу: ${f.purpose||topic}. Листов: ${sheets}.${charts?` Графиков: ${charts}.`:''} Исходные данные предоставляет заказчик. Формат результата: ${f.output||'XLSX'}.`,
-    `Кесте дайындау: ${f.purpose||topic}. Парақ саны: ${sheets}.${charts?` Диаграмма саны: ${charts}.`:''} Бастапқы деректерді тапсырыс беруші береді. Нәтиже пішімі: ${f.output||'XLSX'}.`,
-    `Build a spreadsheet: ${f.purpose||topic}. Sheets: ${sheets}.${charts?` Charts: ${charts}.`:''} The customer provides the source data. Output format: ${f.output||'XLSX'}.`);
+    `Подготовить таблицу: ${f.purpose||topic}. Листов: ${sheets}.${charts?` Графиков: ${charts}.`:''} Исходные данные предоставляет клиент. Формат результата: ${f.output||'XLSX'}.`,
+    `Кесте дайындау: ${f.purpose||topic}. Парақ саны: ${sheets}.${charts?` Диаграмма саны: ${charts}.`:''} Бастапқы деректерді клиент береді. Нәтиже пішімі: ${f.output||'XLSX'}.`,
+    `Build a spreadsheet: ${f.purpose||topic}. Sheets: ${sheets}.${charts?` Charts: ${charts}.`:''} The client provides the source data. Output format: ${f.output||'XLSX'}.`);
    deliverable=pick(lang,`${f.output||'XLSX'}, листов: ${sheets}`,`${f.output||'XLSX'}, парақ: ${sheets}`,`${f.output||'XLSX'}, ${sheets} sheet(s)`);
    criteria=[
     pick(lang,'Все формулы считаются без ошибок (#REF!, #DIV/0!, #VALUE!)','Барлық формулалар қатесіз есептеледі (#REF!, #DIV/0!, #VALUE!)','All formulas calculate without errors (#REF!, #DIV/0!, #VALUE!)'),
     pick(lang,`Таблица содержит ${sheets} лист(а) со структурой из брифа`,`Кестеде брифтегі құрылыммен ${sheets} парақ бар`,`The workbook has ${sheets} sheet(s) with the structure from the brief`),
     ...(charts?[pick(lang,`${charts} график(а) с подписями осей и легендой`,`Осьтері мен легендасы бар ${charts} диаграмма`,`${charts} chart(s) with axis labels and a legend`)]:[]),
     pick(lang,'Итоги совпадают с исходными данными при выборочной проверке 10% строк','Жолдардың 10%-ын іріктеп тексергенде қорытынды бастапқы деректерге сай','Totals match the source data on a 10% sample check')];
-   assumptions=[pick(lang,'Исходный файл и правила расчёта предоставляет заказчик.','Бастапқы файл мен есептеу ережелерін тапсырыс беруші береді.','The customer provides the source file and calculation rules.')];
+   assumptions=[pick(lang,'Исходный файл и правила расчёта предоставляет клиент.','Бастапқы файл мен есептеу ережелерін клиент береді.','The client provides the source file and calculation rules.')];
    break;}
   case 'information':{
    const records=f.records||'20',cols=columns||pick(lang,'цена, ассортимент, акции','баға, ассортимент, акциялар','price, range, promotions');
@@ -274,7 +274,7 @@ function composeDemo({sid,text,fields,extra,columns,lang}){
    assumptions=[pick(lang,'Цены фиксируются на дату сбора и могут измениться позже.','Бағалар жиналған күнгі күйінде тіркеледі және кейін өзгеруі мүмкін.','Prices are recorded on the collection date and may change later.')];
    break;}
   case 'content':{
-   const count=f.count||'1',kind=f.formats||pick(lang,'продажи','сату','sales'),period=f.period||pick(lang,'указывает заказчик','тапсырыс беруші көрсетеді','set by the customer'),metrics=f.metrics||columns||pick(lang,'показатели из брифа','брифтегі көрсеткіштер','the metrics from the brief');
+   const count=f.count||'1',kind=f.formats||pick(lang,'продажи','сату','sales'),period=f.period||pick(lang,'указывает клиент','клиент көрсетеді','set by the customer'),metrics=f.metrics||columns||pick(lang,'показатели из брифа','брифтегі көрсеткіштер','the metrics from the brief');
    title=pick(lang,`Отчёт: ${kind}`,`Есеп: ${kind}`,`Report: ${kind}`);
    body=pick(lang,
     `Подготовить отчёт (${kind}) по ${count} обезличенным выгрузкам. Период: ${period}. Показатели: ${metrics}. Включить анализ и выводы. Работа только с NDA и обезличенными данными.`,
@@ -286,23 +286,23 @@ function composeDemo({sid,text,fields,extra,columns,lang}){
     pick(lang,'Итоги совпадают с исходными данными при выборочной проверке 10% строк','Жолдардың 10%-ын іріктеп тексергенде қорытынды бастапқы деректерге сай','Totals match the source data on a 10% sample check'),
     pick(lang,'Каждый показатель из брифа посчитан и показан в отчёте','Брифтегі әр көрсеткіш есептеліп, есепте көрсетілген','Every metric from the brief is calculated and shown in the report'),
     pick(lang,'Есть раздел выводов со ссылками на цифры отчёта','Есеп сандарына сілтемесі бар қорытынды бөлімі бар','There is a conclusions section that refers to figures in the report'),
-    pick(lang,'В отчёте нет персональных данных и названий клиентов','Есепте жеке деректер мен клиент атаулары жоқ','The report contains no personal data or customer names')];
-   assumptions=[pick(lang,'Выгрузки обезличивает заказчик до передачи; задача выполняется только с NDA.','Жүктемелерді тапсырыс беруші бергенге дейін иесіздендіреді; тапсырма тек NDA-мен орындалады.','The customer anonymises the exports before sharing; the task is done under an NDA only.')];
+    pick(lang,'В отчёте нет персональных данных и названий клиентов','Есепте жеке деректер мен клиент атаулары жоқ','The report contains no personal data or client names')];
+   assumptions=[pick(lang,'Выгрузки обезличивает клиент до передачи; задача выполняется только с NDA.','Жүктемелерді клиент бергенге дейін иесіздендіреді; тапсырма тек NDA-мен орындалады.','The client anonymises the exports before sharing; the task is done under an NDA only.')];
    break;}
   case 'catalog':{
    const count=f.count||'10',language=f.language||pick(lang,'русский','орыс тілі','Russian'),length=f.length||pick(lang,'средняя','орташа','medium');
    title=pick(lang,`Карточки товаров: ${count} шт.`,`Тауар карточкалары: ${count} дана`,`Product cards: ${count}`);
    body=pick(lang,
-    `Заполнить ${count} карточек товаров: характеристики и описание. Язык описаний: ${language}; длина: ${length}. Исходные данные: ${f.sources||'предоставляет заказчик'}.`,
-    `${count} тауар карточкасын толтыру: сипаттамалары мен мәтіні. Сипаттама тілі: ${language}; ұзындығы: ${length}. Бастапқы деректер: ${f.sources||'тапсырыс беруші береді'}.`,
+    `Заполнить ${count} карточек товаров: характеристики и описание. Язык описаний: ${language}; длина: ${length}. Исходные данные: ${f.sources||'предоставляет клиент'}.`,
+    `${count} тауар карточкасын толтыру: сипаттамалары мен мәтіні. Сипаттама тілі: ${language}; ұзындығы: ${length}. Бастапқы деректер: ${f.sources||'клиент береді'}.`,
     `Fill in ${count} product cards: specifications and descriptions. Description language: ${language}; length: ${length}. Source data: ${f.sources||'provided by the customer'}.`);
    deliverable=pick(lang,`${count} заполненных карточек`,`Толтырылған ${count} карточка`,`${count} completed product cards`);
    criteria=[
     pick(lang,`Заполнено ${count} карточек`,`${count} карточка толтырылған`,`${count} cards are completed`),
     pick(lang,'В каждой карточке заполнены все обязательные атрибуты','Әр карточкада барлық міндетті атрибуттар толтырылған','Every card has all required attributes'),
     pick(lang,`Описания на языке «${language}», длина — ${length}`,`Сипаттамалар «${language}», ұзындығы — ${length}`,`Descriptions in ${language}, ${length} length`),
-    pick(lang,'Характеристики сверены с данными заказчика','Сипаттамалар тапсырыс беруші деректерімен салыстырылған','Specifications are checked against the customer’s data')];
-   assumptions=[pick(lang,'Фото и характеристики товаров предоставляет заказчик.','Тауар фотосы мен сипаттамаларын тапсырыс беруші береді.','The customer provides product photos and specifications.')];
+    pick(lang,'Характеристики сверены с данными клиента','Сипаттамалар клиент деректерімен салыстырылған','Specifications are checked against the client’s data')];
+   assumptions=[pick(lang,'Фото и характеристики товаров предоставляет клиент.','Тауар фотосы мен сипаттамаларын клиент береді.','The client provides product photos and specifications.')];
    break;}
  }
  const notes=(extra||[]).map(item=>`${item.question} — ${item.answer}`);

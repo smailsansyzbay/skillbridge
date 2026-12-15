@@ -414,7 +414,7 @@ entries.clear();storage.load();
   const rules=ui.rulesData();
   assert.ok(rules.length>=15&&new Set(rules.map(item=>item.id)).size===rules.length);
   for(const item of rules){
-   assert.ok(['live','pilot','sample'].includes(item.state)&&item.title&&item.what&&item.why&&/[BFT]-\d/.test(item.code),item.id);
+   assert.ok(['live','pilot','sample','mechanic'].includes(item.state)&&item.title&&item.what&&item.why&&/[BFT]-\d/.test(item.code),item.id);
    assert.ok(item.where.length&&item.where.every(([label,route])=>label&&sections.has(route)),item.id);
   }
   const trail=ui.moneyTrail(calculate(15000));

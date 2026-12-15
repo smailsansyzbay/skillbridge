@@ -154,7 +154,7 @@ const o={id:nextOrderId(),pilotSession:typeof input.pilotSession==='string'?inpu
  }else if(o.status==='open_for_performers')publish(o);
  if(draft)st().drafts.splice(st().drafts.indexOf(draft),1);
  log(o,actor,'Created draft order');notifyAdmin('orderCreated',{orderId:o.id});return o;});}
-// P10 — the coordinator supplies the custom quote; the customer decides before paying.
+// P10 — the coordinator supplies the custom quote; the client decides before paying.
 function askClarification(actor,oid,questions){return mutate(()=>{
  const o=order(oid);
  requireThat(hasRole(actor,'admin')&&!o.demoPayment&&['brief_review','quote_pending','open_for_performers'].includes(o.status),'clarificationUnavailable');
@@ -205,8 +205,8 @@ function sendQuote(actor,oid,level){return mutate(()=>{
  const o=order(oid);requireThat(hasRole(actor,'admin')&&o.status==='quote_pending','quoteUnavailable');
  requireThat(!!service(o.serviceId).levels[level],'invalidQuote');
  const checks={
-  ru:['Результат и объём соответствуют индивидуальному брифу','Формат и источники соответствуют договорённости','Файлы или ссылки доступны заказчику'],
-  kz:['Нәтиже мен көлем жеке брифке сәйкес','Пішім мен дереккөздер келісімге сәйкес','Файлдар немесе сілтемелер тапсырыс берушіге қолжетімді'],
+  ru:['Результат и объём соответствуют индивидуальному брифу','Формат и источники соответствуют договорённости','Файлы или ссылки доступны клиенту'],
+  kz:['Нәтиже мен көлем жеке брифке сәйкес','Пішім мен дереккөздер келісімге сәйкес','Файлдар немесе сілтемелер клиентке қолжетімді'],
   en:['Result and scope match the custom brief','Format and sources match the agreement','Files or links are accessible to the customer']
  };
  const own=o.clientCriteria||[];
@@ -373,7 +373,7 @@ function submit(actor,oid,input){return mutate(()=>{const o=order(oid);requireTh
  const versions=o.deliveryVersions??=(o.delivery?[o.delivery]:[]);o.deliveryVersion=(o.deliveryVersion??o.delivery?.version??0)+1;
  if(o.delivery)o.delivery.superseded=true;
  o.delivery={text:body,link:resultLink,file:attachment,at:now(),by:actor,version:o.deliveryVersion,changeSummary:String(input.changeSummary||'').slice(0,1000),customerVisible:true,superseded:false};versions.push(o.delivery);o.qa=null;if(late)o.lateDelivery={at:now(),deadline:o.deadline};o.status='client_review';o.autoAcceptAt=workingDeadline(config.autoAcceptWorkingDays);o.reminderAt=workingDeadline(config.autoAcceptWorkingDays-1);o.reminded=false;log(o,actor,`Submitted version ${o.delivery.version} for acceptance`);notify(o.businessId,'deliverySubmitted',{orderId:o.id});return o;});}
-// P3/P4 — a verified specialist is checked against two key criteria.
+// P3/P4 — a verified performer is checked against two key criteria.
 function reviewChecklist(o){
  const short=performerStanding(o.performerId).verified;
  const criteria=criteriaFor(o);
@@ -481,7 +481,7 @@ function respondToDispute(actor,oid,response){return mutate(()=>{
  requireThat(o.performerId===actor&&hasRole(actor,'performer')&&o.status==='disputed'&&o.dispute&&!o.dispute.response,'disputeResponseUnavailable');
  requireThat(String(response||'').trim().length>=14,'disputeReason');
  o.dispute.response={text:String(response).trim().slice(0,1500),performerId:actor,at:now()};
- log(o,actor,'Specialist responded to dispute');
+ log(o,actor,'Performer responded to dispute');
  return o;
 });}
 function resolve(actor,oid,resolution,reason){return mutate(()=>{
@@ -706,7 +706,7 @@ function canTake(uid,orderBeingAssigned){
  ));
  return !standing.paused&&commitments.length<standing.limit;
 }
-// P11 — offer repeat work to the preferred available specialist first.
+// P11 — offer repeat work to the preferred available performer first.
 const requiredAccessLevel=o=>Math.max(config.categoryMinAccessLevel[o.serviceId]||1,config.levels.indexOf(o.level||'M')+1);
 function accessLevel(uid,sid){
  if(!qualification(uid,sid))return 0;

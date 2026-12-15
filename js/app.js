@@ -90,7 +90,7 @@ function getOrderScope(oid,key){return oid?getOrder(oid).structuredBrief?.[key]|
 function modalContent(){const m=state.modal;if(!m)return '';const uid=state.uid,u=getUser();let title='',body='',wide=false;
  switch(m.type){
  case 'account':{
-  title=term('Выберите профиль','Профильді таңдаңыз','Choose a profile');wide=true;
+  title=term('Демо: выберите вымышленный профиль — регистрации нет','Демо: ойдан шығарылған профильді таңдаңыз — тіркелу жоқ','Demo: pick a fictional profile — no sign-up');wide=true;
   const roles=m.role?[m.role]:['business','performer','admin'];
   const items=accounts=>accounts.map(user=>`<button type="button" class="select-account" data-action="switch-account" data-uid="${esc(user.id)}"><span class="avatar">${esc(ui().displayName(user).slice(0,2))}</span><span class="name"><strong>${esc(ui().displayName(user))}</strong><small>${esc([ui().loc(user.companyLabel)||user.company||ui().loc(user.field),ui().personaDetails(user),ui().loc(user.bio)].filter(Boolean).join(' · '))}</small></span><span aria-hidden="true">→</span></button>`).join('');
   body=`<div class="demo-account-groups">${roles.map(role=>{
@@ -101,7 +101,7 @@ function modalContent(){const m=state.modal;if(!m)return '';const uid=state.uid,
  }
  case 'new-demo-user':{
   const role=m.role==='business'?'business':'performer';
-  title=role==='business'?term('Новый заказчик','Жаңа тапсырыс беруші'):term('Новый исполнитель','Жаңа орындаушы');
+  title=role==='business'?term('Новый клиент','Жаңа клиент'):term('Новый исполнитель','Жаңа орындаушы');
   body=`<p class="hint">${term('Профиль сохранится в этом браузере и в экспортируемом JSON.','Профиль осы браузерде және экспортталған JSON файлында сақталады.','Your profile is saved in this browser and in the exported JSON file.')}</p><form data-form="new-demo-user" class="form-grid"><input type="hidden" name="role" value="${role}">
   ${formField('name',term('Имя','Аты'),'','text','required minlength="2" maxlength="70"')}
   ${role==='business'?formField('company',term('Название компании','Компания атауы'),'','text','required minlength="2" maxlength="120"'):formField('field',term('Направление работы (необязательно)','Жұмыс бағыты (міндетті емес)'),'','text','maxlength="100"')}
@@ -112,9 +112,9 @@ function modalContent(){const m=state.modal;if(!m)return '';const uid=state.uid,
   ${actions(term('Создать и открыть профиль','Профиль жасап, кабинетке кіру'))}</form>`;break;
  }
  case 'specialist-profile':{
-  const specialist=window.SBData.user(m.uid);
-  if(specialist?.role!=='performer')break;
-  title=specialist.name;wide=true;body=ui().specialistProfile(specialist.id);break;
+  const performer=window.SBData.user(m.uid);
+  if(performer?.role!=='performer')break;
+  title=performer.name;wide=true;body=ui().specialistProfile(performer.id);break;
  }
 
  case 'case-documents':{
@@ -212,14 +212,14 @@ function modalContent(){const m=state.modal;if(!m)return '';const uid=state.uid,
  }
  case 'deadline-extension':{
   title=term('Предложить новый срок','Жаңа мерзімді ұсыну','Propose deadline extension');
-  body=`<form data-form="deadline-extension"><input type="hidden" name="oid" value="${esc(m.oid)}">${formField('days',term('Дополнительные рабочие дни','Қосымша жұмыс күндері','Additional working days'),'1','number','required min="1" max="30"')}${textarea('reason',term('Причина','Себебі','Reason'),'','required minlength="12" maxlength="1200"')}${actions(term('Отправить заказчику','Тапсырыс берушіге жіберу','Send to customer'))}</form>`;break;
+  body=`<form data-form="deadline-extension"><input type="hidden" name="oid" value="${esc(m.oid)}">${formField('days',term('Дополнительные рабочие дни','Қосымша жұмыс күндері','Additional working days'),'1','number','required min="1" max="30"')}${textarea('reason',term('Причина','Себебі','Reason'),'','required minlength="12" maxlength="1200"')}${actions(term('Отправить клиенту','Клиентке жіберу','Send to client'))}</form>`;break;
  }
  case 'request-replacement':{
   title=term('Запросить замену','Ауыстыруды сұрау','Request replacement');
   body=`<form data-form="request-replacement"><input type="hidden" name="oid" value="${esc(m.oid)}">${textarea('reason',term('Причина','Себебі','Reason'),'','required minlength="12" maxlength="1200"')}${actions(term('Отправить администратору','Әкімшіге жіберу','Send to admin'))}</form>`;break;
  }
  case 'replacement':{
-  title=term('Заменить исполнителя','Орындаушыны ауыстыру','Replace specialist');body=`<form data-form="replacement"><input type="hidden" name="oid" value="${esc(m.oid)}">${textarea('reason',term('Причина','Себебі','Reason'),'','required minlength="12" maxlength="1500"')}${actions(term('Подтвердить','Растау','Confirm'))}</form>`;break;
+  title=term('Заменить исполнителя','Орындаушыны ауыстыру','Replace performer');body=`<form data-form="replacement"><input type="hidden" name="oid" value="${esc(m.oid)}">${textarea('reason',term('Причина','Себебі','Reason'),'','required minlength="12" maxlength="1500"')}${actions(term('Подтвердить','Растау','Confirm'))}</form>`;break;
  }
  case 'coordinator-quote':{
   const o=getOrder(m.oid);title=term('Размер задачи','Тапсырма өлшемі','Task size');
@@ -227,7 +227,7 @@ function modalContent(){const m=state.modal;if(!m)return '';const uid=state.uid,
  }
  case 'case-contract':{
   const o=getOrder(m.oid);title=term('Ваш отклик · цена и срок · DEMO','Өтініміңіз · баға мен мерзім · DEMO','Your offer · price and deadline · DEMO');
-  body=`<p class="warn">${term('ДЕМО — не является юридическим документом','ДЕМО — заңдық құжат емес','DEMO — not a legal document')}</p><h3>${esc(ui().orderTitle(o))}</h3><p>${ui().clientCopy(o.brief,window.SBData.isSample(o))}</p><p>${esc(ui().loc(service(o.serviceId)?.title))} · ${o.level} · ${term('цена клиента','клиент бағасы','client price')} ${ui().rangeLabel(o.level)} · ${esc(ui().deadlineGuide(o.level))}</p><form data-form="case-contract" class="form-grid"><input type="hidden" name="oid" value="${esc(o.id)}">${formField('offerPrice',term('Ваша цена для клиента, ₸ (внутри диапазона)','Клиентке ұсынатын бағаңыз, ₸ (диапазон ішінде)','Your price for the client, ₸ (inside the range)'),String(service(o.serviceId).levels[o.level].price),'number',`min="${Math.max(config.minOrderPrice,config.ranges[o.level][0])}" max="${config.ranges[o.level][1]}" step="1" required data-offer-price`)}${formField('offerDays',term('Срок, рабочих дней с момента оплаты','Мерзім, төлем сәтінен бастап жұмыс күндері','Deadline, working days from payment'),String(config.deadlineGuide[o.level][1]),'number','min="1" max="60" step="1" required')}<p class="span2 caption">${term('Сумма на карту ниже пересчитывается по вашей цене. Платформа цену не назначает.','Төмендегі картаға түсетін сома сіздің бағаңыз бойынша қайта есептеледі. Платформа бағаны тағайындамайды.','The amount on your card below is recalculated from your price. The platform does not set the price.')}</p><div class="span2" data-offer-net>${ui().withholdingDetails(o,window.SBModel.calculate(service(o.serviceId).levels[o.level].price))}</div><div class="span2"><details class="contract-preview"><summary>${term('Соглашение исполнителя','Орындаушы келісімі','Specialist agreement')}</summary><div>${contractClauses(o)}</div></details></div><label class="check-row span2"><input type="checkbox" name="signed" required>${term('Принимаю задачу на условиях договора ГПХ с клиентом; расчёт удержаний готовит SkillBridge','Тапсырманы клиентпен азаматтық-құқықтық шарт талаптарымен қабылдаймын; ұстап қалулар есебін SkillBridge дайындайды','I accept the task under a civil-law contract with the client; SkillBridge prepares the withholding calculation')}</label>${actions(term('Отправить отклик','Өтінім жіберу','Send the offer'))}</form>`;break;
+  body=`<p class="warn">${term('ДЕМО — не является юридическим документом','ДЕМО — заңдық құжат емес','DEMO — not a legal document')}</p><h3>${esc(ui().orderTitle(o))}</h3><p>${ui().clientCopy(o.brief,window.SBData.isSample(o))}</p><p>${esc(ui().loc(service(o.serviceId)?.title))} · ${o.level} · ${term('цена клиента','клиент бағасы','client price')} ${ui().rangeLabel(o.level)} · ${esc(ui().deadlineGuide(o.level))}</p><form data-form="case-contract" class="form-grid"><input type="hidden" name="oid" value="${esc(o.id)}">${formField('offerPrice',term('Ваша цена для клиента, ₸ (внутри диапазона)','Клиентке ұсынатын бағаңыз, ₸ (диапазон ішінде)','Your price for the client, ₸ (inside the range)'),String(service(o.serviceId).levels[o.level].price),'number',`min="${Math.max(config.minOrderPrice,config.ranges[o.level][0])}" max="${config.ranges[o.level][1]}" step="1" required data-offer-price`)}${formField('offerDays',term('Срок, рабочих дней с момента оплаты','Мерзім, төлем сәтінен бастап жұмыс күндері','Deadline, working days from payment'),String(config.deadlineGuide[o.level][1]),'number','min="1" max="60" step="1" required')}<p class="span2 caption">${term('Сумма на карту ниже пересчитывается по вашей цене. Платформа цену не назначает.','Төмендегі картаға түсетін сома сіздің бағаңыз бойынша қайта есептеледі. Платформа бағаны тағайындамайды.','The amount on your card below is recalculated from your price. The platform does not set the price.')}</p><div class="span2" data-offer-net>${ui().withholdingDetails(o,window.SBModel.calculate(service(o.serviceId).levels[o.level].price))}</div><div class="span2"><details class="contract-preview"><summary>${term('Соглашение исполнителя','Орындаушы келісімі','Performer agreement')}</summary><div>${contractClauses(o)}</div></details></div><label class="check-row span2"><input type="checkbox" name="signed" required>${term('Принимаю задачу на условиях договора ГПХ с клиентом; расчёт удержаний готовит SkillBridge','Тапсырманы клиентпен азаматтық-құқықтық шарт талаптарымен қабылдаймын; ұстап қалулар есебін SkillBridge дайындайды','I accept the task under a civil-law contract with the client; SkillBridge prepares the withholding calculation')}</label>${actions(term('Отправить отклик','Өтінім жіберу','Send the offer'))}</form>`;break;
  }
  case 'test':{
   const srv=service(m.sid);if(!srv)return '';
@@ -282,11 +282,11 @@ function modalContent(){const m=state.modal;if(!m)return '';const uid=state.uid,
  }
  case 'refuse':{
   const o=getOrder(m.oid);title=term('Отказаться от задачи','Тапсырмадан бас тарту','Refuse the task');
-  body=`${warn(term('Заказчик выберет полный возврат или повторную публикацию задачи. Отказ после оплаты записывается в вашу историю и закрывает путь к следующему уровню «по истории» в этой категории — останется задание на уровень.','Тапсырыс беруші толық қайтаруды немесе тапсырманы қайта жариялауды таңдайды. Төлемнен кейінгі бас тарту тарихыңызға жазылып, осы санатта келесі деңгейге «тарих бойынша» жолды жабады — деңгей тапсырмасы қалады.','The customer will choose a full refund or re-posting the task. A refusal after payment goes into your history and closes the history path to the next level in this category; the level assignment remains.'))}<form data-form="refuse"><input type="hidden" name="oid" value="${esc(o.id)}">${textarea('reason',term('Причина','Себебі','Reason'),'','required minlength="12" maxlength="1200"')}${actions(term('Отказаться от задачи','Тапсырмадан бас тарту','Refuse the task'))}</form>`;break;
+  body=`${warn(term('Клиент выберет полный возврат или повторную публикацию задачи. Отказ после оплаты записывается в вашу историю и закрывает путь к следующему уровню «по истории» в этой категории — останется задание на уровень.','Клиент толық қайтаруды немесе тапсырманы қайта жариялауды таңдайды. Төлемнен кейінгі бас тарту тарихыңызға жазылып, осы санатта келесі деңгейге «тарих бойынша» жолды жабады — деңгей тапсырмасы қалады.','The client will choose a full refund or re-posting the task. A refusal after payment goes into your history and closes the history path to the next level in this category; the level assignment remains.'))}<form data-form="refuse"><input type="hidden" name="oid" value="${esc(o.id)}">${textarea('reason',term('Причина','Себебі','Reason'),'','required minlength="12" maxlength="1200"')}${actions(term('Отказаться от задачи','Тапсырмадан бас тарту','Refuse the task'))}</form>`;break;
  }
  case 'extension':{
   const o=getOrder(m.oid);title=term('Попросить больше времени','Көбірек уақыт сұрау','Ask for more time');
-  body=`<div class="info">${term('Текущий срок','Қазіргі мерзім','Current deadline')}: ${esc(ui().date(o.deadline))}</div><p class="caption">${term(`Один раз за заказ, не больше ${config.extensionMaxDays} рабочих дней. Решает заказчик; при отказе действует прежний срок.`,`Тапсырысқа бір рет, ${config.extensionMaxDays} жұмыс күнінен артық емес. Тапсырыс беруші шешеді; бас тартса, бұрынғы мерзім күшінде қалады.`,`Once per order, up to ${config.extensionMaxDays} working days. The customer decides; if refused, the previous deadline stays.`)}</p><form data-form="extension" class="form-grid"><input type="hidden" name="oid" value="${esc(o.id)}">${formField('days',term('Дополнительные рабочие дни','Қосымша жұмыс күндері','Additional working days'),'1','number',`required min="1" max="${config.extensionMaxDays}"`)}${textarea('reason',term('Причина','Себебі','Reason'),'','required minlength="12" maxlength="1200"')}${actions(term('Отправить заказчику','Тапсырыс берушіге жіберу','Send to customer'))}</form>`;break;
+  body=`<div class="info">${term('Текущий срок','Қазіргі мерзім','Current deadline')}: ${esc(ui().date(o.deadline))}</div><p class="caption">${term(`Один раз за заказ, не больше ${config.extensionMaxDays} рабочих дней. Решает клиент; при отказе действует прежний срок.`,`Тапсырысқа бір рет, ${config.extensionMaxDays} жұмыс күнінен артық емес. Клиент шешеді; бас тартса, бұрынғы мерзім күшінде қалады.`,`Once per order, up to ${config.extensionMaxDays} working days. The client decides; if refused, the previous deadline stays.`)}</p><form data-form="extension" class="form-grid"><input type="hidden" name="oid" value="${esc(o.id)}">${formField('days',term('Дополнительные рабочие дни','Қосымша жұмыс күндері','Additional working days'),'1','number',`required min="1" max="${config.extensionMaxDays}"`)}${textarea('reason',term('Причина','Себебі','Reason'),'','required minlength="12" maxlength="1200"')}${actions(term('Отправить клиенту','Клиентке жіберу','Send to client'))}</form>`;break;
  }
  case 'submit':{
   const o=getOrder(m.oid);title=term('Отправить результат работы','Нәтижені жіберу');wide=true;
@@ -321,13 +321,13 @@ function modalContent(){const m=state.modal;if(!m)return '';const uid=state.uid,
   body=`<p>${ui().refundPolicy()}</p>${ui().failureRules()}<div class="warn">${esc(o.dispute?.reason)}</div><form data-form="resolve"><input type="hidden" name="oid" value="${esc(o.id)}"><label class="field">${term('Решение администратора по чек-листу','Әкімшінің чек-лист бойынша шешімі','Admin decision against the checklist')}<select name="resolution">${outcomes.filter(([, ,allowed])=>allowed).map(([key,label])=>`<option value="${key}">${esc(label)}</option>`).join('')}</select></label>${textarea('reason',term('Обоснование решения','Шешімнің негіздемесі','Reason for decision'),'','maxlength="1200"')}${actions(term('Применить решение','Шешімді сақтау','Save decision'))}</form>`;break;
  }
  case 'review':{
-  const o=getOrder(m.oid),specialist=window.SBData.user(o.performerId);
+  const o=getOrder(m.oid),performer=window.SBData.user(o.performerId);
   title=term('Оставить отзыв','Пікір қалдыру','Leave a review');
   wide=true;
   const rating=term('Как вы оцениваете результат?','Нәтижені қалай бағалайсыз?','How would you rate the result?');
   const text=o.quickDemo?term('DEMO: сводка и диаграммы соответствуют брифу.','DEMO: есеп пен диаграммалар брифке сай.','DEMO: the summary and charts match the brief.'):'';
   body=`<form class="review-form" data-form="review"><input type="hidden" name="oid" value="${esc(o.id)}">
-   <div class="review-order"><span aria-hidden="true">${ui().ico('check')}</span><div><strong>${esc(ui().orderTitle(o))}</strong>${specialist?`<p>${esc(window.SBI18n.displayName(specialist))}</p>`:''}</div></div>
+   <div class="review-order"><span aria-hidden="true">${ui().ico('check')}</span><div><strong>${esc(ui().orderTitle(o))}</strong>${performer?`<p>${esc(window.SBI18n.displayName(performer))}</p>`:''}</div></div>
    <fieldset class="review-rating"><legend>${rating}</legend><div class="review-rating-grid">${[1,2,3,4,5].map(i=>`<label><input type="radio" name="rating" value="${i}" aria-label="${i} / 5" ${i===5?'checked':''}><span aria-hidden="true">★ <strong>${i}</strong></span></label>`).join('')}</div></fieldset>
    <div class="field"><label for="review-text">${term('Отзыв о результате','Нәтиже туралы пікір','Review the result')}</label><textarea id="review-text" name="review" rows="5" required minlength="8" maxlength="1000" aria-describedby="review-hint">${esc(text)}</textarea><small id="review-hint" class="hint">${term('Что получилось хорошо? Что можно улучшить?','Не жақсы шықты? Нені жақсартуға болады?','What worked well? What could be improved?')}</small></div>
    <label class="check-row"><input type="checkbox" name="consent"> ${term('Разрешить показ отзыва в демо-портфолио','Пікірді демо-портфолиода көрсетуге рұқсат беремін','Allow this review to appear in the demo portfolio')}</label>
@@ -448,9 +448,9 @@ function caseDocuments(o){
  if(o.performerId&&role!=='business')entries.push(['contract',ui().documentTitle('performer-agreement')]);
 
  if(role!=='performer'&&o.performerId){
-  entries.push(['agreement',term('Договор ГПХ: заказчик — исполнитель','Азаматтық-құқықтық шарт: тапсырыс беруші — орындаушы','Civil-law contract: client — performer')]);
+  entries.push(['agreement',term('Договор ГПХ: клиент — исполнитель','Азаматтық-құқықтық шарт: клиент — орындаушы','Civil-law contract: client — performer')]);
   if(o.demoPayment&&o.status!=='refunded')entries.push(['withholding',term('Расчёт удержаний и данные для формы 200.00','Ұстап қалулар есебі және 200.00 нысанының деректері','Withholding calculation and data for form 200.00')]);
-  if(ready||o.acceptedAt)entries.push(['act',term('Акт: заказчик — исполнитель','Акт: тапсырыс беруші — орындаушы','Act: client — performer')],['fee-act',term('Акт SkillBridge на сервисный сбор','SkillBridge сервистік алым актісі','SkillBridge act for the service fee')]);
+  if(ready||o.acceptedAt)entries.push(['act',term('Акт: клиент — исполнитель','Акт: клиент — орындаушы','Act: client — performer')],['fee-act',term('Акт SkillBridge на сервисный сбор','SkillBridge сервистік алым актісі','SkillBridge act for the service fee')]);
  }
  if(ready&&role!=='business')entries.push(['payout',term('Расчёт выплаты','Төлем есебі','Payout calculation')]);
 
@@ -464,7 +464,7 @@ function documentSheet(content){
  return `<article class="document-sheet"><div class="document-sheet-head"><img src="./assets/favicon.svg" width="32" height="32" alt=""><strong>SkillBridge</strong><span class="document-badge">DEMO</span></div>${content}<footer class="document-note">${documentWarning().replace(/^DEMO — /,'')}</footer></article>`;
 }
 function contractClauses(o){
- return `<p>${ui().performerTerms()}</p><p>${term(`Бриф фиксируется при оплате. Включена ${config.freeRevisions} бесплатная доработка. Автоприёмка через ${config.autoAcceptWorkingDays} рабочих дня.`,`Бриф төлем кезінде бекітіледі. ${config.freeRevisions} тегін түзету кіреді. ${config.autoAcceptWorkingDays} жұмыс күнінен кейін автокабылдау.`,`The brief locks at payment. Includes ${config.freeRevisions} free revision. Auto-acceptance after ${config.autoAcceptWorkingDays} working days.`)}</p><p>${term('NDA: материалы конфиденциальны. Передача файлов в публичные ИИ-сервисы требует согласия.','NDA: материалдар құпия. Файлды ашық ЖИ қызметіне жүктеу үшін рұқсат керек.','NDA: materials are confidential. Customer files require consent before upload to public AI services.')}</p>${o.performerSignedAt?`<p>${term('Заказ принят','Тапсырыс қабылданды','Order accepted')} · ${esc(ui().date(o.performerSignedAt))}</p>`:''}`;
+ return `<p>${ui().performerTerms()}</p><p>${term(`Бриф фиксируется при оплате. Включена ${config.freeRevisions} бесплатная доработка. Автоприёмка через ${config.autoAcceptWorkingDays} рабочих дня.`,`Бриф төлем кезінде бекітіледі. ${config.freeRevisions} тегін түзету кіреді. ${config.autoAcceptWorkingDays} жұмыс күнінен кейін автокабылдау.`,`The brief locks at payment. Includes ${config.freeRevisions} free revision. Auto-acceptance after ${config.autoAcceptWorkingDays} working days.`)}</p><p>${term('NDA: материалы конфиденциальны. Передача файлов в публичные ИИ-сервисы требует согласия.','NDA: материалдар құпия. Файлды ашық ЖИ қызметіне жүктеу үшін рұқсат керек.','NDA: materials are confidential. Client files require consent before upload to public AI services.')}</p>${o.performerSignedAt?`<p>${term('Заказ принят','Тапсырыс қабылданды','Order accepted')} · ${esc(ui().date(o.performerSignedAt))}</p>`:''}`;
 }
 // F-01, F-08: the contract and the act are between the client and the performer; SkillBridge prepares them
 // and issues a separate act for its own fee. Samples only: the demo site collects no IINs, signatures or bank details.
@@ -475,7 +475,7 @@ function orderDocument(o,key,title){
  const client=customer?.company||ui().loc(customer?.companyLabel),person=performer?window.SBI18n.displayName(performer):null;
  const day=value=>value?window.SBI18n.calendarDate(new Date(value),{timeZone:d().settings.timezone}):null;
  const common=[
-  [term('Заказчик (налоговый агент)','Тапсырыс беруші (салық агенті)','Client (tax agent)'),client],
+  [term('Клиент (налоговый агент)','Клиент (салық агенті)','Client (tax agent)'),client],
   [term('Исполнитель (физическое лицо)','Орындаушы (жеке тұлға)','Performer (individual)'),person],
   [term('Номер заказа','Тапсырыс нөмірі','Order number'),o.id],
   [ui().t('service'),ui().loc(service(o.serviceId)?.title)+' · '+o.level]
@@ -486,13 +486,13 @@ function orderDocument(o,key,title){
    [term('Срок','Мерзім','Deadline'),o.deadline?ui().date(o.deadline):null],
    [term('Приёмка','Қабылдау','Acceptance'),term(`по чек-листу из брифа, ${config.autoAcceptWorkingDays} рабочих дня; ${config.freeRevisions} бесплатная доработка`,`брифтегі чек-лист бойынша, ${config.autoAcceptWorkingDays} жұмыс күні; ${config.freeRevisions} тегін түзету`,`by the brief checklist, ${config.autoAcceptWorkingDays} working days; ${config.freeRevisions} free revision`)],
    [term('Конфиденциальность','Құпиялылық','Confidentiality'),term('пункт о конфиденциальности включён','құпиялылық тармағы енгізілген','confidentiality clause included')],
-   [term('Договор подготовил','Шартты дайындаған','Prepared by'),term('SkillBridge — посредник, уполномоченный представитель заказчика','SkillBridge — делдал, тапсырыс берушінің уәкілетті өкілі','SkillBridge — intermediary, the client\'s authorised representative')]],
+   [term('Договор подготовил','Шартты дайындаған','Prepared by'),term('SkillBridge — посредник, уполномоченный представитель клиента','SkillBridge — делдал, клиенттің уәкілетті өкілі','SkillBridge — intermediary, the client\'s authorised representative')]],
   act:[...common,
    [term('Сумма по акту (цена исполнителя)','Акт бойынша сома (орындаушы бағасы)','Act amount (performer price)'),money(q.performerGross)],
    [term('Дата приёмки','Қабылдау күні','Acceptance date'),day(o.acceptedAt||o.updatedAt)]],
   'fee-act':[
    [term('Исполнитель услуги','Қызмет көрсетуші','Service provider'),term('SkillBridge (посредник)','SkillBridge (делдал)','SkillBridge (intermediary)')],
-   [term('Заказчик','Тапсырыс беруші','Client'),client],
+   [term('Клиент','Клиент','Client'),client],
    [term('Номер заказа','Тапсырыс нөмірі','Order number'),o.id],
    [term('Услуга','Қызмет','Service'),term('Сервисный сбор платформы — внутри цены заказа','Платформаның сервистік алымы — тапсырыс бағасының ішінде','Platform service fee — inside the order price')],
    [term('Сумма сбора','Алым сомасы','Fee amount'),money(q.commission)],
@@ -505,7 +505,7 @@ function orderDocument(o,key,title){
    [term('Соцотчисления (СО)','Әлеуметтік аударымдар (ӘА)','Social contributions'),money(w.social)],
    [term('Подоходный налог (ИПН)','Жеке табыс салығы (ЖТС)','Income tax'),money(w.incomeTax)],
    [term('К выплате исполнителю','Орындаушыға төленетін сома','Payable to the performer'),money(q.performerNet)],
-   [term('Форма 200.00','200.00 нысаны','Form 200.00'),term('данные подготовлены; заказчик подтверждает и подаёт сам или через бухгалтера','деректер дайындалды; тапсырыс беруші растап, өзі немесе бухгалтер арқылы тапсырады','data prepared; the client confirms and files personally or through an accountant')],
+   [term('Форма 200.00','200.00 нысаны','Form 200.00'),term('данные подготовлены; клиент подтверждает и подаёт сам или через бухгалтера','деректер дайындалды; клиент растап, өзі немесе бухгалтер арқылы тапсырады','data prepared; the client confirms and files personally or through an accountant')],
    [term('Ставки','Мөлшерлемелер','Rates'),term('уточняются по тексту закона','заң мәтіні бойынша нақтылануда','to be verified against the law')]]
  }[key];
  const note=term('Образец. ИИН, подписи и банковские реквизиты на демо-сайте не собираются: документы оформляются на этапе платформы.','Үлгі. Демо-сайтта ЖСН, қолдар мен банк деректемелері жиналмайды: құжаттар платформа кезеңінде рәсімделеді.','A sample. The demo site collects no IINs, signatures or bank details: documents are issued at the platform stage.');
@@ -521,11 +521,11 @@ function caseDocument(o,key){
  const facts=rows.map(([name,amount])=>`<tr><th scope="row">${esc(name)}</th><td>${money(amount)}</td></tr>`).join('');
  const extra=key==='contract'?contractClauses(o):'';
  const business=window.SBData.user(o.businessId);
- const specialist=window.SBData.user(o.performerId);
+ const performer=window.SBData.user(o.performerId);
  const tier=service(o.serviceId)?.levels?.[o.level||'M'];
  const metadata=documentMetadata([
   [ui().t('client'),ui().loc(business?.companyLabel)||business?.company],
-  ...(specialist?[[ui().t('performer'),window.SBI18n.displayName(specialist)]]:[]),
+  ...(performer?[[ui().t('performer'),window.SBI18n.displayName(performer)]]:[]),
   [ui().t('deadline'),ui().date(o.deadline)]
  ]);
  return `<h3 class="document-order">${esc(ui().orderTitle(o))}</h3>${metadata}
@@ -549,7 +549,7 @@ function certificate(oid){
  <path d="M485 307h230" stroke="#a7b68e"/>
  <text x="600" y="358" text-anchor="middle" font-size="18" fill="#677467">${term('Выдан исполнителю','Орындаушыға берілді')}</text>
  <foreignObject x="100" y="380" width="1000" height="100"><div xmlns="http://www.w3.org/1999/xhtml" style="font-family:Georgia,serif;font-size:42px;text-align:center;color:#183d35;overflow-wrap:anywhere;line-height:1.1">${esc(person.name)}</div></foreignObject>
- <text x="600" y="509" text-anchor="middle" font-size="18">${term('за задачу, принятую заказчиком по чек-листу','тапсырыс беруші чек-лист бойынша қабылдаған тапсырма үшін','for a task accepted by the client against the checklist')}</text>
+ <text x="600" y="509" text-anchor="middle" font-size="18">${term('за задачу, принятую клиентом по чек-листу','клиент чек-лист бойынша қабылдаған тапсырма үшін','for a task accepted by the client against the checklist')}</text>
  <text x="600" y="550" text-anchor="middle" font-size="26" font-weight="bold">${esc(title)}</text>
  <text x="90" y="669" font-size="14" fill="#677467">${term('Дата завершения','Аяқталған күні')}</text><text x="90" y="698" font-size="22">${esc(date)}</text>
  <text x="90" y="745" font-size="13">ID · ${esc(o.id)}</text>
@@ -755,7 +755,7 @@ async function clicked(el){const action=el.dataset.action,oid=el.dataset.oid,sid
  case 'start-work':tryAction(()=>window.SBData.start(state.uid,oid),term('Работа начата.','Жұмыс басталды.'));break;
  case 'client-approve':open('acceptance',{oid});break;
  case 'sort-offers':open('assign',{oid,sort:el.dataset.sort});break;
- case 'withdraw-offer':confirmAction(term('Отозвать отклик? Заказчик увидит, что вы больше не участвуете.','Өтінімді қайтарып алу керек пе? Тапсырыс беруші сіздің қатыспайтыныңызды көреді.','Withdraw the offer? The customer will see that you no longer take part.'),()=>window.SBData.withdrawOffer(state.uid,oid),term('Отозвать отклик','Өтінімді қайтарып алу','Withdraw the offer'));break;
+ case 'withdraw-offer':confirmAction(term('Отозвать отклик? Клиент увидит, что вы больше не участвуете.','Өтінімді қайтарып алу керек пе? Клиент сіздің қатыспайтыныңызды көреді.','Withdraw the offer? The client will see that you no longer take part.'),()=>window.SBData.withdrawOffer(state.uid,oid),term('Отозвать отклик','Өтінімді қайтарып алу','Withdraw the offer'));break;
  case 'open-refuse':open('refuse',{oid});break;
  case 'open-extension':open('extension',{oid});break;
  

@@ -23,7 +23,7 @@ window.SBSeed={
  services:[],
  orders:[
   {id:'SB-1001',serviceId:'excel',level:'M',businessId:'b2',performerId:'s2',title:{ru:'Обновить прайс-лист магазина',kz:'Дүкен бағалар тізімін жаңарту',en:'Update the shop price list'},brief:'Выровнять 60 демонстрационных строк прайса; отметить пропуски и дубликаты.',notes:'Формат результата: CSV + изменения.',inputFile:null,status:'completed',demoPaymentProvider:'card',demoPayment:true,revisionCount:0,deadline:date(48),createdAt:date(-15),updatedAt:date(-4),delivery:null,qa:null,review:null,demoPayout:true,paidOutAt:date(-4),dispute:null},
-  {id:'SB-1002',serviceId:'catalog',level:'M',businessId:'b2',performerId:null,title:{ru:'Подготовить 30 товарных карточек · DEMO',kz:'30 тауар карточкасын дайындау · DEMO',en:'Prepare 30 product cards · DEMO'},brief:'Подготовьте 30 карточек для Kaspi/Wildberries. Заполните все обязательные поля и сверьте каждую карточку с данными заказчика.',notes:'Без доступа к реальным системам магазина.',inputFile:null,status:'open_for_performers',demoPaymentProvider:'card',demoPayment:true,revisionCount:0,deadline:date(72),createdAt:date(-7),updatedAt:date(-5),delivery:null,qa:null,review:null,demoPayout:false,dispute:null}
+  {id:'SB-1002',serviceId:'catalog',level:'M',businessId:'b2',performerId:null,title:{ru:'Подготовить 30 товарных карточек · DEMO',kz:'30 тауар карточкасын дайындау · DEMO',en:'Prepare 30 product cards · DEMO'},brief:'Подготовьте 30 карточек для Kaspi/Wildberries. Заполните все обязательные поля и сверьте каждую карточку с данными клиента.',notes:'Без доступа к реальным системам магазина.',inputFile:null,status:'open_for_performers',demoPaymentProvider:'card',demoPayment:true,revisionCount:0,deadline:date(72),createdAt:date(-7),updatedAt:date(-5),delivery:null,qa:null,review:null,demoPayout:false,dispute:null}
  ],
  applications:[],
  skillTests:[['s1','catalog'],['s2','excel'],['s3','information'],['s3','prices'],['s4','content']].map(([userId,serviceId])=>({id:'test-'+userId+'-'+serviceId,userId,serviceId,score:4,total:4,passed:true,practicalApproved:true,createdAt:date(-25)})),
@@ -35,7 +35,7 @@ window.SBSeed={
  activityLog:[{id:'evt-1',orderId:'SB-1001',actorId:'a1',action:'Demo order created',createdAt:date(-15)},{id:'evt-2',orderId:'SB-1001',actorId:'s3',action:'Completed · DEMO',createdAt:date(-4)},{id:'evt-3',orderId:'SB-1002',actorId:'b1',action:'Demo order created',createdAt:date(-7)}],
  profileConsent:[]
 };
-// P4/P6 — explicitly fictional, consented examples with a verified specialist.
+// P4/P6 — explicitly fictional, consented examples with a verified performer.
 for(let index=0;index<5;index++){
  const when=date(-48-index*24),id='SB-DEMO-'+(index+1),serviceId=index%2?'information':'prices';
  window.SBSeed.orders.push({id,serviceId,level:'M',businessId:'b2',performerId:'s3',status:'completed',title:{ru:'Пример работы · DEMO',kz:'Жұмыс үлгісі · DEMO',en:'Work sample · DEMO'},brief:'DEMO',demoPayment:true,demoPaymentProvider:'card',demoPayout:true,customerSignedAt:date(-96-index*24),performerSignedAt:date(-95-index*24),deadline:when,createdAt:date(-96-index*24),updatedAt:when,paidOutAt:when,delivery:{at:when,text:'DEMO'},qa:{passed:true,type:'full',note:'DEMO'}});

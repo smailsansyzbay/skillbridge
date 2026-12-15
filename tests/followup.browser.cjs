@@ -96,7 +96,7 @@ const cases={
   assert.match(await page.locator('#content .delivery-file').first().innerText(),/revised\.xlsx.*файл не хранится/s);
   assert.deepEqual(Object.keys((await order(id)).delivery.file).sort(),['name','size','type']);
   assert.equal(await page.locator('[data-action="open-revision"]').count(),0);
-  assert.match(await page.locator('[data-revision-used]').innerText(),/уже использована/);
+  assert.match(await page.locator('[data-revision-used]').innerText(),/доработка использована/);
   await accept(id);
  },
  '9 dispute refund and payout':async({page,fixture,open,click,fill,submit,state,handoff,route,order,field,ledger})=>{

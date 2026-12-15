@@ -152,7 +152,7 @@ async function compose(){
   const wait=1500-(Date.now()-started);if(wait>0)await sleep(wait);
   if(stale(run))return;
  }else{
-  /* The customer's explicit answers always win over the model's values. */
+  /* The client's explicit answers always win over the model's values. */
   result.fields={...result.fields,...E().applyAnswers(st.sid,{},st.questions,readAnswers()).fields};
   for(const [key,value] of Object.entries(st.fields))if(!result.fields[key])result.fields[key]=value;
  }
@@ -257,9 +257,9 @@ function viewThinking(){
  const composing=st.step==='composing';
  const steps=composing
   ?[T('Собираю ответы','Жауаптарды жинау','Collecting your answers'),T('Пишу описание задачи','Тапсырма сипаттамасын жазу','Writing the task description'),T('Формулирую критерии приёмки','Қабылдау өлшемдерін тұжырымдау','Drafting acceptance criteria'),T('Проверяю объём и размер','Көлем мен өлшемді тексеру','Checking scope and size')]
-  :[T('Читаю описание','Сипаттаманы оқу','Reading the description'),aiMode()?T('Подбираю услугу из каталога','Каталогтан қызмет таңдау','Matching a catalog service'):T('Сопоставляю с шаблонами каталога','Каталог үлгілерімен салыстыру','Matching catalog templates'),T('Извлекаю параметры','Параметрлерді анықтау','Extracting parameters'),T('Готовлю уточняющие вопросы','Нақтылау сұрақтарын дайындау','Preparing questions')];
+  :aiMode()?[T('Читаю описание','Сипаттаманы оқу','Reading the description'),T('Подбираю услугу из каталога','Каталогтан қызмет таңдау','Matching a catalog service'),T('Извлекаю параметры','Параметрлерді анықтау','Extracting parameters'),T('Готовлю уточняющие вопросы','Нақтылау сұрақтарын дайындау','Preparing questions')]:[T('Подбираю шаблон категории по словам описания','Сипаттама сөздері бойынша санат үлгісін таңдау','Picking the category template from the words of the description'),T('Готовлю вопросы шаблона','Үлгі сұрақтарын дайындау','Preparing the template questions')];
  return `<div class="bb-thinking" aria-busy="true"><div class="bb-orb-wrap"><span class="bb-orb is-pulse">${ico('spark')}</span></div>
- <h3 class="bb-h" tabindex="-1">${esc(composing?T('Составляем бриф…','Бриф құрастырылуда…','Drafting your brief…'):T('Анализируем задачу…','Тапсырма талданып жатыр…','Analysing your task…'))}</h3>
+ <h3 class="bb-h" tabindex="-1">${esc(composing?T('Составляем бриф…','Бриф құрастырылуда…','Drafting your brief…'):aiMode()?T('Анализируем задачу…','Тапсырма талданып жатыр…','Analysing your task…'):T('Подбираем шаблон…','Үлгі таңдалып жатыр…','Picking a template…'))}</h3>
  <ol class="bb-pipeline">${steps.map((label,index)=>`<li class="${index<st.phase?'is-done':index===st.phase?'is-active':''}"><span>${index<st.phase?ico('check'):''}</span>${esc(label)}</li>`).join('')}</ol>
  <p class="bb-muted">${esc(aiMode()?T('Обычно 3–8 секунд','Әдетте 3–8 секунд','Usually 3–8 seconds'):T('Режим шаблонов: бриф собирается по шаблону категории','Үлгі режимі: бриф санат үлгісі бойынша құрастырылады','Template mode: the brief is built from the category template'))}</p></div>`;
 }
@@ -334,7 +334,7 @@ function viewReview(){
  ${notice()}
  <section class="bb-section"><h4>${esc(T('Суть задачи','Тапсырманың мәні','The task'))}</h4>
   <div class="bb-field"><label for="bb-title-input">${esc(T('Название','Атауы','Title'))}</label><input id="bb-title-input" data-bb-result="title" maxlength="130" value="${esc(r.title)}"></div>
-  <div class="bb-field"><label for="bb-brief-input">${esc(T('Описание для исполнителя','Орындаушыға сипаттама','Description for the specialist'))}</label><textarea id="bb-brief-input" data-bb-result="brief" rows="5" maxlength="3500">${esc(r.brief)}</textarea></div>
+  <div class="bb-field"><label for="bb-brief-input">${esc(T('Описание для исполнителя','Орындаушыға сипаттама','Description for the performer'))}</label><textarea id="bb-brief-input" data-bb-result="brief" rows="5" maxlength="3500">${esc(r.brief)}</textarea></div>
  </section>
  <section class="bb-section"><h4>${esc(T('Параметры результата','Нәтиже параметрлері','Deliverable details'))}</h4><div class="bb-field-grid">${fields}</div></section>
  <section class="bb-section"><h4>${esc(T('Размер и цена','Өлшемі мен бағасы','Size and price'))}</h4>${sizes}</section>
@@ -345,7 +345,7 @@ function viewReview(){
   ${st.criteria.length<6?`<button type="button" class="btn btn-line btn-sm" data-bb-add-criterion>${ico('plus')}${esc(T('Добавить критерий','Өлшем қосу','Add criterion'))}</button>`:''}
  </section>
  ${st.assumptions.length?`<section class="bb-section"><h4>${esc(T('Допущения','Болжамдар','Assumptions'))}</h4><ul class="bb-assumptions">${assumptions}</ul></section>`:''}
- <details class="bb-section bb-context"><summary>${esc(T('Контекст для исполнителя (необязательно)','Орындаушыға контекст (міндетті емес)','Context for the specialist (optional)'))}</summary>
+ <details class="bb-section bb-context"><summary>${esc(T('Контекст для исполнителя (необязательно)','Орындаушыға контекст (міндетті емес)','Context for the performer (optional)'))}</summary>
   <div class="bb-field"><label for="bb-goal">${esc(T('Цель и контекст','Мақсат пен контекст','Goal and context'))}</label><input id="bb-goal" data-bb-result="goal" maxlength="200" value="${esc(r.goal)}"></div>
   <div class="bb-field"><label for="bb-audience">${esc(T('Для кого делаем','Кімге арналған','Who is this for?'))}</label><input id="bb-audience" data-bb-result="audience" maxlength="200" value="${esc(r.audience)}"></div>
   <div class="bb-field"><label for="bb-deliverable">${esc(T('Формат и объём результата','Нәтиженің форматы мен көлемі','Output format and scope'))}</label><input id="bb-deliverable" data-bb-result="deliverable" maxlength="200" value="${esc(r.deliverable)}"></div>

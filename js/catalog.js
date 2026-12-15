@@ -14,7 +14,7 @@ const launch={
  ]}},
  catalog:{M:{number:'02',checks:[
   tr('Заполнены все обязательные поля','Барлық міндетті өріс толтырылған','All required fields are complete'),
-  tr('Каждая карточка сверена с данными заказчика','Әр тауар карточкасы тапсырыс беруші берген деректерге сай','Every card is checked against the customer’s data')
+  tr('Каждая карточка сверена с данными клиента','Әр тауар карточкасы клиент берген деректерге сай','Every card is checked against the client’s data')
  ]}}
 };
 // Titles follow decision B-08 (named by business result). Scope lines are working proposals for the demo.
@@ -47,7 +47,7 @@ const cards=[
 ];
 const common=[
  tr('Результат соответствует согласованному формату','Нәтиже келісілген пішімге сай','Output follows the agreed format'),
- tr('Файлы или ссылки доступны заказчику','Файлдар немесе сілтемелер тапсырыс берушіге қолжетімді','Files or links are accessible to the customer')
+ tr('Файлы или ссылки доступны клиенту','Файлдар немесе сілтемелер клиентке қолжетімді','Files or links are accessible to the customer')
 ];
 const services=cards.map(([id,icon,title,scopes])=>{
  const levels=Object.fromEntries(config.levels.map(level=>{
