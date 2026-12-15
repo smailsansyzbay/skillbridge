@@ -15,7 +15,8 @@ const {chromium}=require(process.env.PW_MODULE||'playwright-core');
    const errors=[];
    page.on('pageerror',error=>errors.push(error.message));
    page.on('console',message=>{if(message.type()==='error'&&!/Failed to load resource/.test(message.text()))errors.push(message.text());});
-   const click=(action,extra='')=>page.locator('[data-action="'+action+'"]'+extra).filter({visible:true}).first().click();
+   // Phones keep the primary action in a sticky bar at the bottom: centre the target first so the bar does not cover it.
+   const click=async(action,extra='')=>{const target=page.locator('[data-action="'+action+'"]'+extra).filter({visible:true}).first();await target.evaluate(node=>node.scrollIntoView({block:'center'})).catch(()=>{});return target.click();};
    const fits=async()=>assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width,'no horizontal scroll at '+width);
    const as=async(uid,target)=>{
     await page.evaluate(id=>id?sessionStorage.setItem('sb-current-user',id):sessionStorage.removeItem('sb-current-user'),uid);
@@ -110,7 +111,7 @@ const {chromium}=require(process.env.PW_MODULE||'playwright-core');
    await page.locator('.modal [name="representative"]').check();await page.locator('.modal [name="checkout-consent"]').check();
    await page.locator('.modal [type="submit"]').click();
    await status(id,'in_progress');
-   if(!await page.locator('#content [data-money-trail]').first().isVisible())await page.locator('.order-tab[data-tab="money"]').click();
+   if(!await page.locator('#content [data-money-trail]').first().isVisible())await page.locator('[data-receipt-toggle]').click();
    assert.ok(await page.locator('#content [data-money-trail]').first().isVisible());
    assert.equal(await page.locator('[data-step-timer]').getAttribute('data-step-timer'),'work');
    assert.equal(await page.locator('[data-action="cancel-before-start"]').count(),0);
@@ -122,30 +123,35 @@ const {chromium}=require(process.env.PW_MODULE||'playwright-core');
    await page.locator('.trouble-menu > summary').click();
    assert.ok(await page.locator('[data-action="open-extension"]').isVisible());
    assert.ok(await page.locator('[data-action="open-refuse"]').isVisible());
-   await page.locator('.order-tab[data-tab="chat"]').click();
+   // the journal with the composer sits on the order page itself
    await page.locator('form[data-form="message"] [name="text"]').fill('Мой телеграм @aruzhan_demo, напишите туда.');
    await page.locator('form[data-form="message"] [type="submit"]').click();
    await page.locator('[data-contact-note]').waitFor();
    await page.evaluate(id=>SBData.submit('s2',id,{text:'Таблица сверена, дубликаты отмечены.',link:'https://example.com/result'}),id);
    await as('b1','orders/'+id);
+   // Acceptance happens on the order page: the result and the checklist together, the payout button in the receipt.
    await click('client-approve');
-   assert.equal(await page.locator('.modal .accept-item .own-criterion').count(),2,'the client criteria are checklist items');
-   const accept=page.locator('.modal [data-accept-submit]');
+   assert.equal(await page.locator('[data-accept-form] .own-criterion').count(),2,'the client criteria are checklist items');
+   const accept=page.locator('[data-accept-submit]');
    assert.equal(await accept.isDisabled(),true);
-   const boxes=await page.locator('.modal [data-accept-check]').all();
+   const boxes=await page.locator('[data-accept-form] [data-accept-check]').all();
    for(const box of boxes.slice(1))await box.check();
    assert.equal(await accept.isDisabled(),true);
+   assert.match(await accept.innerText(),{ru:/1 пункт/,kk:/1 тармақ/,en:/1 more item/}[lang]);
    await fits();
-   await page.locator('.modal [data-accept-problem]').click();
+   await page.locator('[data-accept-problem]').click();
    await page.locator('.modal form[data-form="revision"]').waitFor();
    assert.equal(await page.locator('.modal select[name="criterion"]').inputValue(),'0');
+   assert.match(await page.locator('.modal [name="reason"]').inputValue(),/:\n1\. /,'the unticked item prefills the revision');
    await click('close-modal');
-   await click('client-approve');
-   for(const box of await page.locator('.modal [data-accept-check]').all())await box.check();
-   assert.equal(await page.locator('.modal [data-accept-submit]').isDisabled(),false);
-   await page.locator('.modal [data-accept-submit]').click();
+   assert.equal(await page.locator('[data-accept-form] [data-accept-check]:checked').count(),boxes.length-1,'ticks survive the dialog');
+   for(const box of await page.locator('[data-accept-form] [data-accept-check]').all())await box.check();
+   assert.equal(await page.locator('[data-accept-submit]').isDisabled(),false);
+   assert.match(await page.locator('[data-accept-submit]').innerText(),/[\d\s\u00a0]+₸[\s\S]*DEMO/,'the payout amount and DEMO sit on the button');
+   await page.locator('[data-accept-submit]').click();
    await status(id,'approved');
    await page.locator('[data-acceptance-record]').waitFor();
+   assert.equal(await page.locator('[data-stamp]').count(),1,'the stamp lands once on the receipt');
 
    /* 6. Refusal after payment gives the client the refund or re-posting choice. */
    const second=await page.evaluate(()=>{const o=SBData.createOrder('b2',{pilotSession:sessionStorage.getItem('sb-pilot-session'),serviceId:'excel',level:'S',title:'Проверка формул в отчёте',brief:'Проверьте формулы в таблице и исправьте ошибки расчёта.',materialsReady:true,materialsRights:true,caseRules:true,structuredBrief:{sheets:'1'}});SBData.apply('s1',o.id,true,{price:7000,days:2});SBData.choose('b2',o.id,'s1');SBData.pay('b2',o.id,'card',true);return o.id;});

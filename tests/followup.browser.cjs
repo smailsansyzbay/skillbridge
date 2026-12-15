@@ -57,7 +57,7 @@ async function exercise(browser,width,number,exercise){
   assert.equal((await ledger(id)).find(row=>row.type==='held').amount,total);
   return total;
  };
- const accept=async id=>{await click('client-approve');for(const box of await page.locator('.modal [data-accept-check]').all())await box.check();await page.locator('.modal [data-accept-submit]').click();await state(id,'approved');};
+ const accept=async id=>{for(const box of await page.locator('[data-accept-form] [data-accept-check]').all())await box.check();await page.locator('[data-accept-submit]').click();await state(id,'approved');};
  const payout=async id=>{await handoff();await click('split-case');await state(id,'split_done');await click('schedule-payout');await click('release');await click('confirm-action');await state(id,'completed');};
  const review=async id=>{await state(id,'client_review');await handoff();};
  const create=async ({custom=false,draft=false,category='excel',level='S'}={})=>{

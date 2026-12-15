@@ -26,7 +26,7 @@ const {chromium}=require(process.env.PW_MODULE||'playwright-core');
    await page.locator('.profile-menu summary').click();await click('logout');
    await click('begin-demo','[data-role="performer"]');await click('switch-account','[data-uid="s2"]');
    // Phones reach the section from the tab bar, wider screens from the sidebar.
-   await page.locator('.tabbar [data-route="opportunities"]:visible, #sidebar [data-route="opportunities"]:visible').first().click();
+   await page.locator('.tabbar [data-route="opportunities"]:visible, .ck-nav [data-route="opportunities"]:visible').first().click();
    await click('apply','[data-oid="'+id+'"]');await check('signed');await submit();
    await page.waitForFunction(id=>SBData.order(id).status==='accepted_by_performer',id);
    await click('continue-as');await click('open-assign');
@@ -36,7 +36,7 @@ const {chromium}=require(process.env.PW_MODULE||'playwright-core');
    await page.waitForFunction(id=>SBData.order(id).status==='in_progress',id);
    await click('continue-as');await click('open-submit');await submit();
    await page.waitForFunction(id=>SBData.order(id).status==='client_review',id);
-   await click('continue-as');await click('client-approve');for(const box of await page.locator('.modal [data-accept-check]').all())await box.check();await page.locator('.modal [data-accept-submit]').click();
+   await click('continue-as');for(const box of await page.locator('[data-accept-form] [data-accept-check]').all())await box.check();await page.locator('[data-accept-submit]').click();
    await page.waitForFunction(id=>SBData.order(id).status==='completed',id);
    await click('open-review');await submit();
    await page.locator('[data-action="repeat-case"]').waitFor();

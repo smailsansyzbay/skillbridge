@@ -41,7 +41,7 @@ const {chromium}=require(process.env.PW_MODULE||'playwright-core');
    assert.ok(await strip.locator('[data-step-timer]').count()===1,'the timer sits in the strip');
    await fits();
    // Tablet and phone: no column of the order page collapses.
-   const widths=await page.evaluate(()=>[...document.querySelectorAll('.order-layout>*')].filter(node=>node.offsetParent).map(node=>Math.round(node.getBoundingClientRect().width)));
+   const widths=await page.evaluate(()=>[...document.querySelectorAll('.ck-ticket>*')].filter(node=>node.offsetParent).map(node=>Math.round(node.getBoundingClientRect().width)));
    assert.ok(widths.length&&widths.every(value=>value>=Math.min(300,width-60)),'order columns keep their width: '+widths.join(','));
 
    /* 2. Paid order: work starts at once; the performer sees the move, the client waits. */
@@ -52,7 +52,7 @@ const {chromium}=require(process.env.PW_MODULE||'playwright-core');
    await as('mytasks/'+id,'s2').catch(()=>{});
    await as('orders/'+id,'s2');
    assert.equal(await strip.getAttribute('data-order-move'),'mine');
-   if(!await page.locator('[data-payout-figure]').isVisible())await page.locator('.order-tab[data-tab="money"]').click();
+   if(!await page.locator('[data-payout-figure]').isVisible())await page.locator('[data-receipt-toggle]').click();
    assert.ok(await page.locator('[data-payout-figure]').isVisible());
 
    /* 3. Inline validation in the interface language: an empty delivery form marks the field and names the problem. */

@@ -90,7 +90,7 @@ const {chromium} = require(process.env.PW_MODULE || 'playwright-core');
    await handoff();
    const artifact=lang==='kk'?'#content a[download="result.txt"]':'#content a[href="https://example.com/"]';
    assert.ok(await page.locator(artifact).first().isVisible());
-   await click('client-approve');for(const box of await page.locator('.modal [data-accept-check]').all())await box.check();await page.locator('.modal [data-accept-submit]').click(); await status('approved');
+   for(const box of await page.locator('[data-accept-form] [data-accept-check]').all())await box.check();await page.locator('[data-accept-submit]').click(); await status('approved');
    await handoff(); await click('split-case'); await status('split_done');
    await click('schedule-payout'); await status('payout_pending');
    await click('release'); await click('confirm-action'); await status('completed');
@@ -100,7 +100,8 @@ const {chromium} = require(process.env.PW_MODULE || 'playwright-core');
     return [q.clientTotal,q.performerGross,q.performerNet,q.commission,Math.round(ledger?.amount)];
    },oid);
    assert.deepEqual(amounts,[8000,6476,4867,1524,1134]);
-   await click('history-back');
+   // The «Чек» shell has no in-page back/forward buttons: the browser's own history steps between demo roles.
+   await page.goBack();
    await page.waitForFunction(()=>SBApp.uid()==='b1');
    await page.goForward();
    await page.waitForFunction(()=>SBApp.uid()==='a1');

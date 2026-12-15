@@ -668,7 +668,7 @@ async function submitForm(form,submitter){const fd=new FormData(form,submitter),
    if(first<0)throw Error(term('Все пункты отмечены как выполненные. Снимите отметку с пункта, который не выполнен.','Барлық тармақ орындалды деп белгіленген. Орындалмаған тармақтан белгіні алыңыз.','Every item is ticked as met. Untick the item that is not met.'));
    open(window.SBData.customerRevisions(o)<config.freeRevisions?'revision':'dispute',{oid:o.id,criterion:first,prefill:uncheckedText(o,checks)});return;
   }
-  window.SBData.acceptDemoDelivery(uid,o.id,checks);state.justStamped=o.id;break;
+  window.SBData.acceptDemoDelivery(uid,o.id,checks);state.justStamped=o.id;state.acceptTicks=null;break;
  }
  case 'level-assignment':window.SBData.submitLevelAssignment(uid,val('sid'),val('answer'),val('link'));break;
  case 'level-review':{
@@ -705,6 +705,8 @@ function uncheckedText(o,checks){
 }
 function updateAcceptance(form){
  const boxes=[...form.querySelectorAll('[data-accept-check]')],done=boxes.filter(box=>box.checked).length,left=boxes.length-done;
+ // ticks survive a re-render (a dialog opening over the page, a background refresh)
+ const oid=form.querySelector('[name="oid"]')?.value;if(oid&&form.matches('[data-accept-form]'))state.acceptTicks={oid,checks:boxes.map(box=>box.checked)};
  const go=document.querySelector(`[data-accept-submit][form="${form.id}"]`)||form.querySelector('[data-accept-submit]');
  const problem=document.querySelector('[data-accept-action] [data-accept-problem]')||form.querySelector('[data-accept-problem]');
  const summary=form.querySelector('[data-accept-summary]');
@@ -912,7 +914,7 @@ async function clicked(el){const action=el.dataset.action,oid=el.dataset.oid,sid
  }
  }catch(e){toast(e.message||String(e),true);}
 }
-const SBApp={stampLanding:()=>state.justStamped||null,orderTab:()=>state.orderTab&&state.orderTab.oid===state.orderId&&['task','chat','money','history'].includes(state.orderTab.tab)?state.orderTab.tab:'task',setOrderTab:(tab,oid)=>{state.orderTab={oid:oid||state.orderId,tab};},focusRule:()=>state.focusRule||'',ruleStep:()=>state.ruleStep||0,landingCategory:()=>state.landingCategory,quickDemoEnabled:()=>new URLSearchParams(location.search).get('qa')==='1',catalogDepartment:()=>state.catalogDepartment,canGoBack:()=>navigation.index>0,canGoForward:()=>navigation.index<navigation.latest,saveFailed:()=>toast(term('Не удалось сохранить изменения в этом браузере: хранилище заполнено или недоступно.','Өзгерістерді осы браузерде сақтау мүмкін болмады: қойма толы немесе қолжетімсіз.','The changes could not be saved in this browser: storage is full or unavailable.'),true),uid:()=>state.uid,route:()=>state.route,orderId:()=>state.orderId,mobileOpen:()=>state.mobile,filters:()=>state.filters,inboxState:()=>state.inbox,render,navigate,choose,open,close,reset:resetDemo,leave:()=>{state.uid=null;state.modal=null;try{sessionStorage.removeItem('sb-current-user');}catch(error){}savePersona();}};
+const SBApp={acceptTicks:oid=>state.acceptTicks?.oid===oid?state.acceptTicks.checks:null,stampLanding:()=>state.justStamped||null,orderTab:()=>state.orderTab&&state.orderTab.oid===state.orderId&&['task','chat','money','history'].includes(state.orderTab.tab)?state.orderTab.tab:'task',setOrderTab:(tab,oid)=>{state.orderTab={oid:oid||state.orderId,tab};},focusRule:()=>state.focusRule||'',ruleStep:()=>state.ruleStep||0,landingCategory:()=>state.landingCategory,quickDemoEnabled:()=>new URLSearchParams(location.search).get('qa')==='1',catalogDepartment:()=>state.catalogDepartment,canGoBack:()=>navigation.index>0,canGoForward:()=>navigation.index<navigation.latest,saveFailed:()=>toast(term('Не удалось сохранить изменения в этом браузере: хранилище заполнено или недоступно.','Өзгерістерді осы браузерде сақтау мүмкін болмады: қойма толы немесе қолжетімсіз.','The changes could not be saved in this browser: storage is full or unavailable.'),true),uid:()=>state.uid,route:()=>state.route,orderId:()=>state.orderId,mobileOpen:()=>state.mobile,filters:()=>state.filters,inboxState:()=>state.inbox,render,navigate,choose,open,close,reset:resetDemo,leave:()=>{state.uid=null;state.modal=null;try{sessionStorage.removeItem('sb-current-user');}catch(error){}savePersona();}};
 SBApp.pilotSession=()=>pilotSession;
 window.SBApp=SBApp;
 function refreshOrderTier(form){

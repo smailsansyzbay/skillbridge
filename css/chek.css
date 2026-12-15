@@ -190,6 +190,11 @@ body.is-show .ck-tape{position:relative}
 .ck-btn-go{background:var(--green)!important;color:#fff!important;box-shadow:none!important}
 .ck-btn-go:hover:not(:disabled){background:var(--green-ink)!important}
 .ck-btn-wide{width:100%}
+.ck-app .ck-link.btn,.modal .ck-link.btn{height:auto;min-height:40px;padding:0;background:none;box-shadow:none;color:var(--pechat);text-decoration:underline;text-underline-offset:3px;font-weight:500}
+.ck-app .ck-link.btn:hover:not(:disabled){background:none;text-decoration-thickness:2px}
+.ck-app .ck-link.btn:disabled{box-shadow:none;background:none;color:var(--ink-3);text-decoration:none}
+html{scroll-padding-top:calc(var(--top-h) + 16px)}
+html:has(.ck-order .order-primary){scroll-padding-bottom:150px}
 .ck-link{color:var(--pechat);text-decoration:underline;text-underline-offset:3px;font-weight:500;background:none;border:0;padding:0;font:inherit;cursor:pointer}
 @media (max-width:760px){.ck-app .btn,.modal .btn{height:48px;min-height:48px}.ck-app .btn-sm,.modal .btn-sm{height:44px;min-height:44px}}
 
@@ -491,6 +496,24 @@ details.ck-ln[open]>summary .ck-ln-l::after{content:" ⌃"}
  .ck-check-item{grid-template-columns:24px 32px minmax(0,1fr)}
  .ck-check-input{left:24px}
 }
+
+/* presentation mode: the sticky action stays above the tour bar (the bar itself is redesigned in stage 2) */
+@media (max-width:1023px){body.is-show .ck-app .ck-order .order-primary{display:flex;bottom:calc(var(--show-h,150px) - 12px)}}
+
+.ck-actions .order-secondary .btn-primary{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--rule-2)}
+/* brief details as quiet key-value rows */
+.ck-app .ck-brief .brief-disclosure{margin:0 0 8px;border:0;background:none;padding:0}
+.ck-app .ck-brief .brief-disclosure>summary{cursor:pointer;color:var(--pechat);font-weight:500;font-size:15px;min-height:40px;display:flex;align-items:center;list-style:none;text-decoration:underline;text-underline-offset:3px}
+.ck-app .ck-brief .brief-disclosure>summary::-webkit-details-marker{display:none}
+.ck-app .ck-brief .brief-group{background:none;border:0;border-radius:0;padding:0;margin:8px 0 12px}
+.ck-app .ck-brief .brief-group h4{font:500 12px/16px var(--f-mono);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3);margin:0 0 4px}
+.ck-app .ck-brief .brief-group dl{margin:0;border-top:1px solid var(--rule)}
+.ck-app .ck-brief .brief-group dl>div{display:grid;grid-template-columns:minmax(120px,1fr) 2fr;gap:12px;padding:8px 0;border-bottom:1px solid var(--rule)}
+.ck-app .ck-brief .brief-group dt{font-size:14px;color:var(--ink-3);font-weight:400}
+.ck-app .ck-brief .brief-group dd{margin:0;white-space:pre-wrap;font-size:15px}
+.ck-app .bb-provenance{display:flex;gap:6px;align-items:flex-start;font-size:13px;line-height:18px;color:var(--ink-3);background:none;padding:0;margin:4px 0 8px}
+.ck-app .bb-provenance .ic{width:16px;height:16px;flex:none}
+@media (max-width:760px){.ck-app .ck-brief .brief-group dl>div{grid-template-columns:1fr;gap:2px}}
 
 /* ===== 16. Dashboards ===== */
 .ck-dash-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 32px;margin:0 0 48px}
