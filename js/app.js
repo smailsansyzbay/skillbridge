@@ -360,7 +360,7 @@ function persistDraft(form,file){
  return draft;
 }
 function show(){const root=$('#app');if(!root)return;try{paint(root);}catch(error){console.error(error);root.innerHTML='<div class="boot boot-error" role="alert"><p>SkillBridge · DEMO</p><p>'+esc(term('Сохранённые демо-данные не удалось открыть.','Сақталған демо деректерді ашу мүмкін болмады.','The saved demo data could not be opened.'))+'</p><a class="btn btn-primary" href="?demo=reset">'+esc(term('Сбросить демо-данные','Демо деректерді қалпына келтіру','Reset the demo data'))+'</a></div>';}}
-function paint(root){document.documentElement.lang=({ru:'ru',kz:'kk',en:'en'})[d().settings.language];let markup='';if(state.route==='not-found'){markup=ui().notFound();}else if(state.restricted){const {role}=state.restricted;markup=ui().shell(ui().restrictedRoute(role,demoActor(role)));}else if(!state.uid&&['faq','about','rules'].includes(state.route)){markup=ui().publicPage(state.route);}else if(state.route==='landing'||!state.uid){markup=ui().landing();}else{markup=ui().shell(ui().renderContent());}root.innerHTML=markup+(state.modal?modalContent():'');restoreDraftForm();showBrandImages(root);if(state.modal?.type==='order'){const form=root.querySelector('[data-form="create-order"]');if(form)refreshOrderTier(form);}document.body.classList.toggle('modal-active',!!state.modal);document.body.classList.toggle('workspace-active',state.route!=='landing'&&!!state.uid);if(state.route==='messages')requestAnimationFrame(scrollInbox);{const heading=state.route==='landing'||!state.uid&&!['faq','about','rules'].includes(state.route)?'':(root.querySelector('.page-top h1, .app-header h3, main h1')?.textContent||'').trim();document.title=(heading?heading+' · ':'')+term('SkillBridge — демо-прототип','SkillBridge — демо-прототип','SkillBridge — demo prototype');}if(state.modal){const focus=root.querySelector('.modal :is(input:not([type=hidden]):not([type=checkbox]):not([type=radio]),select,textarea)')||root.querySelector('.modal :is(button,input:not([type=hidden]))');if(focus)focus.focus({preventScroll:true});}else if(returnFocus){const target=document.querySelector(returnFocus);returnFocus=null;if(target)target.focus({preventScroll:true});}}
+function paint(root){document.documentElement.lang=({ru:'ru',kz:'kk',en:'en'})[d().settings.language];let markup='';if(state.route==='not-found'){markup=ui().notFound();}else if(state.restricted){const {role}=state.restricted;markup=ui().shell(ui().restrictedRoute(role,demoActor(role)));}else if(!state.uid&&['faq','about','rules'].includes(state.route)){markup=ui().publicPage(state.route);}else if(state.route==='landing'||!state.uid){markup=ui().landing();}else{markup=ui().shell(ui().renderContent());}root.innerHTML=markup+(state.modal?modalContent():'');root.querySelectorAll('form[data-form]').forEach(form=>{form.noValidate=true;});restoreDraftForm();showBrandImages(root);if(state.modal?.type==='order'){const form=root.querySelector('[data-form="create-order"]');if(form)refreshOrderTier(form);}document.body.classList.toggle('modal-active',!!state.modal);document.body.classList.toggle('workspace-active',state.route!=='landing'&&!!state.uid);if(state.route==='messages')requestAnimationFrame(scrollInbox);{const heading=state.route==='landing'||!state.uid&&!['faq','about','rules'].includes(state.route)?'':(root.querySelector('.page-top h1, .app-header h3, main h1')?.textContent||'').trim();document.title=(heading?heading+' · ':'')+term('SkillBridge — демо-прототип','SkillBridge — демо-прототип','SkillBridge — demo prototype');}if(state.modal){const focus=root.querySelector('.modal :is(input:not([type=hidden]):not([type=checkbox]):not([type=radio]),select,textarea)')||root.querySelector('.modal :is(button,input:not([type=hidden]))');if(focus)focus.focus({preventScroll:true});}else if(returnFocus){const target=document.querySelector(returnFocus);returnFocus=null;if(target)target.focus({preventScroll:true});}}
 const navigation={index:0,latest:0,restoring:false};
 try{navigation.latest=Number(sessionStorage.getItem('sb-route-latest'))||0;}catch{}
 const routes=new Set('rules landing dashboard catalog customer-finance orders messages notifications profile order-detail faq about opportunities mytasks screening portfolio earnings admin-orders admin-performers admin-screening disputes finance data'.split(' '));
@@ -668,8 +668,53 @@ async function submitForm(form,submitter){const fd=new FormData(form,submitter),
  case 'profile':window.SBData.updateProfile(uid,{name:val('name'),bio:val('bio'),available:fd.has('available'),company:val('company'),field:val('field')});break;
  default:throw Error('Unknown form: '+type);
  }
- state.modal=null;render(true);success();
- }catch(e){toast(e.message||'Form error',true);}
+ state.modal=null;returnFocus=pendingFocus;pendingFocus=null;render(true);success(doneText(type));
+ }catch(e){toast(e.message||term('Не удалось сохранить форму.','Пішінді сақтау мүмкін болмады.','The form could not be saved.'),true);}
+}
+// What exactly happened, instead of a generic "Saved".
+function doneText(type){
+ return ({
+  apply:term('Отклик отправлен: клиент увидит вашу цену и срок.','Өтінім жіберілді: клиент бағаңыз бен мерзіміңізді көреді.','Offer sent: the client sees your price and deadline.'),
+  assign:term('Исполнитель выбран. Оплатите заказ — работа начнётся сразу.','Орындаушы таңдалды. Тапсырысты төлеңіз — жұмыс бірден басталады.','Performer chosen. Pay for the order and work starts at once.'),
+  pay:term('Оплата проведена · DEMO. Работа началась, срок идёт.','Төлем жүргізілді · DEMO. Жұмыс басталды, мерзім жүріп жатыр.','Payment recorded · DEMO. Work has started and the deadline is running.'),
+  'submit-work':term('Результат сдан на приёмку по чек-листу.','Нәтиже чек-лист бойынша қабылдауға тапсырылды.','Result delivered for checklist acceptance.'),
+  acceptance:term('Результат принят по чек-листу.','Нәтиже чек-лист бойынша қабылданды.','Result accepted by the checklist.'),
+  revision:term('Запрос на доработку отправлен исполнителю.','Түзету сұрауы орындаушыға жіберілді.','Revision request sent to the performer.'),
+  dispute:term('Спор открыт: администратор решит по пункту чек-листа за 2 рабочих дня.','Дау ашылды: әкімші чек-лист тармағы бойынша 2 жұмыс күнінде шешеді.','Dispute opened: the admin decides on the checklist item within 2 working days.'),
+  resolve:term('Решение по спору записано, стороны получили уведомление.','Дау бойынша шешім жазылды, тараптар хабарлама алды.','The dispute decision is recorded and both sides are notified.'),
+  refuse:term('Вы отказались от задачи: клиент выберет возврат или повторную публикацию.','Тапсырмадан бас тарттыңыз: клиент қайтаруды немесе қайта жариялауды таңдайды.','You refused the task: the client will choose a refund or re-posting.'),
+  extension:term('Просьба о продлении отправлена клиенту.','Мерзімді ұзарту өтініші клиентке жіберілді.','Extension request sent to the client.'),
+  review:term('Отзыв сохранён и виден в паспорте исполнителя.','Пікір сақталды және орындаушы паспортында көрінеді.','Review saved and shown in the performer passport.'),
+  'level-assignment':term('Задание отправлено администратору на проверку.','Тапсырма әкімшіге тексеруге жіберілді.','Assignment sent to the admin for review.'),
+  'level-review':term('Решение по заданию записано.','Тапсырма бойынша шешім жазылды.','The assignment decision is recorded.')
+ })[type];
+}
+// Inline validation in the language of the interface instead of the browser's bubble.
+function invalidText(field){
+ const v=field.validity;
+ if(v.valueMissing)return field.type==='checkbox'?term('Отметьте, чтобы продолжить.','Жалғастыру үшін белгілеңіз.','Tick this to continue.'):field.type==='radio'?term('Выберите вариант.','Нұсқаны таңдаңыз.','Choose an option.'):term('Заполните это поле.','Бұл өрісті толтырыңыз.','Fill in this field.');
+ if(v.tooShort)return term(`Минимум ${field.minLength} символов, сейчас ${field.value.length}.`,`Кемінде ${field.minLength} таңба, қазір ${field.value.length}.`,`At least ${field.minLength} characters, now ${field.value.length}.`);
+ if(v.tooLong)return term(`Не больше ${field.maxLength} символов.`,`${field.maxLength} таңбадан артық емес.`,`No more than ${field.maxLength} characters.`);
+ if(v.rangeUnderflow)return term(`Не меньше ${field.min}.`,`${field.min}-ден кем емес.`,`No less than ${field.min}.`);
+ if(v.rangeOverflow)return term(`Не больше ${field.max}.`,`${field.max}-ден артық емес.`,`No more than ${field.max}.`);
+ if(v.stepMismatch)return term('Введите целое число.','Бүтін сан енгізіңіз.','Enter a whole number.');
+ return term('Проверьте значение этого поля.','Бұл өрістің мәнін тексеріңіз.','Check the value of this field.');
+}
+function validate(form){
+ form.querySelectorAll('.field-error').forEach(node=>node.remove());
+ form.querySelectorAll('[aria-invalid]').forEach(node=>node.removeAttribute('aria-invalid'));
+ const bad=[...form.elements].filter(field=>field.willValidate&&!field.checkValidity());
+ if(!bad.length)return true;
+ const seen=new Set();
+ for(const field of bad){
+  if(field.type==='radio'){if(seen.has(field.name))continue;seen.add(field.name);}
+  field.setAttribute('aria-invalid','true');
+  const note=document.createElement('small');note.className='field-error';note.setAttribute('role','alert');note.textContent=invalidText(field);
+  (field.closest('.check-row,.field,label,fieldset')||field).insertAdjacentElement(field.closest('.check-row,.field,label,fieldset')?'beforeend':'afterend',note);
+ }
+ const first=bad[0];first.closest('details')?.setAttribute('open','');
+ first.focus({preventScroll:true});first.scrollIntoView({block:'center',behavior:'smooth'});
+ return false;
 }
 async function clicked(el){const action=el.dataset.action,oid=el.dataset.oid,sid=el.dataset.sid,target=el.dataset.target;
  try{
@@ -893,7 +938,8 @@ function initialize(){
  }
  render();if(window.SBStorage.consumeUpgrade())toast(term('Демо-данные обновлены до текущей версии сайта.','Демо деректер сайттың ағымдағы нұсқасына жаңартылды.','The demo data was updated to the current version of the site.'));
  document.addEventListener('click',e=>{const act=e.target.closest('[data-action]');if(act){if(act.matches('a[href]')&&(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey))return;e.preventDefault();clicked(act);return;}if(e.target.matches('[data-modal-backdrop]'))dismiss();});
- document.addEventListener('submit',e=>{const form=e.target.closest('form[data-form]');if(!form)return;e.preventDefault();if(form.reportValidity())submitForm(form,e.submitter);});
+ document.addEventListener('submit',e=>{const form=e.target.closest('form[data-form]');if(!form)return;e.preventDefault();if(validate(form))submitForm(form,e.submitter);});
+ document.addEventListener('input',e=>{const field=e.target;if(field.getAttribute?.('aria-invalid')&&field.checkValidity()){field.removeAttribute('aria-invalid');field.closest('.check-row,.field,label,fieldset')?.querySelector('.field-error')?.remove();}});
  const importer=$('#json-import');importer?.addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{if(f.size>3_000_000)throw Error('JSON слишком большой (максимум 3 MB).');window.SBStorage.importData(await f.text());state.modal=null;state.filters={query:'',status:'',category:''};if(!window.SBData.user(state.uid))state.uid=null;render();toast(term('JSON успешно импортирован.','JSON сәтті импортталды.'));}catch(err){toast(err.message,true);}finally{importer.value='';}});
  document.addEventListener('change',e=>{
   if(!e.target.matches('form[data-form="register"] select[name="role"]'))return;

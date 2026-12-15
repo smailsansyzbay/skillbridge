@@ -972,3 +972,11 @@ a.header-demo.is-wide b{display:inline-grid;place-items:center;padding:4px 9px;b
 .skip-link{position:absolute;left:12px;top:-60px;z-index:100;padding:10px 14px;border-radius:10px;background:#143d32;color:#fff;font-weight:700;transition:top .15s ease}
 .skip-link:focus{top:12px}
 .side-nav{display:contents}
+.page-top>.eyebrow,.modal-head .eyebrow{display:none}
+
+.model-gate strong{font-size:13px;color:#143d32}
+.model-gate .model-track{overflow:visible}
+.model-fill{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,#c98a5a,#d9a35f)}
+.model-track i.is-gate{background:#143d32;width:3px;top:-5px;height:22px}
+.money-seg,.money-trail-bar>span,.calc-bar>span{transition:flex-grow .3s ease,width .3s ease}
+@media(prefers-reduced-motion:reduce){.money-seg,.money-trail-bar>span,.calc-bar>span{transition:none}}
