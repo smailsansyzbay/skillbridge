@@ -54,7 +54,7 @@ function toast(msg,error=false){
  dismissToast?.();
  const el=document.createElement('div');
  el.className='toast'+(error?' error':'');
- el.setAttribute('role','status');
+ el.setAttribute('role',error?'alert':'status');
  el.textContent=(error?'⚠  ':'✓  ')+msg;
  root.replaceChildren(el);
  function position(){

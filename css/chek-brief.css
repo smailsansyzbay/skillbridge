@@ -300,3 +300,4 @@ dialog.policy-document h2{font:600 20px/26px var(--f-display);margin:0 0 12px}
 .bb-mat-opt:focus-within{outline:2px solid var(--pechat);outline-offset:2px}
 .bb-mat-name{margin:8px 0 0;font-size:14px;overflow-wrap:anywhere}
 .bb-docs-note{margin:8px 0 0}
+.bb-entry-form textarea{min-height:88px}

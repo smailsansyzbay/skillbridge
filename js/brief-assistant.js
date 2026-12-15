@@ -383,7 +383,7 @@ function footer(){
  else if(st.step==='clarify')primary=`<button type="button" class="btn btn-primary bb-primary" data-bb-next>${esc(T('Показать бриф','Брифті көрсету','Show the brief'))}${ico('arrow')}</button>`;
  else if(st.step==='review')primary=`<button type="button" class="btn btn-primary bb-primary bb-publish" data-bb-next>${esc(T('Опубликовать','Жариялау','Publish'))}</button>`;
  else if(st.step==='outside')primary=`<button type="button" class="btn btn-primary bb-primary" data-bb-catalog>${esc(T('Открыть каталог','Каталогты ашу','Open the catalogue'))}</button>`;
- const manualLink=['describe','clarify','review'].includes(st.step)?`<button type="button" class="bb-link" data-bb-manual>${esc(T('Заполнить вручную','Қолмен толтыру','Fill in manually'))}</button>`:'';
+ const manualLink=['describe','clarify'].includes(st.step)?`<button type="button" class="bb-link" data-bb-manual>${esc(T('Заполнить вручную','Қолмен толтыру','Fill in manually'))}</button>`:'';
  return `<div class="bb-foot-left">${manualLink}</div><div class="bb-foot-right">${back}${primary}</div>`;
 }
 function mainView(){
@@ -469,7 +469,7 @@ function entryCard(variant='dashboard'){
  const compact=variant==='catalog';
  return `<section class="bb-entry ${compact?'is-compact':''}" aria-labelledby="bb-entry-${variant}">
  <div class="bb-entry-copy"><p class="bb-entry-badge"><span class="bb-glyph">${tpl()}</span>${esc(T('Помощник по брифу · по шаблону','Бриф көмекшісі · үлгі бойынша','Brief assistant · template-based'))}</p><h2 id="bb-entry-${variant}">${esc(compact?T('Не знаете, какая категория нужна? Опишите задачу','Қай санат керек екенін білмейсіз бе? Тапсырманы сипаттаңыз','Not sure which category you need? Describe the task'):T('Опишите задачу — бриф и чек-лист соберём по шаблону','Тапсырманы сипаттаңыз — бриф пен чек-листті үлгі бойынша жинаймыз','Describe the task: we build the brief and checklist from a template'))}</h2></div>
- <form class="bb-entry-form" data-bb-entry><label class="sr-only" for="bb-entry-input-${variant}">${esc(T('Описание задачи','Тапсырма сипаттамасы','Task description'))}</label><textarea id="bb-entry-input-${variant}" name="need" rows="2" maxlength="1000" placeholder="${esc(T('Например: привести в порядок прайс-лист на 120 позиций и добавить наценку','Мысалы: 120 позициялық прайс-парақты ретке келтіріп, үстеме баға қосу','For example: clean up a 120-item price list and add a markup'))}"></textarea><button class="btn btn-primary" type="submit">${ico('arrow')}${esc(T('Собрать бриф','Бриф жинау','Build the brief'))}</button></form>
+ <form class="bb-entry-form" data-bb-entry><label class="sr-only" for="bb-entry-input-${variant}">${esc(T('Описание задачи','Тапсырма сипаттамасы','Task description'))}</label><textarea id="bb-entry-input-${variant}" name="need" rows="3" maxlength="1000" placeholder="${esc(T('Например: привести в порядок прайс-лист на 120 позиций и добавить наценку','Мысалы: 120 позициялық прайс-парақты ретке келтіріп, үстеме баға қосу','For example: clean up a 120-item price list and add a markup'))}"></textarea><button class="btn btn-primary" type="submit">${ico('arrow')}${esc(T('Собрать бриф','Бриф жинау','Build the brief'))}</button></form>
  ${compact?'':`<div class="bb-chips is-entry"><span>${esc(T('Например:','Мысалы:','For example:'))}</span>${examples().slice(0,3).map((text,index)=>`<button type="button" class="bb-chip" data-bb-entry-example="${index}">${esc(text)}</button>`).join('')}</div>`}
  </section>`;
 }
