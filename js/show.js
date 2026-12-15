@@ -153,7 +153,7 @@ function follow(){
 document.addEventListener('click',()=>setTimeout(follow,60));
 document.addEventListener('submit',()=>setTimeout(follow,60));
 document.addEventListener('click',event=>{
- const jump=event.target.closest?.('[data-show-step]');
+ const jump=event.target.closest?.('button[data-show-step],a[data-show-step]');
  if(jump){event.preventDefault();goTo(Number(jump.dataset.showStep),true);return;}
  const control=event.target.closest?.('[data-show]');
  if(!control)return;
