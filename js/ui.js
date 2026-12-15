@@ -242,7 +242,8 @@ function faqItems(){
  return entries.map(([question,answer,extra])=>`<details><summary>${h(question)}</summary><div><p>${h(answer)}</p>${extra==='failure'?failureRules():extra==='exclusions'?exclusions(false):''}</div></details>`).join('');
 }
 function statCard(val,label,icon,note=''){return `<div class="stat"><div class="topline"><span>${h(label)}</span>${ico(icon)}</div><div class="value">${h(val)}</div><div class="bottomline">${h(note)}</div></div>`;}
-function orderRow(o){const s=SBData.service(o.serviceId),stu=SBData.user(o.performerId),b=SBData.user(o.businessId);return `<div class="order-row"><span class="feature-icon" style="margin:0;width:44px;height:44px;flex-shrink:0">${ico(s?.icon||'package')}</span><div class="order-main"><div class="order-id">${h(orderDisplayId(o.id))} · ${h(date(o.createdAt))}</div><h4>${h(orderTitle(o))}</h4><p>${h(loc(s?.title))} · ${h((me()?.role==='business'?stu?.name:(loc(b?.companyLabel)||b?.company))||t('noPerformer'))}</p></div>${orderStatus(o)}<strong class="order-price">${me()?.role==='performer'?orderNet(o)+' · '+cardLabel():orderPrice(o)}</strong><div class="row-actions">${performerEffort(o)?`<small>${h(performerEffort(o))}</small>`:''}${btn(t('details'),'open-order',{cl:'btn-line',small:true,args:`data-oid="${h(o.id)}"`,icon:'chevron'})}</div></div>`;}
+function orderRow(o){const s=SBData.service(o.serviceId),stu=SBData.user(o.performerId),b=SBData.user(o.businessId);const move=SBData.isSample(o)?null:orderMove(o,'plain'),chip=move?`<span class="move-chip is-${move.kind}">${h(move.kind==='mine'?L('Ваш ход','Сіздің кезегіңіз','Your move'):move.kind==='closed'?L('Закрыт','Жабық','Closed'):L('Ждём','Күтеміз','Waiting'))}</span>`:'';
+ return `<a class="order-row" href="${h(routeHref('order-detail',o.id))}" data-action="open-order" data-oid="${h(o.id)}"><span class="feature-icon" style="margin:0;width:44px;height:44px;flex-shrink:0">${ico(s?.icon||'package')}</span><div class="order-main"><div class="order-id">${h(orderDisplayId(o.id))} · ${h(date(o.createdAt))}</div><h4>${h(orderTitle(o))}</h4><p>${h(loc(s?.title))} · ${h((me()?.role==='business'?stu?.name:(loc(b?.companyLabel)||b?.company))||t('noPerformer'))}${performerEffort(o)?' · '+h(performerEffort(o)):''}</p></div><div class="order-row-state">${chip}${orderStatus(o)}</div><strong class="order-price">${me()?.role==='performer'?orderNet(o)+' · '+cardLabel():orderPrice(o)}</strong><span class="order-row-go" aria-hidden="true">${ico('chevron')}</span></a>`;}
 const eventNames=()=>({
  'Performer started work':L('Исполнитель начал работу','Орындаушы жұмысты бастады','The performer started work'),
  'Coordinator reopened case':L('Администратор вернул заказ в работу','Әкімші тапсырысты жұмысқа қайтарды','The admin reopened the order'),
@@ -1002,10 +1003,10 @@ const timeLeft=ms=>{
  const span=hours>=48?L(`${days} дн.`,`${days} күн`,`${days} days`):L(`${hours} ч`,`${hours} сағ`,`${hours} h`);
  return ms>0?L(`осталось ${span}`,`${span} қалды`,`${span} left`):L(`время вышло ${span} назад`,`уақыт ${span} бұрын бітті`,`time ran out ${span} ago`);
 };
-// Windows are set in working days, so the time left is printed in working days too; under two of them, in hours.
+// Windows are set in working days, so the time left is printed in working days too; on the last day, in hours.
 const windowLeft=until=>{
  const ms=Date.parse(until)-Date.now(),days=ms>0?SBData.workingDaysLeft(until):0;
- return ms>0&&days>=2?L(`осталось ${days} раб. дн.`,`${days} жұмыс күні қалды`,`${days} working days left`):timeLeft(ms);
+ return ms>0&&days>=1?L(`осталось ${days} раб. дн.`,`${days} жұмыс күні қалды`,days===1?'1 working day left':`${days} working days left`):timeLeft(ms);
 };
 // Which window of the order runs now (T-10). Demo time moves only with real time or the admin "advance" button.
 function stepTimer(o){
