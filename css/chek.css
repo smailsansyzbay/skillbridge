@@ -1099,3 +1099,50 @@ button.ck-note:hover .ck-note-text{color:var(--ink);text-decoration:underline;te
  .ck-dispute-head{flex-direction:column;gap:4px}
 }
 .ck-per-order>.ck-more{margin:0 0 0 16px}
+/* ===== 19. Rules map, about, FAQ ===== */
+.ck-rules-legend{max-width:90ch;margin:-16px 0 16px}
+.ck-rule-steps{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 16px}
+.ck-rule-steps button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 10px 0 4px;border-radius:var(--r-full);font-size:14px;color:var(--ink-2)}
+.ck-rule-steps b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--ink);font:500 12px/1 var(--f-mono);color:var(--ink)}
+.ck-rule-steps [aria-pressed="true"]{color:var(--ink);font-weight:600}
+.ck-rule-steps [aria-pressed="true"] b{background:var(--ink);color:var(--sheet)}
+.ck-rules tbody th{font-weight:400;width:44%}
+.ck-rules td{width:13%}
+.ck-rules td.ck-rule-where{width:17%}
+.ck-rule-title{display:block;font-weight:600;color:var(--ink)}
+.ck-rule-code{font-size:12px;color:var(--ink-3);font-weight:400;margin-left:4px}
+.ck-rule-what{display:block;margin-top:2px;color:var(--ink-2)}
+.ck-rule-more>summary{color:var(--pechat);font-size:14px;margin-top:4px}
+.ck-rule-more p{margin:6px 0 0;color:var(--ink-2)}
+.ck-rules tr.is-focus th{box-shadow:inset 3px 0 var(--pechat);padding-left:12px}
+.ck-rule-where a{display:block;font-size:14px;white-space:nowrap}
+.ck-mark{display:flex;gap:6px;align-items:baseline;font-size:14px;line-height:20px;color:var(--ink-2)}
+.ck-mark>span:first-child{font:500 15px/1 var(--f-mono);color:var(--ink)}
+.ck-mark.is-full>span:first-child{color:var(--green)}
+.ck-mark.is-none{color:var(--ink-3)}
+.ck-lead-p{font-size:18px;line-height:28px;max-width:68ch}
+.ck-plain{padding-left:20px;max-width:80ch;color:var(--ink-2)}
+.ck-plain li{margin-bottom:8px}
+.ck-sides{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+.ck-sides caption{text-align:left;font:600 16px/24px var(--f-text);padding-bottom:8px}
+.ck-sides th{font-weight:400;color:var(--ink-2);width:45%}
+.open-questions-list{list-style:none;padding:0;margin:16px 0 0;border-top:1px solid var(--ink)}
+.open-questions-list li{display:grid;grid-template-columns:32px 1fr;gap:12px;padding:16px 0;border-bottom:1px solid var(--rule)}
+.open-questions-num{font:500 12px/24px var(--f-mono);color:var(--ink-3)}
+.open-questions-list h3{margin:0 0 4px}
+.open-questions-list p{margin:0 0 4px;color:var(--ink-2)}
+.open-questions-pilot{font-size:14px;color:var(--ink-3)!important}
+.ck-pub-in .page-top{margin-bottom:24px}
+@media (max-width:760px){
+ .ck-rule-steps button span{display:none}
+ .ck-rule-steps button{padding:0;min-width:44px;min-height:44px;justify-content:center}
+ .ck-rule-steps [aria-pressed="true"] span{display:inline;margin-right:8px}
+ .ck-rules thead{display:none}
+ .ck-rules,.ck-rules tbody,.ck-rules tr,.ck-rules th,.ck-rules td,.ck-rules tbody th,.ck-rules td.ck-rule-where{display:block;width:auto}
+ .ck-rules tbody tr:not(.ck-group){padding:12px 0;border-bottom:1px solid var(--rule)}
+ .ck-rules tbody tr:not(.ck-group)>*{border:0;padding:2px 0}
+ .ck-rules td[data-label]{display:flex;gap:8px;font-size:14px}
+ .ck-rules td[data-label]::before{content:attr(data-label);min-width:80px;color:var(--ink-3)}
+ .ck-rule-where a{display:inline-block;margin-right:12px;min-height:32px}
+ .ck-sides{grid-template-columns:1fr}
+}
