@@ -60,6 +60,12 @@ for(const face of faces){
  else if(/latin/.test(face))assert.ok(inRange(range,0x20B8),'₸ is in the latin range: '+face.slice(0,80));
 }
 
+// The build's prerendered landing comes from js/ui.js itself and sits next to the boot screen.
+const {renderLanding,addPrerender}=require('../tools/prerender.cjs');
+const built=addPrerender(html,renderLanding(root));
+assert.match(built,/<div id="app"><div class="boot">[\s\S]*?<\/div><div class="sb-pre">[\s\S]*id="hero-title"[\s\S]*<\/div><\/div>/,'prerendered landing in #app');
+assert.match(html,/html:not\(\.sb-pre-on\) \.sb-pre/,'the prerender stays hidden unless the inline script allows it');
+
 // The README says nothing about an AI API or a payment provider logo.
 const readme=read('README.md');
 for(const banned of [/Claude API/i,/ANTHROPIC/,/Freedom/i,/api\/brief/,/\bAI Brief Builder\b/])assert.doesNotMatch(readme,banned);

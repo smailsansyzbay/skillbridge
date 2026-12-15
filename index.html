@@ -19,7 +19,14 @@
       base.href = '/';
       document.head.append(base);
     }
+    // The build puts the Russian landing for a first visit into #app (tools/prerender.cjs); show it only for such a visit.
+    try {
+      const query = new URLSearchParams(location.search), stored = localStorage.getItem('skillbridge_demo_v1') || '';
+      const language = /"settings":\{[^}]*"language":"(ru|kz|en)"/.exec(stored);
+      if (/^#?\/?$/.test(location.hash) && /^\/(?:index\.html)?$/.test(location.pathname) && query.get('show') !== '1' && [null, 'ru'].includes(query.get('lang')) && (!language || language[1] === 'ru') && !sessionStorage.getItem('sb-current-user') && sessionStorage.getItem('sb-show-step') === null) document.documentElement.classList.add('sb-pre-on');
+    } catch (error) {}
   </script>
+  <style>html:not(.sb-pre-on) .sb-pre,html.sb-pre-on #app>.boot{display:none}</style>
   <link rel="preload" href="assets/fonts/golos-text-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/geologica-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/golos-text-latin-tenge-wght-normal.woff2" as="font" type="font/woff2" crossorigin>

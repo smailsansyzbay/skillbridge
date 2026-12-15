@@ -52,7 +52,8 @@ const {chromium}=require(process.env.PW_MODULE||'playwright-core');
   await cdp.send('Page.setWebLifecycleState',{state:'active'});
 
   // 4. The tour tab is closed: the next tab gives the visitor's data back in place.
-  await tour.close({runBeforeUnload:true});
+  // runBeforeUnload fires pagehide as a real close does; wait until the tab is really gone before the next one opens.
+  const closed=tour.waitForEvent('close');await tour.close({runBeforeUnload:true});await closed;
   other=watch(await context.newPage());
   await other.goto(base+'?lang=ru');
   await other.evaluate(()=>{window.__samePage=true;});
