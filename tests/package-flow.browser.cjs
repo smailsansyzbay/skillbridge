@@ -16,7 +16,7 @@ const {chromium} = require(process.env.PW_MODULE || 'playwright-core');
    page.on('pageerror',error=>errors.push(error.message));
    page.on('console',message=>{if(message.type()==='error')errors.push(message.text());});
    page.on('dialog',async dialog=>{errors.push(dialog.type());await dialog.dismiss();});
-   const click=(action,extra='')=>page.locator(`[data-action="${action}"]${extra}`).first().click();
+   const click=(action,extra='')=>page.locator(`[data-action="${action}"]${extra}`).filter({visible:true}).first().click();
    const field=name=>page.locator(`.modal [name="${name}"]`);
    const submit=()=>page.locator('.modal [type="submit"]').click();
    const noOverflow=async()=>assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);

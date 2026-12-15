@@ -1305,3 +1305,5 @@ body[data-show-step="1"] [data-calc-out],body[data-show-step="2"] [data-dash] .c
 .check-list li .ic{width:18px;height:18px;margin-top:2px;color:var(--green)}
 .review-order{display:flex;gap:8px;align-items:flex-start}
 .review-order .ic{width:18px;height:18px;color:var(--green)}
+@media (max-width:420px){.ck-pub-top .ck-wordmark{display:none}}
+.ck-ops td .ck-status.is-problem{display:flex;margin-bottom:2px}
