@@ -248,7 +248,7 @@ input[type=range]{width:100%;accent-color:var(--ink)}
  .ck-tab .ck-count{position:absolute;top:6px;left:calc(50% + 6px);min-width:18px;height:18px;font-size:12px;padding:0 4px}
  .ck-app .content{padding:24px 24px calc(var(--tab-h) + 32px + env(safe-area-inset-bottom,0px));max-width:760px}
 }
-@media (max-width:1023px){.ck-app[data-route="order-detail"] .ck-tabbar{display:none}}
+@media (max-width:1023px){.ck-app[data-route="order-detail"]:has(.order-primary :is(.btn,button)) .ck-tabbar{display:none}.order-primary:empty{display:none!important}}
 @media (max-width:760px){
  .ck-app .content{padding:20px 16px calc(var(--tab-h) + 24px + env(safe-area-inset-bottom,0px))}
  .ck-menu-panel{position:fixed;left:0;right:0;top:auto;bottom:0;width:auto;max-height:86vh;border-radius:var(--r-2) var(--r-2) 0 0;border:0;padding:8px 16px calc(16px + env(safe-area-inset-bottom,0px));z-index:70;animation:ck-sheet-in var(--t-layout) var(--e-enter)}
@@ -281,7 +281,8 @@ input[type=range]{width:100%;accent-color:var(--ink)}
 .ck-link.btn:hover:not(:disabled){background:none;text-decoration-thickness:2px}
 .ck-link.btn:disabled{box-shadow:none;background:none;color:var(--ink-3);text-decoration:none}
 html{scroll-padding-top:calc(var(--top-h) + 16px)}
-html:has(.ck-order .order-primary){scroll-padding-bottom:150px}
+html:has(.ck-order .order-primary .btn){scroll-padding-bottom:160px}
+.ck-check>li,.ck-accept-tools{scroll-margin-bottom:160px}
 .ck-link{color:var(--pechat);text-decoration:underline;text-underline-offset:3px;font-weight:500;background:none;border:0;padding:0;font:inherit;cursor:pointer}
 @media (max-width:760px){.ck-app .btn,.modal .btn{height:48px;min-height:48px}.ck-app .btn-sm,.modal .btn-sm{height:44px;min-height:44px}}
 
@@ -567,8 +568,7 @@ details.ck-ln[open]>summary .ck-ln-l::after{content:" ⌃"}
  .ck-app .ck-order .order-primary{position:fixed;z-index:44;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:2px;height:auto;padding:10px 16px calc(6px + env(safe-area-inset-bottom,0px));background:var(--sheet);border-top:1px solid var(--rule);backdrop-filter:none;margin:0}
  .ck-app .ck-order .ck-actions .order-primary .btn{width:100%}
  .ck-app .ck-order .ck-accept-action .ck-accept-problem{min-height:36px}
- .ck-app .content:has(.ck-order){padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
- .ck-app .content:has(.ck-order .order-primary){padding-bottom:calc(136px + env(safe-area-inset-bottom,0px))}
+ .ck-app .content:has(.ck-order .order-primary .btn){padding-bottom:calc(160px + env(safe-area-inset-bottom,0px))}
 }
 @media (max-width:760px){
  .ck-hide-phone{display:none}
