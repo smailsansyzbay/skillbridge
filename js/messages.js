@@ -150,7 +150,7 @@ const dictionary={
  deliverySubmitted:["Результат по заказу {orderId} готов. Проверьте его по чек-листу из брифа.", "{orderId} нәтижесі тапсырылды. Оны брифтегі чек-лист бойынша тексеріңіз.", "The result for order {orderId} is in. Check it against the brief checklist."],
  workStarted:["Исполнитель приступил к заказу {orderId}.", "Орындаушы {orderId} тапсырысын бастады.", "The performer started work on order {orderId}."],
  clientCorrection:["Доработка по заказу {orderId}: {reason}", "{orderId} тапсырысын түзету: {reason}", "Revision for order {orderId}: {reason}"],
- readyForPayout:["Клиент принял заказ {orderId} — можно проводить демо-выплату.", "Клиент {orderId} тапсырысын қабылдады. Демо төлем жасауға болады.", "The client accepted order {orderId}. You can run the demo payout."],
+ readyForPayout:["Клиент принял заказ {orderId} — можно проводить демо-выплату.", "Клиент {orderId} тапсырысын қабылдады. Демо төлемақыны жүргізуге болады.", "The client accepted order {orderId}. You can run the demo payout."],
  clientAccepted:["Клиент принял результат по заказу {orderId}.", "Клиент {orderId} нәтижесін қабылдады.", "The client accepted the result for order {orderId}."],
  disputeOpened:["По заказу {orderId} открыт спор.", "{orderId} тапсырысы бойынша дау ашылды.", "A dispute was opened on order {orderId}."],
  disputeRefund:["Спор по заказу {orderId} решён: демо-возврат клиенту.", "{orderId} бойынша дау шешілді: демо қайтарым.", "Dispute on order {orderId} settled: demo refund to the client."],
