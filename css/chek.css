@@ -985,3 +985,65 @@ button.ck-note:hover .ck-note-text{color:var(--ink);text-decoration:underline;te
  .ck-note time{grid-row:1;grid-column:3}
  .ck-compose-foot span:first-child{display:none}
 }
+/* ===== 17. Passport, tests, portfolio, money tables ===== */
+.ck-pp-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin:0 0 24px}
+.ck-pp-head>div,.ck-doc-who{display:flex;gap:16px;align-items:center}
+.ck-pp-head .ck-avatar,.ck-doc-who .ck-avatar{width:56px;height:56px;font-size:18px}
+.ck-pp-head p,.ck-doc-who p{margin:0}
+.ck-pp-name{font:600 24px/30px var(--f-display);margin:0}
+.ck-pp-figs{display:flex;gap:32px;margin:0;flex-wrap:wrap}
+.ck-pp-figs dt{font:400 12px/16px var(--f-mono);letter-spacing:.04em;color:var(--ink-3)}
+.ck-pp-figs dd{margin:2px 0 0;font-weight:500}
+.ck-pp tbody th small{display:block;font-weight:400;color:var(--ink-3)}
+.ck-pp .ck-pp-size{text-align:center;width:48px}
+.ck-pp td .ck-link.btn{min-height:32px;font-size:14px}
+.ck-pp tbody tr.is-locked th{color:var(--ink-2);font-weight:500}
+.ck-pp-next td{padding-top:0;font-size:14px;color:var(--ink-2)}
+.ck-pp tbody:has(.ck-pp-next) tr:first-child>*{border-bottom:0}
+.ck-pp-goal{font-weight:500;color:var(--ink);margin-right:8px}
+.ck-meter{display:inline-flex;align-items:center;gap:6px;margin:4px 16px 4px 0;white-space:nowrap}
+.ck-meter progress{width:56px;height:6px;appearance:none;border:0;border-radius:var(--r-full);background:var(--rule);overflow:hidden}
+.ck-meter progress::-webkit-progress-bar{background:var(--rule)}
+.ck-meter progress::-webkit-progress-value{background:var(--ink)}
+.ck-meter progress::-moz-progress-bar{background:var(--ink)}
+.ck-meter.is-done progress::-webkit-progress-value{background:var(--green)}
+.ck-meter b{font:500 12px/16px var(--f-mono);font-variant-numeric:tabular-nums}
+.ck-foot-note{font-size:14px;line-height:20px;color:var(--ink-3);max-width:80ch;margin:16px 0 24px}
+.ck-doc{max-width:720px}
+.ck-doc-who{margin-bottom:24px}
+.ck-tests .is-act{text-align:right}
+.ck-tests td,.ck-tests th{vertical-align:middle}
+.ck-pf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;padding:16px 0}
+.ck-pf h3{margin:2px 0 6px}
+.ck-pf-review{margin:0;font-size:15px;line-height:22px;color:var(--ink-2)}
+.ck-pf-review cite{font-style:normal;color:var(--ink-3)}
+.ck-pf-side{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.ck-total{display:grid;gap:2px;margin:0 0 24px}
+.ck-total>span{font-size:14px;color:var(--ink-2)}
+.ck-total strong{font:650 40px/44px var(--f-display);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ck-total small{color:var(--ink-3)}
+.ck-money tbody th{font-weight:400}
+.ck-money tbody th a{display:flex;flex-direction:column;gap:2px;color:var(--ink);text-decoration:none}
+.ck-money td.num,.ck-money th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ck-money .ck-pay{color:var(--green-ink);font-weight:600}
+.ck-money tfoot :is(th,td){font-weight:600;border-bottom:0;border-top:1px solid var(--ink)}
+@media (max-width:760px){
+ .ck-pp-head{align-items:flex-start}
+ .ck-pp-figs{gap:16px}
+ .ck-pp thead th:nth-child(n+6),.ck-pp td.num{display:none}
+ .ck-pp .ck-pp-size{width:28px;padding-right:4px}
+ .ck-pp tbody th,.ck-pp td{padding-right:6px}
+ .ck-pf{grid-template-columns:1fr}
+ .ck-pf-side{align-items:flex-start}
+ .ck-money thead{display:none}
+ .ck-money,.ck-money tbody,.ck-money tfoot,.ck-money tr,.ck-money th,.ck-money td{display:block;width:auto}
+ .ck-money tr{padding:12px 0;border-bottom:1px solid var(--rule)}
+ .ck-money tr>*{border:0;padding:2px 0;text-align:left!important}
+ .ck-money td[data-label]{display:flex;justify-content:space-between;gap:12px}
+ .ck-money td[data-label]::before{content:attr(data-label);color:var(--ink-3);font-weight:400}
+ .ck-money tfoot tr{display:none}
+ .ck-tests thead{display:none}
+ .ck-tests tr{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--rule)}
+ .ck-tests tr>*{border:0;padding:0}
+ .ck-tests td.is-act{grid-row:1/4;grid-column:2;align-self:center}
+}

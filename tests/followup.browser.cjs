@@ -197,7 +197,7 @@ const cases={
    assert.equal((await page.locator('.assessment-score').innerText()).replace(/\s/g,''),`${answers.length-misses}/${answers.length}`);
    await click('close-modal');
   }
-  for(const [actor,target,head] of [['s2','portfolio','Портфолио'],['s2','earnings','Вознаграждения'],['a1','finance','Финансы'],['b1','customer-finance','Финансы']]){
+  for(const [actor,target,head] of [['s2','portfolio','Портфолио'],['s2','earnings','Выплаты'],['a1','finance','Финансы'],['b1','customer-finance','Финансы']]){
    await route(actor,target);assert.match(await page.locator('main h1').innerText(),new RegExp(head,'i'));
   }
   for(const actor of ['b1','s2','a1']){
