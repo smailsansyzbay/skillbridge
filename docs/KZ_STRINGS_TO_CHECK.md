@@ -124,3 +124,21 @@ New Kazakh strings: `js/ui.js` — `eventNames` and `eventName` (about 35 histor
 Also new in round 5: `calcOut` (ledger rows of the landing calculator), `heroMoney`, hero description and role cards on the landing, `orderReceipt`, acceptance payout notes and offer-choice summary in `js/app.js`.
 
 To check with a native speaker (raised by the final review): the counters «6 тармақтың 6-і белгіленді» and «6 қадамның 2-і» use one suffix for every number; the correct forms may vary («6-сы», «2-сі»). New at the end of round 5: «Деңгей тапсырмаларын тексеріңіз», «Пікірді жариялауға келісімді қайтарып алу керек пе? Пікір орындаушы профилінен жойылады.», «Сіздің пікіріңіз», «Клиент пікірі».
+
+## Final round 1 (15 Dec 2026, T-17)
+
+Largest batch of new Kazakh text so far; all of it needs a native speaker. Files: `js/show.js` (titles and captions of the seven tour steps, the demo order), `js/ui.js` — landing sections «Бір тапсырыс — алты қадам» and «Екі тарап — алты мәселе» (six steps, six problem–answer pairs), `audience`, dashboard greeting «Сәлеметсіз бе, …», earnings total, find-tasks limit note, own-offer card, withholding total and rounding note, shortened captions; `js/app.js` — shortened dialog texts (order form, pay, test, comparison, refusal, dispute, acceptance), new titles «Өтініміңіз», «Төлем · DEMO», «Нәтижені тапсыру», «Не істеу керек?», folded sections «Нәтиже параметрлері — міндетті емес».
+
+| Russian | Kazakh used |
+|---|---|
+| показ за 5 минут | 5 минуттық көрсетілім |
+| один заказ — шесть шагов | бір тапсырыс — алты қадам |
+| две стороны — шесть проблем | екі тарап — алты мәселе |
+| бизнесу / исполнителю | бизнеске / орындаушыға |
+| подвигайте цену — увидите, кто сколько получит | бағаны жылжытыңыз — кім қанша алатынын көресіз |
+| клиент — компания, у которой небольшие цифровые задачи повторяются | клиент — шағын цифрлық тапсырмалары қайталанып тұратын компания |
+| всего удержано | барлық ұсталғаны |
+| на карту по принятым задачам | қабылданған тапсырмалар бойынша картаға |
+| клиент выбирает исполнителя | клиент орындаушыны таңдауда |
+| приёмка открывает выплату | қабылдау төлемді ашады |
+| чек закрытого заказа | жабылған тапсырыстың чегі |

@@ -157,7 +157,7 @@ for(const key of ['goal','audience','deliverables','materials','acceptance']){
 }
 // B-10 step 5, B-17 п. 1: the client's own criteria are checklist items next to the standard ones of the size.
 // The same filter as in the brief assistant: no phones, IINs, e-mails or passwords in a brief that performers will read.
- const personal=window.SBBriefEngine?.privacy?.([input.title,input.brief,input.notes,...Object.values(briefDetails)].filter(Boolean).join('\n'));
+ const personal=window.SBBriefEngine?.privacy?.([input.title,input.brief,input.notes,...Object.values(briefDetails),...Object.values(input.structuredBrief||{}).filter(value=>typeof value==='string'&&!/^\d{1,6}$/.test(value.trim()))].filter(Boolean).join('\n'));
  requireThat(!personal,'personalDataInBrief');
  const own=window.SBBrief.checkCriteria(briefDetails.acceptance);
 requireThat(own.lines.length<=config.clientCriteria.max,'clientCriteriaCount');

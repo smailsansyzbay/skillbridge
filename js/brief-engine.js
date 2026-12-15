@@ -24,7 +24,10 @@ function privacy(text){
  if(/[^\s@<>()]+@[^\s@<>()]+\.[a-z]{2,}/i.test(value))return 'email';
  if(/(?:\+7|\b8)[\s\-()]*7\d{2}[\s\-()]*\d{3}[\s\-]*\d{2}[\s\-]*\d{2}\b/.test(value)||/\+\d[\d\s\-()]{9,16}\d/.test(value))return 'phone';
  if(/(?<!\d)\d{12}(?!\d)/.test(value))return 'iin';
+ if(/(?:wa\.me|t\.me|telegram\.me|instagram\.com|api\.whatsapp\.com)\//i.test(value)||/(?:^|[\s(,;:])@[a-z0-9_.]{4,}/i.test(value))return 'phone';
+ if(/[a-z0-9._%+\-]+\s*(?:\(at\)|\[at\]|\{at\}|\sat\s|собака)\s*[a-z0-9\-]+\s*(?:\.|\(dot\)|\[dot\]|\sdot\s|точка)\s*[a-z]{2,}/i.test(value))return 'email';
  for(const match of value.matchAll(/(?<!\d)(?:\d[ -]?){13,19}(?!\d)/g)){const digits=match[0].replace(/\D/g,'');if(digits.length>=13&&luhn(digits))return 'card';}
+ if(/(?<!\d[ \-]?)(?:\d[ \-]?){11}\d(?![ \-]?\d)/.test(value))return 'iin';
  if(/(парол|password|құпиясөз|логин и парол|login and password)/i.test(value))return 'password';
  return null;
 }

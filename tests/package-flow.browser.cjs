@@ -64,7 +64,7 @@ const {chromium} = require(process.env.PW_MODULE || 'playwright-core');
    // Promise 19: the net amount and every withholding are visible before applying and follow the offered price.
    await field('offerPrice').fill('8000');
    await page.waitForFunction(()=>/4[\s\u00a0\u202f,]?867/.test(document.querySelector('[data-offer-net]').textContent));
-   assert.equal(await page.locator('[data-offer-net] .metric-line').count(),6);
+   assert.equal(await page.locator('[data-offer-net] .metric-line').count(),7);
    await field('offerPrice').fill('12000'); await field('offerDays').fill('2');
    await field('signed').check(); await submit();
    assert.equal(await page.evaluate(id=>SBData.order(id).status,oid),'open_for_performers');

@@ -726,7 +726,7 @@ async function clicked(el){const action=el.dataset.action,oid=el.dataset.oid,sid
  case 'language':if(!['ru','kz','en'].includes(el.dataset.language))break;{
   // A dialog with typed text survives the change of language: the fields are filled again by name.
   const form=document.querySelector('.modal form'),kept=form?[...form.elements].filter(field=>field.name&&!['hidden','file','submit','button'].includes(field.type)).map(field=>[field.name,field.type,field.type==='checkbox'||field.type==='radio'?field.checked:field.value,field.value]):[];
-  window.SBData.changeLanguage(el.dataset.language);render(true);
+  window.SBData.changeLanguage(el.dataset.language);render(true);window.SBShow?.refresh();
   const again=document.querySelector('.modal form');
   if(again)kept.forEach(([name,type,value,raw])=>{const list=[...again.elements].filter(field=>field.name===name&&field.type===type);const field=type==='radio'?list.find(item=>item.value===raw):list[0];if(!field)return;if(type==='checkbox'||type==='radio'){if(field.checked!==value){field.checked=value;field.dispatchEvent(new Event('change',{bubbles:true}));}}else if(field.value!==value){field.value=value;field.dispatchEvent(new Event('input',{bubbles:true}));}});
   break;}
@@ -792,7 +792,7 @@ async function clicked(el){const action=el.dataset.action,oid=el.dataset.oid,sid
  case 'quote-decision':tryAction(()=>window.SBData.answerQuote(state.uid,oid,el.dataset.accept==='yes'));break;
  case 'split-case':tryAction(()=>window.SBData.split(state.uid,oid));break;
  case 'schedule-payout':tryAction(()=>window.SBData.schedulePayout(state.uid,oid));break;
- case 'advance-demo':window.SBData.processDue(Date.parse(window.SBData.workingDeadline(config.autoAcceptWorkingDays)),{windows:false});render();break;
+ case 'advance-demo':{const waiting=window.SBStorage.state().orders.filter(o=>o.status==='client_review').length;window.SBData.processDue(Date.parse(window.SBData.workingDeadline(config.autoAcceptWorkingDays)),{windows:false});render();const left=window.SBStorage.state().orders.filter(o=>o.status==='client_review').length;toast(waiting-left>0?term(`Автоприёмка: принято заказов — ${waiting-left}. Сроки работы этой кнопкой не сдвигаются.`,`Автоматты қабылдау: қабылданған тапсырыс — ${waiting-left}. Жұмыс мерзімдері бұл батырмамен жылжымайды.`,`Auto-acceptance: orders accepted — ${waiting-left}. Work deadlines are not moved by this button.`):term('Заказов на приёмке нет: принимать нечего.','Қабылдауда тапсырыс жоқ.','No orders in review: nothing to accept.'));break;}
  case 'open-pay':open('pay',{oid});break;
  case 'qa-contact':open('qa-contact',{requestId:window.SBData.id('qa-request')});break;
  case 'open-test':open('test',{sid});break;

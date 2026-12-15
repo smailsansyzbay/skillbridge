@@ -1346,3 +1346,6 @@ body:has(.public-page){background:#f1f4ee}
 @media (max-width:760px){.inbox-conversations,.inbox-list,.inbox-threads{max-height:none;height:auto}}
 .landing-pricing{padding-top:56px}.landing-faq{padding-top:48px}
 body.is-show #toast-root{display:none}
+
+/* long names and words never widen a page */
+.btn,.order-move-text strong,.inbox-thread-title,.inbox-head-info,.profile-head h3,.offer-main strong,.side-user{overflow-wrap:anywhere;min-width:0}

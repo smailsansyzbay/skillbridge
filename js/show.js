@@ -1,7 +1,7 @@
 // Presentation mode: one prepared order shown in seven steps. Every step sets the role, the page and the
 // state of the order by itself, so the presenter never switches accounts by hand. All data is DEMO.
 (function(){
-const KEY='sb-show-step',OID='sb-show-order';
+const KEY='sb-show-step',OID='sb-show-order',BACKUP='sb-show-backup',STORE='skillbridge_demo_v1';
 const lang=()=>window.SBStorage.state().settings.language;
 const T=(ru,kz,en)=>({ru,kz,en})[lang()]||ru;
 const api=()=>window.SBData,app=()=>window.SBApp;
@@ -27,6 +27,8 @@ const order=()=>{try{return api().order(sessionStorage.getItem(OID));}catch(erro
 // The order moves forward only: each stage is applied once, in the same way a user would do it.
 const stages=['offers','paid','delivered','accepted','closed'];
 function seed(){
+ // The visitor's own demo data is kept aside and comes back when the tour ends.
+ try{if(sessionStorage.getItem(BACKUP)===null)sessionStorage.setItem(BACKUP,localStorage.getItem(STORE)||'');}catch(error){}
  app().reset();
  const o=api().createOrder(CLIENT,{pilotSession:app().pilotSession(),serviceId:'excel',level:'S',
   title:T('Сводная таблица остатков по трём складам','Үш қойма бойынша қалдықтардың жиынтық кестесі','Stock summary table for three warehouses'),
@@ -51,7 +53,7 @@ function reach(stage){
  };
  const step={
   paid:()=>{if(status()==='accepted_by_performer')api().choose(CLIENT,id,PERFORMER);if(status()==='awaiting_payment')api().pay(CLIENT,id,'card',true);},
-  delivered:()=>api().submit(PERFORMER,id,{text:T('Таблица готова: три склада сведены на одном листе, итоги проверены по исходным выгрузкам.','Кесте дайын: үш қойма бір параққа жиналды, қорытындылар бастапқы деректермен тексерілді.','The table is ready: three warehouses on one sheet, totals checked against the source exports.'),link:'https://example.com/skillbridge-demo-result'}),
+  delivered:()=>api().submit(api().order(id).performerId||PERFORMER,id,{text:T('Таблица готова: три склада сведены на одном листе, итоги проверены по исходным выгрузкам.','Кесте дайын: үш қойма бір параққа жиналды, қорытындылар бастапқы деректермен тексерілді.','The table is ready: three warehouses on one sheet, totals checked against the source exports.'),link:'https://example.com/skillbridge-demo-result'}),
   accepted:()=>api().acceptDemoDelivery(CLIENT,id,api().criteriaFor(api().order(id)).ru.map(()=>true)),
   closed:()=>settle(id)
  };
@@ -70,8 +72,8 @@ const steps=()=>[
   say:T('Цена, срок и история. Выберите строку и оплатите (DEMO).','Баға, мерзім және тарих. Жолды таңдап, төлеңіз (DEMO).','Price, deadline and history. Pick a row and pay (DEMO).'),
   go:()=>{const id=reach('offers');app().choose(CLIENT,{route:'order-detail',oid:id});if(api().order(id).status==='accepted_by_performer')app().open('assign',{oid:id});}},
  {title:T('Исполнитель: сколько придёт на карту','Орындаушы: картаға қанша түседі','Performer: what reaches the card'),
-  say:T('Студентка видит чек-лист и выплату после удержаний.','Студент чек-листті және ұстап қалулардан кейінгі төлемді көреді.','The student sees the checklist and her payout after withholdings.'),
-  go:()=>{const id=reach('paid');app().choose(PERFORMER,{route:'order-detail',oid:id});}},
+  say:T('Исполнитель видит чек-лист и выплату после удержаний.','Орындаушы чек-листті және ұстап қалулардан кейінгі төлемді көреді.','The performer sees the checklist and the payout after withholdings.'),
+  go:()=>{const id=reach('paid');app().choose(api().order(id).performerId||PERFORMER,{route:'order-detail',oid:id});}},
  {title:T('Приёмка открывает выплату','Қабылдау төлемді ашады','Acceptance opens the payout'),
   say:T('Отметьте все пункты — выплата откроется.','Барлық тармақты белгілеңіз — төлем ашылады.','Tick every item and the payout opens.'),
   go:()=>{const id=reach('delivered');app().choose(CLIENT,{route:'order-detail',oid:id});if(api().order(id).status==='client_review')app().open('acceptance',{oid:id});}},
@@ -106,7 +108,13 @@ function goTo(index,fresh){
 const start=()=>goTo(0,true);
 const next=()=>goTo(current()+1,false);
 const prev=()=>{const target=Math.max(0,current()-1);goTo(target,true);};
-function exit(){sessionStorage.removeItem(KEY);bar();app().leave();app().navigate('landing');}
+function exit(){
+ sessionStorage.removeItem(KEY);sessionStorage.removeItem(OID);
+ let backup=null;try{backup=sessionStorage.getItem(BACKUP);sessionStorage.removeItem(BACKUP);}catch(error){}
+ app().leave();
+ if(backup){try{localStorage.setItem(STORE,backup);}catch(error){}location.hash='#/';location.reload();return;}
+ bar();app().navigate('landing');
+}
 
 // When the presenter finishes a step by hand (pays, accepts), the tour moves on by itself.
 function follow(){
@@ -135,6 +143,7 @@ document.addEventListener('keydown',event=>{
 window.SBShow={start,next,prev,exit,active:()=>current()>=0,refresh:bar};
 window.addEventListener('DOMContentLoaded',()=>setTimeout(()=>{
  if(new URLSearchParams(location.search).get('show')==='1'){const params=new URLSearchParams(location.search);params.delete('show');history.replaceState(null,'',location.pathname+(params.size?'?'+params:'')+location.hash);start();}
+ else if(current()>=0){try{steps()[current()].go();}catch(error){console.error(error);}bar();}
  else bar();
 },0));
 })();
