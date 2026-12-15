@@ -28,6 +28,9 @@ function privacy(text){
  if(/[a-z0-9._%+\-]+\s*(?:\(at\)|\[at\]|\{at\}|\sat\s|собака)\s*[a-z0-9\-]+\s*(?:\.|\(dot\)|\[dot\]|\sdot\s|точка)\s*[a-z]{2,}/i.test(value))return 'email';
  for(const match of value.matchAll(/(?<!\d)(?:\d[ -]?){13,19}(?!\d)/g)){const digits=match[0].replace(/\D/g,'');if(digits.length>=13&&luhn(digits))return 'card';}
  if(/(?<!\d[ \-]?)(?:\d[ \-]?){11}\d(?![ \-]?\d)/.test(value))return 'iin';
+ // A phone number typed one digit at a time ("8 7 0 1 …") or a messenger name with a handle.
+ for(const match of value.matchAll(/(?<!\d)(?:\d[\s.\-]{1,2}){9,}\d(?!\d)/g)){const digits=match[0].replace(/\D/g,'');if(digits.length>=10&&digits.length<=12&&/^(?:\+?7|8)/.test(match[0].trim()))return 'phone';}
+ if(/(?:телеграм|телега|telegram|ватсап|вотсап|whatsapp|инстаграм|instagram|insta|инста)(?:\s*[:\-—]\s*|\s+)(?:@[a-z0-9_.]{4,}|[a-z][a-z0-9_.]*[0-9_][a-z0-9_.]*)/i.test(value))return 'phone';
  if(/(парол|password|құпиясөз|логин и парол|login and password)/i.test(value))return 'password';
  return null;
 }

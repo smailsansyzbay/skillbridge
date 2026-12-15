@@ -433,8 +433,10 @@ function chooseAccount(uid){
   open('order',order);
   return;
  }
- choose(uid);
+ choose(uid);focusMain();
 }
+// After a change of account the keyboard focus moves to the page heading, not to the top of the document.
+function focusMain(){requestAnimationFrame(()=>{const head=document.querySelector('#content h1');if(head){head.setAttribute('tabindex','-1');head.focus({preventScroll:true});}});}
 let returnFocus=null,pendingFocus=null;let paintedModal=null;
 function open(type,meta={}){if(!state.modal)pendingFocus=focusSelector(document.activeElement);state.modal={type,...meta};render(true);}
 function focusSelector(el){
@@ -726,6 +728,14 @@ function validate(form){
  first.focus({preventScroll:true});first.scrollIntoView({block:'center',behavior:'smooth'});
  return false;
 }
+// The full test bank (125 KB) is loaded only when a performer opens a test.
+// It is also fetched once the browser is idle, so the first test opens without a pause.
+window.addEventListener('load',()=>{const later=window.requestIdleCallback||(fn=>setTimeout(fn,2000));later(()=>loadTestBank(),{timeout:4000});});
+let testBankLoading=null;
+function loadTestBank(){
+ if(window.SBTestBankFull)return Promise.resolve();
+ return testBankLoading??=new Promise(resolve=>{const tag=document.createElement('script');tag.src='js/assessments.js?v='+encodeURIComponent(window.SBVersion?.revision||'');tag.onload=()=>{window.SBTestBankFull=true;resolve();};tag.onerror=()=>{testBankLoading=null;resolve();};document.head.append(tag);});
+}
 async function clicked(el){const action=el.dataset.action,oid=el.dataset.oid,sid=el.dataset.sid,target=el.dataset.target;
  try{
  switch(action){
@@ -813,7 +823,7 @@ async function clicked(el){const action=el.dataset.action,oid=el.dataset.oid,sid
  case 'advance-demo':{const waiting=window.SBStorage.state().orders.filter(o=>o.status==='client_review').length;window.SBData.processDue(Date.parse(window.SBData.workingDeadline(config.autoAcceptWorkingDays)),{windows:false});render();const left=window.SBStorage.state().orders.filter(o=>o.status==='client_review').length;toast(waiting-left>0?term(`Автоприёмка: принято заказов — ${waiting-left}. Сроки работы этой кнопкой не сдвигаются.`,`Автоматты қабылдау: қабылданған тапсырыс — ${waiting-left}. Жұмыс мерзімдері бұл батырмамен жылжымайды.`,`Auto-acceptance: orders accepted — ${waiting-left}. Work deadlines are not moved by this button.`):term('Заказов на приёмке нет: принимать нечего.','Қабылдауда тапсырыс жоқ.','No orders in review: nothing to accept.'));break;}
  case 'open-pay':open('pay',{oid});break;
  case 'qa-contact':open('qa-contact',{requestId:window.SBData.id('qa-request')});break;
- case 'open-test':open('test',{sid});break;
+ case 'open-test':await loadTestBank();open('test',{sid});break;
  case 'open-assign':open('assign',{oid});break;
  case 'open-submit':open('submit',{oid});break;
  case 'open-revision':open('revision',{oid});break;

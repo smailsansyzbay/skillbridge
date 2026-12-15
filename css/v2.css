@@ -462,3 +462,13 @@ body.is-show .order-primary{bottom:calc(var(--show-h,104px) - 8px)}
 body.is-show .modal{max-height:calc(100dvh - var(--show-h,104px) - 24px)}
 @media (max-width:640px){body.is-show .modal-overlay{padding-bottom:var(--show-h,150px)}body.is-show .modal,body.is-show .modal.wide{max-height:calc(100dvh - var(--show-h,150px) - 12px)}body.is-show .order-primary{bottom:calc(var(--show-h,150px) - 12px)}}
 body.is-show .tabbar{display:none}
+.list-filter{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+.list-filter .ops-search{flex:1 1 260px}
+@media (max-width:760px){.list-filter .ops-search{flex-basis:100%}.list-filter .ops-select{flex:1}.list-filter .ops-select select{width:100%}}
+/* the move strip on phones: compact secondary actions */
+@media (max-width:760px){
+  .app-shell .order-move{padding:16px;gap:12px}
+  .app-shell .order-move .order-controls,.app-shell .order-move .order-secondary{gap:8px}
+  .app-shell .order-move .order-controls .btn:not(.btn-primary),.app-shell .order-move .order-secondary .btn{min-height:40px;padding:0 12px;font-size:13.5px;flex:0 1 auto}
+  .order-meta>span:nth-child(4){display:none}
+}

@@ -178,6 +178,7 @@ const cases={
   const sid=await page.locator('[data-action="open-test"]').first().getAttribute('data-sid');
   for(const pass of [false,true]){
    await click('open-test','[data-sid="'+sid+'"]');
+   await page.waitForFunction(sid=>window.SBTestBank?.[sid]&&document.querySelector('.modal [name="q0"]'),sid);
    const answers=await page.evaluate(sid=>SBTestBank[sid].map(question=>({correct:question.correct,count:question.a.length})),sid);
    for(const [i,item] of answers.entries())await field('q'+i).filter({visible:true}).nth(pass?item.correct:(item.correct+1)%item.count).check();
    await fill('practical',explanation);await submit();
