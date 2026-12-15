@@ -83,7 +83,7 @@ body.workspace-active{background:var(--bg)}
 body.is-show .ck-tape{position:relative}
 
 /* DEMO micro-label: on every simulated amount, payment, payout, document and stamp */
-.ck-demo{display:inline-block;font:500 12px/16px var(--f-mono);letter-spacing:.04em;background:var(--tape);color:var(--tape-ink);padding:0 4px;border-radius:2px;vertical-align:1px;white-space:nowrap}
+.ck-demo{display:inline-block;font:500 12px/16px var(--f-mono);letter-spacing:.04em;background:var(--tape);color:var(--tape-ink);padding:0 4px;border-radius:var(--r-1);vertical-align:1px;white-space:nowrap}
 
 /* ===== 4. Shell ===== */
 .ck-app.app-shell{display:block;min-height:100vh;background:var(--bg);grid-template-columns:none}
