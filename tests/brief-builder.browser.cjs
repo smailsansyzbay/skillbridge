@@ -1,6 +1,5 @@
 // Chrome walkthrough of the brief assistant («Новая задача»): categories, ambiguous and unusual requests, editing, consents and publishing in the same assistant.
-// Runs against file:// (DEMO mode) by default. For the AI path, serve the site with
-// BRIEF_FAKE_PROVIDER=1 BRIEF_IP_LIMIT_10MIN=500 BRIEF_IP_LIMIT_DAY=500 node tools/dev-server.cjs and set SB_LOCAL_URL.
+// Runs against file:// by default, or against a served copy when SB_LOCAL_URL is set (node tools/dev-server.cjs <port>).
 const assert=require('node:assert/strict');
 const path=require('node:path');
 const {pathToFileURL}=require('node:url');
