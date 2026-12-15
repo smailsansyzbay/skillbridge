@@ -74,7 +74,7 @@ body.workspace-active{background:var(--bg)}
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
 body{margin:0;min-height:100vh}
-button,input,textarea,select{font:inherit;color:inherit;letter-spacing:inherit}
+:where(button,input,textarea,select){font:inherit;color:inherit;letter-spacing:inherit}
 button{cursor:pointer;background:none;border:0;padding:0}
 button:disabled{cursor:not-allowed}
 img,svg{display:block;max-width:100%}
@@ -854,11 +854,13 @@ details.ck-ln[open]>summary .ck-ln-l::after{content:" ⌃"}
  .ck-search,.ck-select,.ck-select select{flex:1 1 100%;max-width:none;width:100%}
  .ck-ops thead{display:none}
  .ck-ops,.ck-ops tbody,.ck-ops tr,.ck-ops th,.ck-ops td{display:block;width:auto}
- .ck-ops tbody tr:not(.ck-group){display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:12px 0;border-bottom:1px solid var(--rule)}
- .ck-ops tbody tr:not(.ck-group)>*{border:0;padding:0;white-space:normal}
- .ck-ops tbody th{grid-column:1/-1;width:auto}
- .ck-ops td[data-label]::before{content:attr(data-label) " · ";color:var(--ink-3)}
- .ck-ops td.is-num::before{content:none}
+ .ck-ops tbody tr:not(.ck-group){display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;padding:12px 0;border-bottom:1px solid var(--rule)}
+ .ck-ops tbody tr:not(.ck-group)>*{border:0;padding:0;white-space:normal;font-size:14px}
+ .ck-ops tbody th{flex:1 1 100%;width:auto}
+ .ck-ops td:nth-child(2)::after{content:" →";color:var(--ink-3)}
+ .ck-ops td:nth-child(4){flex:1 1 100%}
+ .ck-ops td.ck-mono{flex:1}
+ .ck-ops td.is-num{margin-left:auto;font-weight:600}
  .ck-ops tr.is-urgent th{padding-left:10px}
  .ck-group th{top:var(--top-h)}
 }
@@ -1078,6 +1080,8 @@ button.ck-note:hover .ck-note-text{color:var(--ink);text-decoration:underline;te
  .ck-people tr{padding:12px 0;border-bottom:1px solid var(--rule)}
  .ck-people tr>*{border:0;padding:2px 0;text-align:left}
  .ck-fin{font-size:14px}
+ .ck-fin tbody th{width:52%;font-size:14px}
+ .ck-fin td.num{white-space:normal}
  .ck-fin :is(th,td){padding-right:8px}
  .ck-dispute-head{flex-direction:column;gap:4px}
 }
@@ -1307,3 +1311,20 @@ body[data-show-step="1"] [data-calc-out],body[data-show-step="2"] [data-dash] .c
 .review-order .ic{width:18px;height:18px;color:var(--green)}
 @media (max-width:420px){.ck-pub-top .ck-wordmark{display:none}}
 .ck-ops td .ck-status.is-problem{display:flex;margin-bottom:2px}
+@media (max-width:760px){
+ .ck-brand{min-height:44px;min-width:44px}
+ a.ck-link:not(p a),button.ck-link,.rule-link,.ck-link.btn{min-height:44px;display:inline-flex;align-items:center}
+ summary{min-height:44px;display:flex;align-items:center;gap:8px}
+ summary::-webkit-details-marker{display:none}
+ summary::before{content:"▸";font-size:12px;color:var(--ink-3)}
+ details[open]>summary::before{content:"▾"}
+ .ck-faq summary::before,.ck-faq-list summary::before,.ck-price-phone summary::before,.ck-avatar-btn::before,.ck-pub-menu>summary::before,.ck-receipt-sum::before,details.ck-ln>summary::before{content:none}
+}
+@media (max-width:760px){
+ .model-table thead th:first-child{display:none}
+ .model-table tr{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--rule)}
+ .model-table thead tr{border-bottom:1px solid var(--ink)}
+ .model-table tbody th{grid-column:1/-1;width:auto;border:0;padding-bottom:0}
+ .model-table :is(td,th){border:0}
+ .model-table td.num,.model-table th.num{text-align:left}
+}
