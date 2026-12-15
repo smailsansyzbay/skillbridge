@@ -177,13 +177,20 @@ const cases={
   const id=await fixture('client_review');
   await route('s2','screening');
   const sid=await page.locator('[data-action="open-test"]').first().getAttribute('data-sid');
+  let firstAttempt=[];
   for(const pass of [false,true]){
    await click('open-test','[data-sid="'+sid+'"]');
    await page.waitForFunction(sid=>window.SBTestBank?.[sid]&&document.querySelector('.modal [name="q0"]'),sid);
+   // A retry draws mostly new questions from the category pool.
+   const ids=await page.evaluate(sid=>SBTestBank[sid].map(question=>question.id),sid);
+   if(pass)assert.ok(ids.filter(id=>firstAttempt.includes(id)).length<=1,'retry repeats '+ids);else firstAttempt=ids;
    const answers=await page.evaluate(sid=>SBTestBank[sid].map(question=>({correct:question.correct,count:question.a.length})),sid);
-   for(const [i,item] of answers.entries())await page.locator(`.modal [name="q${i}"][value="${pass?item.correct:(item.correct+1)%item.count}"]`).check();
+   // The pass mark is 5 of 6: one wrong answer still passes, two wrong answers do not.
+   const misses=pass?1:2;
+   for(const [i,item] of answers.entries())await page.locator(`.modal [name="q${i}"][value="${i<misses?(item.correct+1)%item.count:item.correct}"]`).check();
    await fill('practical',explanation);await submit();
    assert.equal(await page.locator(pass?'.assessment-result.passed':'.assessment-result.retry').count(),1);
+   assert.equal((await page.locator('.assessment-score').innerText()).replace(/\s/g,''),`${answers.length-misses}/${answers.length}`);
    await click('close-modal');
   }
   for(const [actor,target,head] of [['s2','portfolio','Портфолио'],['s2','earnings','Вознаграждения'],['a1','finance','Финансы'],['b1','customer-finance','Финансы']]){

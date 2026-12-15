@@ -202,3 +202,21 @@ Largest batch of new Kazakh text so far; all of it needs a native speaker. Files
 | Payment provider timing | платформа 5-айдан, төлем резерві 7-айдан |
 | Performer: problem menu | Тапсырмада мәселе бар ма? |
 | Dispute: evidence labels | Чек-лист тармағы · Түзету сұрауы · Дау себебі · Соңғы нәтиже · Орындаушының жауабы |
+
+## Ultimate round — skill-test bank (js/assessments.js), strings written by Claude, native speaker check pending
+
+All Kazakh texts of the new bank need a native check: 55 questions × 6 texts (situation, question, three options, explanation) = 330 strings, plus 2 dialog texts (`introText`, `retryText` in js/assessments.js) and 2 lines on the tests page (js/ui.js `screening()`). Terms follow the glossary of the content review (бриф, чек-лист, тапсырыс, орындаушы, ҚҚС). The full list: `node -e "global.window=global;['model','seed','catalog','assessments'].forEach(f=>require('./js/'+f+'.js'));for(const s of SBAssessments.categories)for(const q of SBAssessments.pool(s))console.log(q.id,[q.scenario,q.q,...q.a,q.explanation].map(x=>x.kz).join(' | '))"`.
+
+| Where | Kazakh text written by Claude (sample) |
+|---|---|
+| Tests page subtitle | 6 жұмыс жағдайы, кемінде 5 дұрыс жауап керек. Сұрақтарды форматты көрсету үшін жоба командасы жазды; оларды сарапшылар әлі тексерген жоқ. |
+| Test card | 6 сұрақ · 5 дұрыс жауап қажет |
+| Test dialog intro | Жұмыстан 6 жағдай. Кемінде 5 дұрыс жауап керек; түсіндірмелер — жібергеннен кейін. |
+| Result, not passed | Өту үшін 6 сұрақтан кемінде 5 дұрыс жауап қажет. Түсіндірмелерді оқып, қайта байқап көріңіз: сұрақтардың көбі жаңа болады. |
+| prices-02, question | Бұл бағаларды салыстыру кестесіне қалай жазасыз? |
+| prices-02, correct option | Бір негізге келтіру: Б ҚҚС-пен — 11 948 ₸, А-дан 748 ₸ жоғары |
+| excel-06, situation | Үстеме баға H1 ұяшығында. E2-де =D2*(1+H1) формуласы. E3:E200 бойынша төмен созғаннан кейін сату бағалары сатып алу бағасымен бірдей болып шықты. |
+| catalog-03, explanation | Бір бұзылған талап фотоны басты фотоға жарамсыз етеді. Өлшемі мен фоны дұрыс, бірақ кадрдағы логотипке тыйым салынған; кішірейту логотипті алмайды. |
+| information-01, correct option | Әдеттегі бағамен 1 235 ₸, Б акциясы — бөлек |
+| content-03, situation | NDA қол қойылған, бриф: тек иесіздендірілген деректермен жұмыс істеу. Клиент сатып алушылардың аты мен телефоны бар тапсырыс жүктемесін жіберді. |
+| Words worth a check | иесіздендірілген (anonymised), үстеме баға (markup), жүктеме (export), басу (click), созу (fill down), сусабын (shampoo), ЖҚС (petrol station), СОО (mall) |

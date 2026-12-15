@@ -1,1449 +1,759 @@
 (function(){
 'use strict';
-const banks={
-  "marketing": [
-    {
-      "scenario": {
-        "ru": "Магазин хочет продвигать новую коллекцию в Instagram и TikTok. Аудитория — люди, которые выбирают товары для дома, а цель — получить заявки на покупку.",
-        "kz": "Дүкен жаңа коллекцияны Instagram мен TikTok-та таныстырғысы келеді. Аудиториясы — үй тауарларын таңдайтындар, мақсаты — сатып алу өтінімдері.",
-        "en": "A store wants to launch a homeware collection on Instagram and TikTok. The goal is purchase enquiries from people furnishing their homes."
-      },
-      "q": {
-        "ru": "С чего вы начнёте месячный контент-план, чтобы он помог решить задачу бизнеса?",
-        "kz": "Контент-жоспар бизнес мақсатына көмектесуі үшін неден бастайсыз?",
-        "en": "How would you start a monthly content plan so it supports the business goal?"
-      },
-      "a": [
-        {
-          "ru": "Сначала распределю красивые публикации по датам, а аудиторию уточню после публикации.",
-          "kz": "Алдымен әдемі посттарды күндерге бөлемін, аудиторияны кейін анықтаймын.",
-          "en": "Schedule attractive posts first and work out the audience after publishing."
-        },
-        {
-          "ru": "Свяжу цель с сегментами аудитории, рубриками и форматами; затем предложу темы и способ оценить отклик.",
-          "kz": "Мақсатты аудитория сегменттерімен, айдарлармен және форматтармен байланыстырып, тақырыптар мен нәтижені бағалау тәсілін ұсынамын.",
-          "en": "Connect the goal to audience segments, themes and formats, then propose topics and a way to measure response."
-        },
-        {
-          "ru": "Скопирую самый популярный план конкурента, чтобы сохранить уже работающий подход.",
-          "kz": "Тиімді тәсілді сақтау үшін бәсекелестің танымал жоспарын көшіремін.",
-          "en": "Copy a popular competitor’s plan to reuse an approach that already works."
-        }
-      ],
-      "correct": 1,
-      "explanation": {
-        "ru": "Контент-план связывает публикации с задачей бизнеса и потребностями аудитории. Темы и метрики стоит согласовать до запуска.",
-        "kz": "Контент-жоспар жарияланымдарды бизнес мақсатымен және аудитория қажеттілігімен байланыстырады. Тақырыптар мен өлшемдерді іске қосуға дейін келіскен дұрыс.",
-        "en": "A content plan connects posts to business goals and audience needs. Agree topics and success measures before launch."
-      }
-    },
-    {
-      "scenario": {
-        "ru": "Клиент согласовал общий результат, но не указал формат файла и точный объём. В чате он пишет: «Сделайте как лучше».",
-        "kz": "Жалпы нәтиже келісілді, бірақ файл форматы мен нақты көлемі көрсетілмеді. Чатта «Өзіңіз дұрыс деп жасаңыз» делінген.",
-        "en": "The client agreed the broad outcome but not the file format or exact scope. In chat they say, “Use your judgement.”"
-      },
-      "q": {
-        "ru": "Что вы сделаете до начала основной работы?",
-        "kz": "Негізгі жұмысты бастамас бұрын не істейсіз?",
-        "en": "What would you do before starting the main work?"
-      },
-      "a": [
-        {
-          "ru": "Начну в удобном мне формате и обсудим детали после сдачи.",
-          "kz": "Өзіме ыңғайлы форматта бастап, мәліметтерді тапсырған соң талқылаймын.",
-          "en": "Start in my preferred format and discuss details after delivery."
-        },
-        {
-          "ru": "Задам конкретные вопросы об объёме, формате и критериях готовности, затем зафиксирую договорённость в чате.",
-          "kz": "Көлем, формат және дайындық өлшемдері туралы нақты сұрап, келісімді чатта сақтаймын.",
-          "en": "Ask specific questions about scope, format and acceptance criteria, then record the agreement in chat."
-        },
-        {
-          "ru": "Добавлю максимум материалов без согласования, чтобы точно превзойти ожидания.",
-          "kz": "Күткеннен асыру үшін келіспей барынша көп материал қосамын.",
-          "en": "Add as much extra material as possible without agreement to exceed expectations."
-        }
-      ],
-      "correct": 1,
-      "explanation": {
-        "ru": "Уточнение требований уменьшает риск переделок. Важно согласовать проверяемый результат и оставить понятную запись договорённостей.",
-        "kz": "Талаптарды нақтылау қайта жасауды азайтады. Тексерілетін нәтижені келісіп, түсінікті жазба қалдыру маңызды.",
-        "en": "Clarifying requirements prevents avoidable revisions. Agree an observable outcome and keep a clear record."
-      }
-    },
-    {
-      "scenario": {
-        "ru": "Для выполнения задачи вам передали внутренние материалы компании. Вы хотите показать знакомому пример, чтобы попросить совет.",
-        "kz": "Тапсырмаға компанияның ішкі материалдары берілді. Кеңес алу үшін танысыңызға мысал көрсеткіңіз келеді.",
-        "en": "You have been given internal company materials. You would like to show a sample to a contact for advice."
-      },
-      "q": {
-        "ru": "Как поступить с материалами клиента?",
-        "kz": "Клиент материалдарымен қалай әрекет етесіз?",
-        "en": "How should you handle the client’s materials?"
-      },
-      "a": [
-        {
-          "ru": "Отправлю исходники в личный чат, потому что знакомому можно доверять.",
-          "kz": "Танысыма сенетіндіктен бастапқы файлды жеке чатқа жіберемін.",
-          "en": "Send the originals in a private chat because I trust the contact."
-        },
-        {
-          "ru": "Опубликую часть материалов без имени компании, не уточняя разрешение.",
-          "kz": "Рұқсат сұрамай, компания атауын алып материалдың бір бөлігін жариялаймын.",
-          "en": "Publish a sample without the company name and without asking."
-        },
-        {
-          "ru": "Сначала согласую внешнюю передачу; при необходимости использую вымышленный пример без клиентских данных.",
-          "kz": "Алдымен сыртқа беруді келісемін; қажет болса клиент деректерінсіз ойдан алынған мысал қолданамын.",
-          "en": "Get permission before any external sharing; use a fictional example without client data if needed."
-        }
-      ],
-      "correct": 2,
-      "explanation": {
-        "ru": "Материалы используются в пределах согласованной задачи. Удаление названия компании само по себе не даёт разрешения делиться её данными.",
-        "kz": "Материал келісілген тапсырма шегінде қолданылады. Компания атауын өшіру деректерін бөлісуге рұқсат бермейді.",
-        "en": "Use materials only within the agreed scope. Removing a company name does not itself authorise sharing the data."
-      }
-    },
-    {
-      "scenario": {
-        "ru": "Работа готова к сдаче. Внешне всё выглядит аккуратно, но вы ещё не сверили результат с брифом и не проверили открытие файлов.",
-        "kz": "Жұмыс дайын әрі сырттай ұқыпты көрінеді, бірақ брифпен салыстыру және файлдардың ашылуын тексеру жасалмады.",
-        "en": "The work looks polished and ready to submit, but you have not checked it against the brief or verified that the files open."
-      },
-      "q": {
-        "ru": "Как подготовить результат к приёмке клиентом?",
-        "kz": "Нәтижені клиент қабылдауына қалай дайындайсыз?",
-        "en": "How should you prepare the delivery for the client's acceptance?"
-      },
-      "a": [
-        {
-          "ru": "Сверю каждый критерий, проверю файлы и доступы, приложу краткое описание выполненного и отмечу ограничения.",
-          "kz": "Әр өлшеммен салыстырып, файлдар мен қолжетімділікті тексеремін, орындалғанын қысқаша жазып, шектеулерді белгілеймін.",
-          "en": "Check every criterion, verify files and access, summarise the work and note any limitations."
-        },
-        {
-          "ru": "Отправлю сразу — проверит клиент при приёмке.",
-          "kz": "Бірден жіберемін, барлығын клиент қабылдауда тексереді.",
-          "en": "Submit right away and leave every check to the client at acceptance."
-        },
-        {
-          "ru": "Приложу только красивый скриншот, чтобы быстрее получить одобрение.",
-          "kz": "Тез мақұлдату үшін тек әдемі скриншот қосамын.",
-          "en": "Attach only an attractive screenshot to get approval faster."
-        }
-      ],
-      "correct": 0,
-      "explanation": {
-        "ru": "Самопроверка — часть выполнения задачи. QA оценивает результат по критериям, а понятная передача файлов помогает избежать лишних возвратов.",
-        "kz": "Өзіндік тексеру — тапсырманың бөлігі. QA нәтижені өлшемдермен бағалайды, түсінікті файл беру артық қайтаруды азайтады.",
-        "en": "Self-review is part of doing the work. QA checks the agreed criteria, and a clear handover reduces unnecessary returns."
-      }
-    }
-  ],
-  "finance": [
-    {
-      "scenario": {
-        "ru": "Кафе просит прогноз прибыли на год. Есть данные о продажах за три месяца, аренде и закупках. Сезонность и будущие цены пока не подтверждены.",
-        "kz": "Кафеге бір жылдық пайда болжамы қажет. Үш айлық сату, жалдау және сатып алу деректері бар. Маусымдылық пен болашақ бағалар расталмаған.",
-        "en": "A café needs a one-year profit forecast. You have three months of sales, rent and purchasing data. Seasonality and future prices are uncertain."
-      },
-      "q": {
-        "ru": "Как построить модель, которой клиент сможет пользоваться и которую сможет проверить?",
-        "kz": "Клиент қолдана алатын және тексере алатын модельді қалай құрасыз?",
-        "en": "How would you build a model the client can use and verify?"
-      },
-      "a": [
-        {
-          "ru": "Умножу прибыль последнего месяца на 12 и назову это точным прогнозом.",
-          "kz": "Соңғы ай пайдасын 12-ге көбейтіп, нақты болжам деп көрсетемін.",
-          "en": "Multiply last month’s profit by 12 and present it as a precise forecast."
-        },
-        {
-          "ru": "Подберу выручку так, чтобы модель показывала желаемую прибыль.",
-          "kz": "Модель қалаған пайданы көрсетуі үшін түсімді бейімдеймін.",
-          "en": "Adjust revenue until the model shows the desired profit."
-        },
-        {
-          "ru": "Разделю исходные данные и допущения, покажу формулы и подготовлю несколько сценариев с пояснениями.",
-          "kz": "Бастапқы деректер мен болжамдарды бөліп, формулаларды және түсіндірмелері бар бірнеше сценарийді көрсетемін.",
-          "en": "Separate source data from assumptions, show formulas and provide several explained scenarios."
-        }
-      ],
-      "correct": 2,
-      "explanation": {
-        "ru": "Проверяемая модель показывает, откуда взяты числа и как допущения влияют на результат. Сценарии помогают обсудить неопределённость.",
-        "kz": "Тексерілетін модель сандардың көзін және болжамдардың нәтижеге әсерін көрсетеді. Сценарийлер белгісіздікті талқылауға көмектеседі.",
-        "en": "An auditable model shows where figures come from and how assumptions affect the outcome. Scenarios make uncertainty visible."
-      }
-    },
-    {
-      "scenario": {
-        "ru": "Клиент согласовал общий результат, но не указал формат файла и точный объём. В чате он пишет: «Сделайте как лучше».",
-        "kz": "Жалпы нәтиже келісілді, бірақ файл форматы мен нақты көлемі көрсетілмеді. Чатта «Өзіңіз дұрыс деп жасаңыз» делінген.",
-        "en": "The client agreed the broad outcome but not the file format or exact scope. In chat they say, “Use your judgement.”"
-      },
-      "q": {
-        "ru": "Что вы сделаете до начала основной работы?",
-        "kz": "Негізгі жұмысты бастамас бұрын не істейсіз?",
-        "en": "What would you do before starting the main work?"
-      },
-      "a": [
-        {
-          "ru": "Начну в удобном мне формате и обсудим детали после сдачи.",
-          "kz": "Өзіме ыңғайлы форматта бастап, мәліметтерді тапсырған соң талқылаймын.",
-          "en": "Start in my preferred format and discuss details after delivery."
-        },
-        {
-          "ru": "Задам конкретные вопросы об объёме, формате и критериях готовности, затем зафиксирую договорённость в чате.",
-          "kz": "Көлем, формат және дайындық өлшемдері туралы нақты сұрап, келісімді чатта сақтаймын.",
-          "en": "Ask specific questions about scope, format and acceptance criteria, then record the agreement in chat."
-        },
-        {
-          "ru": "Добавлю максимум материалов без согласования, чтобы точно превзойти ожидания.",
-          "kz": "Күткеннен асыру үшін келіспей барынша көп материал қосамын.",
-          "en": "Add as much extra material as possible without agreement to exceed expectations."
-        }
-      ],
-      "correct": 1,
-      "explanation": {
-        "ru": "Уточнение требований уменьшает риск переделок. Важно согласовать проверяемый результат и оставить понятную запись договорённостей.",
-        "kz": "Талаптарды нақтылау қайта жасауды азайтады. Тексерілетін нәтижені келісіп, түсінікті жазба қалдыру маңызды.",
-        "en": "Clarifying requirements prevents avoidable revisions. Agree an observable outcome and keep a clear record."
-      }
-    },
-    {
-      "scenario": {
-        "ru": "Для выполнения задачи вам передали внутренние материалы компании. Вы хотите показать знакомому пример, чтобы попросить совет.",
-        "kz": "Тапсырмаға компанияның ішкі материалдары берілді. Кеңес алу үшін танысыңызға мысал көрсеткіңіз келеді.",
-        "en": "You have been given internal company materials. You would like to show a sample to a contact for advice."
-      },
-      "q": {
-        "ru": "Как поступить с материалами клиента?",
-        "kz": "Клиент материалдарымен қалай әрекет етесіз?",
-        "en": "How should you handle the client’s materials?"
-      },
-      "a": [
-        {
-          "ru": "Отправлю исходники в личный чат, потому что знакомому можно доверять.",
-          "kz": "Танысыма сенетіндіктен бастапқы файлды жеке чатқа жіберемін.",
-          "en": "Send the originals in a private chat because I trust the contact."
-        },
-        {
-          "ru": "Опубликую часть материалов без имени компании, не уточняя разрешение.",
-          "kz": "Рұқсат сұрамай, компания атауын алып материалдың бір бөлігін жариялаймын.",
-          "en": "Publish a sample without the company name and without asking."
-        },
-        {
-          "ru": "Сначала согласую внешнюю передачу; при необходимости использую вымышленный пример без клиентских данных.",
-          "kz": "Алдымен сыртқа беруді келісемін; қажет болса клиент деректерінсіз ойдан алынған мысал қолданамын.",
-          "en": "Get permission before any external sharing; use a fictional example without client data if needed."
-        }
-      ],
-      "correct": 2,
-      "explanation": {
-        "ru": "Материалы используются в пределах согласованной задачи. Удаление названия компании само по себе не даёт разрешения делиться её данными.",
-        "kz": "Материал келісілген тапсырма шегінде қолданылады. Компания атауын өшіру деректерін бөлісуге рұқсат бермейді.",
-        "en": "Use materials only within the agreed scope. Removing a company name does not itself authorise sharing the data."
-      }
-    },
-    {
-      "scenario": {
-        "ru": "Работа готова к сдаче. Внешне всё выглядит аккуратно, но вы ещё не сверили результат с брифом и не проверили открытие файлов.",
-        "kz": "Жұмыс дайын әрі сырттай ұқыпты көрінеді, бірақ брифпен салыстыру және файлдардың ашылуын тексеру жасалмады.",
-        "en": "The work looks polished and ready to submit, but you have not checked it against the brief or verified that the files open."
-      },
-      "q": {
-        "ru": "Как подготовить результат к приёмке клиентом?",
-        "kz": "Нәтижені клиент қабылдауына қалай дайындайсыз?",
-        "en": "How should you prepare the delivery for the client's acceptance?"
-      },
-      "a": [
-        {
-          "ru": "Сверю каждый критерий, проверю файлы и доступы, приложу краткое описание выполненного и отмечу ограничения.",
-          "kz": "Әр өлшеммен салыстырып, файлдар мен қолжетімділікті тексеремін, орындалғанын қысқаша жазып, шектеулерді белгілеймін.",
-          "en": "Check every criterion, verify files and access, summarise the work and note any limitations."
-        },
-        {
-          "ru": "Отправлю сразу — проверит клиент при приёмке.",
-          "kz": "Бірден жіберемін, барлығын клиент қабылдауда тексереді.",
-          "en": "Submit right away and leave every check to the client at acceptance."
-        },
-        {
-          "ru": "Приложу только красивый скриншот, чтобы быстрее получить одобрение.",
-          "kz": "Тез мақұлдату үшін тек әдемі скриншот қосамын.",
-          "en": "Attach only an attractive screenshot to get approval faster."
-        }
-      ],
-      "correct": 0,
-      "explanation": {
-        "ru": "Самопроверка — часть выполнения задачи. QA оценивает результат по критериям, а понятная передача файлов помогает избежать лишних возвратов.",
-        "kz": "Өзіндік тексеру — тапсырманың бөлігі. QA нәтижені өлшемдермен бағалайды, түсінікті файл беру артық қайтаруды азайтады.",
-        "en": "Self-review is part of doing the work. QA checks the agreed criteria, and a clear handover reduces unnecessary returns."
-      }
-    }
-  ],
-  "it": [
-    {
-      "scenario": {
-        "ru": "Вы сделали Telegram-бота для заявок. На вашем компьютере он работает, но запускать его будет другой человек. Токен хранится в локальном файле.",
-        "kz": "Өтінімдерге арналған Telegram-бот өз компьютеріңізде жұмыс істейді, бірақ оны басқа адам іске қосады. Токен жергілікті файлда сақталған.",
-        "en": "You built an enquiry bot that works on your computer. Someone else will run it, and its token is currently stored in a local file."
-      },
-      "q": {
-        "ru": "Что передать вместе с кодом, чтобы клиент смог безопасно запустить и проверить бота?",
-        "kz": "Клиент ботты қауіпсіз іске қосып тексеруі үшін кодпен бірге не бересіз?",
-        "en": "What should accompany the code so the client can safely run and test the bot?"
-      },
-      "a": [
-        {
-          "ru": "Инструкцию запуска, список зависимостей, пример настроек без секретов и результаты проверки основных сценариев.",
-          "kz": "Іске қосу нұсқаулығын, тәуелділіктер тізімін, құпия дерексіз баптау үлгісін және негізгі сценарийлер тестін беремін.",
-          "en": "Setup instructions, dependencies, a configuration example without secrets, and results for the main test scenarios."
-        },
-        {
-          "ru": "Только папку с кодом и действующим токеном, чтобы клиенту не пришлось разбираться в настройках.",
-          "kz": "Клиент баптаумен айналыспауы үшін код пен жұмыс токенін ғана беремін.",
-          "en": "Just send the code folder with the live token to spare the client configuration work."
-        },
-        {
-          "ru": "Видеозапись работы бота вместо инструкции и исходников.",
-          "kz": "Нұсқаулық пен код орнына бот жұмысының бейнесін беремін.",
-          "en": "Send a video of the bot running instead of setup instructions and source code."
-        }
-      ],
-      "correct": 0,
-      "explanation": {
-        "ru": "Передаваемый результат должен воспроизводиться у клиента. Секреты хранятся отдельно, а инструкция и тесты помогают проверить запуск.",
-        "kz": "Нәтиже клиентте де іске қосылуы керек. Құпия деректер бөлек сақталады, нұсқаулық пен тесттер іске қосуды тексеруге көмектеседі.",
-        "en": "The delivery should be reproducible on the client’s system. Keep secrets separate and include setup instructions and test evidence."
-      }
-    },
-    {
-      "scenario": {
-        "ru": "Клиент согласовал общий результат, но не указал формат файла и точный объём. В чате он пишет: «Сделайте как лучше».",
-        "kz": "Жалпы нәтиже келісілді, бірақ файл форматы мен нақты көлемі көрсетілмеді. Чатта «Өзіңіз дұрыс деп жасаңыз» делінген.",
-        "en": "The client agreed the broad outcome but not the file format or exact scope. In chat they say, “Use your judgement.”"
-      },
-      "q": {
-        "ru": "Что вы сделаете до начала основной работы?",
-        "kz": "Негізгі жұмысты бастамас бұрын не істейсіз?",
-        "en": "What would you do before starting the main work?"
-      },
-      "a": [
-        {
-          "ru": "Начну в удобном мне формате и обсудим детали после сдачи.",
-          "kz": "Өзіме ыңғайлы форматта бастап, мәліметтерді тапсырған соң талқылаймын.",
-          "en": "Start in my preferred format and discuss details after delivery."
-        },
-        {
-          "ru": "Задам конкретные вопросы об объёме, формате и критериях готовности, затем зафиксирую договорённость в чате.",
-          "kz": "Көлем, формат және дайындық өлшемдері туралы нақты сұрап, келісімді чатта сақтаймын.",
-          "en": "Ask specific questions about scope, format and acceptance criteria, then record the agreement in chat."
-        },
-        {
-          "ru": "Добавлю максимум материалов без согласования, чтобы точно превзойти ожидания.",
-          "kz": "Күткеннен асыру үшін келіспей барынша көп материал қосамын.",
-          "en": "Add as much extra material as possible without agreement to exceed expectations."
-        }
-      ],
-      "correct": 1,
-      "explanation": {
-        "ru": "Уточнение требований уменьшает риск переделок. Важно согласовать проверяемый результат и оставить понятную запись договорённостей.",
-        "kz": "Талаптарды нақтылау қайта жасауды азайтады. Тексерілетін нәтижені келісіп, түсінікті жазба қалдыру маңызды.",
-        "en": "Clarifying requirements prevents avoidable revisions. Agree an observable outcome and keep a clear record."
-      }
-    },
-    {
-      "scenario": {
-        "ru": "Для выполнения задачи вам передали внутренние материалы компании. Вы хотите показать знакомому пример, чтобы попросить совет.",
-        "kz": "Тапсырмаға компанияның ішкі материалдары берілді. Кеңес алу үшін танысыңызға мысал көрсеткіңіз келеді.",
-        "en": "You have been given internal company materials. You would like to show a sample to a contact for advice."
-      },
-      "q": {
-        "ru": "Как поступить с материалами клиента?",
-        "kz": "Клиент материалдарымен қалай әрекет етесіз?",
-        "en": "How should you handle the client’s materials?"
-      },
-      "a": [
-        {
-          "ru": "Отправлю исходники в личный чат, потому что знакомому можно доверять.",
-          "kz": "Танысыма сенетіндіктен бастапқы файлды жеке чатқа жіберемін.",
-          "en": "Send the originals in a private chat because I trust the contact."
-        },
-        {
-          "ru": "Опубликую часть материалов без имени компании, не уточняя разрешение.",
-          "kz": "Рұқсат сұрамай, компания атауын алып материалдың бір бөлігін жариялаймын.",
-          "en": "Publish a sample without the company name and without asking."
-        },
-        {
-          "ru": "Сначала согласую внешнюю передачу; при необходимости использую вымышленный пример без клиентских данных.",
-          "kz": "Алдымен сыртқа беруді келісемін; қажет болса клиент деректерінсіз ойдан алынған мысал қолданамын.",
-          "en": "Get permission before any external sharing; use a fictional example without client data if needed."
-        }
-      ],
-      "correct": 2,
-      "explanation": {
-        "ru": "Материалы используются в пределах согласованной задачи. Удаление названия компании само по себе не даёт разрешения делиться её данными.",
-        "kz": "Материал келісілген тапсырма шегінде қолданылады. Компания атауын өшіру деректерін бөлісуге рұқсат бермейді.",
-        "en": "Use materials only within the agreed scope. Removing a company name does not itself authorise sharing the data."
-      }
-    },
-    {
-      "scenario": {
-        "ru": "Работа готова к сдаче. Внешне всё выглядит аккуратно, но вы ещё не сверили результат с брифом и не проверили открытие файлов.",
-        "kz": "Жұмыс дайын әрі сырттай ұқыпты көрінеді, бірақ брифпен салыстыру және файлдардың ашылуын тексеру жасалмады.",
-        "en": "The work looks polished and ready to submit, but you have not checked it against the brief or verified that the files open."
-      },
-      "q": {
-        "ru": "Как подготовить результат к приёмке клиентом?",
-        "kz": "Нәтижені клиент қабылдауына қалай дайындайсыз?",
-        "en": "How should you prepare the delivery for the client's acceptance?"
-      },
-      "a": [
-        {
-          "ru": "Сверю каждый критерий, проверю файлы и доступы, приложу краткое описание выполненного и отмечу ограничения.",
-          "kz": "Әр өлшеммен салыстырып, файлдар мен қолжетімділікті тексеремін, орындалғанын қысқаша жазып, шектеулерді белгілеймін.",
-          "en": "Check every criterion, verify files and access, summarise the work and note any limitations."
-        },
-        {
-          "ru": "Отправлю сразу — проверит клиент при приёмке.",
-          "kz": "Бірден жіберемін, барлығын клиент қабылдауда тексереді.",
-          "en": "Submit right away and leave every check to the client at acceptance."
-        },
-        {
-          "ru": "Приложу только красивый скриншот, чтобы быстрее получить одобрение.",
-          "kz": "Тез мақұлдату үшін тек әдемі скриншот қосамын.",
-          "en": "Attach only an attractive screenshot to get approval faster."
-        }
-      ],
-      "correct": 0,
-      "explanation": {
-        "ru": "Самопроверка — часть выполнения задачи. QA оценивает результат по критериям, а понятная передача файлов помогает избежать лишних возвратов.",
-        "kz": "Өзіндік тексеру — тапсырманың бөлігі. QA нәтижені өлшемдермен бағалайды, түсінікті файл беру артық қайтаруды азайтады.",
-        "en": "Self-review is part of doing the work. QA checks the agreed criteria, and a clear handover reduces unnecessary returns."
-      }
-    }
-  ],
-  "management": [
-    {
-      "scenario": {
-        "ru": "Небольшая компания просит описать обработку заказов. Сейчас заявки приходят в чат, а несколько сотрудников считают, что за ответ отвечает коллега.",
-        "kz": "Шағын компания тапсырыстарды өңдеу процесін сипаттауды сұрайды. Өтінімдер чатқа келеді, қызметкерлер жауап беру басқа әріптестің міндеті деп ойлайды.",
-        "en": "A small company needs its order process documented. Enquiries arrive in chat and several employees assume someone else is responsible for answering."
-      },
-      "q": {
-        "ru": "Какое описание процесса поможет устранить эту неопределённость?",
-        "kz": "Қандай процесс сипаттамасы осы белгісіздікті жояды?",
-        "en": "Which process description would address this ambiguity?"
-      },
-      "a": [
-        {
-          "ru": "Общий текст о важности быстрого ответа без распределения ответственности.",
-          "kz": "Жауапкершілікті бөлмей, жылдам жауаптың маңызы туралы жалпы мәтін.",
-          "en": "A general statement about quick responses without assigning responsibility."
-        },
-        {
-          "ru": "Последовательность шагов с входными данными, ответственным на каждом шаге, сроками и ожидаемым результатом.",
-          "kz": "Кіріс деректері, әр қадамның жауаптысы, мерзімі және күтілетін нәтижесі бар қадамдар тізбегі.",
-          "en": "A sequence of steps with inputs, an owner at each step, timing and expected outputs."
-        },
-        {
-          "ru": "Список сотрудников и должностей без связи с этапами обработки заказа.",
-          "kz": "Тапсырыс кезеңдерімен байланыспайтын қызметкерлер мен лауазымдар тізімі.",
-          "en": "A list of employees and job titles unrelated to the order stages."
-        }
-      ],
-      "correct": 1,
-      "explanation": {
-        "ru": "Процесс становится рабочим, когда понятно, кто, что и когда делает, кому передаёт результат и по каким признакам этап завершён.",
-        "kz": "Кімнің нені қашан жасайтыны, нәтижені кімге беретіні және кезеңнің аяқталуы түсінікті болса, процесс жұмыс істейді.",
-        "en": "A useful process explains who does what and when, how work is handed over, and what makes each stage complete."
-      }
-    },
-    {
-      "scenario": {
-        "ru": "Клиент согласовал общий результат, но не указал формат файла и точный объём. В чате он пишет: «Сделайте как лучше».",
-        "kz": "Жалпы нәтиже келісілді, бірақ файл форматы мен нақты көлемі көрсетілмеді. Чатта «Өзіңіз дұрыс деп жасаңыз» делінген.",
-        "en": "The client agreed the broad outcome but not the file format or exact scope. In chat they say, “Use your judgement.”"
-      },
-      "q": {
-        "ru": "Что вы сделаете до начала основной работы?",
-        "kz": "Негізгі жұмысты бастамас бұрын не істейсіз?",
-        "en": "What would you do before starting the main work?"
-      },
-      "a": [
-        {
-          "ru": "Начну в удобном мне формате и обсудим детали после сдачи.",
-          "kz": "Өзіме ыңғайлы форматта бастап, мәліметтерді тапсырған соң талқылаймын.",
-          "en": "Start in my preferred format and discuss details after delivery."
-        },
-        {
-          "ru": "Задам конкретные вопросы об объёме, формате и критериях готовности, затем зафиксирую договорённость в чате.",
-          "kz": "Көлем, формат және дайындық өлшемдері туралы нақты сұрап, келісімді чатта сақтаймын.",
-          "en": "Ask specific questions about scope, format and acceptance criteria, then record the agreement in chat."
-        },
-        {
-          "ru": "Добавлю максимум материалов без согласования, чтобы точно превзойти ожидания.",
-          "kz": "Күткеннен асыру үшін келіспей барынша көп материал қосамын.",
-          "en": "Add as much extra material as possible without agreement to exceed expectations."
-        }
-      ],
-      "correct": 1,
-      "explanation": {
-        "ru": "Уточнение требований уменьшает риск переделок. Важно согласовать проверяемый результат и оставить понятную запись договорённостей.",
-        "kz": "Талаптарды нақтылау қайта жасауды азайтады. Тексерілетін нәтижені келісіп, түсінікті жазба қалдыру маңызды.",
-        "en": "Clarifying requirements prevents avoidable revisions. Agree an observable outcome and keep a clear record."
-      }
-    },
-    {
-      "scenario": {
-        "ru": "Для выполнения задачи вам передали внутренние материалы компании. Вы хотите показать знакомому пример, чтобы попросить совет.",
-        "kz": "Тапсырмаға компанияның ішкі материалдары берілді. Кеңес алу үшін танысыңызға мысал көрсеткіңіз келеді.",
-        "en": "You have been given internal company materials. You would like to show a sample to a contact for advice."
-      },
-      "q": {
-        "ru": "Как поступить с материалами клиента?",
-        "kz": "Клиент материалдарымен қалай әрекет етесіз?",
-        "en": "How should you handle the client’s materials?"
-      },
-      "a": [
-        {
-          "ru": "Отправлю исходники в личный чат, потому что знакомому можно доверять.",
-          "kz": "Танысыма сенетіндіктен бастапқы файлды жеке чатқа жіберемін.",
-          "en": "Send the originals in a private chat because I trust the contact."
-        },
-        {
-          "ru": "Опубликую часть материалов без имени компании, не уточняя разрешение.",
-          "kz": "Рұқсат сұрамай, компания атауын алып материалдың бір бөлігін жариялаймын.",
-          "en": "Publish a sample without the company name and without asking."
-        },
-        {
-          "ru": "Сначала согласую внешнюю передачу; при необходимости использую вымышленный пример без клиентских данных.",
-          "kz": "Алдымен сыртқа беруді келісемін; қажет болса клиент деректерінсіз ойдан алынған мысал қолданамын.",
-          "en": "Get permission before any external sharing; use a fictional example without client data if needed."
-        }
-      ],
-      "correct": 2,
-      "explanation": {
-        "ru": "Материалы используются в пределах согласованной задачи. Удаление названия компании само по себе не даёт разрешения делиться её данными.",
-        "kz": "Материал келісілген тапсырма шегінде қолданылады. Компания атауын өшіру деректерін бөлісуге рұқсат бермейді.",
-        "en": "Use materials only within the agreed scope. Removing a company name does not itself authorise sharing the data."
-      }
-    },
-    {
-      "scenario": {
-        "ru": "Работа готова к сдаче. Внешне всё выглядит аккуратно, но вы ещё не сверили результат с брифом и не проверили открытие файлов.",
-        "kz": "Жұмыс дайын әрі сырттай ұқыпты көрінеді, бірақ брифпен салыстыру және файлдардың ашылуын тексеру жасалмады.",
-        "en": "The work looks polished and ready to submit, but you have not checked it against the brief or verified that the files open."
-      },
-      "q": {
-        "ru": "Как подготовить результат к приёмке клиентом?",
-        "kz": "Нәтижені клиент қабылдауына қалай дайындайсыз?",
-        "en": "How should you prepare the delivery for the client's acceptance?"
-      },
-      "a": [
-        {
-          "ru": "Сверю каждый критерий, проверю файлы и доступы, приложу краткое описание выполненного и отмечу ограничения.",
-          "kz": "Әр өлшеммен салыстырып, файлдар мен қолжетімділікті тексеремін, орындалғанын қысқаша жазып, шектеулерді белгілеймін.",
-          "en": "Check every criterion, verify files and access, summarise the work and note any limitations."
-        },
-        {
-          "ru": "Отправлю сразу — проверит клиент при приёмке.",
-          "kz": "Бірден жіберемін, барлығын клиент қабылдауда тексереді.",
-          "en": "Submit right away and leave every check to the client at acceptance."
-        },
-        {
-          "ru": "Приложу только красивый скриншот, чтобы быстрее получить одобрение.",
-          "kz": "Тез мақұлдату үшін тек әдемі скриншот қосамын.",
-          "en": "Attach only an attractive screenshot to get approval faster."
-        }
-      ],
-      "correct": 0,
-      "explanation": {
-        "ru": "Самопроверка — часть выполнения задачи. QA оценивает результат по критериям, а понятная передача файлов помогает избежать лишних возвратов.",
-        "kz": "Өзіндік тексеру — тапсырманың бөлігі. QA нәтижені өлшемдермен бағалайды, түсінікті файл беру артық қайтаруды азайтады.",
-        "en": "Self-review is part of doing the work. QA checks the agreed criteria, and a clear handover reduces unnecessary returns."
-      }
-    }
-  ],
-  "design": [
-    {
-      "scenario": {
-        "ru": "Клиенту нужны шаблоны постов, которые его команда будет редактировать самостоятельно. Макеты красиво выглядят на вашем экране.",
-        "kz": "Клиентке командасы өзі өңдейтін пост үлгілері қажет. Макеттер өз экраныңызда әдемі көрінеді.",
-        "en": "A client needs post templates their team can edit themselves. The layouts look good on your screen."
-      },
-      "q": {
-        "ru": "Что необходимо проверить перед передачей шаблонов?",
-        "kz": "Үлгілерді берер алдында нені тексеру қажет?",
-        "en": "What should you verify before handing over the templates?"
-      },
-      "a": [
-        {
-          "ru": "Только внешний вид превью — исходники можно передать позже, если попросят.",
-          "kz": "Тек алдын ала көріністі; бастапқы файлдарды сұраса кейін беремін.",
-          "en": "Only the preview appearance; send source files later if requested."
-        },
-        {
-          "ru": "Увеличить насыщенность всех цветов, чтобы макеты выглядели ярче на любом устройстве.",
-          "kz": "Кез келген құрылғыда жарқын болу үшін барлық түстерді қанықтырамын.",
-          "en": "Increase every colour’s saturation so the designs look brighter on any device."
-        },
-        {
-          "ru": "Согласованные размеры, читаемость, доступ к редактированию, шрифты и корректность экспорта.",
-          "kz": "Келісілген өлшемдер, оқылымдылық, өңдеуге қолжетімділік, қаріптер және экспорт дұрыстығы.",
-          "en": "Agreed dimensions, readability, edit access, fonts and correct exports."
-        }
-      ],
-      "correct": 2,
-      "explanation": {
-        "ru": "Клиент получает рабочий инструмент, а не только красивое превью. Поэтому важны редактируемость, размеры и корректные файлы.",
-        "kz": "Клиентке тек әдемі көрініс емес, жұмыс құралы қажет. Өңдеу мүмкіндігі, өлшемдер мен дұрыс файлдар маңызды.",
-        "en": "The client needs a usable tool as well as an attractive preview. Editability, dimensions and valid files are part of the result."
-      }
-    },
-    {
-      "scenario": {
-        "ru": "Клиент согласовал общий результат, но не указал формат файла и точный объём. В чате он пишет: «Сделайте как лучше».",
-        "kz": "Жалпы нәтиже келісілді, бірақ файл форматы мен нақты көлемі көрсетілмеді. Чатта «Өзіңіз дұрыс деп жасаңыз» делінген.",
-        "en": "The client agreed the broad outcome but not the file format or exact scope. In chat they say, “Use your judgement.”"
-      },
-      "q": {
-        "ru": "Что вы сделаете до начала основной работы?",
-        "kz": "Негізгі жұмысты бастамас бұрын не істейсіз?",
-        "en": "What would you do before starting the main work?"
-      },
-      "a": [
-        {
-          "ru": "Начну в удобном мне формате и обсудим детали после сдачи.",
-          "kz": "Өзіме ыңғайлы форматта бастап, мәліметтерді тапсырған соң талқылаймын.",
-          "en": "Start in my preferred format and discuss details after delivery."
-        },
-        {
-          "ru": "Задам конкретные вопросы об объёме, формате и критериях готовности, затем зафиксирую договорённость в чате.",
-          "kz": "Көлем, формат және дайындық өлшемдері туралы нақты сұрап, келісімді чатта сақтаймын.",
-          "en": "Ask specific questions about scope, format and acceptance criteria, then record the agreement in chat."
-        },
-        {
-          "ru": "Добавлю максимум материалов без согласования, чтобы точно превзойти ожидания.",
-          "kz": "Күткеннен асыру үшін келіспей барынша көп материал қосамын.",
-          "en": "Add as much extra material as possible without agreement to exceed expectations."
-        }
-      ],
-      "correct": 1,
-      "explanation": {
-        "ru": "Уточнение требований уменьшает риск переделок. Важно согласовать проверяемый результат и оставить понятную запись договорённостей.",
-        "kz": "Талаптарды нақтылау қайта жасауды азайтады. Тексерілетін нәтижені келісіп, түсінікті жазба қалдыру маңызды.",
-        "en": "Clarifying requirements prevents avoidable revisions. Agree an observable outcome and keep a clear record."
-      }
-    },
-    {
-      "scenario": {
-        "ru": "Для выполнения задачи вам передали внутренние материалы компании. Вы хотите показать знакомому пример, чтобы попросить совет.",
-        "kz": "Тапсырмаға компанияның ішкі материалдары берілді. Кеңес алу үшін танысыңызға мысал көрсеткіңіз келеді.",
-        "en": "You have been given internal company materials. You would like to show a sample to a contact for advice."
-      },
-      "q": {
-        "ru": "Как поступить с материалами клиента?",
-        "kz": "Клиент материалдарымен қалай әрекет етесіз?",
-        "en": "How should you handle the client’s materials?"
-      },
-      "a": [
-        {
-          "ru": "Отправлю исходники в личный чат, потому что знакомому можно доверять.",
-          "kz": "Танысыма сенетіндіктен бастапқы файлды жеке чатқа жіберемін.",
-          "en": "Send the originals in a private chat because I trust the contact."
-        },
-        {
-          "ru": "Опубликую часть материалов без имени компании, не уточняя разрешение.",
-          "kz": "Рұқсат сұрамай, компания атауын алып материалдың бір бөлігін жариялаймын.",
-          "en": "Publish a sample without the company name and without asking."
-        },
-        {
-          "ru": "Сначала согласую внешнюю передачу; при необходимости использую вымышленный пример без клиентских данных.",
-          "kz": "Алдымен сыртқа беруді келісемін; қажет болса клиент деректерінсіз ойдан алынған мысал қолданамын.",
-          "en": "Get permission before any external sharing; use a fictional example without client data if needed."
-        }
-      ],
-      "correct": 2,
-      "explanation": {
-        "ru": "Материалы используются в пределах согласованной задачи. Удаление названия компании само по себе не даёт разрешения делиться её данными.",
-        "kz": "Материал келісілген тапсырма шегінде қолданылады. Компания атауын өшіру деректерін бөлісуге рұқсат бермейді.",
-        "en": "Use materials only within the agreed scope. Removing a company name does not itself authorise sharing the data."
-      }
-    },
-    {
-      "scenario": {
-        "ru": "Работа готова к сдаче. Внешне всё выглядит аккуратно, но вы ещё не сверили результат с брифом и не проверили открытие файлов.",
-        "kz": "Жұмыс дайын әрі сырттай ұқыпты көрінеді, бірақ брифпен салыстыру және файлдардың ашылуын тексеру жасалмады.",
-        "en": "The work looks polished and ready to submit, but you have not checked it against the brief or verified that the files open."
-      },
-      "q": {
-        "ru": "Как подготовить результат к приёмке клиентом?",
-        "kz": "Нәтижені клиент қабылдауына қалай дайындайсыз?",
-        "en": "How should you prepare the delivery for the client's acceptance?"
-      },
-      "a": [
-        {
-          "ru": "Сверю каждый критерий, проверю файлы и доступы, приложу краткое описание выполненного и отмечу ограничения.",
-          "kz": "Әр өлшеммен салыстырып, файлдар мен қолжетімділікті тексеремін, орындалғанын қысқаша жазып, шектеулерді белгілеймін.",
-          "en": "Check every criterion, verify files and access, summarise the work and note any limitations."
-        },
-        {
-          "ru": "Отправлю сразу — проверит клиент при приёмке.",
-          "kz": "Бірден жіберемін, барлығын клиент қабылдауда тексереді.",
-          "en": "Submit right away and leave every check to the client at acceptance."
-        },
-        {
-          "ru": "Приложу только красивый скриншот, чтобы быстрее получить одобрение.",
-          "kz": "Тез мақұлдату үшін тек әдемі скриншот қосамын.",
-          "en": "Attach only an attractive screenshot to get approval faster."
-        }
-      ],
-      "correct": 0,
-      "explanation": {
-        "ru": "Самопроверка — часть выполнения задачи. QA оценивает результат по критериям, а понятная передача файлов помогает избежать лишних возвратов.",
-        "kz": "Өзіндік тексеру — тапсырманың бөлігі. QA нәтижені өлшемдермен бағалайды, түсінікті файл беру артық қайтаруды азайтады.",
-        "en": "Self-review is part of doing the work. QA checks the agreed criteria, and a clear handover reduces unnecessary returns."
-      }
-    }
-  ],
-  "hr": [
-    {
-      "scenario": {
-        "ru": "Вы сравниваете десять обезличенных резюме для одной вакансии. Опыт кандидатов описан по-разному, а в части резюме есть информация, не связанная с работой.",
-        "kz": "Бір бос орынға он жасырын түйіндемені салыстырасыз. Тәжірибе әртүрлі сипатталған, кейбірінде жұмысқа қатысы жоқ мәлімет бар.",
-        "en": "You are comparing ten anonymised CVs for one role. Experience is described differently and some details are unrelated to the job."
-      },
-      "q": {
-        "ru": "Как организовать первичный скрининг, чтобы выводы были последовательными и объяснимыми?",
-        "kz": "Қорытынды бірізді әрі түсінікті болуы үшін алғашқы іріктеуді қалай ұйымдастырасыз?",
-        "en": "How would you make the screening consistent and explainable?"
-      },
-      "a": [
-        {
-          "ru": "Создам единую матрицу требований вакансии, отмечу подтверждения и пробелы, не буду использовать личные признаки вне требований работы.",
-          "kz": "Вакансия талаптарының ортақ матрицасын жасап, дәлелдер мен жетіспейтін мәліметті белгілеймін; жұмысқа қатысы жоқ жеке белгілерді қолданбаймын.",
-          "en": "Use one job-requirements matrix, record supporting evidence and gaps, and exclude personal traits unrelated to the role."
-        },
-        {
-          "ru": "Выберу кандидатов с самым привлекательным оформлением резюме.",
-          "kz": "Безендірілуі ең тартымды түйіндемелерді таңдаймын.",
-          "en": "Choose the candidates with the most attractive CV layouts."
-        },
-        {
-          "ru": "Составлю общий рейтинг по первому впечатлению, не фиксируя критерии.",
-          "kz": "Өлшемдерді жазбай, алғашқы әсер бойынша рейтинг жасаймын.",
-          "en": "Rank candidates by first impression without recording criteria."
-        }
-      ],
-      "correct": 0,
-      "explanation": {
-        "ru": "Матрица критериев помогает сравнивать релевантные навыки на одинаковой основе и объяснять выводы. Недостающие сведения нужно отмечать отдельно.",
-        "kz": "Өлшемдер матрицасы қажетті дағдыларды бірдей негізде салыстырып, қорытындыны түсіндіруге көмектеседі. Жетіспейтін мәлімет бөлек белгіленеді.",
-        "en": "A consistent rubric compares relevant skills on the same basis and makes decisions explainable. Flag missing evidence separately."
-      }
-    },
-    {
-      "scenario": {
-        "ru": "Клиент согласовал общий результат, но не указал формат файла и точный объём. В чате он пишет: «Сделайте как лучше».",
-        "kz": "Жалпы нәтиже келісілді, бірақ файл форматы мен нақты көлемі көрсетілмеді. Чатта «Өзіңіз дұрыс деп жасаңыз» делінген.",
-        "en": "The client agreed the broad outcome but not the file format or exact scope. In chat they say, “Use your judgement.”"
-      },
-      "q": {
-        "ru": "Что вы сделаете до начала основной работы?",
-        "kz": "Негізгі жұмысты бастамас бұрын не істейсіз?",
-        "en": "What would you do before starting the main work?"
-      },
-      "a": [
-        {
-          "ru": "Начну в удобном мне формате и обсудим детали после сдачи.",
-          "kz": "Өзіме ыңғайлы форматта бастап, мәліметтерді тапсырған соң талқылаймын.",
-          "en": "Start in my preferred format and discuss details after delivery."
-        },
-        {
-          "ru": "Задам конкретные вопросы об объёме, формате и критериях готовности, затем зафиксирую договорённость в чате.",
-          "kz": "Көлем, формат және дайындық өлшемдері туралы нақты сұрап, келісімді чатта сақтаймын.",
-          "en": "Ask specific questions about scope, format and acceptance criteria, then record the agreement in chat."
-        },
-        {
-          "ru": "Добавлю максимум материалов без согласования, чтобы точно превзойти ожидания.",
-          "kz": "Күткеннен асыру үшін келіспей барынша көп материал қосамын.",
-          "en": "Add as much extra material as possible without agreement to exceed expectations."
-        }
-      ],
-      "correct": 1,
-      "explanation": {
-        "ru": "Уточнение требований уменьшает риск переделок. Важно согласовать проверяемый результат и оставить понятную запись договорённостей.",
-        "kz": "Талаптарды нақтылау қайта жасауды азайтады. Тексерілетін нәтижені келісіп, түсінікті жазба қалдыру маңызды.",
-        "en": "Clarifying requirements prevents avoidable revisions. Agree an observable outcome and keep a clear record."
-      }
-    },
-    {
-      "scenario": {
-        "ru": "Для выполнения задачи вам передали внутренние материалы компании. Вы хотите показать знакомому пример, чтобы попросить совет.",
-        "kz": "Тапсырмаға компанияның ішкі материалдары берілді. Кеңес алу үшін танысыңызға мысал көрсеткіңіз келеді.",
-        "en": "You have been given internal company materials. You would like to show a sample to a contact for advice."
-      },
-      "q": {
-        "ru": "Как поступить с материалами клиента?",
-        "kz": "Клиент материалдарымен қалай әрекет етесіз?",
-        "en": "How should you handle the client’s materials?"
-      },
-      "a": [
-        {
-          "ru": "Отправлю исходники в личный чат, потому что знакомому можно доверять.",
-          "kz": "Танысыма сенетіндіктен бастапқы файлды жеке чатқа жіберемін.",
-          "en": "Send the originals in a private chat because I trust the contact."
-        },
-        {
-          "ru": "Опубликую часть материалов без имени компании, не уточняя разрешение.",
-          "kz": "Рұқсат сұрамай, компания атауын алып материалдың бір бөлігін жариялаймын.",
-          "en": "Publish a sample without the company name and without asking."
-        },
-        {
-          "ru": "Сначала согласую внешнюю передачу; при необходимости использую вымышленный пример без клиентских данных.",
-          "kz": "Алдымен сыртқа беруді келісемін; қажет болса клиент деректерінсіз ойдан алынған мысал қолданамын.",
-          "en": "Get permission before any external sharing; use a fictional example without client data if needed."
-        }
-      ],
-      "correct": 2,
-      "explanation": {
-        "ru": "Материалы используются в пределах согласованной задачи. Удаление названия компании само по себе не даёт разрешения делиться её данными.",
-        "kz": "Материал келісілген тапсырма шегінде қолданылады. Компания атауын өшіру деректерін бөлісуге рұқсат бермейді.",
-        "en": "Use materials only within the agreed scope. Removing a company name does not itself authorise sharing the data."
-      }
-    },
-    {
-      "scenario": {
-        "ru": "Работа готова к сдаче. Внешне всё выглядит аккуратно, но вы ещё не сверили результат с брифом и не проверили открытие файлов.",
-        "kz": "Жұмыс дайын әрі сырттай ұқыпты көрінеді, бірақ брифпен салыстыру және файлдардың ашылуын тексеру жасалмады.",
-        "en": "The work looks polished and ready to submit, but you have not checked it against the brief or verified that the files open."
-      },
-      "q": {
-        "ru": "Как подготовить результат к приёмке клиентом?",
-        "kz": "Нәтижені клиент қабылдауына қалай дайындайсыз?",
-        "en": "How should you prepare the delivery for the client's acceptance?"
-      },
-      "a": [
-        {
-          "ru": "Сверю каждый критерий, проверю файлы и доступы, приложу краткое описание выполненного и отмечу ограничения.",
-          "kz": "Әр өлшеммен салыстырып, файлдар мен қолжетімділікті тексеремін, орындалғанын қысқаша жазып, шектеулерді белгілеймін.",
-          "en": "Check every criterion, verify files and access, summarise the work and note any limitations."
-        },
-        {
-          "ru": "Отправлю сразу — проверит клиент при приёмке.",
-          "kz": "Бірден жіберемін, барлығын клиент қабылдауда тексереді.",
-          "en": "Submit right away and leave every check to the client at acceptance."
-        },
-        {
-          "ru": "Приложу только красивый скриншот, чтобы быстрее получить одобрение.",
-          "kz": "Тез мақұлдату үшін тек әдемі скриншот қосамын.",
-          "en": "Attach only an attractive screenshot to get approval faster."
-        }
-      ],
-      "correct": 0,
-      "explanation": {
-        "ru": "Самопроверка — часть выполнения задачи. QA оценивает результат по критериям, а понятная передача файлов помогает избежать лишних возвратов.",
-        "kz": "Өзіндік тексеру — тапсырманың бөлігі. QA нәтижені өлшемдермен бағалайды, түсінікті файл беру артық қайтаруды азайтады.",
-        "en": "Self-review is part of doing the work. QA checks the agreed criteria, and a clear handover reduces unnecessary returns."
-      }
-    }
-  ],
-  "writing": [
-    {
-      "scenario": {
-        "ru": "Вы переводите меню на английский. В нём есть локальные названия блюд, а одно слово может обозначать разные ингредиенты. Состав блюда пока не уточнён.",
-        "kz": "Мәзірді ағылшынша аударасыз. Жергілікті тағам атаулары бар, бір сөз әртүрлі ингредиентті білдіруі мүмкін. Құрамы нақтыланбаған.",
-        "en": "You are translating a menu into English. It includes local dish names and an ambiguous ingredient. The recipe has not been clarified."
-      },
-      "q": {
-        "ru": "Как сохранить точность перевода и не исказить информацию для гостя?",
-        "kz": "Аударманың дәлдігін қалай сақтап, қонаққа қате ақпарат бермеуге болады?",
-        "en": "How would you keep the translation accurate for the guest?"
-      },
-      "a": [
-        {
-          "ru": "Выберу самое распространённое значение слова без уточнения состава.",
-          "kz": "Құрамын нақтыламай, ең кең тараған мағынаны таңдаймын.",
-          "en": "Use the most common meaning without checking the recipe."
-        },
-        {
-          "ru": "Уточню состав и контекст, согласую терминологию, затем проверю единообразие перевода.",
-          "kz": "Құрам мен контексті нақтылап, терминдерді келісемін, кейін аударма бірізділігін тексеремін.",
-          "en": "Clarify the ingredients and context, agree terminology and check consistency across the menu."
-        },
-        {
-          "ru": "Уберу спорное слово из перевода, чтобы не задерживать сдачу.",
-          "kz": "Мерзімді кешіктірмеу үшін даулы сөзді алып тастаймын.",
-          "en": "Omit the ambiguous word to avoid delaying delivery."
-        }
-      ],
-      "correct": 1,
-      "explanation": {
-        "ru": "Точность важнее догадки. Контекст, согласованная терминология и финальная вычитка помогают сохранить смысл оригинала.",
-        "kz": "Дәлдік болжамнан маңызды. Контекст, келісілген терминдер және соңғы тексеру түпнұсқа мағынасын сақтайды.",
-        "en": "Accuracy depends on context rather than guesswork. Agreed terminology and proofreading preserve the original meaning."
-      }
-    },
-    {
-      "scenario": {
-        "ru": "Клиент согласовал общий результат, но не указал формат файла и точный объём. В чате он пишет: «Сделайте как лучше».",
-        "kz": "Жалпы нәтиже келісілді, бірақ файл форматы мен нақты көлемі көрсетілмеді. Чатта «Өзіңіз дұрыс деп жасаңыз» делінген.",
-        "en": "The client agreed the broad outcome but not the file format or exact scope. In chat they say, “Use your judgement.”"
-      },
-      "q": {
-        "ru": "Что вы сделаете до начала основной работы?",
-        "kz": "Негізгі жұмысты бастамас бұрын не істейсіз?",
-        "en": "What would you do before starting the main work?"
-      },
-      "a": [
-        {
-          "ru": "Начну в удобном мне формате и обсудим детали после сдачи.",
-          "kz": "Өзіме ыңғайлы форматта бастап, мәліметтерді тапсырған соң талқылаймын.",
-          "en": "Start in my preferred format and discuss details after delivery."
-        },
-        {
-          "ru": "Задам конкретные вопросы об объёме, формате и критериях готовности, затем зафиксирую договорённость в чате.",
-          "kz": "Көлем, формат және дайындық өлшемдері туралы нақты сұрап, келісімді чатта сақтаймын.",
-          "en": "Ask specific questions about scope, format and acceptance criteria, then record the agreement in chat."
-        },
-        {
-          "ru": "Добавлю максимум материалов без согласования, чтобы точно превзойти ожидания.",
-          "kz": "Күткеннен асыру үшін келіспей барынша көп материал қосамын.",
-          "en": "Add as much extra material as possible without agreement to exceed expectations."
-        }
-      ],
-      "correct": 1,
-      "explanation": {
-        "ru": "Уточнение требований уменьшает риск переделок. Важно согласовать проверяемый результат и оставить понятную запись договорённостей.",
-        "kz": "Талаптарды нақтылау қайта жасауды азайтады. Тексерілетін нәтижені келісіп, түсінікті жазба қалдыру маңызды.",
-        "en": "Clarifying requirements prevents avoidable revisions. Agree an observable outcome and keep a clear record."
-      }
-    },
-    {
-      "scenario": {
-        "ru": "Для выполнения задачи вам передали внутренние материалы компании. Вы хотите показать знакомому пример, чтобы попросить совет.",
-        "kz": "Тапсырмаға компанияның ішкі материалдары берілді. Кеңес алу үшін танысыңызға мысал көрсеткіңіз келеді.",
-        "en": "You have been given internal company materials. You would like to show a sample to a contact for advice."
-      },
-      "q": {
-        "ru": "Как поступить с материалами клиента?",
-        "kz": "Клиент материалдарымен қалай әрекет етесіз?",
-        "en": "How should you handle the client’s materials?"
-      },
-      "a": [
-        {
-          "ru": "Отправлю исходники в личный чат, потому что знакомому можно доверять.",
-          "kz": "Танысыма сенетіндіктен бастапқы файлды жеке чатқа жіберемін.",
-          "en": "Send the originals in a private chat because I trust the contact."
-        },
-        {
-          "ru": "Опубликую часть материалов без имени компании, не уточняя разрешение.",
-          "kz": "Рұқсат сұрамай, компания атауын алып материалдың бір бөлігін жариялаймын.",
-          "en": "Publish a sample without the company name and without asking."
-        },
-        {
-          "ru": "Сначала согласую внешнюю передачу; при необходимости использую вымышленный пример без клиентских данных.",
-          "kz": "Алдымен сыртқа беруді келісемін; қажет болса клиент деректерінсіз ойдан алынған мысал қолданамын.",
-          "en": "Get permission before any external sharing; use a fictional example without client data if needed."
-        }
-      ],
-      "correct": 2,
-      "explanation": {
-        "ru": "Материалы используются в пределах согласованной задачи. Удаление названия компании само по себе не даёт разрешения делиться её данными.",
-        "kz": "Материал келісілген тапсырма шегінде қолданылады. Компания атауын өшіру деректерін бөлісуге рұқсат бермейді.",
-        "en": "Use materials only within the agreed scope. Removing a company name does not itself authorise sharing the data."
-      }
-    },
-    {
-      "scenario": {
-        "ru": "Работа готова к сдаче. Внешне всё выглядит аккуратно, но вы ещё не сверили результат с брифом и не проверили открытие файлов.",
-        "kz": "Жұмыс дайын әрі сырттай ұқыпты көрінеді, бірақ брифпен салыстыру және файлдардың ашылуын тексеру жасалмады.",
-        "en": "The work looks polished and ready to submit, but you have not checked it against the brief or verified that the files open."
-      },
-      "q": {
-        "ru": "Как подготовить результат к приёмке клиентом?",
-        "kz": "Нәтижені клиент қабылдауына қалай дайындайсыз?",
-        "en": "How should you prepare the delivery for the client's acceptance?"
-      },
-      "a": [
-        {
-          "ru": "Сверю каждый критерий, проверю файлы и доступы, приложу краткое описание выполненного и отмечу ограничения.",
-          "kz": "Әр өлшеммен салыстырып, файлдар мен қолжетімділікті тексеремін, орындалғанын қысқаша жазып, шектеулерді белгілеймін.",
-          "en": "Check every criterion, verify files and access, summarise the work and note any limitations."
-        },
-        {
-          "ru": "Отправлю сразу — проверит клиент при приёмке.",
-          "kz": "Бірден жіберемін, барлығын клиент қабылдауда тексереді.",
-          "en": "Submit right away and leave every check to the client at acceptance."
-        },
-        {
-          "ru": "Приложу только красивый скриншот, чтобы быстрее получить одобрение.",
-          "kz": "Тез мақұлдату үшін тек әдемі скриншот қосамын.",
-          "en": "Attach only an attractive screenshot to get approval faster."
-        }
-      ],
-      "correct": 0,
-      "explanation": {
-        "ru": "Самопроверка — часть выполнения задачи. QA оценивает результат по критериям, а понятная передача файлов помогает избежать лишних возвратов.",
-        "kz": "Өзіндік тексеру — тапсырманың бөлігі. QA нәтижені өлшемдермен бағалайды, түсінікті файл беру артық қайтаруды азайтады.",
-        "en": "Self-review is part of doing the work. QA checks the agreed criteria, and a clear handover reduces unnecessary returns."
-      }
-    }
-  ],
-  "catalog": [
-    {
-      "scenario": {
-        "ru": "Магазин передал таблицу для 20 товарных карточек. У трёх товаров нет цены, у двух совпадает SKU. Срок сдачи — завтра.",
-        "kz": "Дүкен 20 тауар карточкасына кесте берді. Үшеуінің бағасы жоқ, екеуінің SKU коды бірдей. Ертең тапсыру керек.",
-        "en": "A shop supplied data for 20 product listings. Three prices are missing and two SKUs are duplicated. Delivery is due tomorrow."
-      },
-      "q": {
-        "ru": "Как подготовить каталог, сохранив точность исходных данных?",
-        "kz": "Бастапқы деректердің дәлдігін сақтап, каталогты қалай дайындайсыз?",
-        "en": "How would you prepare the catalog while preserving data accuracy?"
-      },
-      "a": [
-        {
-          "ru": "Поставлю похожие цены и автоматически заменю SKU.",
-          "kz": "Ұқсас бағаларды қойып, SKU кодтарын автоматты өзгертемін.",
-          "en": "Insert similar prices and automatically replace the SKUs."
-        },
-        {
-          "ru": "Отмечу проблемные строки, запрошу уточнения и сохраню исходные значения до согласования.",
-          "kz": "Мәселелі жолдарды белгілеп, нақтылау сұраймын және келісілгенше бастапқы мәндерді сақтаймын.",
-          "en": "Flag the affected rows, request clarification and preserve original values until changes are agreed."
-        },
-        {
-          "ru": "Удалю эти товары, чтобы в файле не осталось пустых полей.",
-          "kz": "Файлда бос өріс қалмауы үшін тауарларды жоямын.",
-          "en": "Delete those products to eliminate empty fields."
-        }
-      ],
-      "correct": 1,
-      "explanation": {
-        "ru": "Каталог должен отражать данные клиента. Пробелы и конфликты отмечают, а изменения согласовывают и сохраняют в журнале.",
-        "kz": "Каталог клиент деректерін көрсетуі керек. Бос орындар мен қайшылықтар белгіленіп, өзгерістер келісіліп журналға жазылады.",
-        "en": "A catalog should reflect client data. Flag gaps and conflicts, agree corrections and keep a change log."
-      }
-    },
-    {
-      "scenario": {
-        "ru": "Клиент согласовал общий результат, но не указал формат файла и точный объём. В чате он пишет: «Сделайте как лучше».",
-        "kz": "Жалпы нәтиже келісілді, бірақ файл форматы мен нақты көлемі көрсетілмеді. Чатта «Өзіңіз дұрыс деп жасаңыз» делінген.",
-        "en": "The client agreed the broad outcome but not the file format or exact scope. In chat they say, “Use your judgement.”"
-      },
-      "q": {
-        "ru": "Что вы сделаете до начала основной работы?",
-        "kz": "Негізгі жұмысты бастамас бұрын не істейсіз?",
-        "en": "What would you do before starting the main work?"
-      },
-      "a": [
-        {
-          "ru": "Начну в удобном мне формате и обсудим детали после сдачи.",
-          "kz": "Өзіме ыңғайлы форматта бастап, мәліметтерді тапсырған соң талқылаймын.",
-          "en": "Start in my preferred format and discuss details after delivery."
-        },
-        {
-          "ru": "Задам конкретные вопросы об объёме, формате и критериях готовности, затем зафиксирую договорённость в чате.",
-          "kz": "Көлем, формат және дайындық өлшемдері туралы нақты сұрап, келісімді чатта сақтаймын.",
-          "en": "Ask specific questions about scope, format and acceptance criteria, then record the agreement in chat."
-        },
-        {
-          "ru": "Добавлю максимум материалов без согласования, чтобы точно превзойти ожидания.",
-          "kz": "Күткеннен асыру үшін келіспей барынша көп материал қосамын.",
-          "en": "Add as much extra material as possible without agreement to exceed expectations."
-        }
-      ],
-      "correct": 1,
-      "explanation": {
-        "ru": "Уточнение требований уменьшает риск переделок. Важно согласовать проверяемый результат и оставить понятную запись договорённостей.",
-        "kz": "Талаптарды нақтылау қайта жасауды азайтады. Тексерілетін нәтижені келісіп, түсінікті жазба қалдыру маңызды.",
-        "en": "Clarifying requirements prevents avoidable revisions. Agree an observable outcome and keep a clear record."
-      }
-    },
-    {
-      "scenario": {
-        "ru": "Для выполнения задачи вам передали внутренние материалы компании. Вы хотите показать знакомому пример, чтобы попросить совет.",
-        "kz": "Тапсырмаға компанияның ішкі материалдары берілді. Кеңес алу үшін танысыңызға мысал көрсеткіңіз келеді.",
-        "en": "You have been given internal company materials. You would like to show a sample to a contact for advice."
-      },
-      "q": {
-        "ru": "Как поступить с материалами клиента?",
-        "kz": "Клиент материалдарымен қалай әрекет етесіз?",
-        "en": "How should you handle the client’s materials?"
-      },
-      "a": [
-        {
-          "ru": "Отправлю исходники в личный чат, потому что знакомому можно доверять.",
-          "kz": "Танысыма сенетіндіктен бастапқы файлды жеке чатқа жіберемін.",
-          "en": "Send the originals in a private chat because I trust the contact."
-        },
-        {
-          "ru": "Опубликую часть материалов без имени компании, не уточняя разрешение.",
-          "kz": "Рұқсат сұрамай, компания атауын алып материалдың бір бөлігін жариялаймын.",
-          "en": "Publish a sample without the company name and without asking."
-        },
-        {
-          "ru": "Сначала согласую внешнюю передачу; при необходимости использую вымышленный пример без клиентских данных.",
-          "kz": "Алдымен сыртқа беруді келісемін; қажет болса клиент деректерінсіз ойдан алынған мысал қолданамын.",
-          "en": "Get permission before any external sharing; use a fictional example without client data if needed."
-        }
-      ],
-      "correct": 2,
-      "explanation": {
-        "ru": "Материалы используются в пределах согласованной задачи. Удаление названия компании само по себе не даёт разрешения делиться её данными.",
-        "kz": "Материал келісілген тапсырма шегінде қолданылады. Компания атауын өшіру деректерін бөлісуге рұқсат бермейді.",
-        "en": "Use materials only within the agreed scope. Removing a company name does not itself authorise sharing the data."
-      }
-    },
-    {
-      "scenario": {
-        "ru": "Работа готова к сдаче. Внешне всё выглядит аккуратно, но вы ещё не сверили результат с брифом и не проверили открытие файлов.",
-        "kz": "Жұмыс дайын әрі сырттай ұқыпты көрінеді, бірақ брифпен салыстыру және файлдардың ашылуын тексеру жасалмады.",
-        "en": "The work looks polished and ready to submit, but you have not checked it against the brief or verified that the files open."
-      },
-      "q": {
-        "ru": "Как подготовить результат к приёмке клиентом?",
-        "kz": "Нәтижені клиент қабылдауына қалай дайындайсыз?",
-        "en": "How should you prepare the delivery for the client's acceptance?"
-      },
-      "a": [
-        {
-          "ru": "Сверю каждый критерий, проверю файлы и доступы, приложу краткое описание выполненного и отмечу ограничения.",
-          "kz": "Әр өлшеммен салыстырып, файлдар мен қолжетімділікті тексеремін, орындалғанын қысқаша жазып, шектеулерді белгілеймін.",
-          "en": "Check every criterion, verify files and access, summarise the work and note any limitations."
-        },
-        {
-          "ru": "Отправлю сразу — проверит клиент при приёмке.",
-          "kz": "Бірден жіберемін, барлығын клиент қабылдауда тексереді.",
-          "en": "Submit right away and leave every check to the client at acceptance."
-        },
-        {
-          "ru": "Приложу только красивый скриншот, чтобы быстрее получить одобрение.",
-          "kz": "Тез мақұлдату үшін тек әдемі скриншот қосамын.",
-          "en": "Attach only an attractive screenshot to get approval faster."
-        }
-      ],
-      "correct": 0,
-      "explanation": {
-        "ru": "Самопроверка — часть выполнения задачи. QA оценивает результат по критериям, а понятная передача файлов помогает избежать лишних возвратов.",
-        "kz": "Өзіндік тексеру — тапсырманың бөлігі. QA нәтижені өлшемдермен бағалайды, түсінікті файл беру артық қайтаруды азайтады.",
-        "en": "Self-review is part of doing the work. QA checks the agreed criteria, and a clear handover reduces unnecessary returns."
-      }
-    }
-  ],
-  "excel": [
-    {
-      "scenario": {
-        "ru": "В таблице продаж 100 строк. Некоторые записи выглядят одинаково, но у них различаются дата или номер заказа. Клиент просит убрать дубликаты.",
-        "kz": "Сату кестесінде 100 жол бар. Кейбір жазбалар ұқсас, бірақ күні немесе тапсырыс нөмірі өзгеше. Қайталанатындарды жою сұралды.",
-        "en": "A 100-row sales sheet contains similar-looking records with different dates or order IDs. The client wants duplicates removed."
-      },
-      "q": {
-        "ru": "Какой порядок действий позволит не потерять корректные продажи?",
-        "kz": "Дұрыс сату жазбаларын жоғалтпау үшін қандай ретпен жұмыс істейсіз?",
-        "en": "Which approach avoids deleting valid sales?"
-      },
-      "a": [
-        {
-          "ru": "Сохраню копию, уточню ключ уникальности, отмечу совпадения и удалю только согласованные дубликаты с журналом изменений.",
-          "kz": "Көшірме сақтап, бірегейлік кілтін нақтылаймын, сәйкестіктерді белгілеп, тек келісілген қайталауларды журналмен жоямын.",
-          "en": "Keep a copy, agree the unique-record key, flag matches and remove only confirmed duplicates with a change log."
-        },
-        {
-          "ru": "Удалю все строки с одинаковой суммой, независимо от даты и заказа.",
-          "kz": "Күні мен тапсырысқа қарамай, сомасы бірдей барлық жолды жоямын.",
-          "en": "Delete every row with the same amount, regardless of date or order ID."
-        },
-        {
-          "ru": "Отсортирую таблицу и оставлю по одной строке на каждого клиента.",
-          "kz": "Кестені сұрыптап, әр клиентке бір жол қалдырамын.",
-          "en": "Sort the sheet and keep one row per client."
-        }
-      ],
-      "correct": 0,
-      "explanation": {
-        "ru": "Совпадающая сумма не делает продажи дубликатами. Правила уникальности нужно согласовать, а изменения сделать проверяемыми.",
-        "kz": "Бірдей сома жазбаны қайталау етпейді. Бірегейлік ережесін келісіп, өзгерістерді тексерілетін ету керек.",
-        "en": "Equal amounts do not make records duplicates. Agree the uniqueness rule and make changes auditable."
-      }
-    },
-    {
-      "scenario": {
-        "ru": "Клиент согласовал общий результат, но не указал формат файла и точный объём. В чате он пишет: «Сделайте как лучше».",
-        "kz": "Жалпы нәтиже келісілді, бірақ файл форматы мен нақты көлемі көрсетілмеді. Чатта «Өзіңіз дұрыс деп жасаңыз» делінген.",
-        "en": "The client agreed the broad outcome but not the file format or exact scope. In chat they say, “Use your judgement.”"
-      },
-      "q": {
-        "ru": "Что вы сделаете до начала основной работы?",
-        "kz": "Негізгі жұмысты бастамас бұрын не істейсіз?",
-        "en": "What would you do before starting the main work?"
-      },
-      "a": [
-        {
-          "ru": "Начну в удобном мне формате и обсудим детали после сдачи.",
-          "kz": "Өзіме ыңғайлы форматта бастап, мәліметтерді тапсырған соң талқылаймын.",
-          "en": "Start in my preferred format and discuss details after delivery."
-        },
-        {
-          "ru": "Задам конкретные вопросы об объёме, формате и критериях готовности, затем зафиксирую договорённость в чате.",
-          "kz": "Көлем, формат және дайындық өлшемдері туралы нақты сұрап, келісімді чатта сақтаймын.",
-          "en": "Ask specific questions about scope, format and acceptance criteria, then record the agreement in chat."
-        },
-        {
-          "ru": "Добавлю максимум материалов без согласования, чтобы точно превзойти ожидания.",
-          "kz": "Күткеннен асыру үшін келіспей барынша көп материал қосамын.",
-          "en": "Add as much extra material as possible without agreement to exceed expectations."
-        }
-      ],
-      "correct": 1,
-      "explanation": {
-        "ru": "Уточнение требований уменьшает риск переделок. Важно согласовать проверяемый результат и оставить понятную запись договорённостей.",
-        "kz": "Талаптарды нақтылау қайта жасауды азайтады. Тексерілетін нәтижені келісіп, түсінікті жазба қалдыру маңызды.",
-        "en": "Clarifying requirements prevents avoidable revisions. Agree an observable outcome and keep a clear record."
-      }
-    },
-    {
-      "scenario": {
-        "ru": "Для выполнения задачи вам передали внутренние материалы компании. Вы хотите показать знакомому пример, чтобы попросить совет.",
-        "kz": "Тапсырмаға компанияның ішкі материалдары берілді. Кеңес алу үшін танысыңызға мысал көрсеткіңіз келеді.",
-        "en": "You have been given internal company materials. You would like to show a sample to a contact for advice."
-      },
-      "q": {
-        "ru": "Как поступить с материалами клиента?",
-        "kz": "Клиент материалдарымен қалай әрекет етесіз?",
-        "en": "How should you handle the client’s materials?"
-      },
-      "a": [
-        {
-          "ru": "Отправлю исходники в личный чат, потому что знакомому можно доверять.",
-          "kz": "Танысыма сенетіндіктен бастапқы файлды жеке чатқа жіберемін.",
-          "en": "Send the originals in a private chat because I trust the contact."
-        },
-        {
-          "ru": "Опубликую часть материалов без имени компании, не уточняя разрешение.",
-          "kz": "Рұқсат сұрамай, компания атауын алып материалдың бір бөлігін жариялаймын.",
-          "en": "Publish a sample without the company name and without asking."
-        },
-        {
-          "ru": "Сначала согласую внешнюю передачу; при необходимости использую вымышленный пример без клиентских данных.",
-          "kz": "Алдымен сыртқа беруді келісемін; қажет болса клиент деректерінсіз ойдан алынған мысал қолданамын.",
-          "en": "Get permission before any external sharing; use a fictional example without client data if needed."
-        }
-      ],
-      "correct": 2,
-      "explanation": {
-        "ru": "Материалы используются в пределах согласованной задачи. Удаление названия компании само по себе не даёт разрешения делиться её данными.",
-        "kz": "Материал келісілген тапсырма шегінде қолданылады. Компания атауын өшіру деректерін бөлісуге рұқсат бермейді.",
-        "en": "Use materials only within the agreed scope. Removing a company name does not itself authorise sharing the data."
-      }
-    },
-    {
-      "scenario": {
-        "ru": "Работа готова к сдаче. Внешне всё выглядит аккуратно, но вы ещё не сверили результат с брифом и не проверили открытие файлов.",
-        "kz": "Жұмыс дайын әрі сырттай ұқыпты көрінеді, бірақ брифпен салыстыру және файлдардың ашылуын тексеру жасалмады.",
-        "en": "The work looks polished and ready to submit, but you have not checked it against the brief or verified that the files open."
-      },
-      "q": {
-        "ru": "Как подготовить результат к приёмке клиентом?",
-        "kz": "Нәтижені клиент қабылдауына қалай дайындайсыз?",
-        "en": "How should you prepare the delivery for the client's acceptance?"
-      },
-      "a": [
-        {
-          "ru": "Сверю каждый критерий, проверю файлы и доступы, приложу краткое описание выполненного и отмечу ограничения.",
-          "kz": "Әр өлшеммен салыстырып, файлдар мен қолжетімділікті тексеремін, орындалғанын қысқаша жазып, шектеулерді белгілеймін.",
-          "en": "Check every criterion, verify files and access, summarise the work and note any limitations."
-        },
-        {
-          "ru": "Отправлю сразу — проверит клиент при приёмке.",
-          "kz": "Бірден жіберемін, барлығын клиент қабылдауда тексереді.",
-          "en": "Submit right away and leave every check to the client at acceptance."
-        },
-        {
-          "ru": "Приложу только красивый скриншот, чтобы быстрее получить одобрение.",
-          "kz": "Тез мақұлдату үшін тек әдемі скриншот қосамын.",
-          "en": "Attach only an attractive screenshot to get approval faster."
-        }
-      ],
-      "correct": 0,
-      "explanation": {
-        "ru": "Самопроверка — часть выполнения задачи. QA оценивает результат по критериям, а понятная передача файлов помогает избежать лишних возвратов.",
-        "kz": "Өзіндік тексеру — тапсырманың бөлігі. QA нәтижені өлшемдермен бағалайды, түсінікті файл беру артық қайтаруды азайтады.",
-        "en": "Self-review is part of doing the work. QA checks the agreed criteria, and a clear handover reduces unnecessary returns."
-      }
-    }
-  ],
-  "research": [
-    {
-      "scenario": {
-        "ru": "Нужно сравнить пять конкурентов. У одного нет публичного прайса, у другого цена включает дополнительные услуги. Клиент ожидает сопоставимую таблицу.",
-        "kz": "Бес бәсекелесті салыстыру қажет. Біреуінің ашық бағасы жоқ, екіншісінің бағасына қосымша қызметтер кіреді. Салыстырмалы кесте күтілуде.",
-        "en": "You need to compare five competitors. One has no public price; another bundles extra services. The client expects a comparable table."
-      },
-      "q": {
-        "ru": "Как отразить эти различия без выдуманных данных?",
-        "kz": "Осы айырмашылықтарды деректерді ойдан шығармай қалай көрсетесіз?",
-        "en": "How should these differences be represented without inventing data?"
-      },
-      "a": [
-        {
-          "ru": "Возьму среднюю цену по рынку и запишу её как цену первого конкурента.",
-          "kz": "Нарықтағы орташа бағаны бірінші бәсекелестің бағасы ретінде жазамын.",
-          "en": "Use the market average as the first competitor’s price."
-        },
-        {
-          "ru": "Укажу отсутствие публичной цены, состав пакетов, ссылки и дату проверки; отмечу ограничения сравнения.",
-          "kz": "Ашық бағаның жоқтығын, пакет құрамын, сілтемелер мен тексеру күнін көрсетіп, салыстыру шектеулерін белгілеймін.",
-          "en": "Mark the missing public price, list bundle contents, sources and check dates, and explain comparison limits."
-        },
-        {
-          "ru": "Сравню только числа, не учитывая, что входит в предложения.",
-          "kz": "Ұсыныс құрамын ескермей, тек сандарды салыстырамын.",
-          "en": "Compare just the numbers without considering what each offer includes."
-        }
-      ],
-      "correct": 1,
-      "explanation": {
-        "ru": "Исследование должно отделять факты от неизвестного. Источники и ограничения помогают клиенту корректно прочитать сравнение.",
-        "kz": "Зерттеуде деректер мен белгісіз мәліметтер бөлінуі керек. Дереккөздер мен шектеулер салыстыруды дұрыс түсінуге көмектеседі.",
-        "en": "Research should distinguish known facts from missing information. Sources and limitations keep the comparison honest."
-      }
-    },
-    {
-      "scenario": {
-        "ru": "Клиент согласовал общий результат, но не указал формат файла и точный объём. В чате он пишет: «Сделайте как лучше».",
-        "kz": "Жалпы нәтиже келісілді, бірақ файл форматы мен нақты көлемі көрсетілмеді. Чатта «Өзіңіз дұрыс деп жасаңыз» делінген.",
-        "en": "The client agreed the broad outcome but not the file format or exact scope. In chat they say, “Use your judgement.”"
-      },
-      "q": {
-        "ru": "Что вы сделаете до начала основной работы?",
-        "kz": "Негізгі жұмысты бастамас бұрын не істейсіз?",
-        "en": "What would you do before starting the main work?"
-      },
-      "a": [
-        {
-          "ru": "Начну в удобном мне формате и обсудим детали после сдачи.",
-          "kz": "Өзіме ыңғайлы форматта бастап, мәліметтерді тапсырған соң талқылаймын.",
-          "en": "Start in my preferred format and discuss details after delivery."
-        },
-        {
-          "ru": "Задам конкретные вопросы об объёме, формате и критериях готовности, затем зафиксирую договорённость в чате.",
-          "kz": "Көлем, формат және дайындық өлшемдері туралы нақты сұрап, келісімді чатта сақтаймын.",
-          "en": "Ask specific questions about scope, format and acceptance criteria, then record the agreement in chat."
-        },
-        {
-          "ru": "Добавлю максимум материалов без согласования, чтобы точно превзойти ожидания.",
-          "kz": "Күткеннен асыру үшін келіспей барынша көп материал қосамын.",
-          "en": "Add as much extra material as possible without agreement to exceed expectations."
-        }
-      ],
-      "correct": 1,
-      "explanation": {
-        "ru": "Уточнение требований уменьшает риск переделок. Важно согласовать проверяемый результат и оставить понятную запись договорённостей.",
-        "kz": "Талаптарды нақтылау қайта жасауды азайтады. Тексерілетін нәтижені келісіп, түсінікті жазба қалдыру маңызды.",
-        "en": "Clarifying requirements prevents avoidable revisions. Agree an observable outcome and keep a clear record."
-      }
-    },
-    {
-      "scenario": {
-        "ru": "Для выполнения задачи вам передали внутренние материалы компании. Вы хотите показать знакомому пример, чтобы попросить совет.",
-        "kz": "Тапсырмаға компанияның ішкі материалдары берілді. Кеңес алу үшін танысыңызға мысал көрсеткіңіз келеді.",
-        "en": "You have been given internal company materials. You would like to show a sample to a contact for advice."
-      },
-      "q": {
-        "ru": "Как поступить с материалами клиента?",
-        "kz": "Клиент материалдарымен қалай әрекет етесіз?",
-        "en": "How should you handle the client’s materials?"
-      },
-      "a": [
-        {
-          "ru": "Отправлю исходники в личный чат, потому что знакомому можно доверять.",
-          "kz": "Танысыма сенетіндіктен бастапқы файлды жеке чатқа жіберемін.",
-          "en": "Send the originals in a private chat because I trust the contact."
-        },
-        {
-          "ru": "Опубликую часть материалов без имени компании, не уточняя разрешение.",
-          "kz": "Рұқсат сұрамай, компания атауын алып материалдың бір бөлігін жариялаймын.",
-          "en": "Publish a sample without the company name and without asking."
-        },
-        {
-          "ru": "Сначала согласую внешнюю передачу; при необходимости использую вымышленный пример без клиентских данных.",
-          "kz": "Алдымен сыртқа беруді келісемін; қажет болса клиент деректерінсіз ойдан алынған мысал қолданамын.",
-          "en": "Get permission before any external sharing; use a fictional example without client data if needed."
-        }
-      ],
-      "correct": 2,
-      "explanation": {
-        "ru": "Материалы используются в пределах согласованной задачи. Удаление названия компании само по себе не даёт разрешения делиться её данными.",
-        "kz": "Материал келісілген тапсырма шегінде қолданылады. Компания атауын өшіру деректерін бөлісуге рұқсат бермейді.",
-        "en": "Use materials only within the agreed scope. Removing a company name does not itself authorise sharing the data."
-      }
-    },
-    {
-      "scenario": {
-        "ru": "Работа готова к сдаче. Внешне всё выглядит аккуратно, но вы ещё не сверили результат с брифом и не проверили открытие файлов.",
-        "kz": "Жұмыс дайын әрі сырттай ұқыпты көрінеді, бірақ брифпен салыстыру және файлдардың ашылуын тексеру жасалмады.",
-        "en": "The work looks polished and ready to submit, but you have not checked it against the brief or verified that the files open."
-      },
-      "q": {
-        "ru": "Как подготовить результат к приёмке клиентом?",
-        "kz": "Нәтижені клиент қабылдауына қалай дайындайсыз?",
-        "en": "How should you prepare the delivery for the client's acceptance?"
-      },
-      "a": [
-        {
-          "ru": "Сверю каждый критерий, проверю файлы и доступы, приложу краткое описание выполненного и отмечу ограничения.",
-          "kz": "Әр өлшеммен салыстырып, файлдар мен қолжетімділікті тексеремін, орындалғанын қысқаша жазып, шектеулерді белгілеймін.",
-          "en": "Check every criterion, verify files and access, summarise the work and note any limitations."
-        },
-        {
-          "ru": "Отправлю сразу — проверит клиент при приёмке.",
-          "kz": "Бірден жіберемін, барлығын клиент қабылдауда тексереді.",
-          "en": "Submit right away and leave every check to the client at acceptance."
-        },
-        {
-          "ru": "Приложу только красивый скриншот, чтобы быстрее получить одобрение.",
-          "kz": "Тез мақұлдату үшін тек әдемі скриншот қосамын.",
-          "en": "Attach only an attractive screenshot to get approval faster."
-        }
-      ],
-      "correct": 0,
-      "explanation": {
-        "ru": "Самопроверка — часть выполнения задачи. QA оценивает результат по критериям, а понятная передача файлов помогает избежать лишних возвратов.",
-        "kz": "Өзіндік тексеру — тапсырманың бөлігі. QA нәтижені өлшемдермен бағалайды, түсінікті файл беру артық қайтаруды азайтады.",
-        "en": "Self-review is part of doing the work. QA checks the agreed criteria, and a clear handover reduces unnecessary returns."
-      }
-    }
-  ]
+// Skill-test bank for the five SkillBridge categories.
+// Written by the project team as a demonstration of the test format; not validated by subject experts.
+// Each category has a pool of questions; one attempt draws DRAW of them (see attempt() below).
+// Every question: three options, exactly one correct, an explanation shown after the attempt.
+// Shape kept for app.js and data.js: {id, scenario, q, a:[3], correct, explanation}, each text {ru,kz,en}.
+// Kazakh texts are listed in docs/KZ_STRINGS_TO_CHECK.md: a native speaker check is pending.
+const t=([ru,kz,en])=>({ru,kz,en});
+const Q=(id,scenario,q,a,correct,explanation)=>({id,scenario:t(scenario),q:t(q),a:a.map(t),correct,explanation:t(explanation)});
+
+const pools={
+// ───────────────────────── Price and supplier comparison ─────────────────────────
+prices:[
+Q('prices-01',
+ ['Кофейне нужно 200 стаканов 350 мл. А: 38 ₸/шт с НДС, от 100 шт, доставка 4 000 ₸. Б: 34 ₸/шт без НДС (в счёте НДС 16% сверху), от 500 шт, доставка включена. В: 42 ₸/шт с НДС, от 100 шт, доставка включена.',
+  'Кофеханаға 350 мл-лік 200 стақан керек. А: 38 ₸/дана ҚҚС-пен, 100 данадан, жеткізу 4 000 ₸. Б: 34 ₸/дана ҚҚС-сыз (шотта ҚҚС 16% үстінен), 500 данадан, жеткізу бағада. В: 42 ₸/дана ҚҚС-пен, 100 данадан, жеткізу бағада.',
+  'A coffee shop needs 200 cups of 350 ml. A: 38 ₸ per cup incl. VAT, minimum 100, delivery 4,000 ₸. B: 34 ₸ excl. VAT (invoice adds 16% VAT), minimum 500, delivery included. C: 42 ₸ incl. VAT, minimum 100, delivery included.'],
+ ['Какой поставщик даёт наименьшую итоговую сумму за 200 стаканов с НДС и доставкой?','Қай жеткізуші 200 стақанға ҚҚС пен жеткізуді қосқанда ең аз жалпы сома береді?','Which supplier gives the lowest total for 200 cups including VAT and delivery?'],
+ [['А: товар стоит 7 600 ₸, доставку в сравнение не включаем','А: тауар 7 600 ₸, жеткізуді салыстыруға қоспаймыз','A: the goods cost 7,600 ₸; leave delivery out of the comparison'],
+  ['Б: 34 ₸ за штуку — самая низкая цена в таблице','Б: данасы 34 ₸ — кестедегі ең төмен баға','B: 34 ₸ per cup is the lowest price in the table'],
+  ['В: 8 400 ₸ за 200 штук, доставка уже в цене','В: 200 дана үшін 8 400 ₸, жеткізу бағаға кірген','C: 8,400 ₸ for 200 cups with delivery included']],
+ 2,
+ ['Сравнивают итог за нужный объём: А — 7 600 + 4 000 = 11 600 ₸; Б — минимум 500 шт × 34 × 1,16 = 19 720 ₸; В — 200 × 42 = 8 400 ₸. Самая низкая цена за штуку не означает самую низкую сумму.',
+  'Қажетті көлемнің жалпы сомасын салыстырамыз: А — 7 600 + 4 000 = 11 600 ₸; Б — кемінде 500 дана × 34 × 1,16 = 19 720 ₸; В — 200 × 42 = 8 400 ₸. Бір дананың ең төмен бағасы ең аз соманы білдірмейді.',
+  'Compare the total for the quantity needed: A is 7,600 + 4,000 = 11,600 ₸; B needs at least 500 × 34 × 1.16 = 19,720 ₸; C is 200 × 42 = 8,400 ₸. The lowest unit price is not the lowest total.']),
+Q('prices-02',
+ ['В сравнении две цены на коробку салфеток: поставщик А — 11 200 ₸ «с НДС», поставщик Б — 10 300 ₸ «без НДС». В счёте Б указан НДС 16%.',
+  'Салфетка қорабына екі баға бар: А жеткізуші — 11 200 ₸ «ҚҚС-пен», Б жеткізуші — 10 300 ₸ «ҚҚС-сыз». Б шотында ҚҚС 16% көрсетілген.',
+  'The comparison has two prices for a box of napkins: supplier A 11,200 ₸ “incl. VAT”, supplier B 10,300 ₸ “excl. VAT”. B’s invoice shows 16% VAT.'],
+ ['Как записать эти цены в таблицу сравнения?','Бұл бағаларды салыстыру кестесіне қалай жазасыз?','How do you record these prices in the comparison?'],
+ [['Привести к одной базе: Б с НДС — 11 948 ₸, выше А на 748 ₸','Бір негізге келтіру: Б ҚҚС-пен — 11 948 ₸, А-дан 748 ₸ жоғары','Put both on one basis: B with VAT is 11,948 ₸, 748 ₸ above A'],
+  ['Записать как есть: у Б цена ниже на 900 ₸, это и есть главный вывод','Сол күйі жазу: Б бағасы 900 ₸-ге төмен, сондықтан басты қорытынды осы','Record them as they are: B is 900 ₸ lower, that is the finding'],
+  ['Убрать пометки про НДС, чтобы столбец выглядел однородно','Баған біркелкі көрінуі үшін ҚҚС белгілерін алып тастау','Drop the VAT notes so the column looks consistent']],
+ 0,
+ ['Цены сравнивают только на одной базе. 10 300 × 1,16 = 11 948 ₸, поэтому с НДС поставщик Б выше А. Базу (с НДС или без) указывают в заголовке столбца.',
+  'Бағалар тек бір негізде салыстырылады. 10 300 × 1,16 = 11 948 ₸, сондықтан ҚҚС-пен Б жеткізуші А-дан жоғары. Негізі (ҚҚС-пен не ҚҚС-сыз) баған тақырыбында жазылады.',
+  'Prices are compared on one basis only. 10,300 × 1.16 = 11,948 ₸, so with VAT supplier B is above A. State the basis (with or without VAT) in the column header.']),
+Q('prices-03',
+ ['Нужно 300 пакетов к пятнице, до неё 3 рабочих дня. А: 25 ₸, минимальный заказ 1 000 шт, поставка 2 дня. Б: 29 ₸, минимум 200 шт, поставка 5 дней. В: 31 ₸, минимум 100 шт, поставка 2 дня.',
+  'Жұмаға дейін 300 пакет керек, оған 3 жұмыс күні қалды. А: 25 ₸, ең аз тапсырыс 1 000 дана, жеткізу 2 күн. Б: 29 ₸, кемінде 200 дана, жеткізу 5 күн. В: 31 ₸, кемінде 100 дана, жеткізу 2 күн.',
+  'The client needs 300 bags by Friday, 3 working days away. A: 25 ₸, minimum order 1,000, delivery 2 days. B: 29 ₸, minimum 200, delivery 5 days. C: 31 ₸, minimum 100, delivery 2 days.'],
+ ['Кто подходит под условия брифа?','Брифтің шартына кім сай келеді?','Which supplier meets the brief?'],
+ [['А: 25 ₸ — самая низкая цена, лишние пакеты пригодятся','А: 25 ₸ — ең төмен баға, артық пакет кейін керек болады','A: 25 ₸ is the lowest price and spare bags will be used later'],
+  ['Б: минимум 200 шт подходит и цена средняя','Б: 200 даналық шегі сай, бағасы орташа','B: the 200 minimum fits and the price is mid-range'],
+  ['В: единственный, кто даёт 300 шт к пятнице','В: жұмаға 300 дана бере алатын жалғыз жеткізуші','C: the only one that delivers 300 by Friday']],
+ 2,
+ ['А требует купить 1 000 шт (25 000 ₸ вместо 9 300 ₸ у В), Б не успевает к сроку. Условия брифа — объём и срок — выполняет только В; цена сравнивается среди подходящих.',
+  'А 1 000 дана алуды талап етеді (В-дағы 9 300 ₸ орнына 25 000 ₸), Б мерзімге үлгермейді. Брифтің шартын — көлем мен мерзімді — тек В орындайды; баға лайықты ұсыныстар арасында салыстырылады.',
+  'A forces a 1,000-bag order (25,000 ₸ instead of 9,300 ₸ with C) and B misses the deadline. Only C meets the brief’s quantity and date; price is compared among the options that qualify.']),
+Q('prices-04',
+ ['Бриф размера S: собрать цены 40 позиций с одного сайта поставщика, таблица со ссылками, без анализа. У трёх позиций на сайте написано «цена по запросу».',
+  'S өлшемді бриф: бір жеткізуші сайтынан 40 позицияның бағасын жинау, сілтемелері бар кесте, талдаусыз. Үш позицияда сайтта «баға сұрау бойынша» деп жазылған.',
+  'Size S brief: collect prices for 40 items from one supplier’s site, a table with links, no analysis. For three items the site says “price on request”.'],
+ ['Как заполнить эти три строки?','Осы үш жолды қалай толтырасыз?','How do you fill in those three rows?'],
+ [['Цену оставить пустой, в примечании — «по запросу», ссылка и дата','Бағаны бос қалдырып, ескертпеге «сұрау бойынша», сілтеме мен күнді жазу','Leave the price blank and note “on request” with the link and date'],
+  ['Поставить среднюю цену похожих товаров, чтобы не было пропусков','Бос қалмас үшін ұқсас тауарлардың орташа бағасын қою','Enter the average price of similar items so there are no gaps'],
+  ['Удалить эти позиции: раз цены нет, в таблице они не нужны','Бұл позицияларды өшіру: баға жоқ болса, кестеде керегі жоқ','Delete these items: with no price they do not belong in the table']],
+ 0,
+ ['Выдуманная цена выглядит как настоящая и вводит клиента в заблуждение, а удалённая строка скрывает пробел. Пустое значение с пометкой, ссылкой и датой можно проверить.',
+  'Ойдан қойылған баға шынайы сияқты көрініп, клиентті адастырады, ал өшірілген жол олқылықты жасырады. Белгісі, сілтемесі және күні бар бос мәнді тексеруге болады.',
+  'An invented price looks real and misleads the client, and a deleted row hides the gap. A blank value with a note, link and date can be checked.']),
+Q('prices-05',
+ ['Сахар у трёх поставщиков: А — мешок 50 кг за 21 000 ₸; Б — упаковка 10 × 1 кг за 4 600 ₸; В — мешок 25 кг за 11 000 ₸. Клиент берёт примерно 50 кг в месяц.',
+  'Үш жеткізушідегі қант: А — 50 кг қап 21 000 ₸; Б — 10 × 1 кг қаптама 4 600 ₸; В — 25 кг қап 11 000 ₸. Клиент айына шамамен 50 кг алады.',
+  'Sugar from three suppliers: A sells a 50 kg sack for 21,000 ₸; B a pack of 10 × 1 kg for 4,600 ₸; C a 25 kg sack for 11,000 ₸. The client uses about 50 kg a month.'],
+ ['Как сравнить эти предложения?','Бұл ұсыныстарды қалай салыстырасыз?','How do you compare these offers?'],
+ [['По цене за 1 кг: А — 420, В — 440, Б — 460 ₸','1 кг бағасымен: А — 420, В — 440, Б — 460 ₸','By price per kg: A 420, C 440, B 460 ₸'],
+  ['По сумме к оплате: у Б она наименьшая — 4 600 ₸','Төлем сомасы бойынша: Б-да ең азы — 4 600 ₸','By the amount to pay: B is the smallest at 4,600 ₸'],
+  ['Только мешки по 50 кг, остальные варианты убрать','Тек 50 кг қаптарды қалдырып, қалғанын алып тастау','Keep only 50 kg sacks and drop the other options']],
+ 0,
+ ['Разные упаковки сравнивают по цене за единицу: 21 000 / 50 = 420, 11 000 / 25 = 440, 4 600 / 10 = 460 ₸ за кг. Размер упаковки оставляют рядом: он важен для решения клиента.',
+  'Әртүрлі қаптама бірлік бағасымен салыстырылады: 21 000 / 50 = 420, 11 000 / 25 = 440, 4 600 / 10 = 460 ₸/кг. Қаптама көлемін қатар қалдырамыз: ол клиент шешіміне әсер етеді.',
+  'Different pack sizes are compared per unit: 21,000 / 50 = 420, 11,000 / 25 = 440, 4,600 / 10 = 460 ₸ per kg. Keep the pack size alongside, as it matters to the client’s decision.']),
+Q('prices-06',
+ ['У поставщика Б на сайте: 890 ₸ «акция до 20 декабря», обычная цена 1 090 ₸. Клиент закупает этот товар каждый месяц и просит сравнение для регулярной закупки.',
+  'Б жеткізуші сайтында: 890 ₸ «20 желтоқсанға дейін акция», әдеттегі баға 1 090 ₸. Клиент бұл тауарды ай сайын алады және тұрақты сатып алуға салыстыру сұрайды.',
+  'Supplier B’s site shows 890 ₸ “promotion until 20 December”, regular price 1,090 ₸. The client buys this item monthly and wants a comparison for regular purchasing.'],
+ ['Как отразить цену Б?','Б бағасын қалай көрсетесіз?','How do you show B’s price?'],
+ [['Взять 890 ₸: это действующая цена на дату сбора','890 ₸ алу: жинаған күнгі қолданыстағы баға осы','Use 890 ₸: it is the current price on the collection date'],
+  ['Сравнивать по 1 090 ₸, акцию и её срок указать рядом','1 090 ₸ бойынша салыстырып, акция мен оның мерзімін қатар жазу','Compare at 1,090 ₸ and show the promotion and its end date beside it'],
+  ['Акцию не упоминать, чтобы не запутать клиента','Клиентті шатастырмау үшін акцияны айтпау','Leave the promotion out so the client is not confused']],
+ 1,
+ ['Для регулярной закупки решает обычная цена: акция закончится через несколько дней. Акционную цену и дату окончания показывают отдельно — клиент может ей воспользоваться.',
+  'Тұрақты сатып алуда әдеттегі баға шешеді: акция бірнеше күннен кейін аяқталады. Акциялық баға мен аяқталу күні бөлек көрсетіледі — клиент оны пайдалана алады.',
+  'For regular purchasing the regular price decides, as the promotion ends in days. Show the promotional price and its end date separately so the client can still use it.']),
+Q('prices-07',
+ ['Чек-лист заказа M: 1) все 120 позиций; 2) у каждой цены ссылка и дата; 3) цены в одной единице и на одной базе НДС; 4) вывод — три поставщика с наименьшей итоговой стоимостью. В сданной таблице 9 цен указаны за упаковку 6 шт, остальные — за штуку.',
+  'M тапсырысының чек-листі: 1) барлық 120 позиция; 2) әр бағада сілтеме мен күн; 3) бағалар бір бірлікте және ҚҚС-тың бір негізінде; 4) қорытынды — жалпы құны ең аз үш жеткізуші. Тапсырылған кестеде 9 баға 6 даналық қаптамаға, қалғаны данаға берілген.',
+  'Checklist for an M order: 1) all 120 items; 2) a link and date for every price; 3) prices in one unit and on one VAT basis; 4) a finding naming the three suppliers with the lowest total cost. In the delivered table 9 prices are per pack of 6 and the rest per unit.'],
+ ['Какой пункт чек-листа не выполнен?','Чек-листтің қай тармағы орындалмаған?','Which checklist item fails?'],
+ [['Пункт 1: позиций в упаковках нельзя считать полными','1-тармақ: қаптамадағы позицияларды толық деп санауға болмайды','Item 1: items priced per pack cannot count as complete'],
+  ['Пункт 4: без единой единицы вывод не сделать','4-тармақ: бірыңғай бірліксіз қорытынды жасалмайды','Item 4: no finding is possible without one unit'],
+  ['Пункт 3: девять цен не пересчитаны в цену за штуку','3-тармақ: тоғыз баға бір данаға қайта есептелмеген','Item 3: nine prices are not converted to per unit']],
+ 2,
+ ['Все 120 позиций есть, ссылки и даты на месте — нарушено требование единой единицы. Вывод по пункту 4 тоже станет неверным, но причина и исправление относятся к пункту 3: пересчитать 9 цен за штуку.',
+  'Барлық 120 позиция бар, сілтемелер мен күндер орнында — бірыңғай бірлік талабы бұзылған. 4-тармақтағы қорытынды да қате болады, бірақ себебі мен түзетуі 3-тармаққа жатады: 9 бағаны данаға қайта есептеу.',
+  'All 120 items are present with links and dates; the one-unit rule is broken. The finding in item 4 will also be wrong, but the cause and the fix belong to item 3: convert the nine prices to per unit.']),
+Q('prices-08',
+ ['На одну позицию у поставщика две цены: на сайте сегодня 2 450 ₸, в его PDF-прайсе от 1 октября — 2 300 ₸.',
+  'Бір позицияға жеткізушіде екі баға бар: бүгін сайтта 2 450 ₸, оның 1 қазандағы PDF-прайсында — 2 300 ₸.',
+  'One item has two prices from the same supplier: 2,450 ₸ on the website today and 2,300 ₸ in its PDF price list dated 1 October.'],
+ ['Какую цену записать?','Қай бағаны жазасыз?','Which price do you record?'],
+ [['2 300 ₸: она ниже, и клиенту так выгоднее для закупки','2 300 ₸: ол төмен, сатып алу үшін клиентке тиімдірек','2,300 ₸: it is lower, which suits the client better'],
+  ['Среднее двух источников — 2 375 ₸','Екі дереккөздің орташасы — 2 375 ₸','The average of both sources, 2,375 ₸'],
+  ['2 450 ₸ с датой, прайс от 1.10 — в примечании','2 450 ₸ күнімен, 1.10 прайсы — ескертпеде','2,450 ₸ with the date; the 1 Oct list in a note']],
+ 2,
+ ['Берут самый свежий проверяемый источник и указывают дату. Старый прайс полезно упомянуть: клиент может уточнить цену у поставщика. Среднее двух цен не существует ни в одном источнике.',
+  'Ең жаңа тексерілетін дереккөз алынып, күні жазылады. Ескі прайсты атап өткен пайдалы: клиент бағаны жеткізушіден нақтылай алады. Екі бағаның орташасы ешбір дереккөзде жоқ.',
+  'Use the most recent verifiable source and give its date. Mentioning the older list helps the client query the supplier. An average of two prices exists in no source.']),
+Q('prices-09',
+ ['Цены собраны в тенге, но поставщик В указывает 950 рублей за упаковку. Клиент сравнивает всё в тенге.',
+  'Бағалар теңгемен жиналды, бірақ В жеткізуші қаптамаға 950 рубль деп көрсетеді. Клиент бәрін теңгемен салыстырады.',
+  'Prices are collected in tenge, but supplier C quotes 950 roubles per pack. The client compares everything in tenge.'],
+ ['Как поступить с ценой В?','В бағасын қалай өңдейсіз?','What do you do with C’s price?'],
+ [['Оставить в рублях: клиент пересчитает сам','Рубльде қалдыру: клиент өзі есептейді','Leave it in roubles; the client can convert it'],
+  ['Пересчитать по курсу на дату сбора, курс и источник указать','Жинау күнгі бағаммен есептеп, бағам мен дереккөзін көрсету','Convert at the rate on the collection date, citing the rate and source'],
+  ['Пересчитать по курсу «примерно 5 ₸ за рубль», чтобы не тратить время на поиск','Бағам іздеуге уақыт кетпес үшін «рубльге шамамен 5 ₸» бағамымен есептеу','Convert at a rough “about 5 ₸ per rouble” rate to save time looking up the rate']],
+ 1,
+ ['В одной таблице все цены должны быть в одной валюте, иначе сравнение ломается. Курс меняется, поэтому дату и источник курса записывают — так результат можно проверить.',
+  'Бір кестеде барлық баға бір валютада болуы керек, әйтпесе салыстыру бұзылады. Бағам өзгереді, сондықтан бағамның күні мен дереккөзі жазылады — нәтижені тексеруге болады.',
+  'All prices in one table must be in one currency, or the comparison breaks. Rates move, so record the date and source of the rate to keep the result checkable.']),
+Q('prices-10',
+ ['Две строки в сравнении: у А «Перчатки нитриловые M, 100 шт» — 2 900 ₸; у Б «Перчатки нитрил. M, 50 пар» — 3 100 ₸.',
+  'Салыстырудағы екі жол: А-да «Нитрил қолғап M, 100 дана» — 2 900 ₸; Б-да «Нитрил қолғап M, 50 жұп» — 3 100 ₸.',
+  'Two rows in the comparison: A lists “Nitrile gloves M, 100 pcs” at 2,900 ₸; B lists “Nitrile gloves M, 50 pairs” at 3,100 ₸.'],
+ ['Можно ли сравнивать эти строки напрямую?','Бұл жолдарды тікелей салыстыруға бола ма?','Can these rows be compared directly?'],
+ [['Нет: в Б вдвое больше перчаток, Б выгоднее','Жоқ: Б-да қолғап екі есе көп, Б тиімді','No: B has twice as many gloves, so B is the better deal'],
+  ['Нет: названия разные, это разные товары','Жоқ: атаулары әртүрлі, бұл әртүрлі тауар','No: different names mean different products'],
+  ['Да: 50 пар — это 100 шт, А ниже на 200 ₸','Иә: 50 жұп = 100 дана, А 200 ₸ төмен','Yes: 50 pairs are 100 pcs, and A is 200 ₸ lower']],
+ 2,
+ ['Перчатки считают и штуками, и парами: 50 пар — это те же 100 штук. Объём одинаковый, поэтому сравнение прямое, а единицу стоит привести к одной в столбце.',
+  'Қолғапты данамен де, жұппен де санайды: 50 жұп — сол 100 дана. Көлем бірдей, сондықтан тікелей салыстыруға болады, ал бағандағы бірлікті біріздендірген жөн.',
+  'Gloves are counted both in pieces and in pairs: 50 pairs are the same 100 pieces. The quantity matches, so compare directly and use one unit in the column.']),
+Q('prices-11',
+ ['Чтобы вы сравнили новые предложения, клиент прислал свою прошлую закупочную таблицу: цены, условия и телефоны менеджеров поставщиков.',
+  'Жаңа ұсыныстарды салыстыру үшін клиент өткен сатып алу кестесін жіберді: бағалар, шарттар және жеткізуші менеджерлерінің телефондары.',
+  'To help you compare new offers, the client sent last year’s purchasing table: prices, terms and the phone numbers of supplier managers.'],
+ ['Что делать с этой таблицей после приёмки работы?','Жұмыс қабылданған соң бұл кестемен не істейсіз?','What happens to this table after the work is accepted?'],
+ [['Сохранить контакты менеджеров себе для будущих заказов','Менеджерлердің байланыстарын келесі тапсырыстарға сақтап қою','Keep the managers’ contacts for future orders'],
+  ['Удалить свою копию: она нужна была только для задачи','Өз көшірмеңізді өшіру: ол тек осы тапсырмаға керек болды','Delete your own copy: it was only for this task'],
+  ['Выложить в портфолио, убрав название клиента','Клиент атауын алып, портфолиоға салу','Post it in a portfolio without the client’s name']],
+ 1,
+ ['Материалы клиента используются только для его задачи. Чужие контакты и закупочные цены — коммерческая информация; удаление названия не делает её публичной.',
+  'Клиент материалдары тек оның тапсырмасына қолданылады. Бөгде байланыстар мен сатып алу бағалары — коммерциялық ақпарат; атауын өшіру оны жария етпейді.',
+  'Client materials are used only for that client’s task. Other people’s contacts and purchase prices are commercial information; removing a name does not make them public.'])
+],
+
+// ───────────────────────── Spreadsheets and price lists ─────────────────────────
+excel:[
+Q('excel-01',
+ ['Формула =ВПР(A2;Прайс!A:C;3;0) (VLOOKUP) возвращает #Н/Д для артикула KB-104, хотя на листе «Прайс» он виден.',
+  '=ВПР(A2;Прайс!A:C;3;0) (VLOOKUP) формуласы KB-104 артикулы үшін #Н/Д қайтарады, бірақ «Прайс» парағында ол көрініп тұр.',
+  'The formula =VLOOKUP(A2,Price!A:C,3,0) returns #N/A for item code KB-104, although the code is visible on the Price sheet.'],
+ ['Что проверить первым?','Алдымен нені тексересіз?','What do you check first?'],
+ [['Точное совпадение кода: пробел в конце, число как текст','Кодтың дәл сәйкестігі: соңындағы бос орын, мәтін ретіндегі сан','Exact match of the code: a trailing space or a number stored as text'],
+  ['Заменить 0 на 1 в конце формулы, чтобы она нашла ближайшее значение','Формула ең жақын мәнді табуы үшін оның соңындағы 0-ді 1-ге ауыстыру','Change the final 0 to 1 so that the formula finds the nearest matching value'],
+  ['Обернуть в ЕСЛИОШИБКА(…;0), чтобы ошибка исчезла','Қате жоғалуы үшін ЕСЛИОШИБКА(…;0) ішіне орау','Wrap it in IFERROR(…,0) so the error disappears']],
+ 0,
+ ['#Н/Д при точном поиске почти всегда значит, что значения различаются невидимо: пробелы или формат. Приблизительный поиск вернёт чужую строку, а ЕСЛИОШИБКА спрячет проблему и подставит ноль.',
+  'Дәл іздеудегі #Н/Д көбіне мәндердің көзге көрінбей ерекшеленетінін білдіреді: бос орын не пішім. Жуық іздеу басқа жолды қайтарады, ал ЕСЛИОШИБКА мәселені жасырып, нөл қояды.',
+  'With exact matching, #N/A almost always means the values differ invisibly: spaces or format. Approximate matching returns the wrong row, and IFERROR hides the problem behind a zero.']),
+Q('excel-02',
+ ['После удаления столбца D итог =СУММ(B2:B50)*D1 (D1 — курс) показывает #ССЫЛКА! (#REF!).',
+  'D бағанын өшіргеннен кейін =СУММ(B2:B50)*D1 (D1 — бағам) қорытындысы #ССЫЛКА! (#REF!) көрсетеді.',
+  'After column D was deleted, the total =SUM(B2:B50)*D1 (D1 holds the exchange rate) shows #REF!.'],
+ ['Как исправить?','Қалай түзетесіз?','How do you fix it?'],
+ [['Вписать итог числом, раз ячейки с курсом больше нет на листе','Бағам ұяшығы жоқ болғандықтан, қорытындыны санмен жазу','Type the total in as a number since the rate cell is gone'],
+  ['Скопировать формулу итога из соседней ячейки','Қорытынды формуласын көрші ұяшықтан көшіру','Copy the total formula from the neighbouring cell'],
+  ['Вернуть столбец или сослаться на новую ячейку курса','Бағанды қайтару немесе жаңа бағам ұяшығына сілтеу','Restore the column or point to the new rate cell']],
+ 2,
+ ['#ССЫЛКА! значит, что ячейка, на которую ссылалась формула, удалена. Нужно восстановить источник или указать новый и проверить другие формулы, которые на него ссылались. Число вместо формулы перестанет обновляться.',
+  '#ССЫЛКА! формула сілтеген ұяшықтың өшірілгенін білдіреді. Дереккөзді қайтару не жаңасын көрсету және оған сілтеген басқа формулаларды тексеру керек. Формула орнындағы сан жаңармайды.',
+  '#REF! means the cell the formula pointed to was deleted. Restore the source or point to a new one, then check other formulas that used it. A typed number will stop updating.']),
+Q('excel-03',
+ ['В столбце A встречаются «Молоко», «молоко » (с пробелом) и «Молоко 2,5%». Формула =СУММЕСЛИ(A:A;"Молоко";C:C) (SUMIF) даёт меньше, чем ручной подсчёт строк молока.',
+  'A бағанында «Молоко», «молоко » (бос орынмен) және «Молоко 2,5%» кездеседі. =СУММЕСЛИ(A:A;"Молоко";C:C) (SUMIF) формуласы сүт жолдарын қолмен санағаннан аз береді.',
+  'Column A contains “Milk”, “milk ” (with a space) and “Milk 2.5%”. The formula =SUMIF(A:A,"Milk",C:C) gives less than a manual count of the milk rows.'],
+ ['В чём причина и что делать?','Себебі неде және не істеу керек?','What is the cause and what do you do?'],
+ [['Формуле не хватает строк: сложить весь столбец C','Формулаға жолдар жетпейді: бүкіл C бағанын қосу','The formula misses rows: sum the whole of column C instead'],
+  ['Названия записаны по-разному: привести их к одному виду','Атаулар әртүрлі жазылған: оларды бір түрге келтіру','The names are written differently: make them consistent'],
+  ['Регистр букв: заменить в формуле «Молоко» на «молоко» с маленькой','Әріп регистрі: формулада «Молоко» сөзін «молоко» деп ауыстыру','Letter case: change “Milk” to “milk” in the formula']],
+ 1,
+ ['СУММЕСЛИ сравнивает текст целиком и не учитывает регистр, поэтому дело не в заглавной букве. Строки с пробелом и с «2,5%» не совпадают с условием. Сначала единое написание (с согласия клиента — какие позиции считать молоком), потом сумма.',
+  'СУММЕСЛИ мәтінді толық салыстырады және регистрді ескермейді, сондықтан мәселе бас әріпте емес. Бос орыны бар және «2,5%» жолдары шартқа сәйкес келмейді. Алдымен бірыңғай жазу (қай позиция сүт саналатынын клиентпен келісу), содан кейін сома.',
+  'SUMIF compares whole text and ignores case, so capital letters are not the issue. Rows with a trailing space or “2.5%” do not match the condition. Make the names consistent first (agree with the client which items count as milk), then sum.']),
+Q('excel-04',
+ ['Прайс на 1 240 строк, ключ — артикул. 37 артикулов встречаются дважды: у 30 строки полностью одинаковые, у 7 различается цена. Бриф: «удалить дубликаты».',
+  '1 240 жолдық прайс, кілті — артикул. 37 артикул екі рет кездеседі: 30-ында жолдар толық бірдей, 7-еуінде бағасы әртүрлі. Бриф: «қайталанғандарды өшіру».',
+  'A price list has 1,240 rows keyed by item code. 37 codes appear twice: 30 pairs are identical rows, 7 pairs have different prices. The brief says “remove duplicates”.'],
+ ['Что вы сделаете?','Не істейсіз?','What do you do?'],
+ [['Удалить 30 полных копий, 7 спорных показать клиенту','30 толық көшірмені өшіріп, 7 даулы жолды клиентке көрсету','Remove the 30 exact copies and show the client the 7 conflicts'],
+  ['Удалить все повторы, оставив первую строку каждого артикула','Әр артикулдың бірінші жолын қалдырып, барлық қайталауды өшіру','Remove every repeat and keep the first row of each code'],
+  ['Ничего не удалять: у части повторов цены разные','Ештеңе өшірмеу: кейбір қайталауда бағалар әртүрлі','Remove nothing at all, because some of the repeats have different prices']],
+ 0,
+ ['Полные копии — настоящие дубликаты, их удаляют. Если цены различаются, исполнитель не знает, какая верна: автоматическое удаление молча выберет случайную цену. Такие строки возвращают клиенту на решение.',
+  'Толық көшірмелер — нағыз қайталау, оларды өшіреді. Бағалар әртүрлі болса, орындаушы қайсысы дұрыс екенін білмейді: автоматты өшіру кездейсоқ бағаны үнсіз таңдайды. Мұндай жолдарды шешу үшін клиентке қайтарады.',
+  'Exact copies are true duplicates and are removed. When prices differ, the performer cannot know which is right; automatic removal silently picks one. Those rows go back to the client to decide.']),
+Q('excel-05',
+ ['Столбец «Цена» прижат к левому краю, СУММ возвращает 0. В ячейках значения вида «1 250» с неразрывным пробелом внутри.',
+  '«Баға» бағаны сол жаққа тығыз тұр, СУММ 0 қайтарады. Ұяшықтарда ішінде үзілмейтін бос орыны бар «1 250» сияқты мәндер.',
+  'The Price column is left-aligned and SUM returns 0. The cells hold values like “1 250” with a non-breaking space inside.'],
+ ['Как сделать цены числами?','Бағаларды қалай санға айналдырасыз?','How do you turn the prices into numbers?'],
+ [['Убрать неразрывные пробелы и преобразовать текст в число','Үзілмейтін бос орындарды алып, мәтінді санға айналдыру','Remove the non-breaking spaces and convert the text to numbers'],
+  ['Сменить формат ячеек на «Числовой» — этого хватит','Ұяшық пішімін «Сандық» деп ауыстыру — осы жеткілікті','Set the cell format to Number; that is enough'],
+  ['Посчитать итог на калькуляторе и вписать числом','Қорытындыны калькулятормен есептеп, санмен жазу','Work out the total on a calculator and type it in']],
+ 0,
+ ['Смена формата не превращает уже введённый текст в число. Нужно удалить неразрывные пробелы (замена или ПОДСТАВИТЬ/SUBSTITUTE), преобразовать в число и сверить сумму на выборке.',
+  'Пішімді ауыстыру енгізілген мәтінді санға айналдырмайды. Үзілмейтін бос орындарды өшіріп (ауыстыру не ПОДСТАВИТЬ/SUBSTITUTE), санға айналдырып, соманы іріктеме бойынша салыстыру керек.',
+  'Changing the format does not turn text already entered into numbers. Remove the non-breaking spaces (Replace or SUBSTITUTE), convert to numbers and check the total on a sample.']),
+Q('excel-06',
+ ['Наценка записана в ячейке H1. В E2 формула =D2*(1+H1). После протягивания вниз по E3:E200 цены продажи совпали с закупочными.',
+  'Үстеме баға H1 ұяшығында. E2-де =D2*(1+H1) формуласы. E3:E200 бойынша төмен созғаннан кейін сату бағалары сатып алу бағасымен бірдей болып шықты.',
+  'The markup is in cell H1. E2 holds =D2*(1+H1). After filling down to E3:E200, the selling prices equal the purchase prices.'],
+ ['В чём ошибка?','Қате неде?','What went wrong?'],
+ [['Наценка в процентах, а Excel не умножает на проценты','Үстеме пайызбен жазылған, ал Excel пайызға көбейтпейді','The markup is a percentage and Excel cannot multiply by percentages'],
+  ['Ссылка H1 сдвинулась на H2, H3…; нужно $H$1','H1 сілтемесі H2, H3… деп жылжыды; $H$1 керек','The H1 reference shifted to H2, H3…; it needs $H$1'],
+  ['Формулы при протягивании не копируются','Созу кезінде формулалар көшірілмейді','Filling down does not copy formulas']],
+ 1,
+ ['Относительная ссылка при копировании смещается: в E3 стало =D3*(1+H2), а H2 пустая. Абсолютная ссылка $H$1 закрепляет ячейку наценки.',
+  'Салыстырмалы сілтеме көшіргенде жылжиды: E3-те =D3*(1+H2) болды, ал H2 бос. $H$1 абсолюттік сілтемесі үстеме ұяшығын бекітеді.',
+  'A relative reference moves when copied: E3 became =D3*(1+H2), and H2 is empty. The absolute reference $H$1 locks the markup cell.']),
+Q('excel-07',
+ ['Даты в столбце B пришли из выгрузки текстом. После сортировки по возрастанию 01.12.2026 стоит выше 03.11.2026.',
+  'B бағанындағы күндер жүктемеден мәтін болып келді. Өсу ретімен сұрыптағаннан кейін 01.12.2026 күні 03.11.2026-дан жоғары тұр.',
+  'The dates in column B came from an export as text. After an ascending sort, 01.12.2026 sits above 03.11.2026.'],
+ ['Как получить правильный порядок?','Дұрыс ретті қалай аласыз?','How do you get the correct order?'],
+ [['Сортировать по убыванию — порядок развернётся','Кему ретімен сұрыптау — сонда рет керісінше болады','Sort in descending order and the order will flip'],
+  ['Поставить формат «Дата» и сразу сортировать снова','«Күн» пішімін қойып, қайта сұрыптау','Apply the Date format and sort again straight away'],
+  ['Преобразовать текст в даты, потом отсортировать','Мәтінді күнге айналдырып, содан кейін сұрыптау','Convert the text to real dates, then sort']],
+ 2,
+ ['Текст сортируется по символам: «01…» раньше «03…» независимо от месяца. Формат ячейки не меняет уже введённый текст; нужно преобразование (Текст по столбцам или ДАТАЗНАЧ/DATEVALUE с верным форматом).',
+  'Мәтін таңба бойынша сұрыпталады: айына қарамастан «01…» «03…»-тен бұрын тұрады. Ұяшық пішімі енгізілген мәтінді өзгертпейді; түрлендіру керек (Мәтінді бағандарға бөлу не ДАТАЗНАЧ/DATEVALUE дұрыс пішіммен).',
+  'Text sorts character by character, so “01…” comes before “03…” whatever the month. A cell format does not change text already entered; convert it (Text to Columns or DATEVALUE with the right format).']),
+Q('excel-08',
+ ['Чек-лист заказа S: 1) дубликатов по артикулу нет; 2) 100% строк в формате «Артикул | Название | Ед. | Цена»; 3) выборка 10% строк совпадает с исходником. При самопроверке выборки 50 строк в двух цена в 10 раз больше исходной.',
+  'S тапсырысының чек-листі: 1) артикул бойынша қайталау жоқ; 2) жолдардың 100%-ы «Артикул | Атауы | Өлш. | Баға» пішімінде; 3) жолдардың 10% іріктемесі бастапқы файлмен сәйкес. 50 жолдық іріктемені өзіңіз тексергенде екеуінде баға бастапқыдан 10 есе үлкен.',
+  'Checklist for an S order: 1) no duplicate item codes; 2) 100% of rows in the format “Code | Name | Unit | Price”; 3) a 10% sample of rows matches the source. In your own check of a 50-row sample, two prices are ten times the source value.'],
+ ['Что не пройдено и что делать?','Не өтпеді және не істеу керек?','What fails and what do you do?'],
+ [['Пункт 2: значит, нарушен формат цены в двух строках','2-тармақ: демек, екі жолда баға пішімі бұзылған','Item 2: the price format is broken in two rows'],
+  ['Пункт 3: найти причину и проверить весь столбец цен','3-тармақ: себебін тауып, бүкіл баға бағанын тексеру','Item 3: find the cause and check the whole price column'],
+  ['Ничего: 48 из 50 — это 96%, так допустимо','Ештеңе: 50-ден 48 — 96%, бұл жарайды','Nothing: 48 of 50 is 96%, which is acceptable']],
+ 1,
+ ['Выборка должна совпадать с исходником полностью. Ошибка ×10 обычно системная (сдвиг разделителя или лишний ноль при очистке), поэтому исправляют причину во всём столбце, а не только две найденные строки.',
+  'Іріктеме бастапқы файлмен толық сәйкес болуы керек. ×10 қатесі әдетте жүйелі (бөлгіштің жылжуы не тазалау кезіндегі артық нөл), сондықтан табылған екі жолды ғана емес, бүкіл бағандағы себепті түзетеді.',
+  'The sample must match the source completely. A ×10 error is usually systematic (a shifted separator or an extra zero during cleanup), so fix the cause across the column, not just the two rows found.']),
+Q('excel-09',
+ ['Новый прайс поставщика (980 строк) нужно сопоставить со старым (1 020 строк) по артикулу и показать, как изменились цены.',
+  'Жеткізушінің жаңа прайсын (980 жол) ескісімен (1 020 жол) артикул бойынша салыстырып, бағалардың қалай өзгергенін көрсету керек.',
+  'A supplier’s new price list (980 rows) must be matched to the old one (1,020 rows) by item code to show how prices changed.'],
+ ['Как не потерять позиции?','Позицияларды қалай жоғалтпайсыз?','How do you avoid losing items?'],
+ [['Сверить в обе стороны, выбывшие и новые — отдельными списками','Екі жақты салыстырып, шыққан және жаңа позицияларды бөлек тізімдеу','Match both ways and list dropped and new items separately'],
+  ['Подтянуть старую цену в новый прайс, строки с #Н/Д удалить','Ескі бағаны жаңа прайсқа тартып, #Н/Д жолдарын өшіру','Pull old prices into the new list and delete rows with #N/A'],
+  ['Отсортировать оба файла по артикулу и сравнить строки по порядку','Екі файлды артикул бойынша сұрыптап, жолдарды бір-бірімен ретімен салыстыру','Sort both files and compare the rows in order']],
+ 0,
+ ['Сопоставление в одну сторону теряет позиции, которых нет в новом прайсе, а #Н/Д в новом — это новые товары. Построчное сравнение ломается при первом же пропуске.',
+  'Бір жақты салыстыру жаңа прайста жоқ позицияларды жоғалтады, ал жаңасындағы #Н/Д — жаңа тауарлар. Жол бойынша салыстыру алғашқы олқылықта-ақ бұзылады.',
+  'Matching one way loses items missing from the new list, and #N/A in the new list marks new products. A row-by-row comparison breaks at the first gap.']),
+Q('excel-10',
+ ['Сводная таблица построена на диапазоне A1:F500. Клиент дописал ещё 120 строк ниже, нажал «Обновить» — итоги не изменились.',
+  'Жиынтық кесте A1:F500 ауқымында құрылған. Клиент төменге тағы 120 жол қосып, «Жаңарту» басты — қорытынды өзгермеді.',
+  'A pivot table is built on the range A1:F500. The client added 120 rows below and clicked Refresh, but the totals did not change.'],
+ ['Как исправить?','Қалай түзетесіз?','How do you fix it?'],
+ [['Нажать «Обновить» ещё раз: строки подхватываются не сразу','«Жаңарту» тағы басу: жолдар бірден қосылмайды','Click Refresh again; new rows are not picked up at once'],
+  ['Расширить источник или оформить данные как таблицу','Дереккөзді кеңейту не деректерді кесте етіп рәсімдеу','Extend the source or format the data as a table'],
+  ['Вставить новые строки поверх старых внутри диапазона','Жаңа жолдарды ауқым ішіндегі ескі жолдардың үстіне көшіріп қою','Paste the new rows over old ones inside the range']],
+ 1,
+ ['Сводная читает только указанный диапазон, строки ниже 500 в него не входят. Нужно изменить источник; «умная» таблица (Ctrl+T) расширяется сама. Вставка поверх уничтожит старые данные.',
+  'Жиынтық кесте тек көрсетілген ауқымды оқиды, 500-ден төменгі жолдар оған кірмейді. Дереккөзді өзгерту керек; «ақылды» кесте (Ctrl+T) өзі кеңейеді. Үстінен қою ескі деректерді жояды.',
+  'A pivot reads only its stated range, and rows below 500 are outside it. Change the source; a structured table (Ctrl+T) grows by itself. Pasting over old rows destroys data.']),
+Q('excel-11',
+ ['Бриф размера S: очистить прайс, без анализа. Во время работы вы видите, что у 15 позиций цена продажи ниже закупочной.',
+  'S өлшемді бриф: прайсты тазалау, талдаусыз. Жұмыс кезінде 15 позицияда сату бағасы сатып алу бағасынан төмен екенін көресіз.',
+  'Size S brief: clean up a price list, no analysis. While working you notice that 15 items sell below their purchase price.'],
+ ['Как поступить?','Қалай әрекет етесіз?','What do you do?'],
+ [['Поднять эти цены до уровня закупки плюс 20% наценки','Бұл бағаларды сатып алу бағасы плюс 20% үстемеге дейін көтеру','Raise those prices to the purchase cost plus a 20% markup'],
+  ['Промолчать: анализ в размер S не входит','Үндемеу: талдау S өлшеміне кірмейді','Say nothing, because analysis is not part of size S'],
+  ['Цены не менять, список 15 позиций — клиенту','Бағаны өзгертпей, 15 позиция тізімін клиентке беру','Leave prices as they are and send the client the 15 items']],
+ 2,
+ ['Исполнитель не меняет цены без решения клиента и не расширяет задачу. Но заметную проблему в данных стоит сообщить: короткий список — это факт, а не анализ и не рекомендация.',
+  'Орындаушы клиент шешімінсіз бағаны өзгертпейді және тапсырманы кеңейтпейді. Бірақ деректердегі айқын мәселе туралы айтқан жөн: қысқа тізім — талдау да, ұсыныс та емес, факт.',
+  'The performer does not change prices without the client’s decision or widen the task. A visible data problem is still worth reporting: a short list is a fact, not analysis or advice.'])
+],
+
+// ───────────────────────── Product cards ─────────────────────────
+catalog:[
+Q('catalog-01',
+ ['Шаблон клиента для карточек на Kaspi: название = тип товара + бренд + модель + ключевая характеристика; без цены, акций и восклицательных знаков. Товар — электрический чайник Teplo TK-17, 1,7 л, белый.',
+  'Kaspi карточкаларына арналған клиент үлгісі: атауы = тауар түрі + бренд + модель + негізгі сипаттама; бағасыз, акциясыз, леп белгісінсіз. Тауар — Teplo TK-17 электр шәйнегі, 1,7 л, ақ.',
+  'The client’s template for Kaspi cards: title = product type + brand + model + key feature; no price, promotions or exclamation marks. The product is a Teplo TK-17 electric kettle, 1.7 l, white.'],
+ ['Какое название соответствует шаблону?','Қай атау үлгіге сай?','Which title follows the template?'],
+ [['Teplo TK-17 — быстрый и надёжный, акция недели!','Teplo TK-17 — жылдам әрі сенімді, апта акциясы!','Teplo TK-17 — fast and reliable, deal of the week!'],
+  ['Чайник электрический Teplo TK-17, 1,7 л, белый','Teplo TK-17 электр шәйнегі, 1,7 л, ақ','Electric kettle Teplo TK-17, 1.7 l, white'],
+  ['Teplo TK-17, 1,7 л, белый, электрочайник','Teplo TK-17, 1,7 л, ақ, шәйнек','Teplo TK-17, 1.7 l, white, kettle']],
+ 1,
+ ['Название по шаблону начинается с типа товара, затем бренд, модель и главный параметр. Рекламные слова и акции в названии шаблон запрещает, а без типа товара покупатель не поймёт, что это.',
+  'Үлгі бойынша атау тауар түрінен басталады, одан кейін бренд, модель және негізгі параметр. Үлгі атауда жарнамалық сөз бен акцияға тыйым салады, ал тауар түрі болмаса, сатып алушы оның не екенін түсінбейді.',
+  'Under the template the title starts with the product type, then brand, model and the main feature. The template bans promotional words in titles, and without the type a buyer cannot tell what it is.']),
+Q('catalog-02',
+ ['Клиент прислал по кроссовкам: бренд, модель, цвет, материал верха. Шаблон клиента для Wildberries требует ещё обязательные поля: размеры (RU/EU и длина стопы), пол, сезон, страна производства.',
+  'Клиент кроссовкалар бойынша жіберді: бренд, модель, түс, сыртқы материал. Клиенттің Wildberries үлгісі тағы міндетті өрістерді талап етеді: өлшемдер (RU/EU және табан ұзындығы), жынысы, маусымы, өндірілген елі.',
+  'For trainers, the client sent brand, model, colour and upper material. The client’s Wildberries template also requires: sizes (RU/EU and foot length), gender, season and country of manufacture.'],
+ ['Что делать с пустыми обязательными полями?','Бос міндетті өрістермен не істейсіз?','What do you do about the empty required fields?'],
+ [['Запросить данные у клиента, не заполняя догадками','Болжаммен толтырмай, жетіспейтін деректерді клиенттен сұрау','Ask the client for the data and do not fill in guesses'],
+  ['Заполнить по похожим моделям этого бренда у конкурентов','Бәсекелестердегі осы брендтің ұқсас модельдері бойынша толтыру','Fill them in from similar models sold by competitors'],
+  ['Сдать как есть: заполнено всё, что прислали','Сол күйі тапсыру: жіберілгеннің бәрі толтырылды','Deliver as it is: everything that was sent is filled in']],
+ 0,
+ ['Обязательные поля без данных — это вопрос к клиенту: список недостающего по каждой карточке. Догадки дают ошибки в размерах и возвраты; пустые поля не пройдут проверку площадки.',
+  'Деректері жоқ міндетті өрістер — клиентке сұрақ: әр карточка бойынша жетіспейтін тізім. Болжам өлшемде қате мен қайтаруға әкеледі; бос өрістер алаң тексеруінен өтпейді.',
+  'Required fields without data are a question for the client: a list of what is missing for each card. Guesses cause size errors and returns, and empty fields fail the marketplace check.']),
+Q('catalog-03',
+ ['Требования к главному фото в шаблоне клиента: белый фон, товар занимает не меньше 80% кадра, без надписей и водяных знаков, от 900×1200 px. Присланное фото: белый фон, 1200×1600 px, логотип магазина в углу.',
+  'Клиент үлгісіндегі басты фотоға қойылатын талаптар: ақ фон, тауар кадрдың кемінде 80%-ын алады, жазусыз және су белгісіз, 900×1200 px-тен. Жіберілген фото: ақ фон, 1200×1600 px, бұрышында дүкен логотипі.',
+  'The client’s template requires the main photo to have a white background, the product filling at least 80% of the frame, no text or watermarks, at least 900×1200 px. The photo sent: white background, 1200×1600 px, shop logo in the corner.'],
+ ['Подходит ли фото как главное?','Фото басты фото ретінде жарай ма?','Can this photo be the main image?'],
+ [['Да: фон белый, а размер даже больше минимального','Иә: фоны ақ, өлшемі ең азынан үлкен','Yes: the background is white and it is above the minimum size'],
+  ['Да, если уменьшить его ровно до 900×1200','Иә, егер оны дәл 900×1200-ге кішірейтсе','Yes, if it is scaled down to exactly 900×1200'],
+  ['Нет: логотип — это надпись, нужно фото без него','Жоқ: логотип — жазу, онсыз фото керек','No: the logo counts as text, so a clean photo is needed']],
+ 2,
+ ['Одно нарушенное требование делает фото непригодным как главное. Размер и фон в порядке, но логотип в кадре запрещён; уменьшение размера логотип не убирает.',
+  'Бір бұзылған талап фотоны басты фотоға жарамсыз етеді. Өлшемі мен фоны дұрыс, бірақ кадрдағы логотипке тыйым салынған; кішірейту логотипті алмайды.',
+  'One broken requirement makes the photo unusable as the main image. Size and background are fine, but a logo in the frame is not allowed, and scaling does not remove it.']),
+Q('catalog-04',
+ ['В 30 карточках поле «Вес» заполнено по-разному: «0,5 кг», «500 г», «500», «0.5». В шаблоне клиента поле называется «Вес, г» и принимает только число.',
+  '30 карточкада «Салмағы» өрісі әртүрлі толтырылған: «0,5 кг», «500 г», «500», «0.5». Клиент үлгісінде өріс «Салмағы, г» деп аталады және тек сан қабылдайды.',
+  'In 30 cards the Weight field is filled in different ways: “0.5 kg”, “500 g”, “500”, “0.5”. The client’s template names the field “Weight, g” and accepts numbers only.'],
+ ['Как привести поле в порядок?','Өрісті қалай ретке келтіресіз?','How do you tidy up the field?'],
+ [['Оставить как есть: значение везде понятно человеку','Сол күйі қалдыру: әр мәннің мағынасы адамға бәрібір түсінікті','Leave it as it is: a person can understand every value'],
+  ['Везде граммы числом: 0,5 кг и 0.5 → 500','Барлық жерде граммды санмен: 0,5 кг және 0.5 → 500','Grams as a number everywhere: 0.5 kg and 0.5 → 500'],
+  ['Удалить поле, раз в нём разнобой','Өрісті өшіру, өйткені онда әралуандық бар','Delete the field because it is inconsistent']],
+ 1,
+ ['Поле, которое читает площадка, должно быть в единице шаблона и без текста. Значение «0.5» без единицы стоит сверить с клиентом, если по товару неясно, килограммы это или что-то другое.',
+  'Алаң оқитын өріс үлгі бірлігінде және мәтінсіз болуы керек. Бірлігі жоқ «0.5» мәнін, егер тауарға қарап килограмм екені анық болмаса, клиентпен тексерген жөн.',
+  'A field read by the marketplace must be in the template’s unit, with no text. Check a bare “0.5” with the client if the product does not make clear it is kilograms.']),
+Q('catalog-05',
+ ['Товар — термокружка 450 мл с крышкой. На площадке есть категории «Термосы и термокружки» и «Кружки и чашки».',
+  'Тауар — қақпағы бар 450 мл термокружка. Алаңда «Термостар мен термокружкалар» және «Кружкалар мен шыныаяқтар» санаттары бар.',
+  'The product is a 450 ml travel mug with a lid. The marketplace has the categories “Thermoses and travel mugs” and “Mugs and cups”.'],
+ ['Куда поместить карточку?','Карточканы қай санатқа орналастырасыз?','Where do you place the card?'],
+ [['«Кружки и чашки»: там больше покупателей','«Кружкалар мен шыныаяқтар»: онда сатып алушы әлдеқайда көп','“Mugs and cups”: it is the category with more shoppers'],
+  ['В обе категории, создав две одинаковые карточки','Екі бірдей карточка жасап, екі санатқа да','Both, by creating two identical cards'],
+  ['«Термосы и термокружки»: по типу самого товара','«Термостар мен термокружкалар»: тауар түріне сай','“Thermoses and travel mugs”: by product type']],
+ 2,
+ ['Категория задаёт набор обязательных атрибутов и то, где товар найдут в поиске и фильтрах. Её выбирают по типу товара; дубли карточек площадки обычно запрещают и объединяют.',
+  'Санат міндетті атрибуттар жиынын және тауардың іздеу мен сүзгіде қай жерде табылатынын анықтайды. Оны тауар түріне қарай таңдайды; алаңдар әдетте қайталанған карточкаға тыйым салып, біріктіреді.',
+  'The category sets the required attributes and where the product appears in search and filters. Choose it by product type; marketplaces usually forbid and merge duplicate cards.']),
+Q('catalog-06',
+ ['Клиент просит написать в описании крема «лечит акне за 3 дня». В паспорте товара и на упаковке такого свойства нет.',
+  'Клиент крем сипаттамасына «безеуді 3 күнде емдейді» деп жазуды сұрайды. Тауар паспорты мен қаптамасында мұндай қасиет жоқ.',
+  'The client asks you to write “cures acne in 3 days” in a cream’s description. The product data sheet and packaging make no such claim.'],
+ ['Как поступить?','Қалай әрекет етесіз?','What do you do?'],
+ [['Написать: так хочет клиент, ответственность на нём','Жазу: клиент солай қалайды, жауапкершілік соның мойнында','Write it: the client wants it and is responsible'],
+  ['Смягчить формулировку до «помогает от акне»','Тұжырымды «безеуге көмектеседі» деп жұмсарту','Soften it to “helps with acne” so the claim is milder'],
+  ['Писать по паспорту и объяснить клиенту почему','Паспорт бойынша жазып, себебін клиентке түсіндіру','Write from the data sheet and tell the client why']],
+ 2,
+ ['Описание опирается на подтверждённые свойства. Лечебное обещание без оснований вводит покупателя в заблуждение и может привести к блокировке карточки; мягкая формулировка остаётся тем же обещанием.',
+  'Сипаттама расталған қасиеттерге сүйенеді. Негізсіз емдік уәде сатып алушыны адастырады және карточканың бұғатталуына әкелуі мүмкін; жұмсақ тұжырым да сол уәде болып қала береді.',
+  'A description relies on confirmed properties. An unsupported medical promise misleads buyers and can get the card blocked; a softer wording is still the same promise.']),
+Q('catalog-07',
+ ['Футболка одной модели в 4 цветах и 5 размерах. Шаблон клиента: одна модель — одна карточка с вариантами «цвет × размер», у каждого варианта свой артикул и остаток.',
+  'Бір модельдегі футболка 4 түсте және 5 өлшемде. Клиент үлгісі: бір модель — «түс × өлшем» нұсқалары бар бір карточка, әр нұсқаның өз артикулы мен қалдығы бар.',
+  'One T-shirt model comes in 4 colours and 5 sizes. The client’s template: one model, one card with “colour × size” variants, each variant with its own code and stock.'],
+ ['Как оформить товар?','Тауарды қалай рәсімдейсіз?','How do you set up the product?'],
+ [['Одна карточка, 20 вариантов с артикулами','Бір карточка, 20 нұсқа артикулымен','One card with 20 variants, each with a code'],
+  ['20 отдельных карточек без связи между ними','Өзара байланыссыз 20 жеке карточка','20 separate cards with no link between them'],
+  ['Одна карточка, цвета и размеры — в описании','Бір карточка, түстер мен өлшемдер — сипаттамада','One card, listing colours and sizes in the text']],
+ 0,
+ ['По шаблону варианты связаны в одной карточке: 4 × 5 = 20 сочетаний, у каждого свой артикул и остаток. Перечисление в описании не даёт покупателю выбрать размер, а отдельные карточки разбивают отзывы.',
+  'Үлгі бойынша нұсқалар бір карточкада байланысады: 4 × 5 = 20 үйлесім, әрқайсысының өз артикулы мен қалдығы бар. Сипаттамадағы тізім сатып алушыға өлшем таңдатпайды, ал жеке карточкалар пікірлерді бөліп жібереді.',
+  'Under the template, variants are linked in one card: 4 × 5 = 20 combinations, each with its own code and stock. A list in the text lets no one pick a size, and separate cards split the reviews.']),
+Q('catalog-08',
+ ['Чек-лист заказа M на 30 карточек: 1) заполнены все обязательные поля; 2) каждая карточка сверена с данными клиента; 3) названия по шаблону; 4) фото по требованиям. При самопроверке: в 4 карточках объём «500 мл», в таблице клиента у этих товаров 750 мл.',
+  '30 карточкаға арналған M тапсырысының чек-листі: 1) барлық міндетті өріс толтырылған; 2) әр карточка клиент деректерімен салыстырылған; 3) атаулар үлгі бойынша; 4) фото талапқа сай. Өзіңіз тексергенде: 4 карточкада көлемі «500 мл», ал клиент кестесінде бұл тауарларда 750 мл.',
+  'Checklist for an M order of 30 cards: 1) all required fields complete; 2) every card checked against the client’s data; 3) titles follow the template; 4) photos meet the requirements. In your own check, 4 cards say “500 ml” while the client’s table says 750 ml for those products.'],
+ ['Какой пункт чек-листа не выполнен?','Чек-листтің қай тармағы орындалмаған?','Which checklist item fails?'],
+ [['Пункт 2: данные не совпадают с таблицей клиента','2-тармақ: деректер клиент кестесімен сәйкес емес','Item 2: the data do not match the client’s table'],
+  ['Пункт 1: поле объёма заполнено с ошибкой','1-тармақ: көлем өрісі қатемен толтырылған','Item 1: the volume field is filled in wrongly'],
+  ['Пункт 3: объём в названии указан неверно','3-тармақ: атаудағы көлем қате көрсетілген','Item 3: the volume in the title is wrong']],
+ 0,
+ ['Поле заполнено, значит пункт 1 выполнен; формат названия тоже может быть верным. Нарушена сверка с данными клиента: исправить 4 карточки и проверить, не повторяется ли ошибка в других.',
+  'Өріс толтырылған, демек 1-тармақ орындалды; атау пішімі де дұрыс болуы мүмкін. Клиент деректерімен салыстыру бұзылған: 4 карточканы түзетіп, қате басқасында қайталанбағанын тексеру керек.',
+  'The field is filled, so item 1 passes, and the title format may be correct too. The check against the client’s data fails: fix the 4 cards and see whether the error repeats elsewhere.']),
+Q('catalog-09',
+ ['Чтобы карточку кружки чаще находили, коллега предлагает добавить в конец описания строку: «кружка чашка стакан бокал подарок маме подарок папе подарок коллеге».',
+  'Кружка карточкасы жиі табылуы үшін әріптес сипаттаманың соңына жол қосуды ұсынады: «кружка шыныаяқ стақан бокал анаға сыйлық әкеге сыйлық әріптеске сыйлық».',
+  'To make a mug card easier to find, a colleague suggests adding a line at the end of the description: “mug cup glass tumbler gift for mum gift for dad gift for colleague”.'],
+ ['Как поступить?','Қалай әрекет етесіз?','What do you do?'],
+ [['Добавить строку: поиск площадки так лучше находит товар','Жолды қосу: алаң іздеуі тауарды осылай әлдеқайда жақсы табады','Add the line: the marketplace search will then find the product better'],
+  ['Вписать синонимы через запятую прямо в название','Синонимдерді үтір арқылы тікелей атауға жазу','Put the synonyms in the title, separated by commas'],
+  ['Включить нужные запросы в текст и атрибуты естественно','Қажетті сұраныстарды мәтін мен атрибуттарға табиғи енгізу','Work useful search terms naturally into text and attributes']],
+ 2,
+ ['Набор слов-повторов ухудшает читаемость, а площадки могут счесть его нарушением. Запросы покупателей лучше отразить в связном описании и в заполненных атрибутах — по ним работают фильтры.',
+  'Қайталанған сөздер жиыны оқуды қиындатады, ал алаңдар оны бұзушылық деп санауы мүмкін. Сатып алушы сұраныстарын байланысты сипаттама мен толтырылған атрибуттарда көрсеткен дұрыс — сүзгілер солар бойынша жұмыс істейді.',
+  'A string of repeated keywords hurts readability and marketplaces may treat it as a violation. Reflect buyers’ search terms in a coherent description and in complete attributes, which the filters use.']),
+Q('catalog-10',
+ ['В таблице клиента у двух разных товаров — шампуня 250 мл и бальзама 250 мл — указан один и тот же штрихкод 4870000012345.',
+  'Клиент кестесінде екі түрлі тауарда — 250 мл сусабын мен 250 мл бальзамда — бір штрихкод тұр: 4870000012345.',
+  'In the client’s table two different products, a 250 ml shampoo and a 250 ml conditioner, share the same barcode 4870000012345.'],
+ ['Что вы сделаете?','Не істейсіз?','What do you do?'],
+ [['Отметить конфликт и запросить верные штрихкоды','Қайшылықты белгілеп, дұрыс штрихкодтарды сұрау','Flag the conflict and ask the client for the correct barcodes'],
+  ['Изменить последнюю цифру у второго товара','Екінші тауардың соңғы цифрын өзгерту','Change the last digit of the second product’s code'],
+  ['Удалить штрихкод у обоих: это поле для карточки не главное','Екеуінен де штрихкодты өшіру: өріс маңызды емес','Remove the barcode from both, since the field does not matter much for a card']],
+ 0,
+ ['Штрихкод однозначно определяет товар; выдуманный код не пройдёт проверку контрольной цифры или совпадёт с чужим товаром. Верный код есть только у клиента или производителя.',
+  'Штрихкод тауарды бірмәнді анықтайды; ойдан шығарылған код бақылау цифрын тексеруден өтпейді не бөгде тауармен сәйкес келеді. Дұрыс код тек клиентте не өндірушіде бар.',
+  'A barcode identifies one product; an invented code fails the check digit or collides with another product. Only the client or the manufacturer has the correct one.']),
+Q('catalog-11',
+ ['Своих фото у клиента нет. Он просит взять фото этого же товара из карточки конкурента на Ozon: «товар ведь тот же».',
+  'Клиенттің өз фотосы жоқ. Ол осы тауардың фотосын Ozon-дағы бәсекелес карточкасынан алуды сұрайды: «тауар бәрібір сол».',
+  'The client has no photos of their own and asks you to take the photos of the same product from a competitor’s Ozon card: “it is the same product anyway”.'],
+ ['Как поступить?','Қалай әрекет етесіз?','What do you do?'],
+ [['Взять фото конкурента: товар действительно тот же','Бәсекелес фотосын алу: тауар шынымен сол','Use the competitor’s photos, as the product really is the same'],
+  ['Взять фото, отразив и обрезав, чтобы не совпадали','Сәйкес келмеуі үшін фотоны айналдырып, қиып алу','Use them, but mirror and crop so they do not match'],
+  ['Нужны фото с правами: свои или разрешение владельца','Құқығы бар фото керек: өз фотосы не иесінің рұқсаты','Use photos with rights: the client’s own or the owner’s permission']],
+ 2,
+ ['Права на фото принадлежат тому, кто снимал, а не продавцу товара. Изменённое чужое фото остаётся чужим. Выход — фото клиента, производителя с разрешением или новая съёмка.',
+  'Фотоға құқық тауар сатушыға емес, түсірген адамға тиесілі. Өзгертілген бөгде фото бөгде болып қалады. Шешім — клиент фотосы, рұқсаты бар өндіруші фотосы не жаңа түсірілім.',
+  'Photo rights belong to whoever took the photo, not to the seller of the product. An altered copy is still someone else’s. Use the client’s photos, the manufacturer’s with permission, or a new shoot.'])
+],
+
+// ───────────────────────── Competitor analysis (level 2) ─────────────────────────
+information:[
+Q('information-01',
+ ['Цены на капучино 0,3 л у четырёх соседних кофеен: А — 1 200 ₸; Б — 990 ₸ (акция до конца недели, обычная 1 290 ₸); В — 1 100 ₸; Г — 1 350 ₸.',
+  'Төрт көрші кофеханадағы 0,3 л капучино бағасы: А — 1 200 ₸; Б — 990 ₸ (апта соңына дейін акция, әдеттегі 1 290 ₸); В — 1 100 ₸; Г — 1 350 ₸.',
+  'Prices of a 0.3 l cappuccino at four nearby coffee shops: A 1,200 ₸; B 990 ₸ (promotion until the end of the week, regular 1,290 ₸); C 1,100 ₸; D 1,350 ₸.'],
+ ['Клиент спрашивает, какова обычная цена у соседей. Что ответить?','Клиент көршілердің әдеттегі бағасы қандай екенін сұрайды. Не жауап бересіз?','The client asks what the neighbours’ usual price is. What do you answer?'],
+ [['1 160 ₸ — среднее по ценам на витрине сегодня','1 160 ₸ — бүгінгі сөредегі бағалардың орташасы','1,160 ₸, the average of today’s displayed prices'],
+  ['990 ₸ — минимальная цена рынка, на неё и равняться','990 ₸ — нарықтағы ең төмен баға, соған қарау керек','990 ₸, the market minimum, which is the price the client should match'],
+  ['1 235 ₸ по обычным ценам, акция Б — отдельно','Әдеттегі бағамен 1 235 ₸, Б акциясы — бөлек','1,235 ₸ at regular prices, with B’s promotion shown apart']],
+ 2,
+ ['Вопрос об обычной цене, поэтому берут регулярные цены: (1 200 + 1 290 + 1 100 + 1 350) / 4 = 1 235 ₸. Временная акция Б исказила бы среднее до 1 160 ₸; её показывают отдельной строкой.',
+  'Сұрақ әдеттегі баға туралы, сондықтан тұрақты бағалар алынады: (1 200 + 1 290 + 1 100 + 1 350) / 4 = 1 235 ₸. Б-ның уақытша акциясы орташаны 1 160 ₸-ге бұрмалар еді; ол бөлек жолмен көрсетіледі.',
+  'The question is about the usual price, so use regular prices: (1,200 + 1,290 + 1,100 + 1,350) / 4 = 1,235 ₸. B’s temporary promotion would pull the average down to 1,160 ₸; show it on a separate line.']),
+Q('information-02',
+ ['У клиента пицца 30 см стоит 3 200 ₸, у конкурента пицца 35 см — 3 900 ₸. Клиент считает, что конкурент «дороже на 700 ₸».',
+  'Клиентте 30 см пицца 3 200 ₸, бәсекелесте 35 см пицца — 3 900 ₸. Клиент бәсекелесті «700 ₸ қымбат» деп санайды.',
+  'The client’s 30 cm pizza costs 3,200 ₸ and a competitor’s 35 cm pizza 3,900 ₸. The client thinks the competitor is “700 ₸ more expensive”.'],
+ ['Как сравнить корректно?','Қалай дұрыс салыстырасыз?','How do you compare them properly?'],
+ [['По цене за см²: у конкурента ≈ 4,05 ₸, у клиента ≈ 4,53 ₸','См² бағасымен: бәсекелесте ≈ 4,05 ₸, клиентте ≈ 4,53 ₸','Per cm²: about 4.05 ₸ for the competitor, 4.53 ₸ for the client'],
+  ['Как есть: конкурент дороже на 700 ₸, это и есть главный вывод','Сол күйі: бәсекелес 700 ₸ қымбат, қорытынды осы','As it is: the competitor costs 700 ₸ more, and that is the main finding'],
+  ['Никак: размеры разные, эту строку надо исключить','Ешқалай: өлшемдері әртүрлі, бұл жолды алып тастау керек','Not at all: the sizes differ, so drop this row']],
+ 0,
+ ['Разные порции сравнивают на единицу: площадь 30 см — около 707 см², 35 см — около 962 см². 3 200 / 707 ≈ 4,53 ₸ и 3 900 / 962 ≈ 4,05 ₸: за единицу конкурент ниже примерно на 10%. Цену порции тоже показывают.',
+  'Әртүрлі порция бірлікпен салыстырылады: 30 см ауданы шамамен 707 см², 35 см — шамамен 962 см². 3 200 / 707 ≈ 4,53 ₸ және 3 900 / 962 ≈ 4,05 ₸: бірлікке шаққанда бәсекелес шамамен 10% төмен. Порция бағасы да көрсетіледі.',
+  'Different portions are compared per unit: a 30 cm pizza is about 707 cm², a 35 cm one about 962 cm². 3,200 / 707 ≈ 4.53 ₸ and 3,900 / 962 ≈ 4.05 ₸, so per unit the competitor is about 10% lower. Show the portion price too.']),
+Q('information-03',
+ ['Цена конкурента есть в двух местах: в посте его Instagram четырёхмесячной давности и в меню на 2ГИС, обновлённом неделю назад. Цифры разные.',
+  'Бәсекелес бағасы екі жерде бар: оның Instagram-дағы төрт ай бұрынғы жазбасында және бір апта бұрын жаңартылған 2ГИС мәзірінде. Сандары әртүрлі.',
+  'A competitor’s price appears in two places: an Instagram post from four months ago and a 2GIS menu updated a week ago. The figures differ.'],
+ ['Какую цену записать?','Қай бағаны жазасыз?','Which price do you record?'],
+ [['Из поста: это официальный аккаунт самого конкурента','Жазбадағы: бұл бәсекелестің өз ресми аккаунты','The post’s: it is the competitor’s own official account'],
+  ['Из свежего меню 2ГИС с датой, пост отметить устаревшим','Жаңа 2ГИС мәзірінен күнімен, жазбаны ескірген деп белгілеу','The recent 2GIS menu with its date; mark the post as outdated'],
+  ['Среднее двух значений, чтобы учесть оба источника','Екі дереккөзді де ескеру үшін екі мәннің орташасы','The average of both, so that both sources count']],
+ 1,
+ ['При расхождении берут самый свежий проверяемый источник и указывают дату. Официальный, но старый пост может показывать прошлую цену; среднее двух цен не существует ни у кого в меню.',
+  'Сәйкессіздік болса, ең жаңа тексерілетін дереккөз алынып, күні жазылады. Ресми, бірақ ескі жазба өткен бағаны көрсетуі мүмкін; екі бағаның орташасы ешкімнің мәзірінде жоқ.',
+  'When sources disagree, use the most recent verifiable one and give its date. An official but old post may show a past price, and the average of two prices is on nobody’s menu.']),
+Q('information-04',
+ ['Оптовые конкуренты не публикуют цены. Коллега предлагает представиться покупателем от выдуманной компании и запросить у них прайс.',
+  'Көтерме бәсекелестер бағаны жарияламайды. Әріптес ойдан шығарылған компания атынан сатып алушы болып, олардан прайс сұрауды ұсынады.',
+  'Wholesale competitors do not publish prices. A colleague suggests posing as a buyer from a made-up company and asking them for a price list.'],
+ ['Как поступить?','Қалай әрекет етесіз?','What do you do?'],
+ [['Запросить прайс под видом покупателя: так все делают','Сатып алушы болып прайс сұрау: бәрі солай істейді','Ask for the list posing as a buyer; everyone does it'],
+  ['Попросить знакомого в компании переслать прайс','Компаниядағы танысыңыздан прайсты жіберуді сұрау','Ask an acquaintance inside the company to forward it'],
+  ['Только открытые источники; иначе — «нет в доступе»','Тек ашық дереккөздер; болмаса — «қолжетімсіз»','Use open sources only; otherwise mark “not public”']],
+ 2,
+ ['Анализ строится на открытых и честно полученных данных. Обман и внутренние документы конкурента создают риски для клиента и платформы. Отсутствие цены — тоже результат, его отмечают явно.',
+  'Талдау ашық және адал алынған деректерге негізделеді. Алдау мен бәсекелестің ішкі құжаттары клиент пен платформаға қауіп төндіреді. Бағаның болмауы да нәтиже, оны анық белгілейді.',
+  'Analysis rests on open, honestly obtained data. Deception and a competitor’s internal documents create risks for the client and the platform. A missing price is also a result; mark it clearly.']),
+Q('information-05',
+ ['Бриф размера S: до 20 позиций и 5 полей — название, цена, объём, наличие, ссылка. В чате клиент просит добавить ещё рейтинг, число отзывов и 10 позиций.',
+  'S өлшемді бриф: 20 позицияға дейін және 5 өріс — атауы, бағасы, көлемі, бар-жоғы, сілтеме. Чатта клиент тағы рейтинг, пікір саны және 10 позиция қосуды сұрайды.',
+  'Size S brief: up to 20 items and 5 fields: name, price, size, availability, link. In chat the client asks to add rating, review count and 10 more items.'],
+ ['Что ответить клиенту?','Клиентке не деп жауап бересіз?','How do you reply?'],
+ [['Это больше размера S: дополнить бриф или взять M','Бұл S өлшемінен көп: брифті толықтыру не M алу','That exceeds size S: update the brief or move to size M'],
+  ['Сделать молча: клиент доволен, а споров потом будет меньше','Үнсіз жасау: клиент риза болады, кейін дау да аз болады','Just do it: the client is happy and there is less risk of a dispute'],
+  ['Отказать без объяснений: в брифе этого нет','Түсіндірмей бас тарту: брифте бұл жоқ','Refuse without explanation, as it is not in the brief']],
+ 0,
+ ['Объём S ограничен 20 позициями и 5 полями. Расширение без изменения брифа ломает цену, срок и чек-лист приёмки. Правильно объяснить границы и предложить способ оформить больший объём.',
+  'S көлемі 20 позиция мен 5 өріспен шектелген. Брифті өзгертпей кеңейту баға мен мерзімді және қабылдау чек-листін бұзады. Шекараны түсіндіріп, үлкен көлемді рәсімдеу жолын ұсынған дұрыс.',
+  'Size S is limited to 20 items and 5 fields. Widening it without changing the brief breaks the price, deadline and acceptance checklist. Explain the limits and offer a way to order more.']),
+Q('information-06',
+ ['Вывод исполнителя в отчёте: «Конкурент Б — лидер рынка». В таблице: у Б самые низкие цены по 12 из 20 позиций и больше всего отзывов на 2ГИС.',
+  'Есептегі орындаушы қорытындысы: «Б бәсекелес — нарық көшбасшысы». Кестеде: Б-да 20 позицияның 12-сі бойынша ең төмен баға және 2ГИС-те ең көп пікір.',
+  'The performer’s report says: “Competitor B is the market leader.” The table shows B has the lowest price on 12 of 20 items and the most reviews on 2GIS.'],
+ ['Как исправить вывод?','Қорытындыны қалай түзетесіз?','How do you fix the finding?'],
+ [['Оставить: низкие цены и отзывы и есть лидерство','Қалдыру: төмен баға мен пікір — көшбасшылықтың өзі','Keep it: low prices and reviews are what leadership means'],
+  ['Убрать вывод: анализ должен быть без выводов','Қорытындыны алып тастау: талдауда қорытынды болмауы керек','Delete it: an analysis should contain no conclusions'],
+  ['Писать, что видно: цены по 12 из 20 и отзывы','Көрінгенін жазу: 20-ның 12-сінде баға және пікірлер','State what the data show: prices on 12 of 20, and reviews']],
+ 2,
+ ['Вывод не должен идти дальше данных: долю рынка и продажи эта таблица не показывает. Точная формулировка с цифрами полезнее громкой и выдерживает вопрос клиента «откуда это?».',
+  'Қорытынды деректерден аспауы керек: бұл кесте нарық үлесі мен сатылымды көрсетпейді. Сандары бар нақты тұжырым дабыралы сөзден пайдалы және клиенттің «бұл қайдан?» деген сұрағына төтеп береді.',
+  'A finding must not go beyond the data: this table shows neither market share nor sales. A precise statement with numbers is more useful and survives the client’s question “where does this come from?”.']),
+Q('information-07',
+ ['Чек-лист: 1) 20 позиций у 4 конкурентов; 2) у каждой цены источник и дата; 3) акционные цены отмечены отдельно; 4) краткие выводы с опорой на таблицу. У конкурента В в таблице 1 490 ₸ без пометки, а на сайте рядом — «акция до 15.12, было 1 990 ₸».',
+  'Чек-лист: 1) 4 бәсекелестің 20 позициясы; 2) әр бағада дереккөз бен күн; 3) акциялық бағалар бөлек белгіленген; 4) кестеге сүйенген қысқа қорытынды. В бәсекелесінде кестеде 1 490 ₸ белгісіз, ал сайтта қасында — «15.12 дейін акция, бұрын 1 990 ₸».',
+  'Checklist: 1) 20 items from 4 competitors; 2) a source and date for every price; 3) promotional prices marked separately; 4) short findings based on the table. For competitor C the table shows 1,490 ₸ with no mark, while the site says “promotion until 15.12, was 1,990 ₸”.'],
+ ['Какой пункт не выполнен?','Қай тармақ орындалмаған?','Which item fails?'],
+ [['Пункт 3: промо-цена записана как обычная','3-тармақ: промо-баға әдеттегідей жазылған','Item 3: a promo price is recorded as regular'],
+  ['Пункт 2: у этой цены неверный источник','2-тармақ: бұл бағаның дереккөзі қате','Item 2: this price has the wrong source'],
+  ['Пункт 1: у конкурента В неполные данные по позиции','1-тармақ: В бәсекелесінің деректері толық емес','Item 1: competitor C’s data for this item are incomplete']],
+ 0,
+ ['Источник и позиция есть, но акционная цена записана как обычная. Это ещё и исказит выводы: В покажется ниже рынка, хотя после 15.12 цена вернётся к 1 990 ₸.',
+  'Дереккөз де, позиция да бар, бірақ акциялық баға әдеттегідей жазылған. Бұл қорытындыны да бұрмалайды: В нарықтан төмен болып көрінеді, бірақ 15.12-ден кейін баға 1 990 ₸-ге қайтады.',
+  'The source and the item are there, but a promotional price is recorded as regular. It also skews the findings: C looks below the market, though after 15.12 the price returns to 1,990 ₸.']),
+Q('information-08',
+ ['У конкурента Г нет трёх из 20 позиций сравнения: на сайте и в 2ГИС этих товаров нет.',
+  'Г бәсекелесінде салыстырудағы 20 позицияның үшеуі жоқ: бұл тауарлар сайтта да, 2ГИС-те де жоқ.',
+  'Competitor D does not sell three of the 20 items in the comparison: they are missing from both its site and 2GIS.'],
+ ['Как отразить это в таблице?','Мұны кестеде қалай көрсетесіз?','How do you show this in the table?'],
+ [['Пусто, пометка «нет в ассортименте», без учёта в средних','Бос, «ассортиментте жоқ» белгісі, орташаға қосылмайды','Blank, marked “not sold”, and left out of averages'],
+  ['Поставить 0 ₸: товара нет, значит цена ноль','0 ₸ қою: тауар жоқ, демек бағасы нөл','Enter 0 ₸: no product means a price of zero'],
+  ['Подставить цену ближайшего аналога у Г','Г-дағы ең жақын баламаның бағасын қою','Use the price of D’s closest similar product']],
+ 0,
+ ['Ноль в цене обрушит средние и минимумы, а цена аналога — это уже другой товар. Отсутствие товара — тоже информация для клиента: пробел в ассортименте конкурента.',
+  'Бағадағы нөл орташа мен ең аз мәнді құлатады, ал балама бағасы — басқа тауар. Тауардың болмауы да клиентке ақпарат: бәсекелес ассортиментіндегі олқылық.',
+  'A zero price wrecks averages and minimums, and a similar product’s price is a different product. The gap is information too: a hole in the competitor’s range.']),
+Q('information-09',
+ ['Клиент — кофейня у университета. Бриф: «ближайшие конкуренты в радиусе 1 км». Вы нашли две кофейни в 300 м, сетевую кофейню в ТРЦ в другом районе и кофе на АЗС в 800 м.',
+  'Клиент — университет жанындағы кофехана. Бриф: «1 км радиустағы жақын бәсекелестер». Сіз 300 м жердегі екі кофехананы, басқа аудандағы СОО-дағы желілік кофехананы және 800 м жердегі ЖҚС-тағы кофені таптыңыз.',
+  'The client is a coffee shop by a university. Brief: “nearest competitors within 1 km”. You found two coffee shops 300 m away, a chain café in a mall in another district, and coffee at a petrol station 800 m away.'],
+ ['Кого включить в сравнение?','Салыстыруға кімді қосасыз?','Who goes into the comparison?'],
+ [['Всех: чем больше данных, тем точнее вывод','Барлығын: дерек көп болған сайын, қорытынды дәл','Everyone: more data make a more accurate finding'],
+  ['Кофейни в 300 м и АЗС в 800 м, по брифу','Бриф бойынша 300 м-дегі кофеханалар мен 800 м-дегі ЖҚС','The two shops at 300 m and the petrol station at 800 m'],
+  ['Только сеть в ТРЦ: её знают все в городе','Тек СОО-дағы желілік кофехана: оны қаладағылардың бәрі біледі','Only the mall chain: everyone in the city knows that brand']],
+ 1,
+ ['Состав конкурентов задаёт бриф: радиус 1 км. АЗС продаёт кофе навынос и попадает в радиус. Сетевую кофейню в другом районе можно упомянуть отдельно, но не смешивать с выборкой.',
+  'Бәсекелестер құрамын бриф анықтайды: 1 км радиус. ЖҚС кофені алып кетуге сатады және радиусқа кіреді. Басқа аудандағы желілік кофехананы бөлек атап өтуге болады, бірақ іріктемеге араластырмау керек.',
+  'The brief sets the set of competitors: a 1 km radius. The petrol station sells takeaway coffee and is inside it. The mall chain in another district can be mentioned separately but not mixed into the sample.']),
+Q('information-10',
+ ['Цены конкурентов собраны в разные дни: А и Б — 2 декабря, Г — 15 декабря, В — 14 ноября. Отчёт сдаётся 16 декабря.',
+  'Бәсекелестер бағасы әр күні жиналған: А мен Б — 2 желтоқсан, Г — 15 желтоқсан, В — 14 қараша. Есеп 16 желтоқсанда тапсырылады.',
+  'Competitor prices were collected on different days: A and B on 2 December, D on 15 December, C on 14 November. The report is due on 16 December.'],
+ ['Что сделать с ценами В?','В бағаларымен не істейсіз?','What do you do about C’s prices?'],
+ [['Перепроверить на текущую дату или явно пометить','Қазіргі күнге қайта тексеру не анық белгілеу','Recheck them for the current date or flag them clearly'],
+  ['Удалить конкурента В из таблицы целиком','В бәсекелесін кестеден толық өшіру','Remove competitor C from the table entirely'],
+  ['Ничего: цены меняются редко, поэтому дата здесь не важна','Ештеңе: баға сирек өзгереді, күні маңызды емес','Nothing: prices rarely change, so the date does not matter']],
+ 0,
+ ['Месячные данные могут устареть, а сравнение должно быть на близкие даты. Лучше обновить цены; если это невозможно, дату и риск неактуальности указывают явно, а не прячут.',
+  'Бір айлық деректер ескіруі мүмкін, ал салыстыру жақын күндерге жасалуы керек. Бағаларды жаңартқан дұрыс; мүмкін болмаса, күні мен ескіру қаупі жасырылмай, анық көрсетіледі.',
+  'A month-old figure may be out of date, and a comparison needs close dates. Update the prices; if that is impossible, state the date and the risk openly rather than hiding it.']),
+Q('information-11',
+ ['У двух конкурентов цены в приложении доставки примерно на 15% выше, чем в меню зала. Бриф не уточняет канал продаж; клиент продаёт только в зале.',
+  'Екі бәсекелестің жеткізу қосымшасындағы бағасы зал мәзірінен шамамен 15% жоғары. Бриф сату арнасын нақтыламайды; клиент тек залда сатады.',
+  'Two competitors’ prices in a delivery app are about 15% above their in-store menus. The brief does not specify a channel; the client sells only in-store.'],
+ ['Какие цены брать?','Қай бағаларды аласыз?','Which prices do you use?'],
+ [['Из доставки: их удобнее собрать в одном месте','Жеткізуден: оларды бір жерден жинау әлдеқайда ыңғайлы','The delivery app’s, as they are easier to collect in one place'],
+  ['Цены зала у всех, канал указать в заголовке','Барлығында зал бағасы, арнасын тақырыпта көрсету','In-store prices for all, with the channel in the header'],
+  ['У каждого конкурента минимальную из двух','Әр бәсекелестің екеуінің ең азын','For each competitor, the lower of the two']],
+ 1,
+ ['Сравнивают один канал у всех, и тот, где работает клиент. Смешивание каналов или выбор минимума делает таблицу несопоставимой. Цены доставки можно добавить отдельным столбцом.',
+  'Барлығында бір арна салыстырылады, әрі клиент жұмыс істейтін арна. Арналарды араластыру не ең азын таңдау кестені салыстыруға келмейтін етеді. Жеткізу бағасын бөлек бағанмен қосуға болады.',
+  'Compare one channel for everyone, the one the client sells in. Mixing channels or taking the minimum makes the table inconsistent. Delivery prices can go in a separate column.'])
+],
+
+// ───────────────────────── Sales and ad reports (pilot, level 2, NDA) ─────────────────────────
+content:[
+Q('content-01',
+ ['Неделя рекламы: расход 60 000 ₸, клики 1 500, заказы 40, выручка этих заказов 300 000 ₸, валовая прибыль 30% выручки. В шаблоне клиента: CPA = расход / заказы; ROMI = (валовая прибыль − расход) / расход.',
+  'Жарнама аптасы: шығын 60 000 ₸, басу 1 500, тапсырыс 40, осы тапсырыстардың түсімі 300 000 ₸, жалпы пайда түсімнің 30%-ы. Клиент үлгісінде: CPA = шығын / тапсырыс; ROMI = (жалпы пайда − шығын) / шығын.',
+  'One ad week: spend 60,000 ₸, 1,500 clicks, 40 orders, revenue from those orders 300,000 ₸, gross profit 30% of revenue. The client’s template: CPA = spend / orders; ROMI = (gross profit − spend) / spend.'],
+ ['Какие CPA и ROMI записать?','Қандай CPA мен ROMI жазасыз?','Which CPA and ROMI do you report?'],
+ [['CPA 1 500 ₸; ROMI 500% — это выручка, делённая на расход','CPA 1 500 ₸; ROMI 500% — бұл түсімді шығынға бөлгендегі мән','CPA 1,500 ₸; ROMI 500%, which is revenue / spend'],
+  ['CPA 40 ₸; ROMI 400% — выручка минус расход, делённые на расход','CPA 40 ₸; ROMI 400% — түсім минус шығынды шығынға бөлу','CPA 40 ₸; ROMI 400%, revenue minus spend divided by spend'],
+  ['CPA 1 500 ₸; ROMI 50%: (90 000 ₸ прибыли − расход) / расход','CPA 1 500 ₸; ROMI 50%: (90 000 ₸ пайда − шығын) / шығын','CPA 1,500 ₸; ROMI 50%: (90,000 ₸ profit − spend) / spend']],
+ 2,
+ ['CPA = 60 000 / 40 = 1 500 ₸ (40 ₸ — это цена клика). Валовая прибыль 300 000 × 30% = 90 000 ₸; ROMI = (90 000 − 60 000) / 60 000 = 50%. Выручка / расход = 500% — это ROAS, другая метрика.',
+  'CPA = 60 000 / 40 = 1 500 ₸ (40 ₸ — басу бағасы). Жалпы пайда 300 000 × 30% = 90 000 ₸; ROMI = (90 000 − 60 000) / 60 000 = 50%. Түсім / шығын = 500% — бұл ROAS, басқа көрсеткіш.',
+  'CPA = 60,000 / 40 = 1,500 ₸ (40 ₸ is the cost per click). Gross profit is 300,000 × 30% = 90,000 ₸, so ROMI = (90,000 − 60,000) / 60,000 = 50%. Revenue / spend = 500% is ROAS, a different metric.']),
+Q('content-02',
+ ['Две кампании за неделю: А — 2 000 кликов и 50 заказов; Б — 800 кликов и 28 заказов.',
+  'Аптадағы екі науқан: А — 2 000 басу және 50 тапсырыс; Б — 800 басу және 28 тапсырыс.',
+  'Two campaigns in one week: A had 2,000 clicks and 50 orders; B had 800 clicks and 28 orders.'],
+ ['Какая кампания лучше превращает клики в заказы?','Қай науқан басуды тапсырысқа жақсы айналдырады?','Which campaign turns clicks into orders better?'],
+ [['Б: конверсия 3,5% против 2,5% у А','Б: конверсиясы 3,5%, ал А-да 2,5%','B: 3.5% conversion against 2.5% for A'],
+  ['А: у неё больше заказов, 50 против 28','А: оның тапсырысы көп, 28-ге қарсы 50','A: it brought more orders, 50 against 28'],
+  ['Одинаково: в обеих около 3%','Бірдей: екеуінде де шамамен 3%','Equal: both are about 3%']],
+ 0,
+ ['Конверсия = заказы / клики: 50 / 2 000 = 2,5%, 28 / 800 = 3,5%. Больше заказов у А из-за большего трафика, но каждый клик Б приносит заказ чаще.',
+  'Конверсия = тапсырыс / басу: 50 / 2 000 = 2,5%, 28 / 800 = 3,5%. А-ның тапсырысы трафик көп болғандықтан көп, бірақ Б-ның әр басуы тапсырысты жиі әкеледі.',
+  'Conversion = orders / clicks: 50 / 2,000 = 2.5% and 28 / 800 = 3.5%. A has more orders because it has more traffic, but each of B’s clicks turns into an order more often.']),
+Q('content-03',
+ ['NDA подписано, бриф: работать только с обезличенными данными. Клиент прислал выгрузку заказов, где есть имена и телефоны покупателей.',
+  'NDA қол қойылған, бриф: тек иесіздендірілген деректермен жұмыс істеу. Клиент сатып алушылардың аты мен телефоны бар тапсырыс жүктемесін жіберді.',
+  'The NDA is signed and the brief says: anonymised data only. The client sent an order export containing buyers’ names and phone numbers.'],
+ ['Что вы сделаете?','Не істейсіз?','What do you do?'],
+ [['Работать с файлом как есть: NDA ведь подписано','Файлмен сол күйі жұмыс істеу: NDA қол қойылған ғой','Work with the file as it is, since the NDA is signed'],
+  ['Сообщить клиенту, удалить файл, попросить обезличенный','Клиентке хабарлап, файлды өшіріп, иесіздендірілгенін сұрау','Tell the client, delete the file and ask for an anonymised one'],
+  ['Самому удалить столбцы с именами и продолжить работу','Аты бар бағандарды өзіңіз өшіріп, жұмысты жалғастыру','Delete the name columns yourself and carry on']],
+ 1,
+ ['NDA не заменяет правило брифа: персональные данные покупателей исполнителю не нужны. Клиент должен знать об ошибке, чтобы не повторить её, а файл с персональными данными у исполнителя оставаться не должен.',
+  'NDA бриф ережесін алмастырмайды: сатып алушылардың дербес деректері орындаушыға керек емес. Клиент қатені қайталамау үшін ол туралы білуі керек, ал дербес деректері бар файл орындаушыда қалмауы тиіс.',
+  'An NDA does not replace the brief’s rule: the performer does not need buyers’ personal data. The client must know about the mistake so it does not recur, and the file must not stay with the performer.']),
+Q('content-04',
+ ['Неделя 1 в выгрузке — 7 дней, продажи 700 000 ₸. Неделя 2 — только 5 дней (два дня не выгрузились), продажи 520 000 ₸.',
+  'Жүктемедегі 1-апта — 7 күн, сатылым 700 000 ₸. 2-апта — тек 5 күн (екі күн жүктелмеген), сатылым 520 000 ₸.',
+  'In the export, week 1 has 7 days and sales of 700,000 ₸. Week 2 has only 5 days (two days failed to export) and sales of 520,000 ₸.'],
+ ['Что написать в отчёте?','Есепте не жазасыз?','What goes in the report?'],
+ [['Продажи упали на 26%, и это главный вывод этой недели','Сатылым 26%-ға төмендеді — аптаның басты қорытындысы','Sales fell 26%, the key finding of the week'],
+  ['Дописать два дня средним значением и не упоминать','Екі күнді орташа мәнмен толтырып, айтпау','Fill the two days with the average and say nothing'],
+  ['В день: 100 000 и 104 000 ₸, двух дней нет в данных','Күніне: 100 000 және 104 000 ₸, екі күн деректе жоқ','Per day: 100,000 and 104,000 ₸, two days missing']],
+ 2,
+ ['Разные периоды сравнивают в среднем за день: 700 000 / 7 = 100 000, 520 000 / 5 = 104 000 ₸ — падения нет. Пропуск в данных указывают явно и просят полную выгрузку; додумывать цифры нельзя.',
+  'Әртүрлі кезеңдер күндік орташамен салыстырылады: 700 000 / 7 = 100 000, 520 000 / 5 = 104 000 ₸ — төмендеу жоқ. Деректегі олқылық анық көрсетіліп, толық жүктеме сұралады; сандарды ойдан толтыруға болмайды.',
+  'Periods of different length are compared per day: 700,000 / 7 = 100,000 and 520,000 / 5 = 104,000 ₸, so there is no drop. State the gap openly and ask for the full export; never invent the numbers.']),
+Q('content-05',
+ ['В кабинете Instagram за неделю 35 заказов, в Google Ads — 28. В учётной системе клиента за ту же неделю всего 48 заказов с рекламы.',
+  'Instagram кабинетінде аптада 35 тапсырыс, Google Ads-те — 28. Клиенттің есеп жүйесінде сол аптада жарнамадан барлығы 48 тапсырыс.',
+  'Instagram’s ad account shows 35 orders for the week and Google Ads 28. The client’s accounting system shows 48 ad orders in total for that week.'],
+ ['Как отразить это в отчёте?','Мұны есепте қалай көрсетесіз?','How do you show this in the report?'],
+ [['Сложить кабинеты: 63 заказа с рекламы','Кабинеттерді қосу: жарнамадан барлығы 63 тапсырыс','Add up the accounts: 63 ad orders'],
+  ['Учётная система ошибается, взять кабинеты','Есеп жүйесі қателеседі, кабинеттерді алу','The accounting system is wrong; use the ad accounts'],
+  ['Итог 48 из учёта, кабинеты — с пометкой','Қорытынды есептен 48, кабинеттер — белгімен','Total of 48 from accounting; accounts with a note']],
+ 2,
+ ['Рекламные кабинеты засчитывают заказ каждый себе, если покупатель видел обе рекламы, поэтому сумма больше реальной. Итог берут из учёта клиента, а данные кабинетов показывают с пометкой о пересечении.',
+  'Сатып алушы екі жарнаманы да көрсе, жарнама кабинеттері тапсырысты әрқайсысы өзіне есептейді, сондықтан сома нақтыдан көп. Қорытынды клиент есебінен алынады, ал кабинет деректері қиылысу туралы белгімен көрсетіледі.',
+  'If a buyer saw both ads, each account credits the order to itself, so the sum exceeds reality. Take the total from the client’s accounting and show the account figures with a note about the overlap.']),
+Q('content-06',
+ ['Заказ размера S: сводный отчёт по готовому шаблону клиента, без анализа. Заполняя шаблон, вы видите, что расход кампании «Зима» за неделю вырос втрое.',
+  'S өлшемді тапсырыс: клиенттің дайын үлгісі бойынша жиынтық есеп, талдаусыз. Үлгіні толтырғанда «Қыс» науқанының апталық шығыны үш есе өскенін көресіз.',
+  'A size S order: a summary report in the client’s ready template, no analysis. While filling it in, you see the “Winter” campaign’s weekly spend has tripled.'],
+ ['Как поступить?','Қалай әрекет етесіз?','What do you do?'],
+ [['Заполнить шаблон и коротко сообщить о скачке, без выводов','Үлгіні толтырып, секіріс туралы қорытындысыз қысқа хабарлау','Fill in the template and mention the jump briefly, without conclusions'],
+  ['Добавить к шаблону раздел с причинами скачка и рекомендациями','Үлгіге секірістің себептері мен ұсыныстары туралы жеке бөлім қосу','Add a section to the template on the causes of the jump and recommendations'],
+  ['Не упоминать: анализ в задачу не входит','Айтпау: талдау тапсырмаға кірмейді','Leave it out, as analysis is not part of the task']],
+ 0,
+ ['Размер S — без анализа, поэтому причины и рекомендации не пишут. Но сообщить заметный факт («расход вырос в 3 раза») — не анализ, а аккуратная передача результата.',
+  'S өлшемі — талдаусыз, сондықтан себептер мен ұсыныстар жазылмайды. Бірақ айқын фактіні («шығын 3 есе өсті») хабарлау — талдау емес, нәтижені ұқыпты тапсыру.',
+  'Size S excludes analysis, so causes and recommendations are out. But reporting a visible fact (“spend tripled”) is not analysis; it is a careful handover.']),
+Q('content-07',
+ ['За неделю 120 заказов на 2 400 000 ₸. Один из них — корпоративный заказ на 600 000 ₸, обычно таких не бывает.',
+  'Аптада 2 400 000 ₸-ге 120 тапсырыс. Оның бірі — 600 000 ₸-лік корпоративтік тапсырыс, әдетте мұндай болмайды.',
+  'The week had 120 orders worth 2,400,000 ₸. One was a corporate order of 600,000 ₸, which is unusual.'],
+ ['Какой средний чек указать?','Қандай орташа чек көрсетесіз?','Which average order value do you report?'],
+ [['15 126 ₸: крупный заказ просто удалить из данных','15 126 ₸: ірі тапсырысты деректен өшіру','15,126 ₸, after deleting the large order from the data'],
+  ['20 000 ₸ и 15 126 ₸ без корпоративного заказа','20 000 ₸ және корпоративтіксіз 15 126 ₸','20,000 ₸, and 15,126 ₸ without the corporate order'],
+  ['20 000 ₸: так верно, пояснения не нужны','20 000 ₸: бұл дұрыс, түсіндірме керек емес','20,000 ₸: it is correct and needs no comment']],
+ 1,
+ ['Общий средний чек — 2 400 000 / 120 = 20 000 ₸, без выброса — 1 800 000 / 119 ≈ 15 126 ₸. Обе цифры с пояснением честнее: удалять реальный заказ нельзя, но и скрывать его влияние тоже.',
+  'Жалпы орташа чек — 2 400 000 / 120 = 20 000 ₸, ерекше тапсырыссыз — 1 800 000 / 119 ≈ 15 126 ₸. Екі сан түсіндірмемен адалырақ: нақты тапсырысты өшіруге болмайды, оның әсерін жасыруға да болмайды.',
+  'The overall average is 2,400,000 / 120 = 20,000 ₸; without the outlier it is 1,800,000 / 119 ≈ 15,126 ₸. Both figures with a note are honest: you may not delete a real order, nor hide its effect.']),
+Q('content-08',
+ ['Чек-лист заказа M: 1) пять обезличенных выгрузок сведены в одну таблицу; 2) метрики посчитаны по формулам шаблона (CPA = расход / заказы); 3) динамика неделя к неделе; 4) три вывода со ссылкой на цифры. В отчёте CPA посчитан как расход / клики.',
+  'M тапсырысының чек-листі: 1) бес иесіздендірілген жүктеме бір кестеге жиналған; 2) көрсеткіштер үлгі формуласымен есептелген (CPA = шығын / тапсырыс); 3) аптадан аптаға динамика; 4) сандарға сілтемесі бар үш қорытынды. Есепте CPA шығын / басу деп есептелген.',
+  'Checklist for an M order: 1) five anonymised exports combined into one table; 2) metrics calculated with the template’s formulas (CPA = spend / orders); 3) week-on-week trend; 4) three findings referring to the numbers. The report calculates CPA as spend / clicks.'],
+ ['Какой пункт не выполнен?','Қай тармақ орындалмаған?','Which item fails?'],
+ [['Пункт 3: динамика с таким CPA неверна','3-тармақ: мұндай CPA-мен динамика қате','Item 3: the trend is wrong with that CPA'],
+  ['Пункт 4: выводы опираются не на те цифры','4-тармақ: қорытынды басқа сандарға сүйенеді','Item 4: the findings rely on the wrong numbers'],
+  ['Пункт 2: посчитана цена клика, а не CPA','2-тармақ: бұл CPA емес, басу бағасы','Item 2: it computes cost per click, not CPA']],
+ 2,
+ ['Расход / клики — это CPC, цена клика. Ошибка в формуле нарушает пункт 2; динамика и выводы пострадают как следствие и исправятся после пересчёта CPA по шаблону.',
+  'Шығын / басу — бұл CPC, басу бағасы. Формуладағы қате 2-тармақты бұзады; динамика мен қорытынды соның салдарынан зардап шегеді және CPA үлгі бойынша қайта есептелген соң түзеледі.',
+  'Spend / clicks is CPC, the cost per click. The formula error breaks item 2; the trend and findings suffer as a result and are fixed once CPA is recalculated with the template.']),
+Q('content-09',
+ ['На графике недельной выручки ось Y начинается с 1 900 000 ₸. Рост с 1 950 000 до 2 000 000 ₸ выглядит как удвоение.',
+  'Апталық түсім графигінде Y осі 1 900 000 ₸-ден басталады. 1 950 000-нан 2 000 000 ₸-ге өсу екі есе өскендей көрінеді.',
+  'On a weekly revenue chart the Y axis starts at 1,900,000 ₸. Growth from 1,950,000 to 2,000,000 ₸ looks like a doubling.'],
+ ['Как исправить график?','Графикті қалай түзетесіз?','How do you fix the chart?'],
+ [['Ось с нуля или подпись изменения: +2,6%','Осьті нөлден бастау не өзгеріс белгісі: +2,6%','Start the axis at zero or label the change: +2.6%'],
+  ['Оставить: так рост заметнее для клиента','Қалдыру: өсім клиентке осылай көрінеді','Keep it: the growth stands out more for the client'],
+  ['Убрать подписи оси, чтобы они не отвлекали','Назар аудармауы үшін ось белгілерін алып тастау','Remove the axis labels so they do not distract']],
+ 0,
+ ['Обрезанная ось преувеличивает изменение: на самом деле рост 50 000 / 1 950 000 ≈ 2,6%. Отчёт должен показывать масштаб честно; без подписей оси график вообще нельзя проверить.',
+  'Кесілген ось өзгерісті әсірелейді: шын мәнінде өсім 50 000 / 1 950 000 ≈ 2,6%. Есеп ауқымды адал көрсетуі керек; ось белгілері болмаса, графикті мүлде тексеруге болмайды.',
+  'A truncated axis exaggerates the change: growth is really 50,000 / 1,950,000 ≈ 2.6%. A report must show scale honestly, and without axis labels the chart cannot be checked at all.']),
+Q('content-10',
+ ['Отчёт по продажам сдан и принят. Однокурсник просит прислать его как пример для курсовой работы.',
+  'Сату есебі тапсырылып, қабылданды. Курстасыңыз оны курстық жұмысқа мысал ретінде жіберуді сұрайды.',
+  'The sales report was delivered and accepted. A classmate asks you to send it as an example for a coursework project.'],
+ ['Как поступить?','Қалай әрекет етесіз?','What do you do?'],
+ [['Не отправлять: данные клиента под NDA','Жібермеу: клиент деректері NDA бойынша','Do not send it: the client’s data are under NDA'],
+  ['Отправить только графики, без исходных таблиц','Бастапқы кестелерсіз тек графиктерді жіберу','Send only the charts, leaving out the source tables'],
+  ['Отправить, заменив название компании','Компания атауын ауыстырып жіберу','Send it with the company name replaced']],
+ 0,
+ ['По NDA данные клиента используются только для его задачи. Графики и обезличенные цифры всё равно раскрывают его продажи. Для примера можно сделать отчёт на вымышленных данных.',
+  'NDA бойынша клиент деректері тек оның тапсырмасына қолданылады. Графиктер мен иесіздендірілген сандар бәрібір оның сатылымын ашады. Мысал үшін ойдан алынған деректермен есеп жасауға болады.',
+  'Under the NDA the client’s data are used only for that client’s task. Charts and anonymised figures still reveal their sales. For an example, build a report on made-up data.']),
+Q('content-11',
+ ['В выгрузке CRM у 30% заказов источник «не указан». Остальные распределены: Instagram 40%, 2ГИС 20%, сайт 10%.',
+  'CRM жүктемесінде тапсырыстардың 30%-ында дереккөз «көрсетілмеген». Қалғаны бөлінген: Instagram 40%, 2ГИС 20%, сайт 10%.',
+  'In the CRM export, 30% of orders have source “not specified”. The rest split as Instagram 40%, 2GIS 20%, website 10%.'],
+ ['Как показать источники заказов?','Тапсырыс дереккөздерін қалай көрсетесіз?','How do you show order sources?'],
+ [['Распределить 30% пропорционально между каналами','30%-ды арналар арасында пропорционалды бөлу','Spread the 30% across channels in proportion'],
+  ['Отдельной строкой «не указан», не распределяя','«Көрсетілмеген» деп бөлек жолмен, бөлмей','As a separate “not specified” line, not spread'],
+  ['Отнести всё к Instagram, он крупнейший канал','Бәрін Instagram-ға жатқызу, ол ең ірі арна','Assign it all to Instagram, the largest channel']],
+ 1,
+ ['Без данных нельзя знать, откуда пришли эти заказы: любое распределение — догадка, выданная за факт. Строка «не указан» честно показывает размер пробела и подсказывает клиенту, что стоит настроить учёт.',
+  'Дерек болмаса, бұл тапсырыстардың қайдан келгенін білу мүмкін емес: кез келген бөлу — факт ретінде берілген болжам. «Көрсетілмеген» жолы олқылықтың көлемін адал көрсетеді және клиентке есепті баптау керектігін аңғартады.',
+  'Without data nobody knows where those orders came from; any split is a guess presented as fact. A “not specified” line shows the size of the gap honestly and hints that tracking needs fixing.'])
+]
 };
-const localized=(ru,kz,en)=>({ru,kz,en});
-banks.information=banks.research.map((question,index)=>index===0?{
- ...question,
- scenario:localized('Вы собираете справочник организаций из открытых источников. Одна ссылка устарела, а две записи относятся к одной компании.','Ашық дереккөзден ұйымдар анықтамалығын жинайсыз. Бір сілтеме ескірген, екі жазба бір компанияға қатысты.','You are compiling a directory from public sources. One link is stale and two records refer to the same company.'),
- q:localized('Как подготовить проверяемые записи?','Тексерілетін жазбаларды қалай дайындайсыз?','How do you prepare verifiable records?'),
- a:[localized('Проверить ссылки, объединить дубликаты и отметить непроверенные сведения.','Сілтемелерді тексеріп, қайталанған жазбаларды біріктіріп, расталмаған деректерді белгілеу.','Check links, merge duplicates, and flag unverified information.'),localized('Оставить все строки без изменений.','Барлық жолды өзгертпеу.','Keep all rows unchanged.'),localized('Заменить ссылки главной страницей поиска.','Сілтемелерді іздеу бетімен ауыстыру.','Replace links with the search homepage.')],correct:0,
- explanation:localized('Справочник должен сохранять проверяемые источники и отделять подтверждённые сведения.','Анықтамалық тексерілетін дереккөздер мен расталған мәліметтерді сақтауы керек.','A directory needs traceable sources and should distinguish verified information.')
-}:question);
-banks.content=banks.marketing.map((question,index)=>index===0?{
- ...question,
- q:localized('Клиент передал шаблон. Что важно сделать перед сдачей?','Клиент үлгі берді. Тапсырар алдында не маңызды?','The client supplied a template. What must you do before delivery?'),
- a:[localized('Заменить фирменные элементы без согласования.','Фирмалық элементтерді келісімсіз ауыстыру.','Replace brand elements without approval.'),localized('Сохранить шаблон, проверить тексты, размеры и доступность файлов.','Үлгіні сақтап, мәтінді, өлшем мен файлдарды тексеру.','Keep the template and check copy, dimensions, and file access.'),localized('Сдать картинки без проверки.','Суреттерді тексермей тапсыру.','Submit images without checking.')],correct:1,
- explanation:localized('Результат должен соответствовать клиентскому шаблону и согласованному формату.','Нәтиже клиент үлгісіне және келісілген форматқа сай болуы керек.','The result must match the client template and agreed format.')
-}:question);
-banks.prices=banks.research.map((question,index)=>index===0?{
- ...question,
- q:localized('Как сдавать сбор цен без анализа и рекомендаций?','Баға жинағын талдаусыз және ұсыныссыз қалай тапсыру керек?','How should you deliver price collection without analysis or recommendations?'),
- a:[localized('Для каждой цены указать ссылку и дату, отметить пропуски, исключить рекомендации.','Әр бағаға сілтеме мен күн қосып, бос мәндерді белгілеп, ұсыныс бермеу.','Cite each price and date, flag missing prices, and omit recommendations.'),localized('Заполнить пропуски средним и рекомендовать продавца.','Бос бағаны ортамен толтырып, сатушыны ұсыну.','Fill missing prices with averages and recommend a seller.'),localized('Сохранить только цены без источников.','Тек бағаны дереккөзсіз сақтау.','Keep prices without sources.')],correct:0,
- explanation:localized('Ссылки и отметки о пропусках позволяют проверить данные. Рекомендации вне брифа.','Сілтемелер мен бос мән белгілері деректерді тексеруге көмектеседі. Ұсыныстар брифке кірмейді.','Sources and missing-value markers make the data auditable. Recommendations are outside scope.')
-}:question);
-for(const service of window.SBSeed.services){
- const key=service.skillGroup||service.id;
- if(banks[key])window.SBTestBank[service.id]=banks[key];
+
+// ───────────────────────── Attempt policy ─────────────────────────
+// One attempt shows DRAW questions from the category pool and needs PASS correct answers.
+// With three options per question, random guessing passes 5 of 6 with probability 13/729 ≈ 1.8%
+// (3 of 4 in the old format: 9/81 ≈ 11%). One slip is allowed: a pass opens only level-1 tasks,
+// and the admin still reviews the practical answer before the category opens.
+const DRAW=6,PASS=5;
+const hash=text=>{let h=2166136261;for(const ch of String(text)){h^=ch.codePointAt(0);h=Math.imul(h,16777619);}return h>>>0;};
+const random=seed=>()=>{seed=(seed+0x6D2B79F5)>>>0;let x=seed;x=Math.imul(x^x>>>15,x|1);x^=x+Math.imul(x^x>>>7,x|61);return((x^x>>>14)>>>0)/4294967296;};
+// A fixed order of the pool per performer and category; attempt n takes the next DRAW questions,
+// so a retry mostly shows new questions and a reload shows the same ones.
+function order(sid,uid){
+ const pool=pools[sid],next=random(hash(uid+'|'+sid)),index=pool.map((_,i)=>i);
+ for(let i=index.length-1;i>0;i--){const j=Math.floor(next()*(i+1));[index[i],index[j]]=[index[j],index[i]];}
+ return index;
 }
+function draw(sid,uid,attemptNumber){
+ const pool=pools[sid];if(!pool)return [];
+ const sequence=order(sid,uid),size=Math.min(DRAW,pool.length),start=(attemptNumber*size)%pool.length;
+ return Array.from({length:size},(_,k)=>pool[sequence[(start+k)%pool.length]]);
+}
+const userId=()=>{try{return window.SBApp?.uid?.()||'guest';}catch(error){return 'guest';}};
+const previousAttempts=(sid,uid)=>{try{return (window.SBStorage?.state?.().skillTests||[]).filter(test=>test.userId===uid&&test.serviceId===sid).length;}catch(error){return 0;}};
+const current={};
+function begin(sid,uid=userId()){
+ if(!pools[sid])return null;
+ const number=previousAttempts(sid,uid);
+ current[sid]={uid,number,questions:draw(sid,uid,number)};
+ return current[sid].questions;
+}
+// The questions of the attempt in progress. They stay the same until a new attempt starts,
+// so the test form, the scoring in SBData.test and the result screen all see one set.
+function attempt(sid){
+ const uid=userId(),active=current[sid];
+ if(active&&active.uid===uid)return active.questions;
+ return begin(sid,uid);
+}
+const passMark=total=>total>=DRAW?PASS:Math.ceil(total*0.75);
+function score(questions,answers){
+ const right=questions.reduce((sum,question,index)=>sum+(answers[index]===question.correct?1:0),0);
+ return {score:right,total:questions.length,passed:right>=passMark(questions.length)};
+}
+// Opening a test (the "Пройти тест" or "Повторить тест" button) starts a new attempt.
+if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('click',event=>{
+ const button=event.target?.closest?.('[data-action="open-test"]');
+ if(button&&pools[button.dataset.sid])begin(button.dataset.sid);
+},true);
+
+// Texts of the test dialog in [ru, kz, en], built from the attempt size and pass mark (used by app.js).
+const plural=(n,one,few,many)=>{const a=n%10,b=n%100;return a===1&&b!==11?one:a>=2&&a<=4&&(b<12||b>14)?few:many;};
+function introText(total){
+ const pass=passMark(total);
+ return [`${total} ${plural(total,'ситуация','ситуации','ситуаций')} из работы. Нужно ${pass} ${plural(pass,'верный ответ','верных ответа','верных ответов')}; объяснения — после отправки.`,
+  `Жұмыстан ${total} жағдай. Кемінде ${pass} дұрыс жауап керек; түсіндірмелер — жібергеннен кейін.`,
+  `${total} work situations. ${pass} correct answers pass; explanations follow.`];
+}
+function retryText(total){
+ const pass=passMark(total);
+ return [`Нужно ${pass} ${plural(pass,'верный ответ','верных ответа','верных ответов')} из ${total}. Прочитайте пояснения и попробуйте ещё раз: большинство вопросов будут новыми.`,
+  `Өту үшін ${total} сұрақтан кемінде ${pass} дұрыс жауап қажет. Түсіндірмелерді оқып, қайта байқап көріңіз: сұрақтардың көбі жаңа болады.`,
+  `You need ${pass} of ${total} correct. Read the explanations and try again: most questions will be new.`];
+}
+
+window.SBAssessments={DRAW,PASS,passMark,score,attempt,begin,draw,introText,retryText,pool:sid=>pools[sid]||[],categories:Object.keys(pools)};
+window.SBTestBank=window.SBTestBank||{};
+for(const sid of Object.keys(pools))Object.defineProperty(window.SBTestBank,sid,{configurable:true,enumerable:true,get:()=>attempt(sid)});
 })();
