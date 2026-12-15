@@ -234,7 +234,7 @@ a.ck-row:hover .ck-row-title,button.ck-row:hover .ck-row-title{text-decoration:u
 .ck-section-head h2{font:600 20px/26px var(--f-display);letter-spacing:-.01em;margin:0}
 .ck-section-head .ck-count{background:var(--ink)}
 .ck-section-note{color:var(--ink-3);font-size:14px;line-height:20px;margin:-4px 0 12px}
-@media (max-width:760px){.ck-section{margin-bottom:var(--s-6)}.ck-row{grid-template-columns:minmax(0,1fr);gap:6px}.ck-row-end{flex-direction:row;align-items:baseline;justify-content:space-between;text-align:left}}
+@media (max-width:760px){.ck-section{margin-bottom:var(--s-6)}.ck-row{grid-template-columns:minmax(0,1fr);gap:6px}.ck-row-end{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:4px 12px;text-align:left}.ck-row-when{margin-left:auto}}
 
 /* size code: a 20×20 receipt box */
 .ck-size{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 3px;border:1px solid var(--ink-2);border-radius:var(--r-1);font:500 12px/1 var(--f-mono);color:var(--ink);vertical-align:1px}
@@ -334,7 +334,7 @@ a.ck-row:hover .ck-row-title,button.ck-row:hover .ck-row-title{text-decoration:u
 .ck-actions .order-primary,.ck-actions .order-secondary{display:contents}
 .ck-actions .caption,.ck-actions .tag{font-size:14px;line-height:20px;color:var(--ink-2);background:none;padding:0;border:0;flex-basis:100%;order:-1}
 .ck-actions .trouble-menu{position:relative}
-.ck-actions .trouble-menu>summary{list-style:none;cursor:pointer;color:var(--pechat);text-decoration:underline;text-underline-offset:3px;font-size:14px;min-height:40px;display:flex;align-items:center}
+.ck-app .ck-actions .trouble-menu>summary{border:0;background:none;padding:0;border-radius:0;box-shadow:none;list-style:none;cursor:pointer;color:var(--pechat);text-decoration:underline;text-underline-offset:3px;font-size:14px;min-height:40px;display:flex;align-items:center}
 .ck-actions .trouble-menu>div{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .ck-app .demo-handoff{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0 0 20px;padding:8px 12px;background:var(--tape);color:var(--tape-ink);border:0;border-radius:var(--r-1);font-size:14px;line-height:20px}
 .ck-app .demo-handoff strong{font:500 12px/16px var(--f-mono);letter-spacing:.04em}
@@ -514,6 +514,16 @@ details.ck-ln[open]>summary .ck-ln-l::after{content:" ⌃"}
 .ck-app .bb-provenance{display:flex;gap:6px;align-items:flex-start;font-size:13px;line-height:18px;color:var(--ink-3);background:none;padding:0;margin:4px 0 8px}
 .ck-app .bb-provenance .ic{width:16px;height:16px;flex:none}
 @media (max-width:760px){.ck-app .ck-brief .brief-group dl>div{grid-template-columns:1fr;gap:2px}}
+
+.ck-offer{display:grid;grid-template-columns:32px minmax(0,1fr) auto auto;align-items:center;gap:12px 16px;padding:14px 0}
+.ck-offer-who strong,.ck-offer-price strong{display:block;font-weight:600}
+.ck-offer-who small,.ck-offer-price small{display:block;font-size:13px;line-height:18px;color:var(--ink-3)}
+.ck-offer-price{text-align:right;font-variant-numeric:tabular-nums}
+@media (max-width:760px){.ck-offer{grid-template-columns:32px minmax(0,1fr) auto}.ck-offer .btn{grid-column:2/-1;justify-self:start}}
+
+.ck-check-item.is-static{grid-template-columns:28px minmax(0,1fr)}
+@media (max-width:760px){.ck-check-item.is-static{grid-template-columns:24px minmax(0,1fr)}}
+.ck-app .ck-own.own-criterion,.ck-app .ck-own{background:none;padding:0;border:0;font-weight:400}
 
 /* ===== 16. Dashboards ===== */
 .ck-dash-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 32px;margin:0 0 48px}
