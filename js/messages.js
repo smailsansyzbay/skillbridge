@@ -1,6 +1,11 @@
 (function(){
 'use strict';
 const dictionary={
+ // Ultimate round: materials of a brief. Kazakh lines need a native check.
+ chatPersonalData:['Сообщение не отправлено: в нём похоже на ИИН, номер карты или пароль. Такие данные в чате передавать нельзя — уберите их.','Хабарлама жіберілмеді: онда ЖСН, карта нөмірі не құпиясөз сияқты дерек бар. Мұндай деректерді чатта беруге болмайды — оларды алып тастаңыз.','Message not sent: it looks like an IIN, a card number or a password. Such data must not be shared in the chat; remove it.'],
+ testCooldown:['Следующая попытка теста откроется на следующий рабочий день.','Тесттің келесі әрекеті келесі жұмыс күні ашылады.','The next test attempt opens on the next working day.'],
+ materialsLink:['Материалы: вставьте ссылку, которая начинается с https://.','Материалдар: https:// деп басталатын сілтеме қойыңыз.','Materials: paste a link that starts with https://.'],
+ materialsFile:['Материалы: укажите имя файла, от 3 до 120 символов.','Материалдар: файл атауын көрсетіңіз, 3–120 таңба.','Materials: give the file name, 3–120 characters.'],
  // T-12 (chat 7, 15 Dec 2026). Kazakh lines need a native check.
  criterionNotCheckable:['Критерий «{text}» нельзя проверить: замените слово-оценку числом, форматом или фактом — например, «50 строк без дубликатов, файл XLSX».','«{text}» критерийін тексеру мүмкін емес: бағалау сөзін санмен, пішіммен немесе дерекпен ауыстырыңыз — мысалы, «қайталанбайтын 50 жол, XLSX файлы».','The criterion "{text}" cannot be checked: replace the vague word with a number, a format or a fact, for example "50 rows without duplicates, an XLSX file".'],
  clientCriteriaCount:['Не больше 6 собственных критериев: по одному на строку.','Өз критерийлеріңіз 6-дан аспауы керек: әр жолға біреуден.','No more than 6 criteria of your own, one per line.'],
@@ -150,7 +155,7 @@ const dictionary={
  deliverySubmitted:["Результат по заказу {orderId} готов. Проверьте его по чек-листу из брифа.", "{orderId} нәтижесі тапсырылды. Оны брифтегі чек-лист бойынша тексеріңіз.", "The result for order {orderId} is in. Check it against the brief checklist."],
  workStarted:["Исполнитель приступил к заказу {orderId}.", "Орындаушы {orderId} тапсырысын бастады.", "The performer started work on order {orderId}."],
  clientCorrection:["Доработка по заказу {orderId}: {reason}", "{orderId} тапсырысын түзету: {reason}", "Revision for order {orderId}: {reason}"],
- readyForPayout:["Клиент принял заказ {orderId} — можно проводить демо-выплату.", "Клиент {orderId} тапсырысын қабылдады. Демо төлем жасауға болады.", "The client accepted order {orderId}. You can run the demo payout."],
+ readyForPayout:["Клиент принял заказ {orderId} — можно проводить демо-выплату.", "Клиент {orderId} тапсырысын қабылдады. Демо төлемақыны жүргізуге болады.", "The client accepted order {orderId}. You can run the demo payout."],
  clientAccepted:["Клиент принял результат по заказу {orderId}.", "Клиент {orderId} нәтижесін қабылдады.", "The client accepted the result for order {orderId}."],
  disputeOpened:["По заказу {orderId} открыт спор.", "{orderId} тапсырысы бойынша дау ашылды.", "A dispute was opened on order {orderId}."],
  disputeRefund:["Спор по заказу {orderId} решён: демо-возврат клиенту.", "{orderId} бойынша дау шешілді: демо қайтарым.", "Dispute on order {orderId} settled: demo refund to the client."],
@@ -172,8 +177,7 @@ function render(key,params={},lang=window.SBStorage.state().settings.language){
 function notification(entry){
  if(!Object.hasOwn(dictionary,entry.key))return entry.text??'';
  const params={...entry.params};
- // Order numbers read the same as on the order page: "№ 05", not the internal id.
- if(params.orderId){const m=String(params.orderId).match(/^SB-(\d+)$/i);if(m){const lang=window.SBStorage.state().settings.language;params.orderId=(lang==='en'?'#':'№ ')+String(Math.max(1,Number(m[1])-1000)).padStart(2,'0');}}
+ // Order ids read the same everywhere: the stored id ("SB-1002"); the templates say "заказ {orderId}".
  if(params.serviceId){
   const lang=window.SBStorage.state().settings.language;
   const service=window.SBData.service(params.serviceId);

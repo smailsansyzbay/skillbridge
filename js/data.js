@@ -116,7 +116,7 @@ function saveDraft(actor,draftId,serviceId,fields,custom=false,file,assist){
   requireThat(hasRole(actor,'business')&&service(serviceId),'draftUnavailable');
   const previous=draftId&&drafts(actor).find(item=>item.id===draftId);
   requireThat(!draftId||previous,'draftUnavailable');
-  const allowed=new Set(['title','brief','repeatId','level','materialsReady','materialsRights','caseRules','scopeAccepted','goal','audience','deliverables','materials','acceptance','notes',...window.SBBrief.fields[serviceId].map(([key])=>'scope-'+key)]);
+  const allowed=new Set(['title','brief','repeatId','level','materialsReady','materialsRights','caseRules','documents','scopeAccepted','goal','audience','deliverables','materials','acceptance','notes',...window.SBBrief.fields[serviceId].map(([key])=>'scope-'+key)]);
   const values=Object.fromEntries(Object.entries(fields||{}).filter(([key,value])=>allowed.has(key)&&typeof value==='string').map(([key,value])=>[key,value.slice(0,3500)]));
   const item={id:previous?.id||id('draft'),ownerId:actor,serviceId,custom,values,updatedAt:now(),file:file??previous?.file};
   const assisted=briefAssistOf(assist)||previous?.assist;
@@ -166,11 +166,18 @@ if(own.blocked.length)throw Error(window.SBMessages.render('criterionNotCheckabl
 const standard=service(input.serviceId).levels[level];
 const mergedCriteria=Object.fromEntries(Object.entries(standard.criteria).map(([language,items])=>[language,[...items,...own.lines]]));
 const mergedMeta=[...standard.criteriaMeta,...own.lines.map((_,index)=>({index:standard.criteriaMeta.length+index,key:false,client:true}))];
+// Materials of the brief: a link, a DEMO file name (nothing is uploaded) or "after the choice". Shown to the chosen performer and the admin.
+const materials=(()=>{const m=input.materials;if(!m||!['link','file','later'].includes(m.kind))return null;const value=String(m.value||'').trim();
+ if(m.kind==='link')requireThat(/^https?:\/\/[^\s]{3,}$/i.test(value)&&value.length<=300,'materialsLink');
+ if(m.kind==='file')requireThat(value.length>=3&&value.length<=120,'materialsFile');
+ const note=String(m.note||'').trim().slice(0,300);
+ requireThat(!window.SBBriefEngine?.privacy?.([value,note].join('\n')),'personalDataInBrief');
+ return {kind:m.kind,value:m.kind==='later'?'':value,note:note||null,demo:m.kind==='file'};})();
 const repeat=input.repeatId?st().orders.find(previous=>previous.id===input.repeatId&&previous.businessId===actor&&previous.status==='completed'):null;
 const draft=input.draftId&&drafts(actor).find(item=>item.id===input.draftId);
 // A draft that could not be saved (full storage) does not block the order itself.
 const reviewWarning=/(отч[её]тность|налоговая|договор|диплом|эссе|пароль|отзывы|tax filing|password|academic essay|credentials|банк картасы|құпиясөз|дипломдық жұмыс)/iu.test([title,brief,...Object.values(result?.brief||{})].join(' '));
-const o={id:nextOrderId(),pilotSession:typeof input.pilotSession==='string'?input.pilotSession:undefined,quickDemo:input.quickDemo===true&&actor==='b1'&&input.serviceId==='excel'&&level==='M'&&!custom,repeatOf:repeat?.id,preferredPerformer:repeat?.performerId||(hasRole(input.preferredPerformer,'performer')?input.preferredPerformer:null),serviceId:input.serviceId,custom,level,reviewWarning,materialsReady:input.materialsReady===true,keyCriteria:mergedMeta,clientCriteria:own.lines,acceptances:[{doc:'materials',version:1,at:now()},{doc:'case-rules',version:1,at:now()}],criteria:mergedCriteria,price,targetWorkingDays:days,businessId:actor,performerId:null,title,brief,briefDetails,structuredBrief:result?.brief,briefAssist:briefAssistOf(draft?.assist),notes:String(input.notes||'').slice(0,2000),inputFile:input.inputFile||null,status:custom?'quote_pending':'open_for_performers',demoPayment:false,internalCorrectionCount:0,customerRevisionCount:0,qaAttemptCount:0,deliveryVersion:0,deadline:null,createdAt:now(),updatedAt:now(),delivery:null,qa:null,review:null,demoPayout:false,dispute:null};st().orders.unshift(o);
+const o={id:nextOrderId(),pilotSession:typeof input.pilotSession==='string'?input.pilotSession:undefined,quickDemo:input.quickDemo===true&&actor==='b1'&&input.serviceId==='excel'&&level==='M'&&!custom,repeatOf:repeat?.id,preferredPerformer:repeat?.performerId||(hasRole(input.preferredPerformer,'performer')?input.preferredPerformer:null),serviceId:input.serviceId,custom,level,reviewWarning,materialsReady:input.materialsReady===true,materials,keyCriteria:mergedMeta,clientCriteria:own.lines,acceptances:[{doc:'materials',version:1,at:now()},{doc:'case-rules',version:1,at:now()},...(input.documentsAccepted===true?['offer','agreement','privacy'].map(doc=>({doc,version:1,at:now()})):[])],criteria:mergedCriteria,price,targetWorkingDays:days,businessId:actor,performerId:null,title,brief,briefDetails,structuredBrief:result?.brief,briefAssist:briefAssistOf(draft?.assist||input.assist),notes:String(input.notes||'').slice(0,2000),inputFile:input.inputFile||null,status:custom?'quote_pending':'open_for_performers',demoPayment:false,internalCorrectionCount:0,customerRevisionCount:0,qaAttemptCount:0,deliveryVersion:0,deadline:null,createdAt:now(),updatedAt:now(),delivery:null,qa:null,review:null,demoPayout:false,dispute:null};st().orders.unshift(o);
  if(reviewWarning){
   o.afterBriefReview=o.status;
   o.status='brief_review';
@@ -230,9 +237,9 @@ function sendQuote(actor,oid,level){return mutate(()=>{
  const o=order(oid);requireThat(hasRole(actor,'admin')&&o.status==='quote_pending','quoteUnavailable');
  requireThat(!!service(o.serviceId).levels[level],'invalidQuote');
  const checks={
-  ru:['Результат и объём соответствуют индивидуальному брифу','Формат и источники соответствуют договорённости','Файлы или ссылки доступны клиенту'],
-  kz:['Нәтиже мен көлем жеке брифке сәйкес','Пішім мен дереккөздер келісімге сәйкес','Файлдар немесе сілтемелер клиентке қолжетімді'],
-  en:['Result and scope match the custom brief','Format and sources match the agreement','Files or links are accessible to the client']
+  ru:['Весь объём из брифа сдан: позиции, листы или карточки — столько, сколько указано','Файл в формате из брифа открывается без ошибок','Ссылка на результат открывается без запроса доступа'],
+  kz:['Брифтегі бүкіл көлем тапсырылды: позициялар, парақтар не карточкалар — көрсетілген санда','Бриф пішіміндегі файл қатесіз ашылады','Нәтиже сілтемесі рұқсат сұратпай ашылады'],
+  en:['The full scope of the brief is delivered: as many items, sheets or cards as stated','The file in the brief\'s format opens without errors','The result link opens without an access request']
  };
  const own=o.clientCriteria||[];
  for(const language of Object.keys(checks))checks[language]=[...checks[language],...own];
@@ -288,6 +295,16 @@ function apply(actor,oid,signed,offer){return mutate(()=>{
  notify(o.businessId,'offerReceived',{orderId:o.id});
  return o;
 });}
+// The performer accepts the platform agreement once per profile (civil-law contract with each client; SkillBridge prepares the withholding calculation).
+const performerAgreement=uid=>(user(uid)?.acceptances||[]).find(item=>item.doc==='performer-agreement')||null;
+function acceptPerformerAgreement(actor){return mutate(()=>{
+ requireThat(hasRole(actor,'performer'),'applySpecialistOnly');
+ const account=user(actor);
+ if(!performerAgreement(actor))(account.acceptances??=[]).push({doc:'performer-agreement',version:1,at:now()});
+ return performerAgreement(actor);
+});}
+// The client accepted the offer, the user agreement and the privacy policy when publishing this order.
+const documentsAccepted=o=>!!o?.acceptances?.some(item=>item.doc==='offer');
 function extendOffers(actor,oid){return mutate(()=>{
  const o=order(oid);
  requireThat(o.businessId===actor&&['open_for_performers','accepted_by_performer'].includes(o.status)&&o.offersUntil&&Date.parse(o.offersUntil)<=Date.now(),'extendOffersUnavailable');
@@ -600,7 +617,15 @@ const contactPatterns=[
  /(?:напиш\p{L}*|пиш\p{L}*|позвон\p{L}*|звон\p{L}*|найд\p{L}*|мой|моя|мне в|write (?:to )?me|text me|call me|my|жаз\p{L}*|менің)[^.!?\n]{0,40}(?:телеграм\p{L}*|telegram|whats?app|ватсап\p{L}*|вотсап\p{L}*|инст\p{L}*|insta\w*|номер\p{L}*|телефон\p{L}*|почт\p{L}*)/iu // an invitation to another channel
 ];
 const hasContacts=text=>contactPatterns.some(pattern=>pattern.test(String(text||'')));
-function message(actor,oid,text){return mutate(()=>{const o=order(oid);requireThat(visible(o,actor),'chatUnavailable');let txt=String(text||'').trim();requireThat(txt.length>0&&txt.length<=1500,'chatLength');const entry={id:id('msg'),orderId:oid,authorId:actor,text:txt,createdAt:now(),readBy:[actor]};
+// The order chat refuses what the brief refuses: an IIN, a payment card number or a password. Phones and e-mails are only flagged.
+function chatSensitive(text){
+ const value=String(text||'');
+ if(/(парол|password|құпиясөз|pin-?код|пин-?код|cvv|cvc)/i.test(value))return 'password';
+ for(const match of value.matchAll(/(?<!\d)(?:\d[ -]?){13,19}(?!\d)/g)){const digits=match[0].replace(/\D/g,'');if(digits.length>=13&&digits.length<=19){let sum=0;for(let i=0;i<digits.length;i++){let n=Number(digits[digits.length-1-i]);if(i%2){n*=2;if(n>9)n-=9;}sum+=n;}if(sum%10===0)return 'card';}}
+ if(/(?<![\d+])(?:\d[ \-]?){11}\d(?![ \-]?\d)/.test(value)&&!/(?:\+7|\b8)[\s\-()]*7\d{2}/.test(value.match(/(?<![\d+])(?:\d[ \-]?){11}\d/)?.[0]||''))return 'iin';
+ return null;
+}
+function message(actor,oid,text){return mutate(()=>{const o=order(oid);requireThat(visible(o,actor),'chatUnavailable');let txt=String(text||'').trim();requireThat(txt.length>0&&txt.length<=1500,'chatLength');requireThat(!chatSensitive(txt),'chatPersonalData');const entry={id:id('msg'),orderId:oid,authorId:actor,text:txt,createdAt:now(),readBy:[actor]};
  if(hasContacts(txt)&&!hasRole(actor,'admin'))entry.contactWarning=true;
  st().messages.push(entry);log(o,actor,'Sent a message');[o.businessId,o.performerId,...st().users.filter(x=>x.role==='admin').map(x=>x.id)].filter(x=>x&&x!==actor).forEach(x=>notify(x,'chatReceived',{orderId:o.id},'message'));return o;});}
 // Message read state is stored with each message. Old demo JSON without readBy remains compatible.
@@ -617,7 +642,9 @@ function markThreadRead(actor,oid){
  alerts.forEach(n=>{n.read=true;});
  save();return unseen.length;
 }
-function test(actor,sid,answers,practical){return mutate(()=>{requireThat(hasRole(actor,'performer'),'testSpecialistOnly');const qs=window.SBTestBank[sid];requireThat(Array.isArray(qs),'invalidTest');requireThat(Array.isArray(answers)&&answers.length===qs.length&&answers.every(x=>Number.isInteger(x)&&x>=0&&x<=2),'testAnswersRequired');requireThat(typeof practical==='string'&&practical.trim().length>=20&&practical.length<=1500,'practicalLength');const score=qs.reduce((n,q,i)=>n+(answers[i]===q.correct?1:0),0),passed=score>=(window.SBAssessments?.passMark?.(qs.length)??3);st().skillTests.unshift({id:id('test'),userId:actor,serviceId:sid,score,total:qs.length,passed,practical,practicalApproved:false,createdAt:now()});notify(actor,passed?'testPassed':'testFailed',{serviceId:sid,score,total:qs.length});return {score,total:qs.length,passed};});}
+// After a failed attempt the next one opens at the same time on the next working day: no unlimited instant retries.
+const testRetryAt=(uid,sid)=>{const last=st().skillTests.filter(t=>t.userId===uid&&t.serviceId===sid).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)))[0];if(!last||last.passed)return null;const at=last.retryAt||workingDeadline(1,Date.parse(last.createdAt));return Date.parse(at)>Date.now()?at:null;};
+function test(actor,sid,answers,practical){return mutate(()=>{requireThat(hasRole(actor,'performer'),'testSpecialistOnly');requireThat(!testRetryAt(actor,sid),'testCooldown');const qs=window.SBTestBank[sid];requireThat(Array.isArray(qs),'invalidTest');requireThat(Array.isArray(answers)&&answers.length===qs.length&&answers.every(x=>Number.isInteger(x)&&x>=0&&x<=2),'testAnswersRequired');requireThat(typeof practical==='string'&&practical.trim().length>=20&&practical.length<=1500,'practicalLength');const score=qs.reduce((n,q,i)=>n+(answers[i]===q.correct?1:0),0),passed=score>=(window.SBAssessments?.passMark?.(qs.length)??3);st().skillTests.unshift({id:id('test'),userId:actor,serviceId:sid,score,total:qs.length,passed,practical,practicalApproved:false,createdAt:now(),...(passed?{}:{retryAt:workingDeadline(1)})});notify(actor,passed?'testPassed':'testFailed',{serviceId:sid,score,total:qs.length});return {score,total:qs.length,passed,retryAt:passed?null:workingDeadline(1)};});}
 // P4 — a passed quiz requires a coordinator-approved practical answer.
 function reviewPractical(actor,testId,approved,reason){return mutate(()=>{
  const attempt=st().skillTests.find(test=>test.id===testId);
@@ -920,5 +947,5 @@ function stats(uid){
   complete:orders.filter(o=>o.status==='completed').length,pending:orders.filter(o=>['qa_review','client_review','disputed'].includes(o.status)).length,
   unread:data.notifications.filter(x=>x.userId===uid&&!x.read).length,payouts:total('performer_net_payout'),commissions:total('platform_commission')};
 }
-window.SBData={failureSince,failureUntil,lateChoiceOpen,extensionOpen,withdrawOffer,refuse,requestExtension,extendOffers,stepWindow,failureKind,categoryRecord,levelProgress,submitLevelAssignment,reviewLevelAssignment,levelAssignments,assignmentSize,hasContacts,pilotFacts,setPilotContacts,deadlineChoice,deadlineMissed,choose,offers,applied,repeatCount,repeatLimitReached,accessLevel,requiredAccessLevel,canTake,canReplace,deliveryFileKind,deliveryLink,isSample,isWorkSample,inPilotSession,acceptDemoContract,submitDemoDelivery,acceptDemoDelivery,operations,responsible,calendarDeadline,drafts,saveDraft,duplicateDraft,deleteDraft,convertDraft,askClarification,answerClarification,respondToDispute,decideScope,reviewBrief,analytics,disputeReasons,withdrawConsent,canApprove,canPay,decideApproval,companyKey,answerDeadline,sla,customerRevisions,requestQaCall,reviewPractical,performerStanding,canSeeCase,quote,chargeQuote,criteriaFor,sendQuote,answerQuote,decline,split,schedulePayout,processDue,user,service,order,hasRole,visible,qualification,share,commission,priceFor,createOrder,pay,cancel,apply,start,submit,revision,accept,dispute,resolve,release,review,message,unreadMessages,markThreadRead,test,updateProfile,markRead,markAllRead,changeLanguage,getPortfolio,stats,id,workingDeadline,workingDaysLeft};
+window.SBData={chatSensitive,testRetryAt,performerAgreement,acceptPerformerAgreement,documentsAccepted,failureSince,failureUntil,lateChoiceOpen,extensionOpen,withdrawOffer,refuse,requestExtension,extendOffers,stepWindow,failureKind,categoryRecord,levelProgress,submitLevelAssignment,reviewLevelAssignment,levelAssignments,assignmentSize,hasContacts,pilotFacts,setPilotContacts,deadlineChoice,deadlineMissed,choose,offers,applied,repeatCount,repeatLimitReached,accessLevel,requiredAccessLevel,canTake,canReplace,deliveryFileKind,deliveryLink,isSample,isWorkSample,inPilotSession,acceptDemoContract,submitDemoDelivery,acceptDemoDelivery,operations,responsible,calendarDeadline,drafts,saveDraft,duplicateDraft,deleteDraft,convertDraft,askClarification,answerClarification,respondToDispute,decideScope,reviewBrief,analytics,disputeReasons,withdrawConsent,canApprove,canPay,decideApproval,companyKey,answerDeadline,sla,customerRevisions,requestQaCall,reviewPractical,performerStanding,canSeeCase,quote,chargeQuote,criteriaFor,sendQuote,answerQuote,decline,split,schedulePayout,processDue,user,service,order,hasRole,visible,qualification,share,commission,priceFor,createOrder,pay,cancel,apply,start,submit,revision,accept,dispute,resolve,release,review,message,unreadMessages,markThreadRead,test,updateProfile,markRead,markAllRead,changeLanguage,getPortfolio,stats,id,workingDeadline,workingDaysLeft};
 })();

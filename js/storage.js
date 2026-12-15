@@ -31,7 +31,32 @@ function isData(data){
   &&data.ledger.every(row=>isId(row.orderId)&&typeof row.type==='string'&&Number.isFinite(row.amount));
 }
 
+// Imported or stored data with a bad field type must never crash a view: impossible dates are dropped
+// (record dates fall back to now), prices that are not whole positive tenge are cleared, titles become text.
+const DATE_KEYS=['createdAt','updatedAt','deadline','originalDeadline','paidAt','acceptedAt','offersUntil','payUntil','autoAcceptAt','reminderAt','payoutDueAt','paidOutAt','chosenAt','openedAt','startedAt','confirmedAt','customerSignedAt','performerSignedAt','representativeAppointedAt','signedAt','at','dueAt','requestedAt','decidedAt','retryAt','practicalReviewedAt','removedAt'];
+const goodDate=value=>typeof value==='string'&&Number.isFinite(Date.parse(value));
+function sanitizeRecord(item,required=['createdAt']){
+ if(!isRecord(item))return;
+ for(const key of DATE_KEYS){if(item[key]===undefined||item[key]===null)continue;if(!goodDate(item[key])){if(required.includes(key))item[key]=new Date().toISOString();else delete item[key];}}
+}
+const isText=value=>typeof value==='string'||isRecord(value)&&['ru','kz','en'].some(lang=>typeof value[lang]==='string');
+function sanitize(data){
+ for(const o of data.orders){
+  sanitizeRecord(o,['createdAt','updatedAt']);
+  for(const key of ['dispute','acceptance','delivery','approval','deadlineRequest','refusal','deadlineOutcome','customerRevision'])sanitizeRecord(o[key],[]);
+  (o.deliveryVersions||[]).forEach(item=>sanitizeRecord(item,[]));
+  if(o.price!==null&&o.price!==undefined&&!(Number.isSafeInteger(o.price)&&o.price>0))o.price=o.financialSnapshot?.amounts?.clientTotal||null;
+  if(o.targetWorkingDays!==null&&o.targetWorkingDays!==undefined&&!(Number.isSafeInteger(o.targetWorkingDays)&&o.targetWorkingDays>0))o.targetWorkingDays=null;
+  for(const key of ['title','brief']){if(!isText(o[key]))o[key]=o[key]===null||o[key]===undefined?'':String(o[key]).slice(0,3500);}
+ }
+ for(const list of [data.applications,data.messages,data.reviews,data.notifications,data.activityLog,data.ledger,data.skillTests,data.levelAssignments||[]])for(const item of list)sanitizeRecord(item);
+ for(const app of data.applications){if(!(Number.isSafeInteger(app.price)&&app.price>0))app.price=null;if(!(Number.isSafeInteger(app.days)&&app.days>0))app.days=1;}
+ data.applications=data.applications.filter(app=>app.price!==null);
+ for(const m of data.messages)if(typeof m.text!=='string')m.text=String(m.text??'');
+ for(const u of data.users)if(typeof u.name!=='string')u.name=String(u.name??'');
+}
 function normalize(data){
+ sanitize(data);
  // Orders paid in an earlier build waited for a "start" click; work now starts at payment.
  for(const order of data.orders||[])if(order.status==='confirmed'&&order.demoPayment===true){order.status='in_progress';order.startedAt??=order.paidAt||order.confirmedAt;}
 

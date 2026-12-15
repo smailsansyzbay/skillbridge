@@ -44,8 +44,11 @@ const iso=ms=>new Date(ms).toISOString();
 
 /* ---- Money: a point inside the size range, rounded to 500 ₸; the split is the model's ---- */
 const priceAt=(level,share)=>{const [low,high]=config.ranges[level];return Math.max(config.minOrderPrice,Math.round((low+share*(high-low))/500)*500);};
-// Number of checklist items of a size, as SBCatalog builds them: the scope line plus the checks of the size.
-const checklistLength=(serviceId,level)=>1+(serviceId==='excel'&&level==='S'?3:2);
+// Number of standard checklist items of a size, as SBCatalog builds them (Excel S has three, every other size two).
+// The client's own items of a seed order follow them; SBCatalog merges both lists when the demo loads.
+const standardCount=(serviceId,level)=>serviceId==='excel'&&level==='S'?3:2;
+const checklistLength=standardCount;
+const ownItem=(serviceId,level,index)=>standardCount(serviceId,level)+index;
 
 /* ---- People and companies (fictional) ---- */
 const tr=(ru,kz,en)=>({ru,kz,en});
@@ -55,11 +58,11 @@ const users=[
  {id:'b1',role:'business',name:'Aigerim Zhumabayeva',age:36,company:'Aigerim Coffee',field:tr('Кафе и рестораны','Кафелер мен мейрамханалар','Cafés and restaurants'),legalForm:'ТОО',size:'14',bio:tr('Владелица кафе Aigerim Coffee. На SkillBridge с прошлой недели.','Aigerim Coffee кафесінің иесі. SkillBridge-те өткен аптадан бері.','Owner of Aigerim Coffee. On SkillBridge since last week.'),skills:[],available:true,demo:true},
  {id:'b2',role:'business',name:'Yerlan Saparov',age:41,company:'Saparov Consulting',field:tr('Таможенный и логистический консалтинг','Кеден және логистика бойынша кеңес беру','Customs and logistics consulting'),legalForm:'ТОО',size:'9',bio:tr('Директор фирмы по таможенному и логистическому консалтингу.','Кеден және логистика бойынша кеңес беретін фирманың директоры.','Director of a customs and logistics consulting firm.'),skills:[],available:true,demo:true},
  {id:'b3',role:'business',name:'Dana Kenzhebekova',age:27,company:'Dana Education',legalForm:'ТОО',size:'20',companyMembership:{companyId:'demo-dana-education',role:'employee'},bio:tr('Администратор образовательного центра. Дана оформляет заказы, директор их согласовывает.','Білім беру орталығының әкімшісі. Дана тапсырыс береді, директор оларды мақұлдайды.','Education centre administrator. Dana places orders and the director approves them.'),field:tr('Образование','Білім','Education'),skills:[],available:true,demo:true},
- {id:'demo-dana-director',role:'business',name:'Dana Akhmetova',company:'Dana Education',companyMembership:{companyId:'demo-dana-education',role:'approver'},skills:[],available:true,demo:true},
+ {id:'demo-dana-director',role:'business',name:'Gulnara Akhmetova',company:'Dana Education',companyMembership:{companyId:'demo-dana-education',role:'approver'},skills:[],available:true,demo:true},
  {id:'b4',role:'business',name:'Madina',age:29,company:'ИП Мадина',companyLabel:tr('ИП Мадина','ЖК Мадина','Madina · Sole trader'),legalForm:'ИП',size:'1',bio:tr('Ведёт магазин в Instagram.','Instagram дүкенін жүргізеді.','Runs an Instagram shop.'),field:tr('ИП без сотрудников','Қызметкерсіз ЖК','Sole trader without staff'),skills:[],available:true,demo:true},
  {id:'b5',role:'business',name:'Bolat Ismailov',age:44,company:'Bolat Auto Parts',field:tr('Автозапчасти: магазин и продажи на Kaspi','Автобөлшектер: дүкен және Kaspi-дегі сауда','Auto parts: a shop and sales on Kaspi'),legalForm:'ТОО',size:'7',bio:tr('Магазин автозапчастей и масел. Каталог и прайсы обновляет каждый месяц.','Автобөлшек және май дүкені. Каталог пен прайсты ай сайын жаңартады.','An auto parts and oils shop. Updates its catalogue and price lists every month.'),skills:[],available:true,demo:true},
  {id:'b6',role:'business',name:'Zhanna Ospanova',age:33,company:'Zhanna Flowers',field:tr('Цветочные магазины','Гүл дүкендері','Flower shops'),legalForm:'ИП',size:'5',bio:tr('Два цветочных магазина и доставка по городу.','Екі гүл дүкені және қала ішінде жеткізу.','Two flower shops and delivery across the city.'),skills:[],available:true,demo:true},
- {id:'s1',role:'performer',name:'Arman',age:23,studentStatus:'other',company:'',field:tr('Карточки товаров','Тауар карточкалары','Product cards'),bio:tr('Работающий выпускник. Карточки для маркетплейсов и сайтов.','Жұмыс істейтін түлек. Маркетплейстер мен сайттарға арналған карточкалар.','Employed graduate. Product cards for marketplaces and websites.'),skills:[],available:true,demo:true},
+ {id:'s1',role:'performer',name:'Arman',age:23,studentStatus:'other',company:'',field:tr('Карточки товаров','Тауар карточкалары','Product cards'),bio:tr('Выпускник, работает; карточки для маркетплейсов и сайтов.','Жұмыс істейтін түлек. Маркетплейстер мен сайттарға арналған карточкалар.','Employed graduate. Product cards for marketplaces and websites.'),skills:[],available:true,demo:true},
  {id:'s2',role:'performer',name:'Aruzhan Tulegenova',age:20,university:'KBTU',studentStatus:'student',company:'',field:tr('Таблицы и прайсы','Кестелер мен прайстар','Spreadsheets and price lists'),bio:tr('Студентка 3 курса, финансы, КБТУ. Excel и данные.','ҚБТУ-дың қаржы мамандығы бойынша 3-курс студенті. Excel және деректер.','Third-year Finance student at KBTU. Excel and data.'),skills:[],available:true,demo:true},
  {id:'s3',role:'performer',name:'Alikhan Serikbayev',age:19,university:'IITU',studentStatus:'student',company:'',field:tr('Сравнение цен, анализ конкурентов','Бағаларды салыстыру, бәсекелестерді талдау','Price comparison and competitor analysis'),bio:tr('Студент 2 курса, IT, IITU. Сбор цен, сравнение поставщиков и конкурентов.','ХАТУ-дың IT мамандығы бойынша 2-курс студенті. Баға жинау, жеткізушілер мен бәсекелестерді салыстыру.','Second-year IT student at IITU. Price collection, supplier and competitor comparison.'),skills:[],available:true,demo:true},
  {id:'s4',role:'performer',name:'Ayaulym',age:21,university:'KazNU',studentStatus:'student',company:'',field:tr('Отчёты по продажам и рекламе','Сату және жарнама есептері','Sales and ad reports'),bio:tr('Студентка 4 курса, маркетинг, КазНУ. Отчёты по обезличенным выгрузкам.','ҚазҰУ-дың маркетинг мамандығы бойынша 4-курс студенті. Иесіздендірілген жүктемелер бойынша есептер.','Fourth-year Marketing student at KazNU. Reports from anonymised exports.'),skills:[],available:true,demo:true},
@@ -90,9 +93,66 @@ function log(o,actorId,action,at,previous,reason){
 }
 function book(o,type,amount,at){ledger.push({id:'txn-'+o.id+'-'+type,orderId:o.id,type,amount,createdAt:iso(at),demo:true});}
 
+/* ---- The client's own checklist items: concrete, checkable yes/no, as the brief assistant writes them ---- */
+const C=(ru,kz,en)=>({ru,kz,en});
+const clientChecks={
+ h01:[C('Одна строка на артикул, итог по каждому из 2 складов','Әр артикулға бір жол, 2 қойманың әрқайсысы бойынша қорытынды','One row per SKU with a total for each of the 2 warehouses'),C('Итоги сходятся с двумя выгрузками учётной программы','Қорытындылар есеп бағдарламасының екі жүктемесімен сәйкес','Totals match both exports from the accounting program')],
+ h02:[C('25 карточек по шаблону Kaspi: название, характеристики, описание','Kaspi үлгісі бойынша 25 карточка: атауы, сипаттамалары, мәтіні','25 cards in the Kaspi template: title, specifications, description'),C('Характеристики взяты из заметок клиента, пропуски помечены «нет данных»','Сипаттамалар клиент жазбаларынан алынған, жоқтары «дерек жоқ» деп белгіленген','Specifications come from the client’s notes; gaps are marked “no data”')],
+ h03:[C('Все 40 позиций из списка клиента есть в таблице','Клиент тізіміндегі 40 позицияның бәрі кестеде бар','All 40 items from the client’s list are in the table'),C('У каждой цены ссылка на прайс поставщика и дата','Әр бағада жеткізуші прайсына сілтеме және күні бар','Every price has a link to the supplier’s price list and a date')],
+ h04:[C('Столбцы: ученик, группа, сумма, дата, долг на 31 октября','Бағандар: оқушы, топ, сома, күні, 31 қазандағы қарыз','Columns: student, group, amount, date, debt on 31 October'),C('Сумма оплат сходится с тремя исходными файлами','Төлемдер сомасы үш бастапқы файлмен сәйкес','The payment total matches the three source files')],
+ h05:[C('30 карточек с артикулом производителя','Өндіруші артикулы бар 30 карточка','30 cards with the manufacturer’s part number'),C('Применимость (марка, модель, годы) указана в каждой карточке','Әр карточкада қолданылу аясы (маркасы, моделі, жылдары) көрсетілген','Fitment (make, model, years) is given in every card')],
+ h06:[C('Цена за одну штуку по всем 30 сортам','30 сорттың бәріне бір данаға баға','A price per stem for all 30 varieties'),C('Цены на текущую неделю, дата сбора указана','Ағымдағы аптаның бағалары, жинау күні көрсетілген','Prices for the current week, with the collection date')],
+ h07:[C('Столбцы: дата, товар, сумма, статус оплаты','Бағандар: күні, тауар, сома, төлем мәртебесі','Columns: date, product, amount, payment status'),C('Итог продаж за октябрь посчитан формулой','Қазандағы сату қорытындысы формуламен есептелген','The October sales total is calculated with a formula')],
+ h08:[C('10 описаний по 300–400 знаков','300–400 таңбадан 10 сипаттама','10 descriptions of 300–400 characters'),C('В каждом описании есть состав, размер и повод','Әр сипаттамада құрамы, өлшемі және себебі бар','Every description gives the composition, size and occasion')],
+ h09:[C('Все 45 позиций из списка есть в таблице','Тізімдегі 45 позицияның бәрі кестеде бар','All 45 items from the list are in the table'),C('Цены указаны за литр и за канистру','Бағалар литрге және канистрге көрсетілген','Prices are given per litre and per canister')],
+ h10:[C('Дубли по артикулу удалены, их список — на отдельном листе','Артикул бойынша қайталанғандар жойылды, тізімі бөлек парақта','Duplicates by SKU are removed and listed on a separate sheet'),C('Розничная цена считается формулой от закупочной и ячейки наценки','Бөлшек баға сатып алу бағасы мен үстеме ұяшығынан формуламен есептеледі','The retail price is a formula of the purchase price and the markup cell')],
+ h11:[C('В каждой карточке размеры (Д×Ш×В, см) и порода дерева','Әр карточкада өлшемдер (Ұ×Е×Б, см) және ағаш түрі','Every card gives dimensions (L×W×H, cm) and the wood species'),C('20 карточек, по одной на изделие','Әр бұйымға бір карточкадан, барлығы 20','20 cards, one per product')],
+ h12:[C('Выручка по 4 неделям октября и по группам товаров','Қазанның 4 аптасы және тауар топтары бойынша түсім','Revenue for the 4 weeks of October and by product group'),C('Отчёт заполнен по готовому шаблону клиента','Есеп клиенттің дайын үлгісі бойынша толтырылған','The report follows the client’s ready template')],
+ h13:[C('Сводная по неделям: сорт, количество, сумма, списания','Апталар бойынша жиынтық: сорт, саны, сомасы, есептен шығару','A weekly summary: variety, quantity, amount, write-offs'),C('Списания учтены в каждой неделе, как в накладных','Есептен шығару әр аптада жүкқұжаттардағыдай ескерілген','Write-offs are included in every week, as in the delivery notes')],
+ h14:[C('8 описаний до 300 знаков','300 таңбаға дейін 8 сипаттама','8 descriptions of up to 300 characters'),C('В каждом описании материал, размер и уход','Әр сипаттамада материал, өлшем және күтім','Every description gives the material, size and care')],
+ h15:[C('Таблица расхождений по артикулам: склад, Kaspi, разница','Артикулдар бойынша айырма кестесі: қойма, Kaspi, айырма','A table of mismatches by SKU: warehouse, Kaspi, difference'),C('Итог расхождений в штуках и в тенге','Айырмалардың қорытындысы данамен және теңгемен','The mismatch total in units and in tenge')],
+ h16:[C('В каждой карточке артикул, объём и допуски','Әр карточкада артикул, көлем және рұқсаттамалар','Every card gives the SKU, volume and approvals'),C('Применимость указана для всех 30 товаров','Қолданылу аясы 30 тауардың бәріне көрсетілген','Fitment is given for all 30 products')],
+ h17:[C('10 карточек с размерами и материалом','Өлшемі мен материалы бар 10 карточка','10 cards with dimensions and material'),C('Короткое описание каждого изделия — до 300 знаков','Әр бұйымның қысқа сипаттамасы — 300 таңбаға дейін','A short description of each product, up to 300 characters')],
+ h18:[C('Расход, заявки и стоимость заявки по каждому из 3 кабинетов','3 кабинеттің әрқайсысы бойынша шығын, лидтер және бір лидтің құны','Spend, leads and cost per lead for each of the 3 ad accounts'),C('3 вывода с цифрами из отчёта','Есептегі сандары бар 3 қорытынды','3 conclusions with figures from the report')],
+ h19:[C('Акции и цены на популярные букеты у всех 5 магазинов','5 дүкеннің бәрінде танымал гүл шоқтарының акциялары мен бағалары','Promotions and prices of popular bouquets at all 5 shops'),C('У каждой строки ссылка на сайт или страницу магазина','Әр жолда дүкен сайтына не парақшасына сілтеме бар','Every row links to the shop’s website or page')],
+ h20:[C('Изменения цен к прошлому месяцу отмечены цветом и в процентах','Өткен аймен салыстырғандағы баға өзгерістері түспен және пайызбен белгіленген','Price changes against last month are highlighted and shown in percent'),C('Все 50 строк сверены','50 жолдың бәрі салыстырылған','All 50 rows are checked')],
+ h21:[C('18 карточек: для кого курс, длительность, расписание, результат','18 карточка: курс кімге арналған, ұзақтығы, сабақ уақыты, нәтижесі','18 cards: who the course is for, duration, schedule, outcome'),C('Возраст учеников указан в каждой карточке','Әр карточкада оқушылардың жасы көрсетілген','The students’ age is given in every card')],
+ h22:[C('Тарифы всех 3 перевозчиков по всем 12 направлениям','3 тасымалдаушының 12 бағыттың бәрі бойынша тарифтері','Rates of all 3 carriers for all 12 routes'),C('По каждому направлению отмечен самый низкий тариф','Әр бағыт бойынша ең төмен тариф белгіленген','The lowest rate is marked for every route')],
+ h23:[C('Связанные листы: оплаты, сводная по группам, долги','Байланысқан парақтар: төлемдер, топтар бойынша жиынтық, қарыздар','Linked sheets: payments, a summary by group, debts'),C('3 графика: оплаты по месяцам, по группам и долги','3 диаграмма: айлар мен топтар бойынша төлемдер және қарыздар','3 charts: payments by month, by group, and debts')],
+ h24:[C('8 брокеров: услуги, цены с сайтов, сроки, условия','8 брокер: қызметтер, сайттағы бағалар, мерзімдер, шарттар','8 brokers: services, prices from their websites, lead times, terms'),C('К каждой строке ссылка на сайт брокера','Әр жолда брокер сайтына сілтеме бар','Every row links to the broker’s website')],
+ h25:[C('24 карточки: состав, размер, цена из прайса, повод','24 карточка: құрамы, өлшемі, прайстағы баға, себебі','24 cards: composition, size, price from the price list, occasion'),C('Цены совпадают с прайсом клиента','Бағалар клиент прайсымен сәйкес','Prices match the client’s price list')],
+ h26:[C('Стоимость заявки по каждому из 3 каналов (поиск, соцсети, 2ГИС) посчитана за весь ноябрь','Лид құны 3 арнаның әрқайсысы бойынша (іздеу, әлеуметтік желілер, 2ГИС) бүкіл қараша үшін есептелген','Cost per lead for each of the 3 channels (search, social, 2GIS) is calculated for the whole of November'),C('3 вывода по каналам с цифрами из отчёта','Есептегі сандары бар арналар бойынша 3 қорытынды','3 conclusions by channel with figures from the report')],
+ h27:[C('Выручка по неделям ноября и по группам товаров','Қараша апталары және тауар топтары бойынша түсім','Revenue by week of November and by product group'),C('Отчёт по тому же шаблону, что в октябре','Есеп қазандағы үлгі бойынша','The report uses the same template as in October')],
+ h28:[C('Размеры во всех 25 карточках, как во второй вкладке файла','Барлық 25 карточкада өлшемдер файлдың екінші қойындысындағыдай','Dimensions in all 25 cards, as in the second tab of the file'),C('Шаблон Kaspi тот же, что в прошлом заказе','Kaspi үлгісі алдыңғы тапсырыстағыдай','The same Kaspi template as in the previous order')],
+ h29:[C('Цены по всем 40 позициям у 3 поставщиков, с НДС','3 жеткізушіден 40 позицияның бәрі бойынша ҚҚС-пен бағалар','Prices for all 40 items from the 3 suppliers, VAT included'),C('Цены приведены к цене за кг или литр','Бағалар кг немесе литр бағасына келтірілген','Prices are converted to a price per kg or litre'),C('По каждой позиции отмечен самый выгодный поставщик','Әр позиция бойынша ең тиімді жеткізуші белгіленген','The best-value supplier is marked for every item')],
+ h30:[C('Одна таблица: ученик, группа, даты, пропуски','Бір кесте: оқушы, топ, күндер, жіберілген сабақтар','One table: student, group, dates, absences'),C('Данные всех 6 групп на одном листе','6 топтың бәрінің деректері бір парақта','Data of all 6 groups on one sheet')],
+ h31:[C('Тарифы 3 складов по всем 120 позициям услуг','3 қойманың 120 қызмет позициясының бәрі бойынша тарифтері','Rates of the 3 warehouses for all 120 service items'),C('Тарифы приведены к одной единице: за 1 м³ в сутки','Тарифтер бір өлшем бірлігіне келтірілген: тәулігіне 1 м³ үшін','Rates converted to one unit: per 1 m³ per day')],
+ h32:[C('Цены — числа без пробелов и текста','Бағалар — бос орынсыз және мәтінсіз сандар','Prices are numbers, with no spaces or text'),C('Артикулы как у поставщика, все 48 строк','Артикулдар жеткізушідегідей, 48 жолдың бәрі','SKUs as the supplier writes them, all 48 rows')],
+ h33:[C('3 листа: справочник, расчёт, итог','3 парақ: анықтамалық, есеп, қорытынды','3 sheets: reference, calculation, summary'),C('Себестоимость 15 букетов считается формулой из справочника','15 гүл шоғының өзіндік құны анықтамалықтан формуламен есептеледі','The cost price of 15 bouquets is a formula from the reference sheet')],
+ h34:[C('10 описаний до 300 знаков','300 таңбаға дейін 10 сипаттама','10 descriptions of up to 300 characters'),C('В каждом описании материал, размер и уход','Әр сипаттамада материал, өлшем және күтім','Every description gives the material, size and care')],
+ h35:[C('16 карточек: размеры, порода дерева, покрытие','16 карточка: өлшемдер, ағаш түрі, жабын','16 cards: dimensions, wood species, finish'),C('Шаблон тот же, что в ноябрьском заказе','Үлгі қарашадағы тапсырыстағыдай','The same template as in the November order')]
+};
+/* ---- Materials the client passed with the brief: a link to the source file, a DEMO file name, or "after the choice" ---- */
+const M=(kind,value,note)=>({kind,value,note:note||null});
+const seedMaterials={
+ h01:M('file','ostatki_sklad1_sklad2_DEMO.xlsx'),h02:M('link','https://example.com/skillbridge-demo/handmade-photos',C('Фото и заметки по 25 изделиям','25 бұйымның фотосы мен жазбалары','Photos and notes for 25 products')),
+ h03:M('file','spisok_upakovki_40_DEMO.xlsx'),h04:M('file','oplaty_gruppy_1-3_DEMO.xlsx'),h05:M('link','https://example.com/skillbridge-demo/autoparts-price'),
+ h06:M('file','sorta_cvetov_30_DEMO.xlsx'),h07:M('file','zakazy_oktyabr_zametki_DEMO.txt'),h08:M('link','https://example.com/skillbridge-demo/bouquets-photos'),
+ h09:M('file','masla_45_pozicij_DEMO.xlsx'),h10:M('file','prais_postavshchika_600_DEMO.xlsx'),h11:M('link','https://example.com/skillbridge-demo/workshop-items'),
+ h12:M('file','kaspi_prodazhi_oktyabr_obezlich_DEMO.xlsx'),h13:M('file','nakladnye_sentyabr-oktyabr_DEMO.xlsx'),h14:M('link','https://example.com/skillbridge-demo/instagram-items'),
+ h15:M('file','ostatki_i_kaspi_DEMO.xlsx'),h16:M('link','https://example.com/skillbridge-demo/filters-oils'),h17:M('later'),
+ h18:M('file','reklama_oktyabr_3_vygruzki_DEMO.zip'),h19:M('later'),h20:M('file','prais_masla_50_strok_DEMO.xlsx'),
+ h21:M('link','https://example.com/skillbridge-demo/courses'),h22:M('file','napravleniya_12_DEMO.xlsx'),h23:M('file','oplaty_sentyabr-noyabr_DEMO.xlsx'),
+ h24:M('later'),h25:M('link','https://example.com/skillbridge-demo/bouquets-price'),
+ h26:M('file','reklama_noyabr_poisk_socseti_2gis_DEMO.zip',C('В выгрузке 2ГИС — только 15–30 ноября','2ГИС жүктемесінде — тек 15–30 қараша','The 2GIS export covers only 15–30 November')),
+ h27:M('file','kaspi_prodazhi_noyabr_obezlich_DEMO.xlsx'),h28:M('file','novinki_25_razmery_DEMO.xlsx',C('Размеры — во второй вкладке','Өлшемдер — екінші қойындыда','Dimensions are in the second tab')),
+ h29:M('file','prajsy_molochka_3_postavshchika_DEMO.xlsx'),h30:M('later'),h31:M('link','https://example.com/skillbridge-demo/warehouse-rates'),
+ h32:M('file','prais_filtry_48_DEMO.xlsx'),h33:M('file','ceny_cvetov_i_upakovki_DEMO.xlsx'),h34:M('later'),h35:M('link','https://example.com/skillbridge-demo/collection-nov')
+};
+
 /* ---- Orders: each one walks the same six steps as in the product ---- */
 function story(key,{client,service,level,title,brief,scope,created,notes=''}){
- const o={id:key,serviceId:service,custom:false,level,reviewWarning:false,materialsReady:true,clientCriteria:[],
+ const o={id:key,serviceId:service,custom:false,level,reviewWarning:false,materialsReady:true,clientCriteria:[],seedCriteria:clientChecks[key]||[],materials:seedMaterials[key]||null,
   acceptances:[{doc:'materials',version:1,at:iso(created)},{doc:'case-rules',version:1,at:iso(created)}],
   price:null,targetWorkingDays:null,businessId:client,performerId:null,title,brief,briefDetails:{},structuredBrief:scope,notes,inputFile:null,
   status:'open_for_performers',demoPayment:false,internalCorrectionCount:0,customerRevisionCount:0,qaAttemptCount:0,deliveryVersion:0,deliveryVersions:[],
@@ -224,10 +284,10 @@ function done(key,spec,{performer,share,days,start,rating,review,result,rivals=[
 /* ---- Category tests, levels and level assignments: the passport of every performer follows from this history ---- */
 const checklistOf=(serviceId,size)=>Array(checklistLength(serviceId,size)).fill(true);
 function test(userId,serviceId,at,score,practical,approved=true){
- const entry={id:'test-'+userId+'-'+serviceId,userId,serviceId,score,total:4,passed:true,practical,practicalApproved:approved,createdAt:iso(at)};
+ const entry={id:'test-'+userId+'-'+serviceId,userId,serviceId,score,total:6,passed:true,practical,practicalApproved:approved,createdAt:iso(at)};
  if(approved){Object.assign(entry,{practicalReviewedAt:iso(at+20*HOUR),practicalReviewerId:'a1',practicalReviewReason:''});user(userId).skills.push(serviceId);user(userId).accessLevels[serviceId]=1;}
  skillTests.push(entry);
- note(userId,'testPassed',{serviceId,score,total:4},at);
+ note(userId,'testPassed',{serviceId,score,total:6},at);
  if(approved)note(userId,'practicalApproved',{serviceId},at+20*HOUR);
 }
 function grant(userId,serviceId,level,by,at){
@@ -242,20 +302,20 @@ function assignment(userId,serviceId,level,answer,submitted,reviewed){
  else note('a1','levelAssignmentSubmitted',{serviceId,userId},submitted,false);
  levelAssignments.push(item);
 }
-test('s2','excel',day(-36,15),4,'Сначала уберу дубликаты по артикулу, пропуски отмечу цветом и спрошу у клиента, итоги проверю формулой.');
+test('s2','excel',day(-36,15),6,'Сначала уберу дубликаты по артикулу, пропуски отмечу цветом и спрошу у клиента, итоги проверю формулой.');
 assignment('s2','excel',2,'Свела три листа продаж в одну таблицу, добавила итоговый блок по месяцам и три вывода с цифрами.',day(-34,18),day(-33,12));
-test('s1','catalog',day(-35,11),4,'Сверю каждую карточку с прайсом клиента, пустые поля отмечу и запрошу, лишних товаров не добавлю.');
+test('s1','catalog',day(-35,11),6,'Сверю каждую карточку с прайсом клиента, пустые поля отмечу и запрошу, лишних товаров не добавлю.');
 assignment('s1','catalog',2,'Подготовил 30 карточек по образцу: название, характеристики, описание, отметил 4 товара без цены.',day(-33,19),day(-32,11));
-test('s3','prices',day(-33,16),4,'Соберу цены по ссылкам с датой сбора, несопоставимые позиции отмечу отдельно.');
-test('s3','information',day(-33,17),3,'Возьму только публичные источники, к каждой строке приложу ссылку, пропуски отмечу.');
-test('s4','content',day(-29,12),4,'Работаю только с обезличенной выгрузкой, проверю периоды и единицы, итог сведу по шаблону.');
+test('s3','prices',day(-33,16),6,'Соберу цены по ссылкам с датой сбора, несопоставимые позиции отмечу отдельно.');
+test('s3','information',day(-33,17),5,'Возьму только публичные источники, к каждой строке приложу ссылку, пропуски отмечу.');
+test('s4','content',day(-29,12),6,'Работаю только с обезличенной выгрузкой, проверю периоды и единицы, итог сведу по шаблону.');
 assignment('s4','content',2,'По трём обезличенным выгрузкам сделала отчёт по рекламе: расходы, клики, заявки по неделям и три вывода.',day(-27,20),day(-26,11));
-test('s5','catalog',day(-24,14),3,'Описания буду писать по данным клиента, без выдуманных характеристик, пустое отмечу.');
+test('s5','catalog',day(-24,14),5,'Описания буду писать по данным клиента, без выдуманных характеристик, пустое отмечу.');
 assignment('s3','information',2,'Собрал 40 позиций у 5 конкурентов: цены, акции, условия доставки, к каждой строке ссылка и дата.',day(-20,19),day(-19,12));
-test('s5','excel',day(-18,13),3,'Проверю формат дат и сумм, дубликаты отмечу, итог сверю с исходной суммой.');
+test('s5','excel',day(-18,13),5,'Проверю формат дат и сумм, дубликаты отмечу, итог сверю с исходной суммой.');
 assignment('s5','catalog',2,'Подготовил 20 карточек мебели: размеры, материал, описание до 300 знаков, отметил 2 позиции без фото.',day(-17,21),day(-16,12));
-test('s6','excel',day(-9,15),4,'Сначала сделаю копию исходного файла, дубликаты отмечу, а не удалю, итоговые суммы сверю.');
-test('s1','excel',day(-6,18),3,'Приведу даты и суммы к одному формату, дубликаты отмечу, итог сверю с исходным файлом.');
+test('s6','excel',day(-9,15),6,'Сначала сделаю копию исходного файла, дубликаты отмечу, а не удалю, итоговые суммы сверю.');
+test('s1','excel',day(-6,18),5,'Приведу даты и суммы к одному формату, дубликаты отмечу, итог сверю с исходным файлом.');
 
 /* ---- The month: accepted and paid-out tasks ---- */
 const R=(ru,kz,en)=>tr(ru,kz,en);
@@ -290,7 +350,7 @@ done('h05',{client:'b5',service:'catalog',level:'M',title:R('Карточки 30
 done('h06',{client:'b6',service:'prices',level:'S',title:R('Оптовые цены на 30 сортов цветов','30 гүл сортының көтерме бағасы','Wholesale prices for 30 flower varieties'),
  brief:'Нужны цены одного оптового поставщика на 30 сортов срезанных цветов на эту неделю.',scope:prices('Срезанные цветы',30,1)},
  {performer:'s3',share:0.2,days:1,start:26,rating:4,result:result.prices,review:R('После доработки всё верно.','Түзетуден кейін бәрі дұрыс.','All correct after the revision.'),
-  revision:{criterion:0,reason:'Для 4 сортов указана цена за пачку, а нужна за штуку.',expected:'Цена за одну штуку для всех 30 сортов.',answer:'Пересчитал 4 сорта на цену за штуку, остальные проверил.'}});
+  revision:{criterion:ownItem('prices','S',0),reason:'Для 4 сортов указана цена за пачку, а нужна за штуку.',expected:'Цена за одну штуку для всех 30 сортов.',answer:'Пересчитал 4 сорта на цену за штуку, остальные проверил.'}});
 done('h07',{client:'b4',service:'excel',level:'S',title:R('Таблица заказов из Instagram за октябрь','Instagram-нан түскен қазан айындағы тапсырыстар кестесі','October Instagram orders in one table'),
  brief:'Заказы за октябрь записаны в заметках вразнобой. Нужна одна таблица: дата, товар, сумма, статус оплаты.',scope:excel('Заказы за октябрь',1,{input:'Текст заметок',missing:'Отметить'})},
  {performer:'s2',share:0.3,days:1,start:25,rating:5,result:result.excel,review:R('Наконец вижу, сколько продала за месяц.','Ақыры бір айда қанша сатқанымды көрдім.','At last I can see how much I sold in a month.')});
@@ -312,7 +372,7 @@ done('h12',{client:'b5',service:'content',level:'S',title:R('Отчёт по п�
 done('h13',{client:'b6',service:'excel',level:'M',title:R('Учёт поставок цветов: сводная по неделям','Гүл жеткізілімдерінің есебі: апталар бойынша жиынтық','Flower deliveries: a weekly summary'),
  brief:'Накладные поставок за два месяца в одном файле. Нужна сводная по неделям: сорт, количество, сумма, списания.',scope:excel('Поставки и списания',3,{formulas:'Сводная по неделям',charts:'1'})},
  {performer:'s2',share:0.4,days:3,start:19,rating:4,result:result.excel,review:R('Хорошо, одну неделю пришлось пересобрать.','Жақсы, бір аптаны қайта жинауға тура келді.','Good; one week had to be rebuilt.'),
-  revision:{criterion:0,reason:'В неделе с 6 октября не учтены списания.',expected:'Списания в каждой неделе, как в накладных.',answer:'Добавила списания за неделю с 6 октября, итоги пересчитаны.'}});
+  revision:{criterion:ownItem('excel','M',1),reason:'В неделе с 6 октября не учтены списания.',expected:'Списания в каждой неделе, как в накладных.',answer:'Добавила списания за неделю с 6 октября, итоги пересчитаны.'}});
 done('h14',{client:'b4',service:'catalog',level:'S',title:R('Описания 8 товаров для Instagram','Instagram үшін 8 тауардың сипаттамасы','Descriptions of 8 products for Instagram'),
  brief:'Нужны короткие описания 8 новых изделий для постов: материал, размер, уход.',scope:catalog(8,{length:'до 300 знаков',output:'DOCX'})},
  {performer:'s5',share:0.2,days:1,start:18,rating:4,result:result.catalog,review:R('Нормально, пару описаний сократила сама.','Жарайды, екі сипаттаманы өзім қысқарттым.','Fine; I shortened a couple of descriptions myself.')});
@@ -375,7 +435,7 @@ const argued=story('h26',{client:'b2',service:'content',level:'M',title:R('От�
  brief:'Три обезличенные выгрузки рекламы за ноябрь (поиск, соцсети, 2ГИС). Нужен отчёт: расход, заявки, стоимость заявки по каналам и выводы.',scope:content('У какого канала ниже стоимость заявки',3,{period:'Ноябрь',metrics:'Расход, заявки, стоимость заявки'}),created:day(-5,11)});
 argued.offer('s4',0.4,2,day(-5,14)).choose('s4',day(-4,10)).pay(day(-4,12),'invoice');
 argued.deliver(day(-2,10),result.content[0],result.content[1]);
-argued.revise(day(-2,16),0,'Нет стоимости заявки по 2ГИС, хотя выгрузка была.','Стоимость заявки по всем трём каналам.');
+argued.revise(day(-2,16),ownItem('content','M',0),'Нет стоимости заявки по 2ГИС, хотя выгрузка была.','Стоимость заявки по всем трём каналам.');
 argued.deliver(day(-1,11),'Добавила 2ГИС: в выгрузке нет заявок за 2 недели, посчитала по оставшимся.',result.content[1]);
 argued.dispute(day(-1,16),'incomplete','По 2ГИС посчитано только за половину месяца, вывод по каналу неверный.');
 argued.respond(day(-1,18),'В выгрузке 2ГИС нет данных за 1–14 ноября, это отмечено в отчёте. Посчитала по тому, что передано.');
@@ -393,7 +453,7 @@ note('b5','deliverySubmitted',{orderId:review.o.id},day(-1,9),false);
 const revised=story('h28',{client:'b4',service:'catalog',level:'M',title:R('Карточки 25 новых товаров для Kaspi','Kaspi үшін 25 жаңа тауардың карточкасы','Kaspi cards for 25 new products'),
  brief:'25 новых изделий к Новому году. Карточки по тому же шаблону Kaspi, что в прошлый раз, размеры — во второй вкладке файла.',scope:catalog(25,{attributes:'Размер, материал, цвет'}),created:day(-4,10)});
 revised.offer('s1',0.2,3,day(-4,12)).choose('s1',day(-3,13)).pay(day(-3,15)).deliver(day(-1,12),result.catalog[0],result.catalog[1]);
-revised.revise(day(-1,18),0,'В 6 карточках нет размеров, а они были в файле.','Размеры во всех 25 карточках, как во второй вкладке файла.');
+revised.revise(day(-1,18),ownItem('catalog','M',0),'В 6 карточках нет размеров, а они были в файле.','Размеры во всех 25 карточках, как во второй вкладке файла.');
 note('s1','clientCorrection',{orderId:revised.o.id,reason:revised.o.customerRevision.reason},day(-1,18),false);
 
 /* ---- The first order of a new client, in work ---- */
@@ -440,7 +500,7 @@ grant('s1','catalog',3,'history',acceptedAt('h21'));
 // Alikhan asked for level 3 in prices by a practical assignment; the admin has not checked it yet.
 assignment('s3','prices',3,'Сравнил 300 позиций канцтоваров у 4 поставщиков: цены на одну дату, несопоставимые отмечены, рекомендации по закупке с экономией в процентах.',day(-1,20));
 // Kamila passed the price-comparison quiz; her practical answer waits for the admin.
-test('s6','prices',ago(6),4,'Возьму цены на одну дату, к каждой строке приложу ссылку, разные фасовки приведу к цене за единицу и отмечу.',false);
+test('s6','prices',ago(6),6,'Возьму цены на одну дату, к каждой строке приложу ссылку, разные фасовки приведу к цене за единицу и отмечу.',false);
 
 /* ---- Conversations inside orders: short, practical, no contacts ---- */
 chat(dairy.o,'b1','Здравствуйте! Цены нужны с НДС, как в накладных.',day(-2,16,20),['s3']);
@@ -483,10 +543,7 @@ window.SBSeed={
  users,services:[],orders,applications,skillTests,messages,reviews,notifications,ledger,activityLog,levelAssignments,drafts:[],profileConsent:[]
 };
 
-window.SBTestBank={
- excel:[{q:{ru:'Как найти дубликаты?',kz:'Қайталанатын мәндерді қалай табуға болады?'},a:[{ru:'Условное форматирование или COUNTIF',kz:'Шартты пішімдеу немесе COUNTIF'},{ru:'Изменить цвет всей таблицы',kz:'Бүкіл кесте түсін өзгерту'},{ru:'Удалить все строки',kz:'Барлық жолды жою'}],correct:0},{q:{ru:'В ячейке пустое значение. Как поступить?',kz:'Ұяшықта бос мән бар. Не істейсіз?'},a:[{ru:'Придумать значение',kz:'Мәнді ойдан шығару'},{ru:'Отметить пропуск и уточнить',kz:'Бос орынды белгілеп, нақтылау'},{ru:'Скрыть строку',kz:'Жолды жасыру'}],correct:1},{q:{ru:'Как сохранить таблицу для импорта?',kz:'Импорт үшін кестені қалай сақтау керек?'},a:[{ru:'В формате CSV при согласовании',kz:'Келісілген CSV пішімінде'},{ru:'Только скриншотом',kz:'Тек скриншот түрінде'},{ru:'Только устно',kz:'Тек ауызша'}],correct:0},{q:{ru:'Можно ли молча удалить подозрительные строки?',kz:'Күмәнді жолдарды ескертусіз жоюға бола ма?'},a:[{ru:'Да, всегда',kz:'Иә, әрқашан'},{ru:'Только при дедлайне',kz:'Тек мерзім қысқанда'},{ru:'Нет, нужны пометки и журнал',kz:'Жоқ, белгі мен журнал қажет'}],correct:2}],
- catalog:[{q:{ru:'Что делать, если цена не указана?',kz:'Баға көрсетілмесе не істеу керек?'},a:[{ru:'Угадать ее',kz:'Болжап жазу'},{ru:'Отметить и запросить уточнение',kz:'Белгілеп, нақтылау сұрау'},{ru:'Скопировать у конкурента',kz:'Бәсекелестен алу'}],correct:1},{q:{ru:'Зачем нужен SKU?',kz:'SKU не үшін қажет?'},a:[{ru:'Для идентификации товара',kz:'Тауарды сәйкестендіру үшін'},{ru:'Только для дизайна',kz:'Тек дизайн үшін'},{ru:'Это название компании',kz:'Бұл компания атауы'}],correct:0},{q:{ru:'Что проверить перед сдачей каталога?',kz:'Каталогты тапсырар алдында не тексеру керек?'},a:[{ru:'Только цвет таблицы',kz:'Тек кесте түсін'},{ru:'Только количество файлов',kz:'Тек файл санын'},{ru:'Обязательные поля и цены',kz:'Міндетті өрістер мен бағаларды'}],correct:2},{q:{ru:'Исходные данные содержат 20 товаров. Можно добавить случайные товары?',kz:'20 тауар берілсе, кездейсоқ тауарларды қосуға бола ма?'},a:[{ru:'Нет, строго по брифу',kz:'Жоқ, тек бриф бойынша'},{ru:'Да, чтобы казалось больше',kz:'Иә, көбірек көрінуі үшін'},{ru:'Да, без согласования',kz:'Иә, келісімсіз'}],correct:0}],
- research:[{q:{ru:'Какие источники предпочтительны?',kz:'Қандай дереккөздер маңызды?'},a:[{ru:'Проверяемые публичные ссылки',kz:'Тексерілетін ашық сілтемелер'},{ru:'Слухи',kz:'Өсек-аяң'},{ru:'Несуществующие страницы',kz:'Болмаған парақтар'}],correct:0},{q:{ru:'Можно ли выдумывать цены конкурентов?',kz:'Бәсекелестер бағасын ойдан жазуға бола ма?'},a:[{ru:'Да',kz:'Иә'},{ru:'Нет, нужно проверить или указать отсутствие',kz:'Жоқ, тексеру не белгілеу керек'},{ru:'Если красиво выглядит',kz:'Әдемі көрінсе'}],correct:1},{q:{ru:'Сколько компаний в базовом анализе конкурентов?',kz:'Базалық бәсекелестер талдауында қанша компания бар?'},a:[{ru:'1',kz:'1'},{ru:'20',kz:'20'},{ru:'5',kz:'5'}],correct:2},{q:{ru:'Что делать с несопоставимыми предложениями?',kz:'Салыстыруға келмейтін ұсыныстармен не істеу керек?'},a:[{ru:'Отметить различия и ограничения',kz:'Айырмашылықтар мен шектеулерді көрсету'},{ru:'Приравнять всё без объяснений',kz:'Түсіндірмей теңестіру'},{ru:'Удалить все ссылки',kz:'Барлық сілтемені жою'}],correct:0}]
-};
+// The category tests live in js/assessments.js (loaded on demand); no fallback bank of trivial questions.
+window.SBTestBank=window.SBTestBank||{};
 
 })();
