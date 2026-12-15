@@ -30,7 +30,7 @@ const order=()=>{try{return api().order(ssGet(OID));}catch(error){return null;}}
 const stages=['offers','paid','delivered','accepted','closed'];
 function seed(){
  // The visitor's own demo data is kept aside and comes back when the tour ends.
- try{if(localStorage.getItem(BACKUP)===null)localStorage.setItem(BACKUP,localStorage.getItem(STORE)||'');}catch(error){}
+ try{if(localStorage.getItem(BACKUP)===null)localStorage.setItem(BACKUP,localStorage.getItem(STORE)||'');localStorage.setItem(ALIVE,String(Date.now()));}catch(error){}
  app().reset();
  const o=api().createOrder(CLIENT,{pilotSession:app().pilotSession(),serviceId:'excel',level:'S',
   title:T('Сводная таблица остатков по трём складам','Үш қойма бойынша қалдықтардың жиынтық кестесі','Stock summary table for three warehouses'),
@@ -133,7 +133,7 @@ const next=()=>{const now=Date.now();if(now-moved<450)return;moved=now;goTo(curr
 const prev=()=>{const target=Math.max(0,current()-1);goTo(target,true);};
 function exit(){
  ssDel(KEY);ssDel(OID);
- let backup=null;try{backup=localStorage.getItem(BACKUP);localStorage.removeItem(BACKUP);}catch(error){}
+ let backup=null;try{backup=localStorage.getItem(BACKUP);localStorage.removeItem(BACKUP);localStorage.removeItem(ALIVE);}catch(error){}
  app().leave();
  if(backup!==null){try{if(backup)localStorage.setItem(STORE,backup);else localStorage.removeItem(STORE);}catch(error){}try{history.scrollRestoration='manual';ssSet('sb-show-ended','1');}catch(error){}history.replaceState(null,'',location.pathname+location.search);location.reload();return;}
  bar();app().navigate('landing');window.scrollTo(0,0);
@@ -167,11 +167,15 @@ document.addEventListener('keydown',event=>{
 // A change of language rebuilds the step, so the prepared order is shown in the new language too.
 const refresh=()=>{if(current()>=0)goTo(current(),true);else bar();};
 window.addEventListener('popstate',()=>{if(current()<0)return;setTimeout(()=>{try{steps()[current()].go();}catch(error){console.error(error);}bar();},60);});
+// A tour in this tab says it is alive, so another tab of the site does not hand the visitor's data back in the middle of it.
+const ALIVE='sb-show-alive';
+setInterval(()=>{if(current()>=0){try{localStorage.setItem(ALIVE,String(Date.now()));}catch(error){}}},2000);
+window.addEventListener('pagehide',()=>{if(current()>=0){try{localStorage.removeItem(ALIVE);}catch(error){}}});
 window.SBShow={start,next,prev,exit,active:()=>current()>=0,refresh};
 window.addEventListener('DOMContentLoaded',()=>setTimeout(()=>{
  try{if(ssGet('sb-show-ended')){ssDel('sb-show-ended');window.scrollTo(0,0);}}catch(error){}
  if(new URLSearchParams(location.search).get('show')==='1'){const params=new URLSearchParams(location.search);params.delete('show');history.replaceState(null,'',location.pathname+(params.size?'?'+params:'')+location.hash);start();}
  else if(current()>=0){try{steps()[current()].go();}catch(error){console.error(error);}bar();}
- else{try{const kept=localStorage.getItem(BACKUP);if(kept!==null){localStorage.removeItem(BACKUP);if(kept)localStorage.setItem(STORE,kept);else localStorage.removeItem(STORE);location.reload();return;}}catch(error){}bar();}
+ else{try{const kept=localStorage.getItem(BACKUP);const alive=Number(localStorage.getItem(ALIVE)||0);if(kept!==null&&Date.now()-alive>8000){localStorage.removeItem(BACKUP);if(kept)localStorage.setItem(STORE,kept);else localStorage.removeItem(STORE);location.reload();return;}}catch(error){}bar();}
 },0));
 })();

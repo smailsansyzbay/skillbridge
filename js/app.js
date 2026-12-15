@@ -1034,7 +1034,7 @@ function initialize(){
    const box=document.querySelector('[data-offer-net]'),price=Number(e.target.value),o=getOrder(state.modal?.oid);
    const [min,max]=o?window.SBModel.range(o.level||'M'):[0,0];
    if(box&&o&&Number.isFinite(price)&&price>=min&&price<=max)box.innerHTML=ui().withholdingDetails(o,window.SBModel.calculate(price));
-   else if(box&&o)box.innerHTML=`<p class="caption">${esc(term(`Расчёт появится, когда цена будет в диапазоне ${ui().money(min)}–${ui().money(max)} ₸.`,`Есеп баға ${ui().money(min)}–${ui().money(max)} ₸ аралығында болғанда шығады.`,`The calculation appears once the price is within ${ui().money(min)}–${ui().money(max)} ₸.`))}</p>`;
+   else if(box&&o)box.innerHTML=`<p class="caption">${esc(term(`Расчёт появится, когда цена будет в диапазоне ${ui().rangeLabel(o.level)}.`,`Есеп баға ${ui().rangeLabel(o.level)} аралығында болғанда шығады.`,`The calculation appears once the price is within ${ui().rangeLabel(o.level)}.`))}</p>`;
   }
   if(e.target.matches('.assessment-form input[type="radio"]')){
    const form=e.target.form,count=form.querySelectorAll('input[type="radio"]:checked').length,total=window.SBTestBank[form.querySelector('[name="sid"]').value].length;

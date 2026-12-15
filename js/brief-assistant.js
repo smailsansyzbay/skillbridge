@@ -191,7 +191,7 @@ function handoff(){
  try{
   const draft=window.SBData.saveDraft(uid,null,st.sid,values,st.custom===true,undefined,assist);
   const target={sid:st.sid,draftId:draft.id,custom:st.custom===true,level:st.custom?undefined:st.level,assisted:true};
-  close(true);
+  close(true,'modal');
   window.SBApp.open('order',target);
   st=fresh();
  }catch(error){st.error=String(error?.message||error);render();}
@@ -203,7 +203,7 @@ function manual(){
  if(String(st.text||'').trim().length)values.brief=String(st.text).trim().slice(0,3500);
  try{
   const draft=Object.keys(values).length?window.SBData.saveDraft(uid,null,sid,values,false):null;
-  close(true);
+  close(true,'modal');
   window.SBApp.open('order',draft?{sid,draftId:draft.id,custom:false,level:'M'}:{sid,level:'M'});
   st=fresh();
  }catch(error){st.error=String(error?.message||error);render();}
@@ -328,7 +328,7 @@ function viewReview(){
   :`<div class="bb-sizes" role="radiogroup" aria-label="${esc(T('Размер задачи','Тапсырма өлшемі','Task size'))}">${config().levels.map(level=>{const tier=srv.levels[level];return `<label class="bb-size ${level===st.level?'is-selected':''}"><input type="radio" name="bb-level" value="${level}" data-bb-level ${level===st.level?'checked':''}><span class="bb-size-top"><strong>${level}</strong>${level===st.recommended?`<span class="bb-tag is-rec">${esc(T('рекомендуем','ұсынамыз','recommended'))}</span>`:''}</span><span class="bb-size-price">${esc(window.SBUI.rangeLabel(level))}</span><small>${esc(loc(tier.deliverable))}</small></label>`;}).join('')}</div>
    ${scope.exceeds?`<div class="bb-notice is-warn" role="alert">${ico('alert')}<span>${esc(scope.recommendation?T(`Объём не помещается в ${st.level}. Подходит размер ${scope.recommendation}.`,`Көлем ${st.level} өлшеміне сыймайды. ${scope.recommendation} өлшемі сәйкес.`,`The scope does not fit ${st.level}. Size ${scope.recommendation} fits.`):T('Объём больше любого размера каталога — нужен индивидуальный заказ.','Көлем каталогтың кез келген өлшемінен үлкен — жеке тапсырыс қажет.','The scope exceeds every catalog size — a custom order is needed.'))}</span>${scope.recommendation?`<button type="button" class="btn btn-soft btn-sm" data-bb-pick-level="${scope.recommendation}">${esc(T('Выбрать ','Таңдау: ','Choose ')+scope.recommendation)}</button>`:`<button type="button" class="btn btn-soft btn-sm" data-bb-make-custom>${esc(T('Сделать индивидуальным','Жеке тапсырыс ету','Make it custom'))}</button>`}</div>`:''}
    <p class="bb-muted bb-price-note">${ico('shield')}${esc(T('Помощник предлагает размер и не назначает цену: цену внутри диапазона предложит исполнитель.','Көмекші өлшемді ұсынады және бағаны тағайындамайды: диапазон ішіндегі бағаны орындаушы ұсынады.','The assistant suggests the size and never sets the price: the performer offers a price inside the range.'))}</p>`;
- const crit=st.criteria.map((c,index)=>`<li class="${c.edited?'is-edited':''}">${sourceTag(c)}<input aria-label="${esc(T('Критерий','Өлшем','Criterion')+' '+(index+1))}" data-bb-criterion="${index}" maxlength="${E().LIMITS.criterion}" value="${esc(c.text)}"><button type="button" class="bb-icon-btn" data-bb-remove-criterion="${index}" aria-label="${esc(T('Удалить критерий','Өлшемді жою','Remove criterion')+' '+(index+1))}">${ico('x')}</button>${c.text&&!measurable(c.text)?`<small class="bb-hint">${esc(T('Субъективный критерий: замените числом или проверкой «да/нет»','Субъективті өлшем: санмен немесе «иә/жоқ» тексерісімен ауыстырыңыз','Subjective criterion: replace it with a number or a yes/no check'))}</small>`:''}</li>`).join('');
+ const crit=st.criteria.map((c,index)=>`<li class="${c.edited?'is-edited':''}">${sourceTag(c)}<textarea rows="2" aria-label="${esc(T('Критерий','Өлшем','Criterion')+' '+(index+1))}" data-bb-criterion="${index}" maxlength="${E().LIMITS.criterion}">${esc(c.text)}</textarea><button type="button" class="bb-icon-btn" data-bb-remove-criterion="${index}" aria-label="${esc(T('Удалить критерий','Өлшемді жою','Remove criterion')+' '+(index+1))}">${ico('x')}</button>${c.text&&!measurable(c.text)?`<small class="bb-hint">${esc(T('Субъективный критерий: замените числом или проверкой «да/нет»','Субъективті өлшем: санмен немесе «иә/жоқ» тексерісімен ауыстырыңыз','Subjective criterion: replace it with a number or a yes/no check'))}</small>`:''}</li>`).join('');
  const assumptions=st.assumptions.map((a,index)=>`<li><input aria-label="${esc(T('Допущение','Болжам','Assumption')+' '+(index+1))}" data-bb-assumption="${index}" maxlength="${E().LIMITS.line}" value="${esc(a)}"><button type="button" class="bb-icon-btn" data-bb-remove-assumption="${index}" aria-label="${esc(T('Удалить допущение','Болжамды жою','Remove assumption')+' '+(index+1))}">${ico('x')}</button></li>`).join('');
  return `<div class="bb-review-head"><div><span class="bb-eyebrow">${esc(loc(srv?.title))}</span><h3 class="bb-h" tabindex="-1">${esc(T('Проверьте бриф','Брифті тексеріңіз','Review your brief'))}</h3><p class="bb-muted">${esc(st.usedAi?T('Составлено ИИ. Всё можно изменить — заказ не публикуется автоматически.','ЖИ құрастырды. Барлығын өзгертуге болады — тапсырыс автоматты түрде жарияланбайды.','Drafted by AI. Everything is editable — nothing is published automatically.'):T('Составлено по шаблону. Всё можно изменить; бриф подтверждаете вы.','Үлгі бойынша құрастырылды. Барлығын өзгертуге болады; брифті өзіңіз растайсыз.','Drafted from a template. Everything is editable; you confirm the brief.'))}</p></div></div>
  ${notice()}
@@ -443,16 +443,25 @@ function openBuilder(options={}){
  if(text||options.sid||!['clarify','review'].includes(st.step)){st=fresh();st.text=text.slice(0,E().LIMITS.text);st.hint=E().SERVICES.includes(options.sid)?options.sid:null;}
  lastFocus=document.activeElement;
  open=true;document.body.classList.add('bb-open');
+ // Phones: the back gesture closes the assistant instead of leaving the page.
+ if(window.matchMedia?.('(max-width:760px)').matches&&!history.state?.sbBrief){try{history.pushState({...(history.state||{}),sbBrief:true},'',location.href);}catch(error){}}
  render();
  checkHealth().then(()=>{if(open&&!st.busy)rerenderKeepFocus();});
  if(options.autostart&&st.text.trim().length>=15){analyze();return;}
  requestAnimationFrame(()=>{const target=document.getElementById(st.step==='describe'?'bb-text':'bb-main');target?.focus({preventScroll:true});});
 }
-function close(keepState=false){
+let closingFromHistory=false;
+window.addEventListener('popstate',event=>{if(open&&!event.state?.sbBrief){closingFromHistory=true;try{close(true);}finally{closingFromHistory=false;}}});
+function close(keepState=false,handoff=''){
  if(!open)return;
  open=false;stopPhases();cancelRun();
  document.body.classList.remove('bb-open');
  if(rootEl)rootEl.innerHTML='';
+ if(!closingFromHistory&&history.state?.sbBrief){
+  // Handing over to the order dialog or another page: the assistant's history entry is reused instead of going back.
+  if(handoff){const {sbBrief,...rest}=history.state;try{history.replaceState(handoff==='modal'?{...rest,sbOverlay:true}:rest,'',location.href);}catch(error){}}
+  else history.back();
+ }
  if(!keepState&&st.busy)st=fresh();
  if(lastFocus&&document.body.contains(lastFocus))lastFocus.focus({preventScroll:true});
 }
@@ -505,7 +514,7 @@ function onClick(event){
  if('bbExample' in d){st.text=examples()[+d.bbExample]||'';st.error=null;render();const t=document.getElementById('bb-text');t?.focus();t?.setSelectionRange(t.value.length,t.value.length);return;}
  if('bbService' in d){const answers={...st.answers};setService(d.bbService,{},[]);for(const q of st.questions)if(answers[q.id])st.answers[q.id]=answers[q.id];st.reason='';st.error=null;render();focusHeading();return;}
  if('bbManual' in d){manual();return;}
- if('bbCatalog' in d){close();st=fresh();window.SBApp.navigate('catalog');return;}
+ if('bbCatalog' in d){close(false,'nav');st=fresh();window.SBApp.navigate('catalog');return;}
  if('bbAddCriterion' in d){st.criteria.push({text:'',source:'user',edited:true});render();requestAnimationFrame(()=>document.querySelector(`[data-bb-criterion="${st.criteria.length-1}"]`)?.focus());return;}
  if('bbRemoveCriterion' in d){st.criteria.splice(+d.bbRemoveCriterion,1);st.edited=true;render();return;}
  if('bbRemoveAssumption' in d){st.assumptions.splice(+d.bbRemoveAssumption,1);st.edited=true;render();return;}

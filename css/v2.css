@@ -595,3 +595,17 @@ html body .app-shell .btn:is(:disabled,[aria-disabled="true"]),html body .modal 
 /* Visible focus on fields; the active item in the sidebar footer keeps its contrast. */
 html body :is(.app-shell,.modal,#bb-root,.landing) :is(input,select,textarea):focus-visible,html body .modal :is(input,select,textarea):focus{outline:2px solid var(--v2-forest-2);outline-offset:1px;border-color:var(--v2-forest-2);box-shadow:0 0 0 4px rgba(210,234,116,.55)}
 .app-shell .side-foot .nav-item.active{color:var(--v2-forest);background:var(--v2-lime)}
+/* Phones: 16px in every field, so iOS does not zoom on focus. */
+@media (max-width:760px){
+  html body :is(.app-shell,.modal,#bb-root,.landing,.public-page) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea),
+  html body.workspace-active .modal :is(input,select,textarea),html body .modal label.field>:is(input,select,textarea),
+  html body .app-shell :is(.catalog-search input,.ops-search input,.ops-select select){font-size:16px!important}
+  html body .app-shell .header-demo{border-radius:999px;width:auto;min-width:0;padding:0 8px;overflow:visible}
+}
+/* Public header during the presentation and in Kazakh: buttons do not break mid-word. */
+.topnav :is(.btn,.toplinks a,.toplinks button){hyphens:none;word-break:normal;overflow-wrap:normal}
+@media (max-width:1400px){body.is-show .topnav .toplinks{display:none}}
+body.is-show [data-action="show-start"],body.is-show .show-start{display:none!important}
+#bb-root .bb-criteria textarea{width:100%;border:1.5px solid var(--bb-line,#dfe6dc);border-radius:12px;background:#fff;padding:9px 12px;font:inherit;font-size:14px;line-height:1.4;color:inherit;resize:vertical;min-height:44px;field-sizing:content}
+#bb-root .bb-criteria textarea:focus{border-color:var(--v2-forest-2);box-shadow:0 0 0 3px rgba(198,243,107,.5);outline:0}
+#bb-root .bb-criteria.is-editable li.is-edited textarea{border-color:#b9dc8a}
