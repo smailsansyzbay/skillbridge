@@ -160,12 +160,17 @@ function modalContent(){const m=state.modal;if(!m)return '';const uid=state.uid,
   ${custom?`<p class="span2">${ui().urgentNote()}</p>`:`<fieldset class="span2 tier-choice"><legend>${term('Размер задачи','Тапсырма өлшемі','Task size')}</legend>${Object.entries(srv.levels).map(([level,details])=>`<div class="payment-option order-tier-option"><input id="order-tier-${level}" type="radio" name="level" value="${level}" ${level===(m.level||'M')?'checked':''} aria-describedby="order-tier-scope-${level}" required><div><label for="order-tier-${level}"><strong>${level} · ${ui().rangeLabel(level)}</strong></label><small id="order-tier-scope-${level}">${esc(ui().loc(details.deliverable))}</small></div></div>`).join('')}</fieldset>`}
   ${custom?`<div class="span2">${ui().exclusions()}<label class="check-row"><input type="checkbox" name="scopeAccepted" required>${term('Моя задача не из этого списка','Менің тапсырмам бұл тізімде жоқ','My task is outside this list')}</label></div>`:''}
   ${textarea('brief',term('Что нужно сделать','Не істеу керек','What needs to be done'),example?term('DEMO: подготовьте сводку продаж за месяц и три графика по вымышленной таблице.','DEMO: ойдан алынған кестеден айлық сату есебі мен үш диаграмма дайындаңыз.','DEMO: prepare a monthly sales summary and three charts from a fictional spreadsheet.'):m.repeatId?(getOrder(m.repeatId)?.brief||''):'', 'required minlength="25" maxlength="3500" placeholder="'+esc(term('Что нужно получить и из каких исходных данных. Критерии приёмки — в отдельном поле ниже.','Не алу керек және қандай бастапқы деректерден. Қабылдау критерийлері — төмендегі бөлек өрісте.','What you need and from which source data. Acceptance criteria go in the separate field below.'))+'"')}
-  <h3 class="span2">${term('Параметры результата','Нәтиже параметрлері','Deliverable details')}</h3>
-    ${window.SBBrief.fields[srv.id].map(([key,ru,kz,en,type])=>{
-   const hidden=!custom&&window.SBBrief.limits[srv.id]?.[level]?.[key]===0;
-   const constraints=type==='number'?`min="${key==='charts'?0:1}" step="1"`:'maxlength="500"';
-   return `<div class="scope-field" data-scope-key="${key}" ${hidden?'hidden':''}>${formField('scope-'+key,term(ru,kz,en),example?sample[key]:getOrderScope(m.repeatId,key),type||'text',constraints+(window.SBBrief.required(srv.id,key)?' required':'')+(hidden?' disabled':''))}<small class="scope-error" role="alert"></small></div>`;
-  }).join('')}
+  ${(()=>{
+   const field=([key,ru,kz,en,type])=>{
+    const hidden=!custom&&window.SBBrief.limits[srv.id]?.[level]?.[key]===0;
+    const constraints=type==='number'?`min="${key==='charts'?0:1}" step="1"`:'maxlength="500"';
+    return `<div class="scope-field" data-scope-key="${key}" ${hidden?'hidden':''}>${formField('scope-'+key,term(ru,kz,en),example?sample[key]:getOrderScope(m.repeatId,key),type||'text',constraints+(window.SBBrief.required(srv.id,key)?' required':'')+(hidden?' disabled':''))}<small class="scope-error" role="alert"></small></div>`;
+   };
+   // Only what the size depends on stays in view; the rest of the parameters open on demand.
+   const all=window.SBBrief.fields[srv.id],must=all.filter(([key])=>window.SBBrief.required(srv.id,key)),rest=all.filter(([key])=>!window.SBBrief.required(srv.id,key));
+   const filled=rest.some(([key])=>example?sample[key]:getOrderScope(m.repeatId,key));
+   return must.map(field).join('')+(rest.length?`<details class="form-more span2 scope-more"${filled?' open':''}><summary>${term('Параметры результата — необязательно','Нәтиже параметрлері — міндетті емес','Deliverable details — optional')}</summary><div class="form-grid">${rest.map(field).join('')}</div></details>`:'');
+  })()}
   ${textarea('acceptance',term(`Ваши критерии приёмки — по одному на строку, до ${config.clientCriteria.max}`,`Қабылдау критерийлеріңіз — әр жолға біреуден, ${config.clientCriteria.max}-ға дейін`,`Your acceptance criteria — one per line, up to ${config.clientCriteria.max}`),'','maxlength="1500" rows="4" placeholder="'+esc(term('Например: 50 строк без дубликатов\nИтог по каждому месяцу\nФайл XLSX','Мысалы: қайталанбайтын 50 жол\nӘр ай бойынша қорытынды\nXLSX файлы','For example: 50 rows without duplicates\nA total for each month\nAn XLSX file'))+'"')}<p class="span2 caption criteria-note">${term('Каждая строка — пункт чек-листа. По нему вы примете работу.','Әр жол — чек-лист тармағы. Жұмысты сол бойынша қабылдайсыз.','Each line is a checklist item. You accept the work against it.')}</p>
   <details class="form-more span2"><summary>${term('Дополнительно: цель, формат, материалы, файл — необязательно','Қосымша: мақсат, пішім, материалдар, файл — міндетті емес','More: goal, format, materials, file — optional')}</summary><div class="form-grid">
   ${textarea('goal',term('Цель и контекст','Мақсат пен контекст','Goal and context'),example?term('Сверить месячные продажи','Айлық сатуды салыстыру','Reconcile monthly sales'):'','maxlength="1500" placeholder="'+esc(term('Какую задачу бизнеса решаем? Что должно измениться после выполнения?','Қандай бизнес мәселесін шешеміз? Жұмыстан кейін не өзгеруі керек?','What business problem are we solving? What should change?'))+'"')}
@@ -698,6 +703,7 @@ function validate(form){
  for(const field of bad){
   if(field.type==='radio'){if(seen.has(field.name))continue;seen.add(field.name);}
   field.setAttribute('aria-invalid','true');
+  const fold=field.closest('details');if(fold)fold.open=true;
   const note=document.createElement('small');note.className='field-error';note.setAttribute('role','alert');note.textContent=invalidText(field);
   (field.closest('.check-row,.field,label,fieldset')||field).insertAdjacentElement(field.closest('.check-row,.field,label,fieldset')?'beforeend':'afterend',note);
  }

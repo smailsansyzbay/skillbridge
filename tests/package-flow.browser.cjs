@@ -38,6 +38,7 @@ const {chromium} = require(process.env.PW_MODULE || 'playwright-core');
    await field('level').filter({visible:true}).evaluateAll(radios=>radios.find(r=>r.value==='S').click());
    await field('brief').fill('Соберите и очистите одну вымышленную таблицу продаж.');
    await field('scope-sheets').fill('2');
+   await page.locator('.modal .scope-more > summary').click();
    await field('scope-sources').fill('1');
    for(const flag of ['materialsReady','materialsRights','caseRules'])await field(flag).check();
    await submit();
