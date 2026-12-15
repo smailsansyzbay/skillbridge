@@ -431,3 +431,34 @@ button.note-row:hover{background:#fafbf6}
   .app-shell .app-header .header-right{flex:none}
 }
 @media (max-width:380px){.app-shell .header-demo{display:none}}
+
+/* ---------- Landing (public) ---------- */
+.landing-example{margin:18px 0 0;border:1px solid var(--v2-line);border-radius:18px;background:#fff;padding:0 18px}
+.landing-example>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:56px;font-weight:650;color:var(--v2-forest)}
+.landing-example>summary::after{content:"+";font-size:22px;font-weight:400}
+.landing-example[open]>summary::after{content:"–"}
+.landing-example[open]{padding-bottom:18px}
+@media (max-width:760px){
+  .tier-grid{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:0 -16px;padding:4px 16px 12px;scrollbar-width:none}
+  .tier-grid::-webkit-scrollbar{display:none}
+  .tier-grid>.tier-card{flex:0 0 84%;scroll-snap-align:start}
+}
+
+/* ---------- Presentation bar ---------- */
+.show-note{grid-column:1/-1;order:-1;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(210,234,116,.25);animation:v2-in .2s var(--v2-ease) both}
+.show-note b{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#c7e36b;margin:0 0 4px}
+.show-note p{margin:0;font-size:14.5px;line-height:1.5;color:#eaf2ec}
+.show-keys .show-notes-toggle{width:auto;padding:0 12px;font-size:13px;font-weight:650}
+.show-keys .show-notes-toggle[aria-pressed="true"]{background:#c7e36b;color:#0f2f27}
+@media (max-width:640px){
+  .show-dots{display:flex;grid-column:1/-1;justify-content:space-between;gap:4px}
+  .show-dots button{flex:1;width:auto;height:22px;padding:9px 0}
+  .show-note p{font-size:13.5px}
+}
+/* the bar measures itself; everything that must stay above it uses that height */
+body.is-show #app{padding-bottom:calc(var(--show-h,104px) + 8px)}
+body.is-show .modal-overlay{padding-bottom:var(--show-h,104px)}
+body.is-show .order-primary{bottom:calc(var(--show-h,104px) - 8px)}
+body.is-show .modal{max-height:calc(100dvh - var(--show-h,104px) - 24px)}
+@media (max-width:640px){body.is-show .modal-overlay{padding-bottom:var(--show-h,150px)}body.is-show .modal,body.is-show .modal.wide{max-height:calc(100dvh - var(--show-h,150px) - 12px)}body.is-show .order-primary{bottom:calc(var(--show-h,150px) - 12px)}}
+body.is-show .tabbar{display:none}
