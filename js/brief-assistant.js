@@ -235,7 +235,7 @@ function serviceCard(sid){
 }
 function serviceGrid(ids){
  const services=E().serviceSummary(lang()).filter(item=>!ids||ids.includes(item.id));
- return `<div class="bb-service-grid" role="radiogroup" aria-label="${esc(T('Выберите категорию','Санатты таңдаңыз','Choose a category'))}">${services.map(item=>{const on=item.id===st.sid&&(!st.ambiguous||st.picked);return `<button type="button" role="radio" aria-checked="${on}" class="bb-service-option ${on?'is-selected':''}" data-bb-service="${item.id}">${ico(item.icon)}<span>${esc(item.title)}</span></button>`;}).join('')}</div>`;
+ return `<div class="bb-service-grid"${ids?' data-bb-alternatives':''} role="radiogroup" aria-label="${esc(T('Выберите категорию','Санатты таңдаңыз','Choose a category'))}">${services.map(item=>{const on=item.id===st.sid&&(!st.ambiguous||st.picked);return `<button type="button" role="radio" aria-checked="${on}" class="bb-service-option ${on?'is-selected':''}" data-bb-service="${item.id}">${ico(item.icon)}<span>${esc(item.title)}</span></button>`;}).join('')}</div>`;
 }
 function numberChips(q){
  const values=[...new Set(E().LEVELS.map(level=>window.SBBrief.limits[st.sid]?.[level]?.[q.fieldKey]).filter(value=>Number(value)>0))].sort((a,b)=>a-b).slice(0,3);

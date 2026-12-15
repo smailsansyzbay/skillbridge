@@ -17,6 +17,8 @@ const {chromium}=require(process.env.PW_MODULE||'playwright-core');
    const click=(action,extra='')=>page.locator('[data-action="'+action+'"]'+extra).filter({visible:true}).first().click();
    const check=name=>page.locator('.modal [name="'+name+'"]').check();
    const submit=()=>page.locator('.modal [type="submit"]').click();
+   // Consents are asked once: a box that was already accepted (at publish, or the performer agreement) is not shown again.
+   const checkIfAsked=async name=>{const box=page.locator('.modal input[type="checkbox"][name="'+name+'"]');if(await box.count())await box.check();};
    await page.goto(base+'?demo=reset&qa=1&lang=en');
    await click('quick-demo');
    await submit();
@@ -27,12 +29,13 @@ const {chromium}=require(process.env.PW_MODULE||'playwright-core');
    await click('begin-demo','[data-role="performer"]');await click('switch-account','[data-uid="s2"]');
    // Phones reach the section from the tab bar, wider screens from the sidebar.
    await page.locator('.tabbar [data-route="opportunities"]:visible, #sidebar [data-route="opportunities"]:visible').first().click();
-   await click('apply','[data-oid="'+id+'"]');await check('signed');await submit();
+   await click('apply','[data-oid="'+id+'"]');await checkIfAsked('signed');await submit();
    await page.waitForFunction(id=>SBData.order(id).status==='accepted_by_performer',id);
    await click('continue-as');await click('open-assign');
    await page.locator('.modal input[name="performerId"]').first().check();await submit();
    assert.equal(await page.locator('.modal [data-customer-total]').getAttribute('data-customer-total'),'15000');
-   await check('representative');await check('checkout-consent');await submit();
+   assert.ok(await page.locator('.modal form[data-form="pay"] input[type="checkbox"]').count()<=2,'at most two consents when paying');
+   await check('representative');await checkIfAsked('checkout-consent');await submit();
    await page.waitForFunction(id=>SBData.order(id).status==='in_progress',id);
    await click('continue-as');await click('open-submit');await submit();
    await page.waitForFunction(id=>SBData.order(id).status==='client_review',id);
