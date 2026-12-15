@@ -205,7 +205,7 @@ function notice(){
 function viewDescribe(){
  const count=String(st.text||'').length;
  return `<h3 class="bb-h" tabindex="-1">${esc(T('Опишите задачу своими словами','Тапсырманы өз сөзіңізбен сипаттаңыз','Describe your task in your own words'))}</h3>
- <p class="bb-lead">${esc(T('Помощник подберёт категорию по шаблону, задаст не больше двух вопросов и соберёт бриф с чек-листом приёмки. Цену и срок предложат исполнители, платите после выбора.','Көмекші үлгі бойынша санатты таңдап, екі сұрақтан аспайтын нақтылау қояды және қабылдау чек-лисі бар бриф жинайды. Баға мен мерзімді орындаушылар ұсынады, таңдағаннан кейін төлейсіз.','The assistant picks the category from a template, asks at most two questions and builds the brief with an acceptance checklist. Performers offer the price and deadline; you pay after choosing.'))}</p>
+ <p class="bb-lead">${esc(T('Помощник подберёт категорию, задаст не больше двух вопросов и соберёт бриф с чек-листом приёмки. Цену и срок предложат исполнители.','Көмекші санатты таңдап, екі сұрақтан аспайтын нақтылау қояды және қабылдау чек-лисі бар бриф жинайды. Баға мен мерзімді орындаушылар ұсынады.','The assistant picks the category, asks at most two questions and builds the brief with an acceptance checklist. Performers offer the price and deadline.'))}</p>
  ${notice()}
  <div class="bb-prompt ${st.error?'has-error':''}">
   <label class="sr-only" for="bb-text">${esc(T('Описание задачи','Тапсырма сипаттамасы','Task description'))}</label>
@@ -214,7 +214,7 @@ function viewDescribe(){
  </div>
  <div class="bb-chips" role="group" aria-label="${esc(T('Примеры','Мысалдар','Examples'))}"><span>${esc(T('Попробуйте:','Байқап көріңіз:','Try:'))}</span>${examples().map((text,index)=>`<button type="button" class="bb-chip" data-bb-example="${index}">${esc(text)}</button>`).join('')}</div>
  <ul class="bb-promise">
-  <li>${ico('search')}<div><strong>${esc(T('Подбор категории','Санатты таңдау','Category match'))}</strong><span>${esc(T('По шаблонам каталога SkillBridge','SkillBridge каталогының үлгілері бойынша','From the SkillBridge catalog templates'))}</span></div></li>
+  <li>${ico('search')}<div><strong>${esc(T('Подбор категории','Санатты таңдау','Category match'))}</strong><span>${esc(T('Из каталога SkillBridge','SkillBridge каталогынан','From the SkillBridge catalog'))}</span></div></li>
   <li>${ico('message')}<div><strong>${esc(T('До 2 вопросов','2 сұраққа дейін','Up to 2 questions'))}</strong><span>${esc(T('Только то, от чего зависит размер','Тек өлшемге әсер ететіні','Only what the size depends on'))}</span></div></li>
   <li>${ico('check')}<div><strong>${esc(T('Чек-лист приёмки','Қабылдау чек-листі','Acceptance checklist'))}</strong><span>${esc(T('Каждый пункт — проверка «да/нет»','Әр тармақ — «иә/жоқ» тексерісі','Every item is a yes/no check'))}</span></div></li>
  </ul>`;
