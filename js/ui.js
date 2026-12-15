@@ -919,22 +919,6 @@ function timeline(o){
  const events=d().activityLog.filter(x=>x.orderId===o.id&&(x.visibility!=='internal'||me()?.role==='admin'||x.actorId===SBApp.uid()));
  return events.length?`<div class="timeline">${events.map(e=>`<div class="timeline-row"><strong>${eventLabel(e)}</strong><small>${h(date(e.createdAt))} · ${h(eventActor(e))}</small>${e.reason&&me()?.role==='admin'?'<p>'+h(e.reason)+'</p>':''}</div>`).join('')}</div>`:emptyNav(L('Пока нет новых событий.','Әзірге жаңа оқиға жоқ.','No activity yet.'),'clock',t('notifications'),'notifications');
 }
-function deckTimeline(o){
- const customer=me()?.role==='business';
- const stages=[
-  ['brief',L('Бриф','Бриф','Brief'),['brief_review','clarification_pending','quote_pending','quote_sent']],
-  ['offers',L('Отклики','Өтінімдер','Offers'),['open_for_performers','accepted_by_performer']],
-  ['payment',L('Выбор и оплата','Таңдау және төлем','Choice and payment'),['approval_pending','awaiting_payment']],
-  ['work',L('Работа','Жұмыс','Work'),['confirmed','in_progress','revision_requested']],
-  ['accept',L('Приёмка по чек-листу','Чек-лист бойынша қабылдау','Acceptance by checklist'),['client_review']],
-  ['close',L('Закрытие','Жабу','Closing'),['approved','split_done','payout_pending','completed']]
- ];
- const closedAt=['refunded','cancelled'].includes(o.status)?(o.delivery?4:o.paidAt||o.demoPayment?3:o.chosenAt?2:1):-1;
- const current=closedAt>=0?closedAt:o.status==='disputed'?(o.delivery?4:3):stages.findIndex(([, ,states])=>states.includes(o.status));
- const finished=o.status==='completed'||customer&&settled(o.status);
- const endLabel=o.status==='refunded'?L('Возврат','Қайтару','Refund'):L('Отменён','Тоқтатылды','Cancelled');
- return `<ol class="defense-timeline" data-steps="${stages.length}" tabindex="0" aria-label="${h(L('Этапы заказа','Тапсырыс кезеңдері','Order steps'))}">${stages.map(([,label],index)=>{const end=closedAt>=0&&index===stages.length-1;return `<li class="${end?'reached is-refund':index<current||finished?'reached done':index===current?(closedAt>=0?'reached stopped':'reached'):''}"${index===current&&!finished&&closedAt<0?' aria-current="step"':''}><span class="step-dot">${end?'↩':index<current||finished?'✓':index===current&&closedAt>=0?'×':index+1}</span><span class="step-label">${h(end?endLabel:label)}</span></li>`;}).join('')}</ol>${current>=0?`<div class="mobile-stepper"><strong>${L(`Шаг ${current+1} из ${stages.length}`,`${stages.length} қадамның ${current+1}-і`,`Step ${current+1} of ${stages.length}`)} · ${h(closedAt>=0?stages[current][1]+' → '+endLabel:stages[current][1])}</strong><progress value="${closedAt>=0?stages.length:current+1}" max="${stages.length}" aria-label="${h(stages[current][1])}"></progress></div>`:''}`;
-}
 // The client sees the offers on the order page itself; "Choose" opens the comparison with that offer already selected.
 function offersInline(o){if(me()?.role!=='business'||o.businessId!==SBApp.uid()||o.status!=='accepted_by_performer')return '';const offers=SBData.offers(o.id);if(!offers.length)return '';
  return `<section class="ck-block ck-offers" aria-labelledby="offers-title"><div class="ck-block-head"><h2 id="offers-title">${h(L(`Отклики · ${offers.length}`,`Өтінімдер · ${offers.length}`,`Offers · ${offers.length}`))}</h2>${btn(L('Сравнить все','Барлығын салыстыру','Compare all'),'open-assign',{cl:'btn-ghost',small:true,args:`data-oid="${h(o.id)}"`})}</div><ol class="ck-list offer-inline">${offers.map(offer=>{const person=SBData.user(offer.performerId);const rec=SBData.categoryRecord(offer.performerId,o.serviceId);const net=calculate(offer.price).performerNet;return `<li class="ck-offer">${avatar(person)}<div class="ck-offer-who"><strong>${h(displayName(person))}</strong><small>${h(rec.accepted.length?L(`принято задач: ${rec.accepted.length}`,`қабылданған тапсырма: ${rec.accepted.length}`,`tasks accepted: ${rec.accepted.length}`):L('новый исполнитель','жаңа орындаушы','new performer'))}${rec.rating!==null?' · ★ '+h(number1(rec.rating)):''}</small></div><div class="ck-offer-price"><strong>${money(offer.price)}</strong><small>${h(timing(offer.days))} · ${h(L(`на карту ${money(net)}`,`картаға ${money(net)}`,`to card ${money(net)}`))}</small></div>${btn(L('Выбрать','Таңдау','Choose'),'open-assign',{cl:'btn-line',small:true,args:`data-oid="${h(o.id)}" data-pick="${h(offer.performerId)}"`})}</li>`;}).join('')}</ol></section>`;}
@@ -1372,15 +1356,7 @@ function orderMove(o,steps){
    split_done:L('Администратор планирует демо-выплату.','Әкімші демо төлемді жоспарлайды.','The admin is scheduling the demo payout.'),payout_pending:L('Идёт демо-выплата исполнителю.','Орындаушыға демо төлем жүріп жатыр.','The demo payout to the performer is under way.')};
   text=corporate&&role==='business'?L('Покупку согласует и оплачивает руководитель компании.','Сатып алуды компания басшысы мақұлдап, төлейді.','The company director approves and pays for the purchase.'):failed?L('Клиент выбирает: возврат или другой исполнитель.','Клиент таңдайды: қайтару немесе басқа орындаушы.','The client is choosing a refund or another performer.'):waiting[o.status]||'';
  }
- if(steps==='plain')return {kind,kicker,text};
- return `<section class="order-move is-${kind}" data-order-move="${kind}" aria-live="polite"><div class="order-move-text"><span class="order-move-kicker">${h(kicker)}</span><strong>${h(text)}</strong></div>${stepTimer(o)}<div class="order-controls">${steps||''}</div>${kind==='closed'?orderReceipt(o,pricing):''}</section>`;
-}
-// The closed order ends with its receipt: where the client's money went. DEMO figures of the order's own split.
-function orderReceipt(o,pricing){
- if(o.status==='cancelled'||!pricing?.clientTotal)return '';
- const cell=(label,value,cl='')=>`<span${cl?` class="${cl}"`:''}><small>${h(label)}</small><b>${money(value)}</b></span>`;
- if(o.status==='refunded')return `<div class="order-receipt is-refund" data-order-receipt>${cell(L('Возвращено клиенту · DEMO','Клиентке қайтарылды · DEMO','Returned to the client · DEMO'),pricing.clientTotal,'is-net')}${cell(L('Исполнителю на карту','Орындаушының картасына','To the performer\'s card'),0)}</div>`;
- return `<div class="order-receipt" data-order-receipt>${cell(L('Клиент заплатил · DEMO','Клиент төледі · DEMO','The client paid · DEMO'),pricing.clientTotal)}${cell(L('Сбор SkillBridge','SkillBridge алымы','SkillBridge fee'),pricing.commission)}${cell(L('Удержания в бюджет','Бюджетке ұстап қалулар','Withheld for taxes and contributions'),pricing.socialPayment)}${cell(L('Исполнителю на карту','Орындаушының картасына','To the performer\'s card'),pricing.performerNet,'is-net')}</div>`;
+ return {kind,kicker,text};
 }
 // ===== «Чек»: shared order components =====
 // The six steps of an order. One source for the bridge line on the order page, in rows and in the presentation.

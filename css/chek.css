@@ -479,7 +479,8 @@ details.ck-ln[open]>summary .ck-ln-l::after{content:" ⌃"}
  .ck-stub-figure{font-size:24px;line-height:30px;margin:0;grid-column:2;grid-row:1}
  .ck-stub-label{grid-column:1;grid-row:1}
  .ck-stub .ck-receipt-note{grid-column:1/-1}
- .ck-stamp{position:static;grid-column:1/-1;justify-self:start;margin:4px 0 8px;flex-direction:row;gap:8px}
+ .ck-stamp{position:static;grid-column:1/-1;justify-self:start;margin:8px 0 4px;transform:rotate(-2deg)}
+ @keyframes ck-stamp-in{from{opacity:0;transform:rotate(-2deg) scale(1.25)}to{opacity:.92;transform:rotate(-2deg) scale(1)}}
  /* the primary action sits in a sticky bar above the tabs */
  .ck-app .ck-order .order-primary{position:fixed;z-index:44;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:2px;height:auto;padding:10px 16px calc(6px + env(safe-area-inset-bottom,0px));background:var(--sheet);border-top:1px solid var(--rule);backdrop-filter:none;margin:0}
  .ck-app .ck-order .ck-actions .order-primary .btn{width:100%}
