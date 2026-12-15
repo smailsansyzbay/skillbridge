@@ -1,4 +1,4 @@
-/* «Чек» — the one stylesheet of SkillBridge (stage 1). Tokens, reset, components and the migrated pages.
+/* «Чек» — the one stylesheet of SkillBridge (stage 2a: every page; the old layers are gone, brief-builder.css stays for the brief assistant). Tokens, reset, components and the migrated pages.
    Fonts: Geologica (display), Golos Text (text), IBM Plex Mono (codes); OFL, self-hosted in assets/fonts with their licences. */
 
 @font-face{font-family:"Geologica";src:url("../assets/fonts/geologica-cyrillic-wght-normal.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
@@ -70,7 +70,7 @@ body.workspace-active{background:var(--bg)}
  .ck-app .ck-heading{font-size:17px;line-height:22px}
 }
 
-/* ===== 2b. Elements and generic classes (everything the old layers used to give) ===== */
+/* ===== 3. Elements and generic classes (everything the old layers used to give) ===== */
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
 body{margin:0;min-height:100vh}
@@ -160,7 +160,7 @@ input[type=range]{width:100%;accent-color:var(--ink)}
 .modal .check-list,.accept-list{list-style:none;padding:0;margin:0 0 12px}
 .check-list li{padding:8px 0;border-top:1px solid var(--rule)}
 
-/* ===== 3. DEMO tape: every page, links to what is simulated ===== */
+/* ===== 4. DEMO tape: every page, links to what is simulated ===== */
 .ck-tape{display:flex;align-items:center;gap:12px;height:28px;padding:0 24px;background:repeating-linear-gradient(-45deg,var(--tape) 0 14px,var(--tape-2) 14px 28px);color:var(--tape-ink);font:500 12px/28px var(--f-mono);letter-spacing:.04em;text-decoration:none;white-space:nowrap;overflow:hidden;position:relative;z-index:41}
 .ck-tape b{font-weight:500;background:var(--ink);color:var(--tape);padding:0 8px;letter-spacing:.08em}
 .ck-tape-short{display:none}
@@ -172,7 +172,7 @@ input[type=range]{width:100%;accent-color:var(--ink)}
 /* DEMO micro-label: on every simulated amount, payment, payout, document and stamp */
 .ck-demo{display:inline-block;font:500 12px/16px var(--f-mono);letter-spacing:.04em;background:var(--tape);color:var(--tape-ink);padding:0 4px;border-radius:var(--r-1);vertical-align:1px;white-space:nowrap}
 
-/* ===== 4. Shell ===== */
+/* ===== 5. Shell ===== */
 .ck-app.app-shell{display:block;min-height:100vh;background:var(--bg);grid-template-columns:none}
 .ck-app .main-area{min-width:0;margin:0;background:transparent}
 .ck-app .content{max-width:1200px;margin:0 auto;padding:40px 32px 96px;min-height:0;background:transparent}
@@ -259,7 +259,7 @@ input[type=range]{width:100%;accent-color:var(--ink)}
 @keyframes ck-sheet-in{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
 .ck-top:has(.ck-menu[open]){z-index:80}
 
-/* ===== 5. Buttons: ink primary (one per view), outline secondary, quiet text link. No hover lift. ===== */
+/* ===== 6. Buttons: ink primary (one per view), outline secondary, quiet text link. No hover lift. ===== */
 .btn,.ck-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;min-height:40px;padding:0 16px;border:0;border-radius:var(--r-2);font:600 16px/1 var(--f-text);letter-spacing:0;text-decoration:none;cursor:pointer;white-space:nowrap;transform:none;box-shadow:none;transition:background-color var(--t-micro) linear,color var(--t-micro) linear,box-shadow var(--t-micro) linear}
 .btn .ic{width:18px;height:18px}
 .btn:hover{transform:none}
@@ -286,11 +286,11 @@ html:has(.ck-order .order-primary .btn){scroll-padding-bottom:160px}
 .ck-link{color:var(--pechat);text-decoration:underline;text-underline-offset:3px;font-weight:500;background:none;border:0;padding:0;font:inherit;cursor:pointer}
 @media (max-width:760px){.ck-app .btn,.modal .btn{height:48px;min-height:48px}.ck-app .btn-sm,.modal .btn-sm{height:44px;min-height:44px}}
 
-/* ===== 6. Inputs: 44 px, label above, pechat focus ring with a wash halo, errors as text ===== */
+/* ===== 7. Inputs: 44 px, label above, pechat focus ring with a wash halo, errors as text ===== */
 [aria-invalid="true"]{border-color:var(--danger)}
 .field-error{color:var(--danger);font-size:14px;line-height:20px}
 
-/* ===== 7. Status: a dot and text, never a tinted pill ===== */
+/* ===== 8. Status: a dot and text, never a tinted pill ===== */
 .ck-status{display:inline-flex;align-items:baseline;gap:8px;font-size:14px;line-height:20px;color:var(--ink-2);white-space:normal}
 .ck-status::before{content:"";flex:none;width:8px;height:8px;border-radius:var(--r-full);background:var(--ink);transform:translateY(-1px)}
 .ck-status.is-wait::before{background:transparent;box-shadow:inset 0 0 0 1.5px var(--rule-2)}
@@ -301,7 +301,7 @@ html:has(.ck-order .order-primary .btn){scroll-padding-bottom:160px}
 .ck-status.is-problem::before{background:var(--danger)}
 .ck-status.is-money::before{background:var(--tape-2);box-shadow:inset 0 0 0 1px var(--tape-ink)}
 
-/* ===== 8. Lists over cards: rows with hairlines and an ink rule on top ===== */
+/* ===== 9. Lists over cards: rows with hairlines and an ink rule on top ===== */
 .ck-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink)}
 .ck-list>li{border-bottom:1px solid var(--rule)}
 .ck-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 16px;width:100%;padding:14px 0;color:inherit;text-decoration:none;background:none;border:0;font:inherit;text-align:left;cursor:pointer}
@@ -328,7 +328,7 @@ a.ck-row:hover .ck-row-title,button.ck-row:hover .ck-row-title{text-decoration:u
 .ck-empty{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:16px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--rule);color:var(--ink-2)}
 .ck-empty p{margin:0;flex:1 1 280px}
 
-/* ===== 9. Sheets and dialogs ===== */
+/* ===== 10. Sheets and dialogs ===== */
 .modal .modal-head h2{font:600 20px/26px var(--f-display);letter-spacing:-.01em}
 @media (min-width:761px){
  .modal-overlay:has(.modal.is-sheet){justify-content:flex-end;align-items:stretch;padding:0}
@@ -343,7 +343,7 @@ a.ck-row:hover .ck-row-title,button.ck-row:hover .ck-row-title{text-decoration:u
  .modal .modal-footer{position:sticky;bottom:0;background:var(--sheet);border-top:1px solid var(--rule);margin:16px -20px 0;padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));z-index:2}
 }
 
-/* ===== 10. Motion: meaningful only; reduced motion keeps an opacity crossfade ===== */
+/* ===== 11. Motion: meaningful only; reduced motion keeps an opacity crossfade ===== */
 @media (prefers-reduced-motion:reduce){
  .ck-menu-panel,.modal,.modal.is-sheet{animation:ck-fade var(--t-micro) linear!important}
  .ck-check-box svg,.ck-perf i,.ck-receipt,.ck-stamp{transition:opacity var(--t-micro) linear!important}
@@ -351,7 +351,7 @@ a.ck-row:hover .ck-row-title,button.ck-row:hover .ck-row-title{text-decoration:u
 }
 @keyframes ck-fade{from{opacity:0}to{opacity:1}}
 
-/* ===== 11. Bridge line: six steps, client end left, performer end right ===== */
+/* ===== 12. Bridge line: six steps, client end left, performer end right ===== */
 .ck-bridge{margin:32px 0 40px}
 .ck-bridge-ends{display:flex;justify-content:space-between;gap:16px;margin:0 0 12px;font-size:14px;line-height:20px;color:var(--ink-2)}
 .ck-end small{display:block;font:400 12px/16px var(--f-mono);letter-spacing:.04em;color:var(--ink-3);text-transform:lowercase}
@@ -392,7 +392,7 @@ a.ck-row:hover .ck-row-title,button.ck-row:hover .ck-row-title{text-decoration:u
 .ck-mini-bridge i.is-now.is-mine{background:var(--pechat);box-shadow:0 0 0 2px var(--pechat-wash)}
 .ck-mini-bridge i.is-stop{box-shadow:inset 0 0 0 1.5px var(--danger)}
 
-/* ===== 12. Order page: the ticket ===== */
+/* ===== 13. Order page: the ticket ===== */
 .ck-order{max-width:1200px}
 .ck-back{display:inline-flex;align-items:center;gap:6px;color:var(--ink-2);text-decoration:none;font-size:14px;margin:0 0 16px;min-height:32px}
 .ck-back .ic{width:16px;height:16px;transform:rotate(180deg)}
@@ -463,7 +463,7 @@ a.ck-row:hover .ck-row-title,button.ck-row:hover .ck-row-title{text-decoration:u
 .ck-accept-tools .ck-link{min-height:44px}
 .ck-accept-alt{font-size:14px;line-height:20px;color:var(--ink-2);margin:8px 0 0}
 
-/* ===== 13. Receipt: dotted leaders, tabular amounts, a perforation and the payout stub ===== */
+/* ===== 14. Receipt: dotted leaders, tabular amounts, a perforation and the payout stub ===== */
 .ck-receipt{background:var(--receipt);padding:20px 24px 0;border-radius:var(--r-2);position:relative}
 .ck-receipt-head{display:flex;justify-content:space-between;align-items:center;font:500 12px/16px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin:0 0 12px}
 .ck-receipt-head .ck-demo{text-transform:none}
@@ -510,12 +510,12 @@ details.ck-ln[open]>summary .ck-ln-l::after{content:" ⌃"}
 .ck-accept-action .ck-accept-problem.is-danger{color:var(--danger)}
 .ck-app .ck-economics{background:var(--sheet);padding:12px 16px;border-radius:var(--r-2)}
 
-/* ===== 14. Stamp ===== */
+/* ===== 15. Stamp ===== */
 .ck-stamp{position:absolute;right:-4px;top:12px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 10px;border:2.5px solid var(--pechat);border-radius:var(--r-1);color:var(--pechat);font:600 12px/16px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;transform:rotate(-4deg);opacity:.92;pointer-events:none;background:rgba(251,249,243,.6)}
 .ck-stamp.is-landing{animation:ck-stamp-in 180ms var(--e-stamp) both}
 @keyframes ck-stamp-in{from{opacity:0;transform:rotate(-4deg) scale(1.25)}to{opacity:.92;transform:rotate(-4deg) scale(1)}}
 
-/* ===== 15. Journal: chat and events in one chronological list ===== */
+/* ===== 16. Journal: chat and events in one chronological list ===== */
 .ck-journal-feed{border-top:1px solid var(--ink)}
 .ck-journal-list{list-style:none;margin:0;padding:0}
 .ck-j-msg{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--rule)}
@@ -607,7 +607,7 @@ details.ck-ln[open]>summary .ck-ln-l::after{content:" ⌃"}
 @media (max-width:760px){.ck-check-item.is-static{grid-template-columns:24px minmax(0,1fr)}}
 .ck-app .ck-own.own-criterion,.ck-app .ck-own{background:none;padding:0;border:0;font-weight:400}
 
-/* ===== 16. Dashboards ===== */
+/* ===== 17. Dashboards ===== */
 .ck-dash-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 32px;margin:0 0 48px}
 .ck-kicker{margin:0 0 8px;text-transform:uppercase}
 .ck-dash-lead{margin:12px 0 0;font-size:16px;line-height:24px;color:var(--ink-2)}
@@ -679,7 +679,7 @@ details.ck-ln[open]>summary .ck-ln-l::after{content:" ⌃"}
  .ck-take-act{grid-column:2;grid-row:1}
  .ck-app .ck-dash .bb-entry-form{flex-direction:column}
 }
-/* ===== 13. Landing and public pages ===== */
+/* ===== 18. Landing and public pages ===== */
 .ck-land-in,.ck-pub-in{max-width:1264px;margin:0 auto;padding:0 32px}
 .ck-pub-in{padding-top:40px;padding-bottom:96px;max-width:960px}
 .ck-pub-in.is-wide{max-width:1264px}
@@ -825,7 +825,7 @@ details.ck-ln[open]>summary .ck-ln-l::after{content:" ⌃"}
  .ck-calc-label{margin-top:16px}
  .ck-foot-links{gap:0 16px}
 }
-/* ===== 14. Lists: filter bar, task rows, admin table ===== */
+/* ===== 19. Lists: filter bar, task rows, admin table ===== */
 .ck-filter{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0 0 16px}
 .ck-filter .ck-seg{margin:0}
 .ck-seg-n{font:400 12px/16px var(--f-mono);opacity:.8}
@@ -864,7 +864,7 @@ details.ck-ln[open]>summary .ck-ln-l::after{content:" ⌃"}
  .ck-ops tr.is-urgent th{padding-left:10px}
  .ck-group th{top:var(--top-h)}
 }
-/* ===== 15. Catalogue ===== */
+/* ===== 20. Catalogue ===== */
 .ck-price-ex{display:block;font-size:14px;font-weight:400;margin-top:4px}
 .ck-price-pick{display:block;margin-top:8px;font-size:14px;min-height:0}
 .ck-price-go{display:flex;flex-direction:column;gap:2px;padding:12px 0;min-height:48px;border-bottom:1px solid var(--rule);color:var(--ink);text-decoration:none}
@@ -897,7 +897,7 @@ details.ck-ln[open]>summary .ck-ln-l::after{content:" ⌃"}
 .metric-line{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--rule);font-size:14px;line-height:20px}
 .metric-line>span:first-child{color:var(--ink-2)}
 .metric-line strong{font-variant-numeric:tabular-nums}
-/* ===== 16. Messages and notifications ===== */
+/* ===== 21. Messages and notifications ===== */
 .ck-inbox-h1{font:650 40px/44px var(--f-display);letter-spacing:-.025em;margin:0 0 24px}
 .ck-inbox{display:grid;grid-template-columns:minmax(280px,380px) minmax(0,1fr);gap:0;height:calc(100vh - var(--top-h) - 28px - 160px);min-height:480px;border-top:1px solid var(--ink)}
 .ck-inbox-list{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--rule);padding-right:16px}
@@ -970,7 +970,7 @@ button.ck-note:hover .ck-note-text{color:var(--ink);text-decoration:underline;te
  .ck-note time{grid-row:1;grid-column:3}
  .ck-compose-foot span:first-child{display:none}
 }
-/* ===== 17. Passport, tests, portfolio, money tables ===== */
+/* ===== 22. Passport, tests, portfolio, money tables ===== */
 .ck-pp-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin:0 0 24px}
 .ck-pp-head>div,.ck-doc-who{display:flex;gap:16px;align-items:center}
 .ck-pp-head .ck-avatar,.ck-doc-who .ck-avatar{width:56px;height:56px;font-size:18px}
@@ -1032,7 +1032,7 @@ button.ck-note:hover .ck-note-text{color:var(--ink);text-decoration:underline;te
  .ck-tests tr>*{border:0;padding:0}
  .ck-tests td.is-act{grid-row:1/4;grid-column:2;align-self:center}
 }
-/* ===== 18. Admin ===== */
+/* ===== 23. Admin ===== */
 .ck-gate{margin:8px 0 12px}
 .ck-gate-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 8px;font-size:14px;color:var(--ink-2)}
 .ck-gate-head b{color:var(--ink);font-variant-numeric:tabular-nums}
@@ -1086,7 +1086,7 @@ button.ck-note:hover .ck-note-text{color:var(--ink);text-decoration:underline;te
  .ck-dispute-head{flex-direction:column;gap:4px}
 }
 .ck-per-order>.ck-more{margin:0 0 0 16px}
-/* ===== 19. Rules map, about, FAQ ===== */
+/* ===== 24. Rules map, about, FAQ ===== */
 .ck-rules-legend{max-width:90ch;margin:-16px 0 16px}
 .ck-rule-steps{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 16px}
 .ck-rule-steps button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 10px 0 4px;border-radius:var(--r-full);font-size:14px;color:var(--ink-2)}
@@ -1133,7 +1133,7 @@ button.ck-note:hover .ck-note-text{color:var(--ink);text-decoration:underline;te
  .ck-rule-where a{display:inline-block;margin-right:12px;min-height:32px}
  .ck-sides{grid-template-columns:1fr}
 }
-/* ===== 20. Presentation rail: under the DEMO tape, never over content ===== */
+/* ===== 25. Presentation rail: under the DEMO tape, never over content ===== */
 html:has(body.is-show),body.is-show{--rail-h:48px}
 body.is-show{padding-top:calc(28px + var(--rail-h))}
 body.is-show .ck-tape{position:fixed;top:0;left:0;right:0;z-index:95}
@@ -1179,7 +1179,7 @@ body[data-show-step="1"] [data-calc-out],body[data-show-step="2"] [data-dash] .c
  .ck-rail-text strong{font-size:14px;line-height:18px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
  .ck-rail-notes{left:0;width:auto;border-radius:0;max-height:50vh}
 }
-/* ===== 21. Dialog contents (built in app.js) ===== */
+/* ===== 26. Dialog contents (built in app.js) ===== */
 .modal-head .btn-icon,.btn-icon{width:40px;height:40px;min-height:40px;padding:0;box-shadow:none;font-size:18px}
 .modal-head .btn-icon:hover{background:var(--bg)}
 .demo-account-group{margin:0 0 16px}
