@@ -1153,3 +1153,7 @@ a.order-row>.order-row-go{grid-column:4;grid-row:1/3}
 .move-chip.is-waiting{display:none}
 @media (max-width:640px){a.order-row{grid-template-columns:minmax(0,1fr) auto}a.order-row>.order-main{grid-column:1/3;grid-row:1}a.order-row>.order-row-state{grid-column:1;grid-row:2;align-self:center;flex-basis:auto}a.order-row>.order-price{grid-column:2;grid-row:2;align-self:center}}
 @media (max-width:640px){a.order-row{grid-template-columns:minmax(0,1fr);grid-template-rows:auto}a.order-row>.order-main{grid-column:1;grid-row:auto}a.order-row>.order-row-state{grid-column:1;grid-row:auto;justify-content:flex-start}a.order-row>.order-price{grid-column:1;grid-row:auto;justify-self:start;white-space:normal;font-size:15px}}
+
+/* ===== Round 5 — order page: during acceptance the delivered result comes first ===== */
+.order-main-section{display:flex;flex-direction:column}
+.order-main-section[data-phase="client_review"]>.surface:has([data-delivery-title]){order:-1;border-color:#bfd98a;box-shadow:0 8px 24px rgba(20,61,50,.07)}
