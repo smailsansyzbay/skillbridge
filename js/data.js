@@ -844,8 +844,9 @@ function withdrawConsent(actor,oid){return mutate(()=>{
  if(review){review.publishedConsent=false;review.consentWithdrawnAt=now();log(o,actor,'Publication consent withdrawn');}
  return o;
 });}
-const seedOrderIds=new Set(window.SBSeed.orders.map(o=>o.id));
-const isSample=o=>o?.demoSeed===true||seedOrderIds.has(o?.id);
+// Schema 9: the seeded month is ordinary demo data (histories, levels, repeat limits and finance count it). Only an order
+// marked demoSeed (a work sample saved by an earlier build) is a sample.
+const isSample=o=>o?.demoSeed===true;
 const isWorkSample=o=>isSample(o)&&o?.status==='completed';
 const inPilotSession=(o,session)=>!!session&&o.pilotSession===session&&!isSample(o);
 function getPortfolio(uid){return st().orders.filter(o=>o.performerId===uid&&o.status==='completed').map(o=>({order:o,review:st().reviews.find(r=>r.orderId===o.id)}));}

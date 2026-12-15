@@ -123,6 +123,9 @@ const cases={
   }
  },
  '10 size proposed by the admin':async({page,create,handoff,click,fill,submit,state,hire,order,field,review,accept,payout,route})=>{
+  // The seeded month already has closed orders: the finance block must grow by exactly this order's amounts.
+  const totals=async()=>{await route('a1','finance');const read=async key=>Number((await page.locator('[data-finance-total="'+key+'"] strong').textContent()).replace(/\D/g,''));return [await read('clientTotal'),await read('performerNet')];};
+  const before=await totals();
   const id=await create({custom:true});await state(id,'quote_pending');await handoff();await click('send-quote');await field('level').selectOption('M');await submit();
   await state(id,'quote_sent');await handoff();await click('quote-decision','[data-accept="yes"]');await state(id,'open_for_performers');
   assert.equal((await order(id)).level,'M');assert.equal((await order(id)).price,null);assert.equal(await hire(id,12000),12000);
@@ -133,9 +136,10 @@ const cases={
   const expected=await page.evaluate(values=>values.map(SBUI.money),[amounts.clientTotal,amounts.performerNet]);
   await route(completed.performerId,'earnings');
   assert.ok((await page.locator('#content').innerText()).includes(expected[1]));
-  await route('a1','finance');
+  const now=await totals();
+  assert.deepEqual([now[0]-before[0],now[1]-before[1]],[amounts.clientTotal,amounts.performerNet]);
   for(const [index,key] of ['clientTotal','performerNet'].entries()){
-   assert.equal(await page.locator('[data-finance-total="'+key+'"] strong').textContent(),expected[index]);
+   assert.equal(await page.locator('[data-finance-total="'+key+'"] strong').textContent(),await page.evaluate(value=>SBUI.money(value),now[index]));
   }
  },
  '12 deadline extension, no backup performer':async({page,fixture,open,click,fill,submit,handoff,order})=>{
@@ -214,7 +218,7 @@ const cases={
   await click('save-json');
   const file=await download;
   const json=await fs.readFile(await file.path(),'utf8');
-  assert.equal(JSON.parse(json).meta.schemaVersion,8);
+  assert.equal(JSON.parse(json).meta.schemaVersion,9);
   await route(null,'');
   await click('reset-defense');await click('confirm-action');
   assert.equal(await page.evaluate(id=>SBStorage.state().orders.some(order=>order.id===id),id),false);
@@ -232,6 +236,9 @@ const cases={
   assert.equal((await order(id)).status,'client_review');
  },
  '17 catalog M through payout':async({page,create,handoff,click,fill,submit,state,hire,order,field,review,accept,payout,route,ledger})=>{
+  // The seeded month already has closed orders: the fee total grows by exactly this order's fee.
+  const fee=async()=>{await route('a1','finance');return Number((await page.locator('[data-finance-total="commission"] strong').innerText()).replace(/\D/g,''));};
+  const before=await fee();
   const id=await create({category:'catalog',level:'M'});
   await state(id,'open_for_performers');assert.equal(await hire(id),15000);
   await handoff();
@@ -241,8 +248,7 @@ const cases={
   assert.deepEqual([q.clientTotal,q.performerGross,q.performerNet,q.commission],[15000,12143,9125,2857]);
   const recorded=await ledger(id);
   assert.equal(recorded.find(row=>row.type==='platform_contribution').amount,q.contribution);
-  await route('a1','finance');
-  assert.match(await page.locator('[data-finance-total="commission"] strong').innerText(),/2\s857/);
+  assert.equal(await fee()-before,2857);
  },
 
 };

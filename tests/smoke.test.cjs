@@ -159,12 +159,13 @@ console.log('PASS: offers with price and deadline, choice by the client, payment
 
 storage.reset();
 const large=setup({level:'L',structuredBrief:{sheets:'5'}});
-account('s2').accessLevels.excel=2;
+// Kamila (s6) has no accepted spreadsheet tasks yet, so her level is set by hand here; Aruzhan's history would raise it to 3 at once.
+account('s6').accessLevels.excel=2;
 assert.equal(api.requiredAccessLevel(large),3);
-assert.equal(api.canSeeCase(large,'s2'),false);
-assert.throws(()=>api.apply('s2',large.id,true,offer(30000)));
-account('s2').accessLevels.excel=3;
-assert.equal(api.canSeeCase(large,'s2'),true);
+assert.equal(api.canSeeCase(large,'s6'),false);
+assert.throws(()=>api.apply('s6',large.id,true,offer(30000)));
+account('s6').accessLevels.excel=3;
+assert.equal(api.canSeeCase(large,'s6'),true);
 assert.equal(api.requiredAccessLevel({serviceId:'information',level:'S'}),2);
 assert.equal(api.requiredAccessLevel({serviceId:'content',level:'S'}),2);
 assert.equal(api.requiredAccessLevel({serviceId:'prices',level:'S'}),1);
@@ -554,9 +555,9 @@ const key='skillbridge_demo_v1';
 const saved=JSON.stringify({meta:{appName:'SkillBridge',schemaVersion:5},settings:{language:'kz'},orders:[{title:legacyText.join(' ')}]});
 localStorage.setItem(key,saved);
 storage.load();
-assert.equal(storage.state().meta.schemaVersion,8);
+assert.equal(storage.state().meta.schemaVersion,9);
 assert.equal(storage.state().settings.language,'kz');
-assert.equal(localStorage.getItem('skillbridge_demo_before_schema_8_v1'),saved);
+assert.equal(localStorage.getItem('skillbridge_demo_before_schema_9_v1'),saved);
 const active=localStorage.getItem(key).toLowerCase();
 for(const [index,phrase] of legacyText.entries()){
  const present=index<4?new RegExp('\\b'+phrase+'\\b','i').test(active):active.includes(phrase.toLowerCase());
