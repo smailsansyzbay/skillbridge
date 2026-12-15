@@ -348,6 +348,7 @@ a.ck-row:hover .ck-row-title,button.ck-row:hover .ck-row-title{text-decoration:u
  .ck-menu-panel,.modal,.modal.is-sheet{animation:ck-fade var(--t-micro) linear!important}
  .ck-check-box svg,.ck-perf i,.ck-receipt,.ck-stamp{transition:opacity var(--t-micro) linear!important}
  .ck-stamp.is-landing{animation:ck-fade var(--t-micro) linear!important}
+ html{scroll-behavior:auto}
 }
 @keyframes ck-fade{from{opacity:0}to{opacity:1}}
 
@@ -533,7 +534,8 @@ details.ck-ln[open]>summary .ck-ln-l::after{content:" ⌃"}
 .ck-j-event.is-stamp .ck-j-mark{width:auto;height:auto;box-shadow:none;color:var(--pechat);font-weight:700}
 .ck-j-reason{grid-column:2/-1;color:var(--ink-3)}
 .ck-j-earlier>summary{cursor:pointer;color:var(--pechat);font-size:14px;padding:10px 0;border-bottom:1px solid var(--rule)}
-.ck-composer{display:flex;gap:8px;margin-top:16px}
+.ck-composer{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.ck-composer input{flex:1 1 200px;min-width:0}
 .ck-app .ck-composer input{flex:1;min-width:0}
 .ck-app .ck-composer .btn{height:44px;min-height:44px;width:auto;flex:none;padding:0 16px}
 .ck-app .contact-note{display:flex;gap:6px;margin:6px 0 0;font-size:14px;line-height:18px;color:var(--warn-ink);background:none;padding:0}
@@ -1102,11 +1104,11 @@ button.ck-note:hover .ck-note-text{color:var(--ink);text-decoration:underline;te
 .ck-rule-more>summary{color:var(--pechat);font-size:14px;margin-top:4px}
 .ck-rule-more p{margin:6px 0 0;color:var(--ink-2)}
 .ck-rules tr.is-focus th{box-shadow:inset 3px 0 var(--pechat);padding-left:12px}
-.ck-rule-where a{display:block;font-size:14px;white-space:nowrap}
-.ck-mark{display:flex;gap:6px;align-items:baseline;font-size:14px;line-height:20px;color:var(--ink-2)}
-.ck-mark>span:first-child{font:500 16px/1 var(--f-mono);color:var(--ink)}
-.ck-mark.is-full>span:first-child{color:var(--green)}
-.ck-mark.is-none{color:var(--ink-3)}
+.ck-rule-where a{display:block;font-size:14px;white-space:nowrap;min-height:24px;padding:2px 0}
+.ck-rule-mark{display:flex;gap:6px;align-items:baseline;font-size:14px;line-height:20px;color:var(--ink-2)}
+.ck-rule-mark>span:first-child{font:500 16px/1 var(--f-mono);color:var(--ink)}
+.ck-rule-mark.is-full>span:first-child{color:var(--green)}
+.ck-rule-mark.is-none{color:var(--ink-3)}
 .ck-lead-p{font-size:18px;line-height:28px;max-width:68ch}
 .ck-plain{padding-left:20px;max-width:80ch;color:var(--ink-2)}
 .ck-plain li{margin-bottom:8px}
@@ -1351,3 +1353,45 @@ body[data-show-step="1"] [data-calc-out],body[data-show-step="2"] [data-dash] .c
 .ck-app .ck-move .step-timer p{margin-left:4px}
 time.ck-mono{font-size:12px}
 .locked-tasks{margin-top:40px}
+.chat-error{flex-basis:100%;margin:8px 0 0;color:var(--danger);font-size:14px;line-height:20px}
+.ck-feed-log{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column}
+.ck-feed-log>.ck-feed{overflow:visible;flex:none;min-height:auto}
+.ck-feed-log:focus-visible{outline:2px solid var(--pechat);outline-offset:-2px}
+/* Landing hero on phones: the accept button wraps inside its own width; the stamp sits under the amount, not on it. */
+.ck-nowrap{white-space:nowrap}
+@media (max-width:600px){
+ .ck-hero-ticket [data-hero-accept]{grid-column:1/-1;width:100%;white-space:normal;height:auto;min-height:48px;padding:12px 16px;line-height:20px}
+ .ck-hero-ticket .ck-stamp{grid-column:1/-1;position:static;justify-self:center;margin:12px 0 0;width:max-content}
+}
+/* Landing: S/M/L side by side and one before → after example */
+.ck-size-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px}
+.ck-size-card{padding:16px 20px 16px;display:flex;flex-direction:column}
+.ck-size-card-head{display:flex;gap:8px;align-items:center;font-weight:600;margin-bottom:8px}
+.ck-size-card-what{margin:0 0 4px;color:var(--ink-2);font-size:14px;line-height:20px;min-height:60px}
+.ck-size-card .ck-stub{margin-top:auto}
+.ck-before-after{margin:32px 0 0;padding:20px;background:var(--sheet);border-radius:var(--r-2);box-shadow:0 0 0 1px var(--rule)}
+.ck-before-after figcaption{margin-bottom:12px}
+.ck-ba-grid{display:grid;grid-template-columns:minmax(0,4fr) auto minmax(0,7fr);gap:16px;align-items:center}
+.ck-ba-k{margin:0 0 8px;font-size:14px;line-height:20px;font-weight:600;color:var(--ink-2)}
+.ck-ba-before ul{margin:0;padding:12px 16px;list-style:none;background:var(--bg);border-radius:var(--r-1);font:400 14px/24px var(--f-mono);color:var(--ink-2)}
+.ck-ba-arrow{font-size:24px;color:var(--ink-3)}
+.ck-ba-table{width:100%;border-collapse:collapse;font-size:14px;line-height:20px;font-variant-numeric:tabular-nums}
+.ck-ba-table th,.ck-ba-table td{padding:6px 8px;border-bottom:1px solid var(--rule);text-align:left}
+.ck-ba-table thead th{font-weight:500;color:var(--ink-3);font-size:12px;line-height:16px}
+.ck-ba-table td:nth-child(n+3){text-align:right}
+@media (max-width:900px){.ck-size-cards{grid-template-columns:1fr}.ck-size-card-what{min-height:0}.ck-ba-grid{grid-template-columns:1fr}.ck-ba-arrow{transform:rotate(90deg);justify-self:start}}
+/* "Your move": the move action is the one filled violet button on the order page; "Новая задача" steps back to outline there. */
+.btn.btn-move,.ck-move.is-mine .order-primary .btn-primary{background:var(--pechat);color:var(--sheet);box-shadow:none}
+.btn.btn-move:hover:not(:disabled),.ck-move.is-mine .order-primary .btn-primary:hover:not(:disabled){background:var(--pechat-ink);color:var(--sheet)}
+body.route-order-detail .ck-new-task,.ck-app[data-route="order-detail"] .ck-new-task{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--rule-2)}
+.btn.ck-cancel-link{background:none;box-shadow:none;color:var(--danger);text-decoration:underline;text-underline-offset:3px;padding:0 4px;height:auto;min-height:44px;font-weight:500}
+.btn.ck-cancel-link:hover:not(:disabled){background:none;color:var(--danger)}
+/* Spacing and wrapping slips (ultimate round) */
+.ck-order-head h1{text-wrap:balance;max-width:30ch}
+.ck-row-title{text-wrap:balance}
+.ck-land-note+.ck-faq-land,.ck-faq-land{margin-top:16px}
+.ck-cat-custom{margin-bottom:24px}
+.ck-foot-links :is(button,a){display:inline-flex;align-items:center;padding:0;margin:0;line-height:20px;vertical-align:middle;text-decoration:underline;text-underline-offset:3px}
+.ck-move-line{display:flex;flex-wrap:wrap;gap:0 6px;align-items:baseline}
+.ck-move-line .ck-status{white-space:nowrap}
+@media (max-width:760px){[data-queues] .ck-row{display:flex;justify-content:space-between;align-items:center;gap:12px}[data-queues] .ck-row-amount{flex:none;margin:0}}

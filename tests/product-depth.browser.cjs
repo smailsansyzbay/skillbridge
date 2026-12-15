@@ -27,11 +27,13 @@ const {chromium}=require(process.env.PW_MODULE||'playwright-core');
    await page.goto(base+'?demo=reset&lang='+lang);
    await page.waitForFunction(()=>window.SBData&&document.querySelector('#app')?.children.length>0);
 
-   /* 0. Landing calculator: the same numbers as the model; first-steps card for a client and a performer. */
-   await page.locator('[data-calc-price]').fill('15000');await page.waitForTimeout(350);
-   assert.match((await page.locator('[data-calc-out]').innerText()).replace(/[\s,\u00a0\u202f]/g,''),/2857.*3018.*9125/s);
-   await page.locator('[data-calc-price]').fill('5000');await page.waitForTimeout(350);
-   assert.match((await page.locator('[data-calc-out]').innerText()).replace(/[\s,\u00a0\u202f]/g,''),/952.*3042/s);
+   /* 0. Landing S/M/L receipts: the same numbers as the model (middle of each range, and the minimum order); first-steps card for a client and a performer. */
+   const card=async level=>(await page.locator(`[data-size-card="${level}"]`).innerText()).replace(/[\s,\u00a0\u202f]/g,'');
+   assert.match(await card('S'),/7500.*1429.*1508.*4563/s);
+   assert.match(await card('M'),/15000.*2857.*3018.*9125/s);
+   assert.match(await card('L'),/32500.*6190.*6538.*19772/s);
+   assert.match((await page.locator('[data-calc-out]').innerText()).replace(/[\s,\u00a0\u202f]/g,''),/2857.*3018.*9125/s,'the M receipt is the 15 000 ₸ example');
+   assert.match((await page.locator('#calc .ck-land-note').innerText()).replace(/[\s,\u00a0\u202f]/g,''),/5000.*3042/s);
    await fits();
    // Kamila (s6) is new: category test passed, first offer sent, nothing accepted yet. Veterans with a history see no card.
    await as('s6','dashboard');

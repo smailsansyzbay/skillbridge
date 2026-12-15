@@ -26,7 +26,7 @@ const translations={
   "Выйти": "Leave profile",
   "ДОПОЛНИТЕЛЬНО": "MORE",
   "Новая задача": "New task",
-  "Нестандартная задача": "Non-standard task",
+  "Нестандартная задача": "Custom task",
   "Категория задачи": "Task category",
   "Откликаться могут исполнители, прошедшие тест выбранной категории. Результат вы принимаете по чек-листу из брифа.": "Performers who passed the test for the selected category can apply. You accept the result against the brief checklist.",
   "Название задания": "Task title",
@@ -53,7 +53,6 @@ const translations={
   "Макет подтверждения. Данные карты и банковского приложения не требуются.": "Confirmation mockup. No card or banking app details are needed.",
   "Операция создаст запись в JSON. Ни карта, ни банковский счет не используются.": "This creates a JSON record. No card or bank account is used.",
   "Тест навыков": "Skills test",
-  "Четыре задания. Для прохождения нужно минимум 3 из 4 правильных ответов.": "Four questions. Answer at least three correctly to pass.",
   "Завершить тест": "Finish test",
   "Подтвердить исполнителя": "Assign performer",
   "Квалифицированный исполнитель": "Qualified performer",
@@ -193,10 +192,10 @@ const translations={
   "События внутри этого браузера, не push-уведомления между устройствами.": "Local browser activity. Notifications do not sync between devices.",
   "новых": "new",
   "4 вопроса · нужно минимум 3 верных": "4 questions · 3 correct answers to pass",
-  "Товарный каталог": "Product catalog",
+  "Товарный каталог": "Product catalogue",
   "До 20 структурированных карточек": "Up to 20 structured product listings",
   "Подготовим названия, характеристики, описания и цены по вашим материалам в удобном формате.": "We organise product names, specifications, descriptions and prices from your source materials.",
-  "Таблица CSV / каталог до 20 позиций": "CSV table or catalog with up to 20 products",
+  "Таблица CSV / каталог до 20 позиций": "CSV table or catalogue with up to 20 products",
   "Не более 20 позиций из исходного задания": "No more than 20 products from the brief",
   "Заполнены обязательные поля и SKU": "Required fields and SKUs are complete",
   "Цены соответствуют данным клиента": "Prices match the client’s source data",
@@ -241,7 +240,7 @@ const translations={
   "Для идентификации товара": "To identify a product",
   "Только для дизайна": "Only for design",
   "Это название компании": "It is a company name",
-  "Что проверить перед сдачей каталога?": "What should be checked before submitting a catalog?",
+  "Что проверить перед сдачей каталога?": "What should be checked before submitting a catalogue?",
   "Только цвет таблицы": "Only the sheet colour",
   "Только количество файлов": "Only the number of files",
   "Обязательные поля и цены": "Required fields and prices",
@@ -257,7 +256,6 @@ const translations={
   "Да": "Yes",
   "Нет, нужно проверить или указать отсутствие": "No, verify them or mark them unavailable",
   "Если красиво выглядит": "If it looks good",
-  "Сколько компаний в базовом Micro-Case?": "How many companies are in the basic competitor snapshot?",
   "Что делать с несопоставимыми предложениями?": "What should you do with offers that cannot be compared directly?",
   "Отметить различия и ограничения": "Note differences and limitations",
   "Приравнять всё без объяснений": "Treat everything as equal without explanation",
@@ -297,7 +295,7 @@ function calendarDate(value,{timeZone,includeDay=true}={}){
  return new Intl.DateTimeFormat(locale(),{...options,timeZone}).format(value);
 }
 function displayName(account){
- if(account?.id==='a1')return text('Администратор SkillBridge · DEMO','SkillBridge әкімшісі · DEMO','SkillBridge admin · DEMO');
+ if(account?.id==='a1')return text('Администратор SkillBridge','SkillBridge әкімшісі','SkillBridge admin');
  return account?.name??'';
 }
 window.SBI18n={text,english,locale,calendarDate,missingKeys,displayName};

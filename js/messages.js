@@ -2,6 +2,7 @@
 'use strict';
 const dictionary={
  // Ultimate round: materials of a brief. Kazakh lines need a native check.
+ chatPersonalData:['Сообщение не отправлено: в нём похоже на ИИН, номер карты или пароль. Такие данные в чате передавать нельзя — уберите их.','Хабарлама жіберілмеді: онда ЖСН, карта нөмірі не құпиясөз сияқты дерек бар. Мұндай деректерді чатта беруге болмайды — оларды алып тастаңыз.','Message not sent: it looks like an IIN, a card number or a password. Such data must not be shared in the chat; remove it.'],
  testCooldown:['Следующая попытка теста откроется на следующий рабочий день.','Тесттің келесі әрекеті келесі жұмыс күні ашылады.','The next test attempt opens on the next working day.'],
  materialsLink:['Материалы: вставьте ссылку, которая начинается с https://.','Материалдар: https:// деп басталатын сілтеме қойыңыз.','Materials: paste a link that starts with https://.'],
  materialsFile:['Материалы: укажите имя файла, от 3 до 120 символов.','Материалдар: файл атауын көрсетіңіз, 3–120 таңба.','Materials: give the file name, 3–120 characters.'],

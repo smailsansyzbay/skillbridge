@@ -55,11 +55,18 @@ const scenarios=[
     await shell('review');
    }
    async function publish(){
-    // Two consents at publish, no more; publishing without them is blocked.
-    assert.equal(await page.locator('#bb-root [data-consents] input[type="checkbox"]').count(),2);
+    // One consent at publish (documents were accepted once with the profile); publishing without it is blocked.
+    assert.equal(await page.locator('#bb-root [data-consents] input[type="checkbox"]').count(),1);
+    // Materials: a link, a DEMO file name or "after the choice"; a bad link is refused inline.
+    await page.locator('#bb-matkind-link').check();await page.locator('#bb-mat-link').fill('not a link');
+    await page.locator('#bb-consent-rules').check();
     await next();
     await page.locator('#bb-root .bb-notice.is-error').waitFor();
-    await page.locator('#bb-consent-rules').check();await page.locator('#bb-consent-docs').check();
+    await page.locator('#bb-mat-link').fill('https://example.com/skillbridge-demo/source.xlsx');
+    await page.locator('#bb-consent-rules').uncheck();
+    await next();
+    await page.locator('#bb-root .bb-notice.is-error').waitFor();
+    await page.locator('#bb-consent-rules').check();
     await next();
     await page.waitForFunction(()=>!document.querySelector('.bb-shell'));
     await page.waitForFunction(()=>/#\/orders\/SB-\d+$/.test(location.hash));
@@ -84,6 +91,7 @@ const scenarios=[
     assert.equal(order.serviceId,scenario.sid);
     assert.equal(order.status,'open_for_performers');
     assert.ok(order.acceptances.some(a=>a.doc==='offer')&&order.acceptances.some(a=>a.doc==='case-rules'),'consents recorded on the order');
+    assert.equal(order.materials?.kind,'link');assert.equal(order.materials.value,'https://example.com/skillbridge-demo/source.xlsx');
     for(const lang of ['ru','kz','en'])assert.notEqual(order.checklist[lang][0],scope[lang],'the size scope line is not a checklist item');
     assert.equal(order.price,null,'the assistant never sets the price');
     assert.match(await page.locator('#toast-root').innerText(),new RegExp(order.id));
@@ -98,7 +106,7 @@ const scenarios=[
    await page.locator('#bb-root [data-bb-criterion]').last().fill('Цены сведены в одну таблицу без пустых строк');
    await page.locator('#bb-root .bb-size').filter({has:page.locator('input[value="S"]')}).click();
    await page.locator('#bb-root .bb-notice.is-warn').waitFor();
-   await page.locator('#bb-consent-rules').check();await page.locator('#bb-consent-docs').check();
+   await page.locator('#bb-consent-rules').check();
    await next();
    assert.equal(await page.locator('#bb-root .bb-notice.is-error').count(),1,'blocks a scope that does not fit');
    await page.locator('#bb-root [data-bb-pick-level]').click();
@@ -147,7 +155,7 @@ const scenarios=[
    await page.locator('#bb-root [data-bb-manual]').click();
    await page.locator('.modal [data-form="create-order"]').waitFor();
    assert.ok((await page.locator('.modal [name="brief"]').inputValue()).includes('учёта заказов'));
-   assert.ok(await page.locator('.modal [data-form="create-order"] input[type="checkbox"]').count()<=2,'manual form: at most two consents');
+   assert.equal(await page.locator('.modal [data-form="create-order"] input[type="checkbox"]').count(),1,'manual form: one consent');
    await page.keyboard.press('Escape');
 
    /* 9. Phones: the back gesture closes the assistant and keeps the page. */

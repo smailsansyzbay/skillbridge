@@ -44,8 +44,8 @@ const {chromium} = require(process.env.PW_MODULE || 'playwright-core');
    await field('scope-sheets').fill('2');
    await page.locator('.modal .scope-more > summary').click();
    await field('scope-sources').fill('1');
-   assert.equal(await page.locator('.modal [data-form="create-order"] input[type="checkbox"]').count(),2,'two consents at publish');
-   for(const flag of ['caseRules','documents'])await field(flag).check();
+   assert.equal(await page.locator('.modal [data-form="create-order"] input[type="checkbox"]').count(),1,'one consent at publish: documents were accepted once with the profile');
+   await field('caseRules').check();
    await submit();
    assert.equal(await field('scope-sheets').getAttribute('aria-invalid'),'true');
    assert.match(await page.locator('[data-scope-key="sheets"] .scope-error').innerText(),/1/);
@@ -105,9 +105,10 @@ const {chromium} = require(process.env.PW_MODULE || 'playwright-core');
    const artifact=lang==='kk'?'#content a[download="result.txt"]':'#content a[href="https://example.com/"]';
    assert.ok(await page.locator(artifact).first().isVisible());
    for(const box of await page.locator('[data-accept-form] [data-accept-check]').all())await box.check();await page.locator('[data-accept-submit]').click(); await status('approved');
-   await handoff(); await click('split-case'); await status('split_done');
-   await click('schedule-payout'); await status('payout_pending');
-   await click('release'); await click('confirm-action'); await status('completed');
+   // Admin closes the order in two clicks: one button, one confirmation that names the amounts.
+   await handoff(); await click('settle-order');
+   assert.match((await page.locator('.modal').innerText()).replace(/[\s\u00a0\u202f,]/g,''),/DEMO/);
+   await click('confirm-action'); await status('completed');
    const amounts=await page.evaluate(id=>{
     const order=SBData.order(id),q=SBData.quote(order);
     const ledger=SBStorage.state().ledger.find(entry=>entry.orderId===id&&entry.type==='platform_contribution');

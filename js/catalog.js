@@ -27,7 +27,7 @@ const cards=[
  ['excel','table',tr('Таблицы и прайсы','Кестелер мен прайстар','Spreadsheets and price lists'),{
   S:tr(`Простая таблица или прайс: ${n('excel','S','sheets')} лист, очистка и формулы, без анализа`,`Қарапайым кесте немесе прайс: ${n('excel','S','sheets')} парақ, тазалау және формулалар, талдаусыз`,`A simple spreadsheet or price list: ${n('excel','S','sheets')} sheet, cleanup and formulas, no analysis`),
   M:tr(`Таблица или прайс до ${n('excel','M','sheets')} листов: формулы, итоговый блок, анализ данных и выводы`,`${n('excel','M','sheets')} параққа дейінгі кесте немесе прайс: формулалар, қорытынды блок, деректерді талдау және қорытынды`,`A spreadsheet or price list of up to ${n('excel','M','sheets')} sheets: formulas, totals, data analysis and conclusions`),
-  L:tr('Управленческая таблица: связанные листы, сводные, диаграммы, анализ и выводы','Басқару кестесі: өзара байланысқан парақтар, жиынтық кестелер, диаграммалар, талдау және қорытынды','Management spreadsheet: linked sheets, pivot tables, charts, analysis and conclusions')
+  L:tr('Управленческая таблица: связанные листы, сводные таблицы, диаграммы, анализ и выводы','Басқару кестесі: өзара байланысқан парақтар, жиынтық кестелер, диаграммалар, талдау және қорытынды','Management spreadsheet: linked sheets, pivot tables, charts, analysis and conclusions')
  }],
  ['catalog','package',tr('Карточки товаров','Тауар карточкалары','Product cards'),{
   S:tr(`${n('catalog','S','count')} карточек: характеристики и описание, без анализа`,`${n('catalog','S','count')} тауар карточкасы: сипаттамалары мен мәтіні, талдаусыз`,`${n('catalog','S','count')} product cards: specifications and descriptions, no analysis`),

@@ -58,13 +58,13 @@ async function exercise(browser,width,number,exercise){
   // "Выбрать" on the offer row opens the receipt sheet; choosing and the DEMO payment are confirmed there.
   await handoff();await page.locator('.ck-offers [data-action="open-assign"][data-pick]').first().click();await page.locator('.modal form[data-form="pay"]').waitFor();
   const total=Number(await page.locator('.modal [data-customer-total]').getAttribute('data-customer-total'));
-  assert.ok(await page.locator('.modal form[data-form="pay"] input[type="checkbox"]').count()<=2);
+  assert.equal(await page.locator('.modal form[data-form="pay"] input[type="checkbox"]').count(),1,'one consent on the pay sheet');
   await field('representative').check();if(await page.locator('.modal input[name="checkout-consent"]').count())await field('checkout-consent').check();await submit();await state(id,'in_progress');
   assert.equal((await ledger(id)).find(row=>row.type==='held').amount,total);
   return total;
  };
  const accept=async id=>{for(const box of await page.locator('[data-accept-form] [data-accept-check]').all())await box.check();await page.locator('[data-accept-submit]').click();await state(id,'approved');};
- const payout=async id=>{await handoff();await click('split-case');await state(id,'split_done');await click('schedule-payout');await click('release');await click('confirm-action');await state(id,'completed');};
+ const payout=async id=>{await handoff();await click('settle-order');await click('confirm-action');await state(id,'completed');};
  const review=async id=>{await state(id,'client_review');await handoff();};
  const create=async ({custom=false,draft=false,category='excel',level='S'}={})=>{
   await route('b1','catalog/'+category);
@@ -73,8 +73,8 @@ async function exercise(browser,width,number,exercise){
   if(!custom){await page.locator('.bb-shell').waitFor();await page.locator('#bb-root [data-bb-manual]').click();await page.locator('.modal [data-form="create-order"]').waitFor();}
   await fill('title',orderInput.title);await fill('brief',orderInput.brief);
   for(const input of await page.locator('.modal input[type=number][required]:visible').all())await input.fill('1');
-  assert.ok(await page.locator('.modal [data-form="create-order"] input[type="checkbox"]').count()<=2,'at most two consents at publish');
-  for(const flag of ['caseRules','documents'])await field(flag).check();
+  assert.equal(await page.locator('.modal [data-form="create-order"] input[type="checkbox"]').count(),1,'one consent at publish');
+  await field('caseRules').check();
   if(draft)return;
   await submit();
   await page.waitForURL(/#\/orders\//);
@@ -125,7 +125,7 @@ const cases={
     await open('b1',id);
     assert.equal(Number(await page.locator('[data-refund-amount]').getAttribute('data-refund-amount')),rows.find(x=>x.type==='held').amount);
    }else{
-    await open('a1',id);await click('split-case');await click('schedule-payout');await click('release');await click('confirm-action');await state(id,'completed');
+    await open('a1',id);await click('settle-order');await click('confirm-action');await state(id,'completed');
     const payout=(await ledger(id)).find(x=>x.type==='performer_net_payout').amount;
     assert.equal(payout,(await order(id)).financialSnapshot.amounts.performerNet);
    }
@@ -173,7 +173,7 @@ const cases={
   assert.deepEqual((await ledger(paid)).map(row=>row.type).sort(),['held','provider_card_fee']);
  },
  '14 automatic acceptance and missed deadline':async({page,fixture,route,click,state,order,open})=>{
-  const id=await fixture('client_review');await route('a1','finance');await click('advance-demo');await state(id,'approved');
+  const id=await fixture('client_review');await route('a1','admin-orders');await click('advance-demo');await state(id,'approved');
   assert.ok(Date.parse((await order(id)).acceptedAt)>=Date.parse((await order(id)).autoAcceptAt));
   const late=await fixture('in_progress');
   await page.evaluate(id=>{SBData.order(id).deadline=new Date(Date.now()-3600000).toISOString();SBStorage.save();},late);
@@ -204,6 +204,16 @@ const cases={
    await fill('practical',explanation);await submit();
    assert.equal(await page.locator(pass?'.assessment-result.passed':'.assessment-result.retry').count(),1);
    assert.equal((await page.locator('.assessment-score').innerText()).replace(/\s/g,''),`${answers.length-misses}/${answers.length}`);
+   if(!pass){
+    // A failed attempt marks the wrong answers but never shows the right option, and the retry waits for the next working day.
+    assert.equal(await page.locator('.modal [data-test-retry]').count(),1);
+    assert.equal(await page.locator('.modal .assessment-review').innerText().then(text=>/Рекомендуемый подход/.test(text)),false);
+    await click('close-modal');
+    assert.equal(await page.locator('[data-test-cooldown]').count(),1,'no instant retry');
+    await page.evaluate(sid=>{const t=SBStorage.state().skillTests.find(x=>x.userId==='s2'&&x.serviceId===sid&&!x.passed);t.retryAt=new Date(Date.now()-60000).toISOString();SBStorage.save();},sid);
+    await route('s2','screening');
+    continue;
+   }
    await click('close-modal');
   }
   for(const [actor,target,head] of [['s2','portfolio','Портфолио'],['s2','earnings','Выплаты'],['a1','finance','Финансы'],['b1','customer-finance','Финансы']]){
