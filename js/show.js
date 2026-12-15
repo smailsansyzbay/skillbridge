@@ -1,6 +1,8 @@
 // Presentation mode: one prepared order shown in seven steps. Every step sets the role, the page and the
 // state of the order by itself, so the presenter never switches accounts by hand. All data is DEMO.
 (function(){
+// Storage can be blocked by the browser; the tour then simply does not remember its step.
+const memory={};const ssGet=k=>{try{return sessionStorage.getItem(k);}catch(error){return k in memory?memory[k]:null;}},ssSet=(k,v)=>{memory[k]=String(v);try{sessionStorage.setItem(k,v);}catch(error){}},ssDel=k=>{delete memory[k];try{sessionStorage.removeItem(k);}catch(error){}};
 const KEY='sb-show-step',OID='sb-show-order',BACKUP='sb-show-backup',STORE='skillbridge_demo_v1';
 const lang=()=>window.SBStorage.state().settings.language;
 const T=(ru,kz,en)=>({ru,kz,en})[lang()]||ru;
@@ -22,7 +24,7 @@ function past(client,performer,price,rating){
  api().acceptDemoDelivery(client,o.id,api().criteriaFor(api().order(o.id)).ru.map(()=>true));settle(o.id);
  try{api().review(client,o.id,rating,T('Сделано по чек-листу и в срок.','Чек-лист бойынша және мерзімінде орындалды.','Done by the checklist and on time.'),true);}catch(error){console.error(error);}
 }
-const order=()=>{try{return api().order(sessionStorage.getItem(OID));}catch(error){return null;}};
+const order=()=>{try{return api().order(ssGet(OID));}catch(error){return null;}};
 
 // The order moves forward only: each stage is applied once, in the same way a user would do it.
 const stages=['offers','paid','delivered','accepted','closed'];
@@ -39,7 +41,7 @@ function seed(){
  past(HISTORY[0],PERFORMER,8000,5);past(HISTORY[1],PERFORMER,9000,5);past(HISTORY[0],OTHER,6500,4);
  api().apply(PERFORMER,o.id,true,{price:PRICE,days:2});
  api().apply(OTHER,o.id,true,{price:9000,days:1});
- sessionStorage.setItem(OID,o.id);
+ ssSet(OID,o.id);
  return o.id;
 }
 function reach(stage){
@@ -102,9 +104,9 @@ new MutationObserver(()=>{if(current()!==2)return;for(const name of ['representa
 function focusOn(selector){requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelector(selector)?.scrollIntoView({block:'start'})));}
 
 const NOTES='sb-show-notes';
-const notesOpen=()=>{try{return sessionStorage.getItem(NOTES)==='1';}catch(error){return false;}};
-const notes=()=>{try{sessionStorage.setItem(NOTES,notesOpen()?'0':'1');}catch(error){}bar();};
-const current=()=>{const raw=sessionStorage.getItem(KEY);return raw===null?-1:Number(raw);};
+const notesOpen=()=>{try{return ssGet(NOTES)==='1';}catch(error){return false;}};
+const notes=()=>{try{ssSet(NOTES,notesOpen()?'0':'1');}catch(error){}bar();};
+const current=()=>{const raw=ssGet(KEY);return raw===null?-1:Number(raw);};
 function bar(){
  let root=document.getElementById('show-root');
  const index=current(),list=index>=0?steps():[];
@@ -119,7 +121,7 @@ function goTo(index,fresh){
  const list=steps();
  if(index>=list.length){exit();return;}
  if(fresh)seed();
- sessionStorage.setItem(KEY,String(Math.max(0,index)));
+ ssSet(KEY,String(Math.max(0,index)));
  try{list[Math.max(0,index)].go();}catch(error){console.error(error);seed();list[Math.max(0,index)].go();}
  bar();
 }
@@ -130,10 +132,10 @@ let moved=0;
 const next=()=>{const now=Date.now();if(now-moved<450)return;moved=now;goTo(current()+1,false);};
 const prev=()=>{const target=Math.max(0,current()-1);goTo(target,true);};
 function exit(){
- sessionStorage.removeItem(KEY);sessionStorage.removeItem(OID);
+ ssDel(KEY);ssDel(OID);
  let backup=null;try{backup=localStorage.getItem(BACKUP);localStorage.removeItem(BACKUP);}catch(error){}
  app().leave();
- if(backup!==null){try{if(backup)localStorage.setItem(STORE,backup);else localStorage.removeItem(STORE);}catch(error){}try{history.scrollRestoration='manual';sessionStorage.setItem('sb-show-ended','1');}catch(error){}history.replaceState(null,'',location.pathname+location.search);location.reload();return;}
+ if(backup!==null){try{if(backup)localStorage.setItem(STORE,backup);else localStorage.removeItem(STORE);}catch(error){}try{history.scrollRestoration='manual';ssSet('sb-show-ended','1');}catch(error){}history.replaceState(null,'',location.pathname+location.search);location.reload();return;}
  bar();app().navigate('landing');window.scrollTo(0,0);
 }
 
@@ -167,7 +169,7 @@ const refresh=()=>{if(current()>=0)goTo(current(),true);else bar();};
 window.addEventListener('popstate',()=>{if(current()<0)return;setTimeout(()=>{try{steps()[current()].go();}catch(error){console.error(error);}bar();},60);});
 window.SBShow={start,next,prev,exit,active:()=>current()>=0,refresh};
 window.addEventListener('DOMContentLoaded',()=>setTimeout(()=>{
- try{if(sessionStorage.getItem('sb-show-ended')){sessionStorage.removeItem('sb-show-ended');window.scrollTo(0,0);}}catch(error){}
+ try{if(ssGet('sb-show-ended')){ssDel('sb-show-ended');window.scrollTo(0,0);}}catch(error){}
  if(new URLSearchParams(location.search).get('show')==='1'){const params=new URLSearchParams(location.search);params.delete('show');history.replaceState(null,'',location.pathname+(params.size?'?'+params:'')+location.hash);start();}
  else if(current()>=0){try{steps()[current()].go();}catch(error){console.error(error);}bar();}
  else{try{const kept=localStorage.getItem(BACKUP);if(kept!==null){localStorage.removeItem(BACKUP);if(kept)localStorage.setItem(STORE,kept);else localStorage.removeItem(STORE);location.reload();return;}}catch(error){}bar();}

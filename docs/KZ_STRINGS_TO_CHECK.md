@@ -189,3 +189,16 @@ Largest batch of new Kazakh text so far; all of it needs a native speaker. Files
 | Цену предлагает исполнитель внутри диапазона размера. | Бағаны орындаушы өлшем диапазоны ішінде ұсынады. |
 | Текст / Что сказать (подсказка ведущему) | Мәтін / Не айту керек |
 | семь текстов подсказки ведущему (js/show.js, поле note) | see js/show.js |
+
+### Final round 2 — after the phone and reliability audits
+
+| Where | Kazakh text written by Claude |
+|---|---|
+| Phone tab bar (short labels) | Шолу · Тапсырыс · Іздеу · Менікі · Хаттар · Даулар |
+| Another tab is running the presentation | Басқа бетте презентация жүріп жатыр. Мұнда әзірге өз деректеріңіз тұр — ол аяқталғанша оларды өзгертпеген дұрыс. |
+| Level assignment declined, waiting period | Қайта тапсыру мүмкін: {күні} |
+| Offer dialog, price outside the range | Есеп баға {min}–{max} ₸ аралығында болғанда шығады. |
+| Pay dialog, demo note | (see the pay dialog: ДЕМО · пилотта төлем · 7-айдан резерв) |
+| Payment provider timing | платформа 5-айдан, төлем резерві 7-айдан |
+| Performer: problem menu | Тапсырмада мәселе бар ма? |
+| Dispute: evidence labels | Чек-лист тармағы · Түзету сұрауы · Дау себебі · Соңғы нәтиже · Орындаушының жауабы |

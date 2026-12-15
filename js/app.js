@@ -221,7 +221,7 @@ function modalContent(){const m=state.modal;if(!m)return '';const uid=state.uid,
  }
  case 'case-contract':{
   const o=getOrder(m.oid);title=term('Ваш отклик','Өтініміңіз','Your offer');
-  body=`<p class="warn">${term('ДЕМО — это не юридический документ','ДЕМО — заңдық құжат емес','DEMO — not a legal document')}</p><h3>${esc(ui().orderTitle(o))}</h3><p>${ui().clientCopy(o.brief,window.SBData.isSample(o))}</p><p>${esc(ui().loc(service(o.serviceId)?.title))} · ${o.level} · ${term('цена клиента','клиент бағасы','client price')} ${ui().rangeLabel(o.level)} · ${esc(ui().deadlineGuide(o.level))}</p><form data-form="case-contract" class="form-grid"><input type="hidden" name="oid" value="${esc(o.id)}">${formField('offerPrice',term('Ваша цена, ₸','Сіздің бағаңыз, ₸','Your price, ₸'),String(service(o.serviceId).levels[o.level].price),'number',`min="${Math.max(config.minOrderPrice,config.ranges[o.level][0])}" max="${config.ranges[o.level][1]}" step="1" required data-offer-price`)}${formField('offerDays',term('Срок, рабочих дней с оплаты','Мерзім, төлемнен бастап жұмыс күндері','Deadline, working days after payment'),String(config.deadlineGuide[o.level][1]),'number','min="1" max="30" step="1" required')}<div class="span2" data-offer-net>${ui().withholdingDetails(o,window.SBModel.calculate(service(o.serviceId).levels[o.level].price))}</div><div class="span2"><details class="contract-preview"><summary>${term('Соглашение исполнителя','Орындаушы келісімі','Performer agreement')}</summary><div>${contractClauses(o)}</div></details></div><label class="check-row span2"><input type="checkbox" name="signed" required>${term('Берусь за задачу по договору ГПХ с клиентом. Расчёт удержаний готовит SkillBridge.','Тапсырманы клиентпен азаматтық-құқықтық шарт бойынша аламын. Ұстап қалулар есебін SkillBridge дайындайды.','I take the task under a civil-law contract with the client. SkillBridge prepares the withholding calculation.')}</label>${actions(term('Отправить отклик','Өтінім жіберу','Send the offer'))}</form>`;break;
+  body=`<p class="warn">${term('ДЕМО — это не юридический документ','ДЕМО — заңдық құжат емес','DEMO — not a legal document')}</p><h3>${esc(ui().orderTitle(o))}</h3><p>${ui().clientCopy(o.brief,window.SBData.isSample(o))}</p><p>${esc(ui().loc(service(o.serviceId)?.title))} · ${o.level} · ${term('цена клиента','клиент бағасы','client price')} ${ui().rangeLabel(o.level)} · ${esc(ui().deadlineGuide(o.level))}</p><form data-form="case-contract" class="form-grid"><input type="hidden" name="oid" value="${esc(o.id)}">${formField('offerPrice',term('Ваша цена, ₸','Сіздің бағаңыз, ₸','Your price, ₸'),String(service(o.serviceId).levels[o.level].price),'number',`min="${Math.max(config.minOrderPrice,config.ranges[o.level][0])}" max="${config.ranges[o.level][1]}" step="1" required data-offer-price`)}${formField('offerDays',term('Срок, рабочих дней с оплаты','Мерзім, төлемнен бастап жұмыс күндері','Deadline, working days after payment'),String(config.deadlineGuide[o.level][1]),'number',`min="1" max="${config.offerDaysMax[o.level||'M']}" step="1" required`)}<div class="span2" data-offer-net>${ui().withholdingDetails(o,window.SBModel.calculate(service(o.serviceId).levels[o.level].price))}</div><div class="span2"><details class="contract-preview"><summary>${term('Соглашение исполнителя','Орындаушы келісімі','Performer agreement')}</summary><div>${contractClauses(o)}</div></details></div><label class="check-row span2"><input type="checkbox" name="signed" required>${term('Берусь за задачу по договору ГПХ с клиентом. Расчёт удержаний готовит SkillBridge.','Тапсырманы клиентпен азаматтық-құқықтық шарт бойынша аламын. Ұстап қалулар есебін SkillBridge дайындайды.','I take the task under a civil-law contract with the client. SkillBridge prepares the withholding calculation.')}</label>${actions(term('Отправить отклик','Өтінім жіберу','Send the offer'))}</form>`;break;
  }
  case 'test':{
   const srv=service(m.sid);if(!srv)return '';
@@ -312,7 +312,7 @@ function modalContent(){const m=state.modal;if(!m)return '';const uid=state.uid,
   ];
   const crit=Number.isInteger(o.dispute?.criterion)?ui().loc(window.SBData.criteriaFor(o))[o.dispute.criterion]:'';const ask=o.customerRevision;
   const evidence=`<dl class="dispute-evidence">${crit?`<div><dt>${term('Пункт чек-листа','Чек-лист тармағы','Checklist item')}</dt><dd>${esc((o.dispute.criterion+1)+'. '+crit)}</dd></div>`:''}${ask?`<div><dt>${term('Клиент просил доработать','Клиент түзетуді сұрады','The client asked for a revision')}</dt><dd>${esc(ask.reason)}${ask.expected?`<br><small>${term('Ожидал','Күткені','Expected')}: ${esc(ask.expected)}</small>`:''}</dd></div>`:''}<div><dt>${term('Почему спор','Дау себебі','Why the dispute')}</dt><dd>${esc(o.dispute?.reason||'')}</dd></div>${o.delivery?`<div><dt>${term('Последний сданный результат','Соңғы тапсырылған нәтиже','Latest delivered result')} · v${o.delivery.version||''}</dt><dd>${esc(o.delivery.text||'')}${o.delivery.link?` <a href="${esc(o.delivery.link)}" target="_blank" rel="noopener">${term('открыть','ашу','open')}</a>`:''}</dd></div>`:''}${o.dispute?.response?`<div><dt>${term('Ответ исполнителя','Орындаушының жауабы','Performer response')}</dt><dd>${esc(o.dispute.response.text)}</dd></div>`:''}</dl>`;
-  body=`${evidence}<details class="rule-more"><summary>${term('Правила возврата и доработки','Қайтару және түзету ережелері','Refund and revision rules')}</summary><p>${ui().refundPolicy()}</p>${ui().failureRules()}</details><form data-form="resolve"><input type="hidden" name="oid" value="${esc(o.id)}"><fieldset class="resolve-options"><legend>${term('Решение администратора по чек-листу','Әкімшінің чек-лист бойынша шешімі','Admin decision against the checklist')}</legend>${outcomes.filter(([, ,allowed])=>allowed).map(([key,label],index)=>`<label class="resolve-option"><input type="radio" name="resolution" value="${key}" ${index===0?'checked':''}><span>${esc(label)}</span></label>`).join('')}</fieldset>${textarea('reason',term('Обоснование решения','Шешімнің негіздемесі','Reason for decision'),'','maxlength="1200"')}${actions(term('Применить решение','Шешімді сақтау','Save decision'))}</form>`;break;
+  body=`${evidence}<details class="rule-more"><summary>${term('Правила возврата и доработки','Қайтару және түзету ережелері','Refund and revision rules')}</summary><p>${ui().refundPolicy()}</p>${ui().failureRules()}</details><form data-form="resolve"><input type="hidden" name="oid" value="${esc(o.id)}"><fieldset class="resolve-options"><legend>${term('Решение администратора по чек-листу','Әкімшінің чек-лист бойынша шешімі','Admin decision against the checklist')}</legend>${outcomes.filter(([, ,allowed])=>allowed).map(([key,label],index)=>`<label class="resolve-option"><input type="radio" name="resolution" value="${key}" required><span>${esc(label)}</span></label>`).join('')}</fieldset>${textarea('reason',term('Обоснование решения','Шешімнің негіздемесі','Reason for decision'),'','maxlength="1200"')}${actions(term('Применить решение','Шешімді сақтау','Save decision'))}</form>`;break;
  }
  case 'review':{
   const o=getOrder(m.oid),performer=window.SBData.user(o.performerId);
@@ -354,7 +354,7 @@ function persistDraft(form,file){
  return draft;
 }
 function show(){const root=$('#app');if(!root)return;try{paint(root);}catch(error){console.error(error);root.innerHTML='<div class="boot boot-error" role="alert"><p>SkillBridge · DEMO</p><p>'+esc(term('Сохранённые демо-данные не удалось открыть.','Сақталған демо деректерді ашу мүмкін болмады.','The saved demo data could not be opened.'))+'</p><a class="btn btn-primary" href="?demo=reset">'+esc(term('Сбросить демо-данные','Демо деректерді қалпына келтіру','Reset the demo data'))+'</a></div>';}}
-function paint(root){document.documentElement.lang=({ru:'ru',kz:'kk',en:'en'})[d().settings.language];let markup='';if(state.route==='not-found'){markup=ui().notFound();}else if(state.restricted){const {role}=state.restricted;markup=ui().shell(ui().restrictedRoute(role,demoActor(role)));}else if(!state.uid&&['faq','about','rules'].includes(state.route)){markup=ui().publicPage(state.route);}else if(state.route==='landing'||!state.uid){markup=ui().landing();}else{markup=ui().shell(ui().renderContent());}root.innerHTML=markup+(state.modal?modalContent():'');root.querySelectorAll('form[data-form]').forEach(form=>{form.noValidate=true;});{const meta=document.querySelector('meta[name="description"]');if(meta)meta.setAttribute('content',term('SkillBridge — демо-прототип: небольшие цифровые задачи для компаний Алматы, размеры S, M и L, приёмка по чек-листу. Оплаты и документы — симуляция.','SkillBridge — демо-прототип: Алматы компанияларына арналған шағын цифрлық тапсырмалар, S, M және L өлшемдері, чек-лист бойынша қабылдау. Төлемдер мен құжаттар — симуляция.','SkillBridge — demo prototype: small digital tasks for Almaty companies in sizes S, M and L, accepted by checklist. Payments and documents are simulated.'));const skip=document.querySelector('.skip-link');if(skip)skip.textContent=term('К содержанию','Мазмұнға өту','Skip to content');const pill=root.querySelector('a.header-demo');if(pill)pill.setAttribute('aria-label',term('Демо-прототип: без оплат и документов','Демо-прототип: төлем мен құжат жоқ','Demo prototype: no payments or documents'));}restoreDraftForm();showBrandImages(root);if(state.modal?.type==='order'){const form=root.querySelector('[data-form="create-order"]');if(form)refreshOrderTier(form);}document.body.classList.toggle('modal-active',!!state.modal);document.body.classList.toggle('workspace-active',state.route!=='landing'&&!!state.uid);if(state.route==='messages')requestAnimationFrame(scrollInbox);{const heading=state.route==='landing'||!state.uid&&!['faq','about','rules'].includes(state.route)?'':(root.querySelector('.page-top h1, .app-header .header-title, main h1')?.textContent||'').trim();document.title=(heading?heading+' · ':'')+term('SkillBridge — демо-прототип','SkillBridge — демо-прототип','SkillBridge — demo prototype');}if(!state.modal)paintedModal=null;if(state.modal){const focus=root.querySelector('.modal :is(input:not([type=hidden]):not([type=checkbox]):not([type=radio]),select,textarea)')||root.querySelector('.modal :is(button,input:not([type=hidden]))');if(focus)focus.focus({preventScroll:true});if(paintedModal!==state.modal.type){const box=root.querySelector('.modal');if(box)box.scrollTop=0;}paintedModal=state.modal.type;}else if(returnFocus){const target=document.querySelector(returnFocus);returnFocus=null;if(target)target.focus({preventScroll:true});}}
+function paint(root){if(!state.modal&&!state.mobile)queueMicrotask(overlayClosed);document.documentElement.lang=({ru:'ru',kz:'kk',en:'en'})[d().settings.language];let markup='';if(state.route==='not-found'){markup=ui().notFound();}else if(state.restricted){const {role}=state.restricted;markup=ui().shell(ui().restrictedRoute(role,demoActor(role)));}else if(!state.uid&&['faq','about','rules'].includes(state.route)){markup=ui().publicPage(state.route);}else if(state.route==='landing'||!state.uid){markup=ui().landing();}else{markup=ui().shell(ui().renderContent());}root.innerHTML=markup+(state.modal?modalContent():'');root.querySelectorAll('form[data-form]').forEach(form=>{form.noValidate=true;});{const meta=document.querySelector('meta[name="description"]');if(meta)meta.setAttribute('content',term('SkillBridge — демо-прототип: небольшие цифровые задачи для компаний Алматы, размеры S, M и L, приёмка по чек-листу. Оплаты и документы — симуляция.','SkillBridge — демо-прототип: Алматы компанияларына арналған шағын цифрлық тапсырмалар, S, M және L өлшемдері, чек-лист бойынша қабылдау. Төлемдер мен құжаттар — симуляция.','SkillBridge — demo prototype: small digital tasks for Almaty companies in sizes S, M and L, accepted by checklist. Payments and documents are simulated.'));const skip=document.querySelector('.skip-link');if(skip)skip.textContent=term('К содержанию','Мазмұнға өту','Skip to content');const pill=root.querySelector('a.header-demo');if(pill)pill.setAttribute('aria-label',term('Демо-прототип: без оплат и документов','Демо-прототип: төлем мен құжат жоқ','Demo prototype: no payments or documents'));}restoreDraftForm();showBrandImages(root);if(state.modal?.type==='order'){const form=root.querySelector('[data-form="create-order"]');if(form)refreshOrderTier(form);}document.body.classList.toggle('modal-active',!!state.modal);document.body.classList.toggle('workspace-active',state.route!=='landing'&&!!state.uid);if(state.route==='messages')requestAnimationFrame(scrollInbox);{const heading=state.route==='landing'||!state.uid&&!['faq','about','rules'].includes(state.route)?'':(root.querySelector('.page-top h1, .app-header .header-title, main h1')?.textContent||'').trim();document.title=(heading?heading+' · ':'')+term('SkillBridge — демо-прототип','SkillBridge — демо-прототип','SkillBridge — demo prototype');}if(!state.modal)paintedModal=null;if(state.modal){const focus=root.querySelector('.modal :is(input:not([type=hidden]):not([type=checkbox]):not([type=radio]),select,textarea)')||root.querySelector('.modal :is(button,input:not([type=hidden]))');if(focus)focus.focus({preventScroll:true});if(paintedModal!==state.modal.type){const box=root.querySelector('.modal');if(box)box.scrollTop=0;}paintedModal=state.modal.type;}else if(returnFocus){const target=document.querySelector(returnFocus);returnFocus=null;if(target)target.focus({preventScroll:true});}}
 const navigation={index:0,latest:0,restoring:false};
 try{navigation.latest=Number(sessionStorage.getItem('sb-route-latest'))||0;}catch{}
 const routes=new Set('rules landing dashboard catalog customer-finance orders messages notifications profile order-detail faq about opportunities mytasks screening portfolio earnings admin-orders admin-performers admin-screening disputes finance data'.split(' '));
@@ -388,7 +388,14 @@ function rememberNavigation(){
  if(current){navigation.latest=navigation.index=entry.index;history.pushState(entry,'',url);try{sessionStorage.setItem('sb-route-latest',String(navigation.latest));}catch{}}
  else history.replaceState(entry,'',url);
 }
+// Phones: an open dialog or menu owns one history entry, so the back gesture closes it instead of leaving the page.
+let skipNextPop=false;
+const phone=()=>window.matchMedia?.('(max-width:760px)').matches;
+function overlayOpened(){if(!phone()||history.state?.sbOverlay)return;try{history.pushState({...(history.state||{}),sbOverlay:true},'',location.href);}catch(error){}}
+function overlayClosed(){if(!state.modal&&!state.mobile&&history.state?.sbOverlay&&!navigation.restoring){skipNextPop=true;history.back();}}
 function restoreNavigation(event){
+ if(skipNextPop){skipNextPop=false;return;}
+ if((state.modal||state.mobile)&&!event?.state?.sbOverlay){state.modal=null;state.mobile=false;render(true);return;}
  const saved=event?.state;
  navigation.index=saved?.index??0;
  navigation.latest=Math.max(navigation.latest,navigation.index);
@@ -440,7 +447,7 @@ function chooseAccount(uid){
 // After a change of account the keyboard focus moves to the page heading, not to the top of the document.
 function focusMain(){requestAnimationFrame(()=>{const head=document.querySelector('#content h1');if(head){head.setAttribute('tabindex','-1');head.focus({preventScroll:true});}});}
 let returnFocus=null,pendingFocus=null;let paintedModal=null;
-function open(type,meta={}){if(!state.modal)pendingFocus=focusSelector(document.activeElement);state.modal={type,...meta};render(true);}
+function open(type,meta={}){if(!state.modal){pendingFocus=focusSelector(document.activeElement);overlayOpened();}state.modal={type,...meta};render(true);}
 function focusSelector(el){
  if(!el||!el.matches?.('[data-action]'))return null;
  const part=name=>el.dataset[name]?`[data-${name}="${CSS.escape(el.dataset[name])}"]`:'';
@@ -680,6 +687,8 @@ async function submitForm(form,submitter){const fd=new FormData(form,submitter),
  default:throw Error('Unknown form: '+type);
  }
  state.modal=null;returnFocus=pendingFocus;pendingFocus=null;render(true);
+ // The button that opened the dialog is often gone after the step: focus moves to the next step instead of the page top.
+ requestAnimationFrame(()=>{const active=document.activeElement;if(active&&active!==document.body)return;const next=[...document.querySelectorAll('.order-move .btn,.order-primary .btn')].find(el=>el.offsetParent);if(next)next.focus({preventScroll:true});else focusMain();});
  let said=doneText(type);
  if(type==='assign'){try{if(window.SBData.order(val('oid')).status==='approval_pending')said=term('Исполнитель выбран. Теперь покупку согласует руководитель.','Орындаушы таңдалды. Енді сатып алуды басшы келіседі.','Performer chosen. The purchase now goes to your manager for approval.');}catch{}}
  success(said);
@@ -748,12 +757,12 @@ async function clicked(el){const action=el.dataset.action,oid=el.dataset.oid,sid
  case 'history-forward':if(navigation.index<navigation.latest)history.forward();break;
  case 'navigate':navigate(el.dataset.route||'dashboard');break;
  case 'open-order':navigate('order-detail',oid);break;
- case 'order-tab':state.orderTab={oid:state.orderId,tab:el.dataset.tab};render(true);document.querySelector('.order-tabs')?.scrollIntoView({block:'nearest'});document.querySelector(`.order-tab[data-tab="${el.dataset.tab}"]`)?.focus({preventScroll:true});if(el.dataset.tab==='chat'){const box=document.getElementById('chat-box');if(box)box.scrollTop=box.scrollHeight;}break;
+ case 'order-tab':state.orderTab={oid:state.orderId,tab:el.dataset.tab};render(true);document.querySelector('.order-tabs')?.scrollIntoView({block:window.matchMedia('(max-width:760px)').matches?'start':'nearest'});document.querySelector(`.order-tab[data-tab="${el.dataset.tab}"]`)?.focus({preventScroll:true});if(el.dataset.tab==='chat'){const box=document.getElementById('chat-box');if(box)box.scrollTop=box.scrollHeight;}break;
  case 'inbox-thread':state.inbox.threadId=oid;state.inbox.filter='all';state.inbox.mobileChat=true;window.SBData.markThreadRead(state.uid,oid);render(true);scrollInbox();if(window.matchMedia('(max-width:760px)').matches)requestAnimationFrame(()=>$('.inbox-layout')?.scrollIntoView({behavior:'smooth',block:'start'}));break;
  case 'inbox-back':state.inbox.mobileChat=false;render(true);break;
  case 'inbox-filter':state.inbox.filter=el.dataset.filter==='unread'?'unread':'all';state.inbox.mobileChat=false;render(true);break;
  case 'scroll-to':{if(state.route!=='landing'){navigate('landing');}requestAnimationFrame(()=>{const t=document.getElementById(target);if(t)t.scrollIntoView({behavior:'smooth',block:'start'});});break;}
- case 'menu':state.mobile=!state.mobile;render(true);break;
+ case 'menu':state.mobile=!state.mobile;if(state.mobile)overlayOpened();render(true);break;
  case 'language':if(!['ru','kz','en'].includes(el.dataset.language))break;{
   // A dialog with typed text survives the change of language: the fields are filled again by name.
   const form=document.querySelector('.modal form'),kept=form?[...form.elements].filter(field=>field.name&&!['hidden','file','submit','button'].includes(field.type)).map(field=>[field.name,field.type,field.type==='checkbox'||field.type==='radio'?field.checked:field.value,field.value]):[];
@@ -775,7 +784,7 @@ async function clicked(el){const action=el.dataset.action,oid=el.dataset.oid,sid
 
 
  case 'begin-demo':open('account',{role:el.dataset.role});break;
- case 'logout':state.uid=null;sessionStorage.removeItem('sb-current-user');navigate('landing');break;
+ case 'logout':state.uid=null;savePersona();navigate('landing');break;
  case 'switch-account':chooseAccount(el.dataset.uid);break;
  case 'landing-category':{
   if(!config.packages[sid])break;
@@ -921,7 +930,15 @@ function showBrandImages(root){
  }
 }
 function initialize(){
- window.addEventListener('storage',event=>{if(event.key==='skillbridge_demo_v1'&&event.newValue&&window.SBStorage.sync()&&!state.modal)render(true);});
+ // A presentation in another tab keeps the visitor's data aside; this tab keeps showing its own until the presentation ends.
+ let showNoticeShown=false;
+ window.addEventListener('storage',event=>{
+  if(event.key!=='skillbridge_demo_v1'||!event.newValue||window.SBShow?.active())return;
+  let otherTabShow=false;try{otherTabShow=localStorage.getItem('sb-show-backup')!==null;}catch(error){}
+  if(otherTabShow){if(!showNoticeShown){showNoticeShown=true;toast(term('В другой вкладке идёт презентация. Здесь пока остаются ваши данные — лучше не менять их до её окончания.','Басқа бетте презентация жүріп жатыр. Мұнда әзірге өз деректеріңіз тұр — ол аяқталғанша оларды өзгертпеген дұрыс.','A presentation is running in another tab. Your own data stays here — better not change it until the presentation ends.'));}return;}
+  showNoticeShown=false;
+  if(window.SBStorage.sync()&&!state.modal)render(true);
+ });
  document.addEventListener('change',event=>{
   const radio=event.target;
   if(!radio.matches('[data-form="pay"] input[name="provider"]'))return;
@@ -1015,7 +1032,9 @@ function initialize(){
   }
   if(e.target.matches?.('[data-offer-price]')){
    const box=document.querySelector('[data-offer-net]'),price=Number(e.target.value),o=getOrder(state.modal?.oid);
-   if(box&&o&&Number.isFinite(price)&&price>0)box.innerHTML=ui().withholdingDetails(o,window.SBModel.calculate(price));
+   const [min,max]=o?window.SBModel.range(o.level||'M'):[0,0];
+   if(box&&o&&Number.isFinite(price)&&price>=min&&price<=max)box.innerHTML=ui().withholdingDetails(o,window.SBModel.calculate(price));
+   else if(box&&o)box.innerHTML=`<p class="caption">${esc(term(`Расчёт появится, когда цена будет в диапазоне ${ui().money(min)}–${ui().money(max)} ₸.`,`Есеп баға ${ui().money(min)}–${ui().money(max)} ₸ аралығында болғанда шығады.`,`The calculation appears once the price is within ${ui().money(min)}–${ui().money(max)} ₸.`))}</p>`;
   }
   if(e.target.matches('.assessment-form input[type="radio"]')){
    const form=e.target.form,count=form.querySelectorAll('input[type="radio"]:checked').length,total=window.SBTestBank[form.querySelector('[name="sid"]').value].length;

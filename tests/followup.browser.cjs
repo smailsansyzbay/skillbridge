@@ -242,7 +242,7 @@ const cases={
   const recorded=await ledger(id);
   assert.equal(recorded.find(row=>row.type==='platform_contribution').amount,q.contribution);
   await route('a1','finance');
-  assert.match(await page.locator('[data-finance-total="commission"] strong').innerText(),/2 857/);
+  assert.match(await page.locator('[data-finance-total="commission"] strong').innerText(),/2\s857/);
  },
 
 };

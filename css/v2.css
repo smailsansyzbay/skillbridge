@@ -430,7 +430,6 @@ button.note-row:hover{background:#fafbf6}
   .app-shell .app-header .header-left .header-title{max-width:none;min-width:0;flex:1}
   .app-shell .app-header .header-right{flex:none}
 }
-@media (max-width:380px){.app-shell .header-demo{display:none}}
 
 /* ---------- Landing (public) ---------- */
 .landing-example{margin:18px 0 0;border:1px solid var(--v2-line);border-radius:18px;background:#fff;padding:0 18px}
@@ -558,3 +557,41 @@ body.workspace-active .modal .btn-primary:hover:not(:disabled){background:#0f312
 .landing-cta .actions .btn-line{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
 .landing-categories{gap:8px}
 @media (max-width:760px){.landing-faq .faq-intro{position:static}}
+
+/* ---------- Phone audit fixes ---------- */
+.app-shell .lang-switch{display:grid;place-items:center;white-space:nowrap;padding:0 8px;width:auto;min-width:38px}
+.app-shell .header-demo{line-height:1;padding:0 9px}
+.profile-menu-actions .is-danger{color:var(--v2-red)}
+.checkout-consent{flex-wrap:wrap}
+.checkout-consent>.field-error,.checkout-methods .field-error{flex-basis:100%;order:9}
+@media (max-width:760px){
+  html body .app-shell :is(input,select,textarea),html body .modal :is(input,select,textarea),#bb-root :is(input,select,textarea){font-size:16px}
+  .tab-item span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}
+  body:has(form[data-form="message"] :is(textarea,input):focus) .tabbar{visibility:hidden}
+  .modal :is(input,textarea,select){scroll-margin-bottom:140px}
+  .app-shell :is(.order-row .order-main p,.agenda-text small,.note-meta,.caption,.muted,.order-meta,.dash-figure small,.pass-level,.offer-inline small){font-size:14px}
+  .app-shell :is(.order-row .order-main h4,.note-text,.agenda-text strong){font-size:15.5px}
+  .app-shell .operations-row>.actions{font-size:13.5px}
+  .order-back{min-height:44px;margin-bottom:2px}
+  .app-shell .order-move .btn,.app-shell .order-move summary,.rule-link,.rule-where,.app-shell .sidebar .nav-item{min-height:44px}
+  .modal .modal-footer{flex-wrap:wrap}
+  .modal .modal-footer .btn{flex:1 1 100%;white-space:normal;hyphens:none;word-break:normal}
+  .order-tab{min-height:40px;gap:6px}
+  .header-demo{display:inline-flex}
+  #toast-root{top:64px!important;bottom:auto!important}
+  body.is-show .order-primary{display:none}
+  body.is-show [data-order-receipt]{scroll-margin-top:120px}
+  .show-dots{gap:3px}
+  .show-keys .is-next{white-space:nowrap}
+  .show-keys button{padding:0 10px}
+}
+@media (max-width:380px){.app-shell .header-demo{display:inline-flex;font-size:10px;padding:0 6px;height:22px}.app-shell .header-right{gap:4px}.app-shell .header-right .btn-icon{width:34px;height:34px}}
+@media (max-width:760px){
+  #bb-root .bb-criteria.is-editable li{grid-template-columns:minmax(0,1fr) auto;row-gap:6px}
+  #bb-root .bb-criteria.is-editable li>:first-child:not(input){grid-column:1/-1}
+  #bb-root .bb-criteria.is-editable li input{grid-column:1/2;min-width:0}
+}
+html body .app-shell .btn:is(:disabled,[aria-disabled="true"]),html body .modal .btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none;filter:saturate(.4)}
+/* Visible focus on fields; the active item in the sidebar footer keeps its contrast. */
+html body :is(.app-shell,.modal,#bb-root,.landing) :is(input,select,textarea):focus-visible,html body .modal :is(input,select,textarea):focus{outline:2px solid var(--v2-forest-2);outline-offset:1px;border-color:var(--v2-forest-2);box-shadow:0 0 0 4px rgba(210,234,116,.55)}
+.app-shell .side-foot .nav-item.active{color:var(--v2-forest);background:var(--v2-lime)}
