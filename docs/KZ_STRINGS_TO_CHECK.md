@@ -122,3 +122,5 @@ New Kazakh strings: `js/ui.js` — `eventNames` and `eventName` (about 35 histor
 | ваш ход / закрыт (chips) | сіздің кезегіңіз / жабық |
 
 Also new in round 5: `calcOut` (ledger rows of the landing calculator), `heroMoney`, hero description and role cards on the landing, `orderReceipt`, acceptance payout notes and offer-choice summary in `js/app.js`.
+
+To check with a native speaker (raised by the final review): the counters «6 тармақтың 6-і белгіленді» and «6 қадамның 2-і» use one suffix for every number; the correct forms may vary («6-сы», «2-сі»). New at the end of round 5: «Деңгей тапсырмаларын тексеріңіз», «Пікірді жариялауға келісімді қайтарып алу керек пе? Пікір орындаушы профилінен жойылады.», «Сіздің пікіріңіз», «Клиент пікірі».

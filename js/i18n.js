@@ -13,7 +13,7 @@ const translations={
   "Демо-профилей пока нет.": "No demo profiles yet.",
   "Добавить клиента": "Add customer",
   "Добавить исполнителя": "Add performer",
-  "Новый клиент": "New customer",
+  "Новый клиент": "New client",
   "Новый исполнитель": "New performer",
   "Демо-профиль сохранится в этом браузере и в экспортируемом JSON.": "This demo profile will be saved in this browser and included in JSON exports.",
   "Имя": "Name",

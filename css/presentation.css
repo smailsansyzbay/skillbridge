@@ -1204,3 +1204,18 @@ a.order-row>.order-row-go{grid-column:4;grid-row:1/3}
 /* a very long word without spaces never widens the page */
 .page-top h1,.order-main h4,.agenda-text strong,.surface h3,.profile-head h2,.review-card p,.chat-msg,.metric-line strong{overflow-wrap:anywhere}
 .page-top>div{min-width:0}
+
+/* ===== Round 5 — fixes after the final independent review ===== */
+.consent-quiet{background:transparent!important;border-color:var(--deck-line)!important;color:var(--deck-muted)!important;font-weight:600}
+.consent-quiet:hover{color:var(--sb-primary)!important;border-color:var(--sb-primary)!important}
+/* long words in list rows and tables */
+.order-row .order-main,.order-row .order-main h4,.order-row .order-main p,td,th,.surface p,.surface li,.inbox-thread-title{overflow-wrap:anywhere;min-width:0}
+/* the bar and the step dot do not replay on every update of the page */
+.order-payment-breakdown .money-seg,.money-trail .money-seg{animation:none}
+.defense-timeline li[aria-current="step"] .step-dot{animation:none}
+/* remaining contrast failures */
+.catalog-breadcrumb,.catalog-breadcrumb *,.tier-total,.inbox-thread-person,.inbox-segment,.inbox-save-status,.catalog-min-order,.screening-intro,.offer-main small,.offer-compare-row .offer-cell{color:#436157!important;opacity:1!important}
+.inbox-segment.selected{color:var(--sb-primary)!important}
+.inbox-thread-avatar,.inbox-head-avatar{color:#143d32!important}
+/* the status card no longer leaves a hole beside the taller payment card */
+@media (min-width:1001px){.order-layout .order-status-section{align-self:stretch;display:flex;flex-direction:column}.order-layout .order-status-section>.surface{flex:1;margin-bottom:0}}
