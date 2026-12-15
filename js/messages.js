@@ -172,8 +172,7 @@ function render(key,params={},lang=window.SBStorage.state().settings.language){
 function notification(entry){
  if(!Object.hasOwn(dictionary,entry.key))return entry.text??'';
  const params={...entry.params};
- // Order numbers read the same as on the order page: "№ 05", not the internal id.
- if(params.orderId){const m=String(params.orderId).match(/^SB-(\d+)$/i);if(m){const lang=window.SBStorage.state().settings.language;params.orderId=(lang==='en'?'#':'№ ')+String(Math.max(1,Number(m[1])-1000)).padStart(2,'0');}}
+ // Order ids read the same everywhere: the stored id ("SB-1002"); the templates say "заказ {orderId}".
  if(params.serviceId){
   const lang=window.SBStorage.state().settings.language;
   const service=window.SBData.service(params.serviceId);

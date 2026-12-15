@@ -116,7 +116,7 @@ function saveDraft(actor,draftId,serviceId,fields,custom=false,file,assist){
   requireThat(hasRole(actor,'business')&&service(serviceId),'draftUnavailable');
   const previous=draftId&&drafts(actor).find(item=>item.id===draftId);
   requireThat(!draftId||previous,'draftUnavailable');
-  const allowed=new Set(['title','brief','repeatId','level','materialsReady','materialsRights','caseRules','scopeAccepted','goal','audience','deliverables','materials','acceptance','notes',...window.SBBrief.fields[serviceId].map(([key])=>'scope-'+key)]);
+  const allowed=new Set(['title','brief','repeatId','level','materialsReady','materialsRights','caseRules','documents','scopeAccepted','goal','audience','deliverables','materials','acceptance','notes',...window.SBBrief.fields[serviceId].map(([key])=>'scope-'+key)]);
   const values=Object.fromEntries(Object.entries(fields||{}).filter(([key,value])=>allowed.has(key)&&typeof value==='string').map(([key,value])=>[key,value.slice(0,3500)]));
   const item={id:previous?.id||id('draft'),ownerId:actor,serviceId,custom,values,updatedAt:now(),file:file??previous?.file};
   const assisted=briefAssistOf(assist)||previous?.assist;
@@ -170,7 +170,7 @@ const repeat=input.repeatId?st().orders.find(previous=>previous.id===input.repea
 const draft=input.draftId&&drafts(actor).find(item=>item.id===input.draftId);
 // A draft that could not be saved (full storage) does not block the order itself.
 const reviewWarning=/(отч[её]тность|налоговая|договор|диплом|эссе|пароль|отзывы|tax filing|password|academic essay|credentials|банк картасы|құпиясөз|дипломдық жұмыс)/iu.test([title,brief,...Object.values(result?.brief||{})].join(' '));
-const o={id:nextOrderId(),pilotSession:typeof input.pilotSession==='string'?input.pilotSession:undefined,quickDemo:input.quickDemo===true&&actor==='b1'&&input.serviceId==='excel'&&level==='M'&&!custom,repeatOf:repeat?.id,preferredPerformer:repeat?.performerId||(hasRole(input.preferredPerformer,'performer')?input.preferredPerformer:null),serviceId:input.serviceId,custom,level,reviewWarning,materialsReady:input.materialsReady===true,keyCriteria:mergedMeta,clientCriteria:own.lines,acceptances:[{doc:'materials',version:1,at:now()},{doc:'case-rules',version:1,at:now()}],criteria:mergedCriteria,price,targetWorkingDays:days,businessId:actor,performerId:null,title,brief,briefDetails,structuredBrief:result?.brief,briefAssist:briefAssistOf(draft?.assist),notes:String(input.notes||'').slice(0,2000),inputFile:input.inputFile||null,status:custom?'quote_pending':'open_for_performers',demoPayment:false,internalCorrectionCount:0,customerRevisionCount:0,qaAttemptCount:0,deliveryVersion:0,deadline:null,createdAt:now(),updatedAt:now(),delivery:null,qa:null,review:null,demoPayout:false,dispute:null};st().orders.unshift(o);
+const o={id:nextOrderId(),pilotSession:typeof input.pilotSession==='string'?input.pilotSession:undefined,quickDemo:input.quickDemo===true&&actor==='b1'&&input.serviceId==='excel'&&level==='M'&&!custom,repeatOf:repeat?.id,preferredPerformer:repeat?.performerId||(hasRole(input.preferredPerformer,'performer')?input.preferredPerformer:null),serviceId:input.serviceId,custom,level,reviewWarning,materialsReady:input.materialsReady===true,keyCriteria:mergedMeta,clientCriteria:own.lines,acceptances:[{doc:'materials',version:1,at:now()},{doc:'case-rules',version:1,at:now()},...(input.documentsAccepted===true?['offer','agreement','privacy'].map(doc=>({doc,version:1,at:now()})):[])],criteria:mergedCriteria,price,targetWorkingDays:days,businessId:actor,performerId:null,title,brief,briefDetails,structuredBrief:result?.brief,briefAssist:briefAssistOf(draft?.assist||input.assist),notes:String(input.notes||'').slice(0,2000),inputFile:input.inputFile||null,status:custom?'quote_pending':'open_for_performers',demoPayment:false,internalCorrectionCount:0,customerRevisionCount:0,qaAttemptCount:0,deliveryVersion:0,deadline:null,createdAt:now(),updatedAt:now(),delivery:null,qa:null,review:null,demoPayout:false,dispute:null};st().orders.unshift(o);
  if(reviewWarning){
   o.afterBriefReview=o.status;
   o.status='brief_review';
@@ -288,6 +288,16 @@ function apply(actor,oid,signed,offer){return mutate(()=>{
  notify(o.businessId,'offerReceived',{orderId:o.id});
  return o;
 });}
+// The performer accepts the platform agreement once per profile (civil-law contract with each client; SkillBridge prepares the withholding calculation).
+const performerAgreement=uid=>(user(uid)?.acceptances||[]).find(item=>item.doc==='performer-agreement')||null;
+function acceptPerformerAgreement(actor){return mutate(()=>{
+ requireThat(hasRole(actor,'performer'),'applySpecialistOnly');
+ const account=user(actor);
+ if(!performerAgreement(actor))(account.acceptances??=[]).push({doc:'performer-agreement',version:1,at:now()});
+ return performerAgreement(actor);
+});}
+// The client accepted the offer, the user agreement and the privacy policy when publishing this order.
+const documentsAccepted=o=>!!o?.acceptances?.some(item=>item.doc==='offer');
 function extendOffers(actor,oid){return mutate(()=>{
  const o=order(oid);
  requireThat(o.businessId===actor&&['open_for_performers','accepted_by_performer'].includes(o.status)&&o.offersUntil&&Date.parse(o.offersUntil)<=Date.now(),'extendOffersUnavailable');
@@ -920,5 +930,5 @@ function stats(uid){
   complete:orders.filter(o=>o.status==='completed').length,pending:orders.filter(o=>['qa_review','client_review','disputed'].includes(o.status)).length,
   unread:data.notifications.filter(x=>x.userId===uid&&!x.read).length,payouts:total('performer_net_payout'),commissions:total('platform_commission')};
 }
-window.SBData={failureSince,failureUntil,lateChoiceOpen,extensionOpen,withdrawOffer,refuse,requestExtension,extendOffers,stepWindow,failureKind,categoryRecord,levelProgress,submitLevelAssignment,reviewLevelAssignment,levelAssignments,assignmentSize,hasContacts,pilotFacts,setPilotContacts,deadlineChoice,deadlineMissed,choose,offers,applied,repeatCount,repeatLimitReached,accessLevel,requiredAccessLevel,canTake,canReplace,deliveryFileKind,deliveryLink,isSample,isWorkSample,inPilotSession,acceptDemoContract,submitDemoDelivery,acceptDemoDelivery,operations,responsible,calendarDeadline,drafts,saveDraft,duplicateDraft,deleteDraft,convertDraft,askClarification,answerClarification,respondToDispute,decideScope,reviewBrief,analytics,disputeReasons,withdrawConsent,canApprove,canPay,decideApproval,companyKey,answerDeadline,sla,customerRevisions,requestQaCall,reviewPractical,performerStanding,canSeeCase,quote,chargeQuote,criteriaFor,sendQuote,answerQuote,decline,split,schedulePayout,processDue,user,service,order,hasRole,visible,qualification,share,commission,priceFor,createOrder,pay,cancel,apply,start,submit,revision,accept,dispute,resolve,release,review,message,unreadMessages,markThreadRead,test,updateProfile,markRead,markAllRead,changeLanguage,getPortfolio,stats,id,workingDeadline,workingDaysLeft};
+window.SBData={performerAgreement,acceptPerformerAgreement,documentsAccepted,failureSince,failureUntil,lateChoiceOpen,extensionOpen,withdrawOffer,refuse,requestExtension,extendOffers,stepWindow,failureKind,categoryRecord,levelProgress,submitLevelAssignment,reviewLevelAssignment,levelAssignments,assignmentSize,hasContacts,pilotFacts,setPilotContacts,deadlineChoice,deadlineMissed,choose,offers,applied,repeatCount,repeatLimitReached,accessLevel,requiredAccessLevel,canTake,canReplace,deliveryFileKind,deliveryLink,isSample,isWorkSample,inPilotSession,acceptDemoContract,submitDemoDelivery,acceptDemoDelivery,operations,responsible,calendarDeadline,drafts,saveDraft,duplicateDraft,deleteDraft,convertDraft,askClarification,answerClarification,respondToDispute,decideScope,reviewBrief,analytics,disputeReasons,withdrawConsent,canApprove,canPay,decideApproval,companyKey,answerDeadline,sla,customerRevisions,requestQaCall,reviewPractical,performerStanding,canSeeCase,quote,chargeQuote,criteriaFor,sendQuote,answerQuote,decline,split,schedulePayout,processDue,user,service,order,hasRole,visible,qualification,share,commission,priceFor,createOrder,pay,cancel,apply,start,submit,revision,accept,dispute,resolve,release,review,message,unreadMessages,markThreadRead,test,updateProfile,markRead,markAllRead,changeLanguage,getPortfolio,stats,id,workingDeadline,workingDaysLeft};
 })();
