@@ -33,8 +33,11 @@ const {chromium}=require(process.env.PW_MODULE||'playwright-core');
    await page.locator('[data-calc-price]').fill('5000');await page.waitForTimeout(350);
    assert.match((await page.locator('[data-calc-out]').innerText()).replace(/[\s,\u00a0\u202f]/g,''),/952.*3042/s);
    await fits();
-   await as('s1','dashboard');
+   // Kamila (s6) is new: category test passed, first offer sent, nothing accepted yet. Veterans with a history see no card.
+   await as('s6','dashboard');
    assert.equal(await page.locator('[data-journey] li').count(),4);
+   await as('s2','dashboard');
+   assert.equal(await page.locator('[data-journey]').count(),0);
    await as('b1','dashboard');
    assert.equal(await page.locator('[data-journey] li.is-current').count(),1);
    await fits();
@@ -57,9 +60,11 @@ const {chromium}=require(process.env.PW_MODULE||'playwright-core');
    assert.equal(await page.locator('[data-level-card="excel"]').getAttribute('data-level'),'1');
    assert.equal(await page.locator('[data-level-card="excel"] .level-meter').count(),3);
    await fits();
+   // The seeded market has an open spreadsheet task of size M: Arman (level 1) sees it locked.
+   const lockedId=await page.evaluate(()=>SBStorage.state().orders.find(o=>o.serviceId==='excel'&&o.level==='M'&&['open_for_performers','accepted_by_performer'].includes(o.status)).id);
    await as('s1','opportunities');
-   assert.ok(await page.locator('[data-locked-task="SB-DEF-EX-2"]').isVisible());
-   assert.equal(await page.evaluate(()=>SBData.canSeeCase(SBData.order('SB-DEF-EX-2'),'s1')),false);
+   assert.ok(await page.locator('[data-locked-task="'+lockedId+'"]').isVisible());
+   assert.equal(await page.evaluate(id=>SBData.canSeeCase(SBData.order(id),'s1'),lockedId),false);
    await fits();
 
    /* 3. Level assignment: the performer submits, the admin checks every item, level 2 opens the M task. */
@@ -75,7 +80,7 @@ const {chromium}=require(process.env.PW_MODULE||'playwright-core');
    await page.locator('.modal [name="decision"][value="approve"]').click();
    await page.waitForFunction(()=>SBData.accessLevel('s1','excel')===2);
    await as('s1','opportunities');
-   assert.equal(await page.locator('[data-locked-task="SB-DEF-EX-2"]').count(),0);
+   assert.equal(await page.locator('[data-locked-task="'+lockedId+'"]').count(),0);
    await as('s1','profile');
    await click('open-rule');
    await page.locator('[data-rule-card="levels"].is-focus').waitFor();

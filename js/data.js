@@ -617,7 +617,7 @@ function markThreadRead(actor,oid){
  alerts.forEach(n=>{n.read=true;});
  save();return unseen.length;
 }
-function test(actor,sid,answers,practical){return mutate(()=>{requireThat(hasRole(actor,'performer'),'testSpecialistOnly');const qs=window.SBTestBank[sid];requireThat(Array.isArray(qs),'invalidTest');requireThat(Array.isArray(answers)&&answers.length===qs.length&&answers.every(x=>Number.isInteger(x)&&x>=0&&x<=2),'testAnswersRequired');requireThat(typeof practical==='string'&&practical.trim().length>=20&&practical.length<=1500,'practicalLength');const score=qs.reduce((n,q,i)=>n+(answers[i]===q.correct?1:0),0),passed=score>=3;st().skillTests.unshift({id:id('test'),userId:actor,serviceId:sid,score,total:qs.length,passed,practical,practicalApproved:false,createdAt:now()});notify(actor,passed?'testPassed':'testFailed',{serviceId:sid,score,total:qs.length});return {score,total:qs.length,passed};});}
+function test(actor,sid,answers,practical){return mutate(()=>{requireThat(hasRole(actor,'performer'),'testSpecialistOnly');const qs=window.SBTestBank[sid];requireThat(Array.isArray(qs),'invalidTest');requireThat(Array.isArray(answers)&&answers.length===qs.length&&answers.every(x=>Number.isInteger(x)&&x>=0&&x<=2),'testAnswersRequired');requireThat(typeof practical==='string'&&practical.trim().length>=20&&practical.length<=1500,'practicalLength');const score=qs.reduce((n,q,i)=>n+(answers[i]===q.correct?1:0),0),passed=score>=(window.SBAssessments?.passMark?.(qs.length)??3);st().skillTests.unshift({id:id('test'),userId:actor,serviceId:sid,score,total:qs.length,passed,practical,practicalApproved:false,createdAt:now()});notify(actor,passed?'testPassed':'testFailed',{serviceId:sid,score,total:qs.length});return {score,total:qs.length,passed};});}
 // P4 — a passed quiz requires a coordinator-approved practical answer.
 function reviewPractical(actor,testId,approved,reason){return mutate(()=>{
  const attempt=st().skillTests.find(test=>test.id===testId);
@@ -844,8 +844,9 @@ function withdrawConsent(actor,oid){return mutate(()=>{
  if(review){review.publishedConsent=false;review.consentWithdrawnAt=now();log(o,actor,'Publication consent withdrawn');}
  return o;
 });}
-const seedOrderIds=new Set(window.SBSeed.orders.map(o=>o.id));
-const isSample=o=>o?.demoSeed===true||seedOrderIds.has(o?.id);
+// Schema 9: the seeded month is ordinary demo data (histories, levels, repeat limits and finance count it). Only an order
+// marked demoSeed (a work sample saved by an earlier build) is a sample.
+const isSample=o=>o?.demoSeed===true;
 const isWorkSample=o=>isSample(o)&&o?.status==='completed';
 const inPilotSession=(o,session)=>!!session&&o.pilotSession===session&&!isSample(o);
 function getPortfolio(uid){return st().orders.filter(o=>o.performerId===uid&&o.status==='completed').map(o=>({order:o,review:st().reviews.find(r=>r.orderId===o.id)}));}

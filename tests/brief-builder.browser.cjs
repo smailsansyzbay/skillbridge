@@ -29,7 +29,9 @@ const scenarios=[
    const next=()=>page.locator('#bb-root [data-bb-next]').click();
    async function begin(lang,text){
     await page.goto(base+'?demo=reset&lang='+(lang==='kz'?'kk':lang));
-    await page.evaluate(()=>window.SBApp.choose('b1'));
+    // The dashboard entry card is for a client without orders. The seeded clients all have a history, so a new client
+    // profile is added the way the account picker adds one.
+    await page.evaluate(()=>{const users=window.SBStorage.state().users;if(!users.some(u=>u.id==='bb-new-client'))users.push({id:'bb-new-client',role:'business',name:'Asel Demo',company:'Asel Bakery',legalForm:'ТОО',size:'2–50',skills:[],available:true,demo:true});window.SBStorage.save();window.SBApp.choose('bb-new-client');});
     await page.locator('.bb-entry textarea').fill(text);
     await page.locator('.bb-entry [type="submit"]').click();
    }

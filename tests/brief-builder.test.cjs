@@ -25,6 +25,12 @@ assert.equal(cls('Заполнить 40 карточек товаров для K
 assert.equal(cls('Подготовить налоговую декларацию').outside,'accounting');
 assert.equal(cls('Разработать сайт для магазина').outside,'software');
 assert.equal(cls('Помогите').sid,null);
+/* Product review 15 Dec 2026, item 1: the headline price-list tasks. Full corpus: tests/brief-classify.test.cjs. */
+assert.equal(cls('Привести в порядок прайс-лист на 120 позиций, добавить наценку').sid,'excel');
+assert.equal(cls('Нужен прайс для Instagram-магазина, 60 позиций').sid,'excel');
+assert.equal(cls('Нужен прайс для Instagram-магазина, 60 позиций').outside,null);
+assert.equal(cls('Сделать прайс с наценкой 20% для оптовиков').sid,'excel');
+assert.deepEqual([...cls('Сделать таблицу цен поставщиков').alternatives].sort(),['excel','prices'],'a close call returns two chips');
 for(const [text,kind] of [['test@mail.kz','email'],['+7 701 123 45 67','phone'],['ИИН 870101300123','iin'],['4111 1111 1111 1111','card'],['мой пароль 1234','password']])assert.equal(E.privacy(text),kind,text);
 assert.equal(E.privacy('Собрать 15 поставщиков за 2026 год, бюджет 150000'),null);
 eq(E.levelFor('information',{records:'15',fields:'7'}),{level:'M'});
@@ -44,8 +50,9 @@ assert.equal(analyzed.reason.length,240);assert.equal(analyzed.questions.length,
 assert.equal(analyzed.questions[0].kind,'text','choice needs two options');
 eq(E.normalizeAnalyze(analyzed),analyzed,'normalisation is idempotent');
 assert.equal(E.normalizeAnalyze({status:'ok',service_id:'none'}).status,'needs_info');
-const composed=E.normalizeCompose({title:'T'.repeat(300),brief:'Сделать таблицу. '.repeat(200),deliverable:'XLSX',goal:'',audience:'',fields:[{key:'sheets',value:'2'},{key:'sheets',value:'-1'}],criteria:['ok','Все формулы без ошибок',...Array(8).fill('Критерий номер один')],assumptions:[]},'excel');
+const composed=E.normalizeCompose({title:'T'.repeat(300),brief:'Сделать таблицу. '.repeat(200),deliverable:'XLSX',goal:'',audience:'',fields:[{key:'sheets',value:'2'},{key:'sheets',value:'-1'}],criteria:['ok','Все формулы без ошибок',...Array.from({length:8},(_,i)=>'Критерий номер '+(i+1)+': колонка заполнена')],assumptions:[]},'excel');
 assert.equal(composed.title.length,120);assert.ok(composed.brief.length<=1500);assert.equal(composed.criteria.length,5);assert.equal(composed.fields.sheets,'2');
+assert.equal(E.normalizeCompose({criteria:Array(8).fill('Критерий номер один')},'excel').criteria.length,1,'repeated criteria collapse to one');
 const demo=E.composeDemo({sid:'information',text:'Найти поставщиков кофе в Алматы',fields:{records:'15',fields:'7',region:'Алматы'},columns:'цена, сайт',lang:'ru'});
 assert.ok(E.isUsableCompose(demo));
 const values=E.draftValues({sid:'information',level:'M',custom:false,result:demo,criteria:demo.criteria,assumptions:demo.assumptions,lang:'ru'});

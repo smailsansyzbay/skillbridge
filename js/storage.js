@@ -1,8 +1,9 @@
 (function(){
 'use strict';
 const KEY='skillbridge_demo_v1', SNAP='skillbridge_demo_previous_snapshot_v1';
-const ARCHIVE='skillbridge_demo_before_schema_8_v1',REJECTED='skillbridge_demo_rejected_v1';
 const schema=window.SBSeed.meta.schemaVersion;
+// The visitor's data of an older schema is kept once under a key named after the schema it was replaced by.
+const ARCHIVE='skillbridge_demo_before_schema_'+schema+'_v1',REJECTED='skillbridge_demo_rejected_v1';
 const config=window.SBModel.config;
 const clone=value=>JSON.parse(JSON.stringify(value));
 const isRecord=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
