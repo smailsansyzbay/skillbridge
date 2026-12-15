@@ -210,7 +210,7 @@ const cases={
   await click('save-json');
   const file=await download;
   const json=await fs.readFile(await file.path(),'utf8');
-  assert.equal(JSON.parse(json).meta.schemaVersion,7);
+  assert.equal(JSON.parse(json).meta.schemaVersion,8);
   await route(null,'');
   await click('reset-defense');await click('confirm-action');
   assert.equal(await page.evaluate(id=>SBStorage.state().orders.some(order=>order.id===id),id),false);

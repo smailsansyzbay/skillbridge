@@ -36,6 +36,13 @@ function workingDeadline(days,from=Date.now()){
  const formatter=new Intl.DateTimeFormat('en-CA',{timeZone:settings.timezone||'Asia/Almaty',year:'numeric',month:'2-digit',day:'2-digit'});
  const holidays=new Set(settings.nonWorkingDates||[]);
  const dt=new Date(from);
+ const keyOf=value=>{const parts=Object.fromEntries(formatter.formatToParts(value).map(part=>[part.type,part.value]));return parts.year+'-'+parts.month+'-'+parts.day;};
+ const working=key=>{const day=new Date(key+'T00:00:00Z').getUTCDay();return day!==0&&day!==6&&!holidays.has(key);};
+ // A window opened on a day off starts at 09:00 Almaty time of the next working day, so it always contains working hours.
+ if(days>0&&!working(keyOf(dt))){
+  do dt.setUTCDate(dt.getUTCDate()+1);while(!working(keyOf(dt)));
+  const start=new Date(keyOf(dt)+'T04:00:00Z');dt.setTime(start.getTime());
+ }
  for(let n=0;n<days;){
   dt.setUTCDate(dt.getUTCDate()+1);
   const parts=Object.fromEntries(formatter.formatToParts(dt).map(part=>[part.type,part.value]));
@@ -77,6 +84,8 @@ function decideApproval(actor,oid,approved){return mutate(()=>{
  o.status=approved?'awaiting_payment':'cancelled';
  log(o,actor,'Corporate approval decision');
  notify(o.businessId,approved?'approvalGranted':'approvalRejected',{orderId:o.id});
+ // The chosen performer and the others who made an offer learn that the company declined the order.
+ if(!approved)for(const item of st().applications.filter(a=>a.orderId===o.id))notify(item.performerId,'orderDeclinedByCompany',{orderId:o.id});
  return o;
 });}
 function qualification(uid,sid){
@@ -84,7 +93,8 @@ function qualification(uid,sid){
  const group=service(sid)?.skillGroup;
  return st().skillTests.some(test=>test.userId===uid&&test.passed&&test.practicalApproved&&(test.serviceId===sid||(group&&service(test.serviceId)?.skillGroup===group)));
 }
-function mutate(f){const out=f();save();return out;}
+// Take a newer state saved by another tab first; report a failed save instead of losing it silently.
+function mutate(f){window.SBStorage.sync?.();const out=f();if(save()===false)window.SBApp?.saveFailed?.();return out;}
 function drafts(actor){
  return hasRole(actor,'business')?(st().drafts||[]).filter(item=>item.ownerId===actor).sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt)):[];
 }
@@ -134,7 +144,10 @@ for(const key of ['goal','audience','deliverables','materials','acceptance']){
  if(value)briefDetails[key]=value;
 }
 // B-10 step 5, B-17 п. 1: the client's own criteria are checklist items next to the standard ones of the size.
-const own=window.SBBrief.checkCriteria(briefDetails.acceptance);
+// The same filter as in the brief assistant: no phones, IINs, e-mails or passwords in a brief that performers will read.
+ const personal=window.SBBriefEngine?.privacy?.([input.brief,input.notes,...Object.values(briefDetails)].filter(Boolean).join('\n'));
+ requireThat(!personal,'personalDataInBrief');
+ const own=window.SBBrief.checkCriteria(briefDetails.acceptance);
 requireThat(own.lines.length<=config.clientCriteria.max,'clientCriteriaCount');
 requireThat(own.lines.every(line=>line.length>=config.clientCriteria.minLength&&line.length<=config.clientCriteria.maxLength),'clientCriteriaLength');
 if(own.blocked.length)throw Error(window.SBMessages.render('criterionNotCheckable',{text:own.blocked[0]}));
@@ -275,7 +288,7 @@ function stepWindow(o){
  if(o.status==='accepted_by_performer'&&o.offersUntil)return {kind:'choose',until:workingDeadline(config.stepWindows.chooseDays,Date.parse(o.offersUntil))};
  if(['awaiting_payment','approval_pending'].includes(o.status)&&o.payUntil)return {kind:'pay',until:o.payUntil};
  if(failureKind(o))return {kind:'failure',until:failureUntil(o)};
- if(['confirmed','in_progress'].includes(o.status)&&o.deadline)return {kind:'work',until:o.deadline};
+ if(['confirmed','in_progress','revision_requested'].includes(o.status)&&o.deadline)return {kind:'work',until:o.deadline};
  if(o.status==='disputed'&&o.dispute?.dueAt&&!o.dispute.resolved)return {kind:'dispute',until:o.dispute.dueAt};
  if(o.status==='client_review'&&o.autoAcceptAt)return {kind:'review',until:o.autoAcceptAt};
  return null;
@@ -431,7 +444,7 @@ function dispute(actor,oid,reason,kind='other',criterion){return mutate(()=>{con
  // T-15: a dispute continues the item named in the revision request; without one it names the item chosen at acceptance.
  const named=Number.isInteger(o.customerRevision?.criterion)?o.customerRevision.criterion:criterion;
  if(Number.isInteger(named)&&named>=0&&named<criteriaFor(o).ru.length)o.dispute.criterion=named;
- o.status='disputed';log(o,actor,'SME opened dispute');notifyAdmin('disputeOpened',{orderId:o.id});return o;});}
+ o.status='disputed';log(o,actor,'SME opened dispute');notifyAdmin('disputeOpened',{orderId:o.id});if(o.performerId)notify(o.performerId,'disputeOpenedPerformer',{orderId:o.id});return o;});}
 // B-11 п. 3: when the deadline is missed the client chooses a full refund or re-posting the task with priority.
 function failureKind(o,at=Date.now()){
  if(!o.performerId||o.demoPayment!==true||!['confirmed','in_progress','revision_requested'].includes(o.status))return null;
@@ -552,7 +565,7 @@ function processDue(at=Date.now(),options={}){
    if(Date.parse(failureUntil(o))<=at){
     const previous=o.performerId,kind=failureKind(o,at);o.status='refunded';o.deadlineOutcome={choice:'refund',at:new Date(at).toISOString(),performerId:previous,kind,auto:true};
     record(o,'demo_refund',quote(o).clientTotal);log(o,'system','No choice by the client in time: full refund by default');
-    notify(o.businessId,'failureAutoRefund',{orderId:o.id});notify(previous,'deadlineRefund',{orderId:o.id});notifyAdmin('failureAutoRefund',{orderId:o.id});changed=true;continue;
+    notify(o.businessId,'failureAutoRefund',{orderId:o.id});notify(previous,'failureAutoRefundPerformer',{orderId:o.id});notifyAdmin('failureAutoRefund',{orderId:o.id});changed=true;continue;
    }
   }
   if(windows&&o.status==='in_progress'&&sla(o,at)?.state==='approaching'&&!o.deadlineNotified){
@@ -605,6 +618,7 @@ function reviewPractical(actor,testId,approved,reason){return mutate(()=>{
  attempt.practicalApproved=approved;attempt.practicalReviewedAt=now();
  const skills=user(attempt.userId).skills;
  if(approved&&!skills.includes(attempt.serviceId))skills.push(attempt.serviceId);
+ notify(attempt.userId,approved?'practicalApproved':'practicalDeclined',{serviceId:attempt.serviceId,reason:attempt.practicalReviewReason});
  return attempt;
 });}
 function performerStanding(uid){

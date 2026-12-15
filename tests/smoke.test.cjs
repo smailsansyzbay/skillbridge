@@ -490,9 +490,9 @@ const key='skillbridge_demo_v1';
 const saved=JSON.stringify({meta:{appName:'SkillBridge',schemaVersion:5},settings:{language:'kz'},orders:[{title:legacyText.join(' ')}]});
 localStorage.setItem(key,saved);
 storage.load();
-assert.equal(storage.state().meta.schemaVersion,7);
+assert.equal(storage.state().meta.schemaVersion,8);
 assert.equal(storage.state().settings.language,'kz');
-assert.equal(localStorage.getItem('skillbridge_demo_before_schema_7_v1'),saved);
+assert.equal(localStorage.getItem('skillbridge_demo_before_schema_8_v1'),saved);
 const active=localStorage.getItem(key).toLowerCase();
 for(const [index,phrase] of legacyText.entries()){
  const present=index<4?new RegExp('\\b'+phrase+'\\b','i').test(active):active.includes(phrase.toLowerCase());

@@ -3,9 +3,10 @@
 'use strict';
 const date=(hours=0)=>new Date(Date.now()+hours*3600e3).toISOString();
 window.SBSeed={
- schemaVersion:7,
- meta:{appName:'SkillBridge',schemaVersion:7,personaSeedVersion:1,demoMode:true,createdAt:date(),lastModified:date()},
- settings:{language:'ru',currency:'KZT',timezone:'Asia/Almaty',nonWorkingDates:[],model:window.SBModel.config},
+ schemaVersion:8,
+ meta:{appName:'SkillBridge',schemaVersion:8,personaSeedVersion:1,demoMode:true,createdAt:date(),lastModified:date()},
+ settings:{language:'ru',currency:'KZT',timezone:'Asia/Almaty',// Official public holidays of Kazakhstan inside the pilot window (transfers of days off are not included).
+  nonWorkingDates:['2026-12-16','2027-01-01','2027-01-02','2027-01-07','2027-03-08','2027-03-21','2027-03-22','2027-03-23'],model:window.SBModel.config},
  users:[
   {id:'demo-employee',role:'business',name:'DEMO · Employee',company:'DEMO · North Workshop',companyMembership:{companyId:'demo-north',role:'employee'},skills:[],available:true,demo:true},
   {id:'demo-approver',role:'business',name:'DEMO · Manager',company:'DEMO · North Workshop',companyMembership:{companyId:'demo-north',role:'approver'},skills:[],available:true,demo:true},

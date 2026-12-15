@@ -963,3 +963,12 @@ a.header-demo.is-wide b{display:inline-grid;place-items:center;padding:4px 9px;b
 @media(max-width:900px){a.header-demo.is-wide span{display:none}a.header-demo.is-wide{padding:6px}}
 
 .payout-figure{margin:6px 0 8px;font-size:30px;line-height:1.1;font-weight:800;color:#143d32;font-variant-numeric:tabular-nums}
+
+/* Long user text never widens the page. */
+.order-main-section p,.order-main-section li,.brief-details dd,.brief-details p,.review-text,.message-text,.inbox-message,.metric-line strong,.surface p,.surface li,.modal p,.timeline li,.delivery-file,.result-link{overflow-wrap:anywhere}
+.surface,.detail-grid>*,.order-layout>*{min-width:0}
+.payout-figure.is-none{color:#7b8a80}
+.boot-error{display:grid;gap:12px;place-items:center;padding:48px 20px;text-align:center}
+.skip-link{position:absolute;left:12px;top:-60px;z-index:100;padding:10px 14px;border-radius:10px;background:#143d32;color:#fff;font-weight:700;transition:top .15s ease}
+.skip-link:focus{top:12px}
+.side-nav{display:contents}
