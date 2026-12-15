@@ -1286,3 +1286,14 @@ body.is-show .modal{max-height:calc(100dvh - 136px)}
 .faq-all{margin-top:14px}
 .landing-cta .actions{flex-wrap:wrap}
 @media (max-width:980px){.path-steps{grid-template-columns:1fr;gap:18px}.path-steps::before{left:19px;right:auto;top:20px;bottom:20px;width:2px;height:auto;background:linear-gradient(180deg,var(--sb-lime),#6f9c84 60%,var(--sb-primary))}.path-steps li{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:14px;padding:0}.path-steps li .path-num{grid-row:1/3}.path-steps h3{margin:8px 0 2px}.sides-grid{grid-template-columns:1fr}}
+
+/* ===== Final round — order page on a phone: what the user must look at comes first ===== */
+@media (max-width:1000px){
+  .order-layout:has(.order-main-section[data-phase="client_review"]) .order-main-section{order:-1}
+  .order-layout:has(.order-main-section[data-phase="client_review"]) .order-main-section>.surface:not(:has([data-delivery-title])){order:2}
+}
+
+/* rules map: the reason and the pilot note open on demand */
+.rule-more>summary{cursor:pointer;min-height:40px;display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13px;color:var(--sb-primary)}
+.rule-more[open]>summary{margin-bottom:2px}
+@media (max-width:1100px){.topnav .show-start{display:none}}
