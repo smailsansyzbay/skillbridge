@@ -84,8 +84,8 @@ function sync(){
  try{
   const raw=localStorage.getItem(KEY);
   if(!raw||!current)return false;
-  const stamp=/"lastModified":"([^"]+)"/.exec(raw)?.[1];
-  if(!stamp||stamp===current.meta.lastModified)return false;
+  const revision=Number(/"revision":(\d+)/.exec(raw)?.[1]),stamp=/"lastModified":"([^"]+)"/.exec(raw)?.[1];
+  if(revision===Number(current.meta.revision)&&stamp===current.meta.lastModified)return false;
   const data=JSON.parse(raw);
   if(!isData(data))return false;
   current=normalize(data);return true;
@@ -95,6 +95,8 @@ function state(){return current||load();}
 function save(){
  const data=state();
  data.meta.lastModified=new Date().toISOString();
+ // A counter, not the clock: two saves inside one millisecond must still look different to another tab.
+ data.meta.revision=(Number(data.meta.revision)||0)+1;
  try{
   const raw=localStorage.getItem(KEY);
   if(raw&&!localStorage.getItem(ARCHIVE)){

@@ -8,7 +8,7 @@ const localStorage={getItem:key=>entries.get(key)??null,setItem:(key,value)=>ent
 const context={console,Date,URL,Blob,structuredClone,localStorage,crypto:globalThis.crypto};
 context.window=context;
 vm.createContext(context);
-for(const name of ['model','seed','catalog','assessments','storage','messages','brief','data','i18n','ui']){
+for(const name of ['model','seed','catalog','assessments','storage','messages','brief','brief-engine','data','i18n','ui']){
  vm.runInContext(fs.readFileSync(path.join(__dirname,'../js',name+'.js'),'utf8'),context,{filename:name+'.js'});
 }
 const {SBStorage:storage,SBData:api,SBModel:{config,calculate,inRange},SBBrief:brief,SBUI:ui}=context;
@@ -482,6 +482,60 @@ entries.clear();storage.load();
  }
 }
 console.log('PASS: access levels by history and by assignment, checklist acceptance, step windows, withdrawal, refusal, extension, contact marks, pilot facts and the rules map.');
+// ---- Round 4 (T-15): rules revised after five independent reviews ----
+{
+ api.changeLanguage('ru');
+ const HOUR4=3600000,settle4=o=>{api.accept(o.businessId,o.id,api.criteriaFor(o).ru.map(()=>true));};
+ for(const o of storage.state().orders)if(['s2','s3','s4'].includes(o.performerId)&&!['completed','refunded','cancelled'].includes(o.status))o.status='cancelled';
+ // Windows are working days; a window opened on a day off starts at 09:00 Almaty of the next working day.
+ const saturday=Date.parse('2027-02-06T20:30:00Z'); // Sunday 01:30 in Almaty
+ assert.equal(api.workingDeadline(1,saturday),'2027-02-09T04:00:00.000Z');
+ // Public holidays are not working days: 16 December is skipped.
+ assert.equal(api.workingDeadline(1,Date.parse('2026-12-15T06:00:00Z')),'2026-12-17T06:00:00.000Z');
+ // The order form refuses personal data, like the brief assistant.
+ assert.throws(()=>setup({brief:'Нужна таблица остатков, звоните +7 701 123 45 67 в любое время.'},'b2'),/телефон/);
+ // Marks of the last 90 days are visible to clients in the offer comparison.
+ assert.ok(api.categoryRecord('s3','excel').recentMarks>=1);
+ // Price against the midpoint of the range is a pilot metric.
+ const facts4=api.pilotFacts();
+ assert.ok(facts4.priceToMidpoint===null||facts4.priceToMidpoint>0);
+ // A review can be left right after acceptance.
+ const quick=setup({title:'Review right after acceptance'},'b4');hire(quick,'s4',7000,1);submitWork(quick);settle4(quick);
+ assert.equal(quick.status,'approved');
+ api.review('b4',quick.id,5,'Работа принята по чек-листу без замечаний.');
+ assert.ok(storage.state().reviews.some(item=>item.orderId===quick.id));
+ // A dispute tells the performer; an automatic refund is not described as the client's choice.
+ const argued=setup({title:'Dispute notifies the performer'},'b4');hire(argued,'s3',7000,1);submitWork(argued);
+ api.revision('b4',argued.id,'Пункт чек-листа не выполнен в результате.',{classification:'in_scope',criterion:0,expected:'Как в брифе.'});
+ assert.equal(api.stepWindow(argued).kind,'work','the revision shows its own deadline');
+ submitWork(argued);api.dispute('b4',argued.id,'Пункт чек-листа всё ещё не выполнен.','scope');
+ assert.ok(storage.state().notifications.some(n=>n.userId==='s3'&&n.key==='disputeOpenedPerformer'&&n.params.orderId===argued.id));
+ api.resolve('a1',argued.id,'accept','Пункт чек-листа выполнен: проверено по файлу.');
+ // A missed revision deadline is a missed deadline.
+ const slow=setup({title:'Revision not delivered'},'b1');hire(slow,'s3',7000,1);submitWork(slow);
+ api.revision('b1',slow.id,'Пункт чек-листа не выполнен в результате.',{classification:'in_scope',criterion:0,expected:'Как в брифе.'});
+ slow.deadline=new Date(Date.now()-HOUR4).toISOString();
+ assert.equal(api.failureKind(slow),'deadline');
+ api.deadlineChoice('b1',slow.id,'refund');assert.equal(slow.status,'refunded');
+ // States saved by an earlier build: a paid order waiting for "start" is in work.
+ const legacy=JSON.parse(JSON.stringify(storage.state()));
+ legacy.orders.find(o=>o.id===quick.id).status='confirmed';
+ localStorage.setItem('skillbridge_demo_v1',JSON.stringify(legacy));storage.load();
+ assert.equal(api.order(quick.id).status,'in_progress');
+ api.order(quick.id).status='approved';storage.save();
+ // Another tab saved a newer state: this tab takes it before changing anything.
+ const other=JSON.parse(localStorage.getItem('skillbridge_demo_v1'));
+ other.meta.lastModified=new Date(Date.now()+5000).toISOString();other.orders.find(o=>o.id===quick.id).title={ru:'Изменено в другой вкладке',kz:'x',en:'x'};
+ localStorage.setItem('skillbridge_demo_v1',JSON.stringify(other));
+ assert.equal(storage.sync(),true);
+ assert.equal(api.order(quick.id).title.ru,'Изменено в другой вкладке');
+ // The finance table repeats the workbook rows (Unit Economics 40–48).
+ const html=ui.modelRows([['S',calculate(7500)],['M',calculate(15000)],['L',calculate(32500)]]);
+ for(const value of ['890','2 022','4 618'])assert.ok(html.replace(/ | /g,' ').includes(value),'left to the platform: '+value);
+ assert.equal(ui.rulesData().find(rule=>rule.id==='refund').title,'Возврат — в двух случаях');
+ assert.equal(typeof api.cancelBeforeStart,'undefined');
+}
+console.log('PASS: round 4 rules — working-day windows, holidays, personal data, marks, review at acceptance, dispute and revision deadlines, legacy states, cross-tab sync, workbook rows.');
 const legacyText=[
  ['Mi','ni'],['Stan','dard'],['Pl','us'],['Ex','press'],['самоза','нят'],['Hal','yk'],['Free','dom'],
  ['ски','дк'],['dis','count'],['жеңіл','дік'],['5','% fee'],['20','% commission']
