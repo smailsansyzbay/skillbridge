@@ -842,14 +842,8 @@ function validate(form){
 }
 // An error note goes away as soon as its field becomes valid.
 for(const type of ['input','change'])document.addEventListener(type,event=>{const field=event.target;if(!field?.matches?.('[aria-invalid="true"]')||!field.checkValidity?.())return;field.removeAttribute('aria-invalid');const holder=field.closest('.check-row,.field,label,fieldset,.checkout-consent,.checkout-methods');holder?.querySelectorAll('.field-error').forEach(node=>node.remove());if(field.type==='radio')field.closest('fieldset')?.querySelectorAll('[aria-invalid]').forEach(node=>node.removeAttribute('aria-invalid'));});
-// The full test bank (125 KB) is loaded only when a performer opens a test.
-// It is also fetched once the browser is idle, so the first test opens without a pause.
-window.addEventListener('load',()=>{const later=window.requestIdleCallback||(fn=>setTimeout(fn,2000));later(()=>loadTestBank(),{timeout:4000});});
-let testBankLoading=null;
-function loadTestBank(){
- if(window.SBTestBankFull)return Promise.resolve();
- return testBankLoading??=new Promise(resolve=>{const tag=document.createElement('script');tag.src='js/assessments.js?v='+encodeURIComponent(window.SBVersion?.revision||'');tag.onload=()=>{window.SBTestBankFull=true;resolve();};tag.onerror=()=>{testBankLoading=null;resolve();};document.head.append(tag);});
-}
+// The full test bank (125 KB) is loaded only when a performer opens a test (js/loader.js; it warms the browser cache when idle).
+function loadTestBank(){return window.SBLoader?window.SBLoader.load('tests').catch(error=>console.error(error)):Promise.resolve();}
 async function clicked(el){const action=el.dataset.action,oid=el.dataset.oid,sid=el.dataset.sid,target=el.dataset.target;
  try{
  switch(action){
@@ -1161,5 +1155,6 @@ document.addEventListener('keydown',e=>{
   if(e.target.matches('[data-inbox-composer]')&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(e.target.value.trim())e.target.form?.requestSubmit();}
  });
 }
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initialize);else initialize();
+// js/loader.js may still be fetching a part the first screen needs (the seed texts for ҚАЗ and EN).
+{const run=()=>{initialize();window.SBLoader?.started();};const go=()=>{if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();};(window.SBLoader?.ready||Promise.resolve()).then(go,go);}
 })();

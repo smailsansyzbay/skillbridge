@@ -1,34 +1,39 @@
 # SkillBridge
 
-SkillBridge is a static, browser-local demo marketplace for small businesses in Almaty. Choose a fictional customer, specialist or coordinator. Payments, documents and taxes in the app are simulations.
+SkillBridge is a static, browser-local demo marketplace for small standard digital tasks between small companies in Almaty and tested performers. Choose a fictional client, performer or admin. Payments, payouts, documents and taxes in the app are simulations, labelled DEMO. The site collects no personal data and sends nothing anywhere: all demo data lives in the visitor's browser.
 
-The build follows financial model v10 (frozen 14 Dec 2026). [The model config](js/model.js) is the source for the S/M/L price ranges, the 19.05% service fee inside the client price, the civil-law contract withholdings, scope guides and working-day rules. The price range is the total customer payment; the performer offers a price inside it. The order flow has six steps: brief, offers with price and deadline, choice and simulated payment, work, acceptance by checklist, closing. See [business rules](docs/BUSINESS_RULES.md).
+The build follows financial model v10 (frozen 14 Dec 2026). [The model config](js/model.js) is the source for the S/M/L price ranges, the 19.05% SkillBridge fee inside the client price, the civil-law contract withholdings, scope guides and working-day rules. The price range is the total client payment; the performer offers a price inside it. The order flow has six steps: brief with an acceptance checklist, offers with price and deadline, choice and simulated payment, work, acceptance by checklist, payout, documents and review. See [business rules](docs/BUSINESS_RULES.md).
 
-## AI Brief Builder
+## Brief assistant
 
-Customers can describe a task in plain words and get an editable brief that opens in the order form. The Vercel function `api/brief.js` calls the Claude API when `ANTHROPIC_API_KEY` and durable limits are configured; otherwise the builder runs in a labelled DEMO mode. Setup, security and costs: [docs/AI_BRIEF_BUILDER.md](docs/AI_BRIEF_BUILDER.md). Local preview with the function: `node tools/dev-server.cjs`.
+The client describes a task in plain words; the assistant builds an editable brief with a checklist **by templates** (`js/brief-engine.js`) and publishes it after two consents. It runs entirely in the browser. Details: [docs/BRIEF_ASSISTANT.md](docs/BRIEF_ASSISTANT.md).
 
 ## Run and test
 
-Open `index.html` or serve the project with a static web server. For direct URLs, use the fallback rewrite in `vercel.json`.
+Serve the project with any static web server, for example `node tools/dev-server.cjs 4173`, and open `http://localhost:4173/`. Direct URLs such as `/orders/…` need the fallback rewrite in `vercel.json` (the dev server does the same).
 
-- `node tests/smoke.test.cjs`
-- `node tests/brief-builder.test.cjs`
-- `node tools/stamp.cjs --build`
-- With Playwright Core and Chrome, run `tests/package-flow.browser.cjs`, `tests/followup.browser.cjs`, `tests/quick-demo.browser.cjs`, `tests/product-depth.browser.cjs` and `tests/round4.browser.cjs`. Set `PW_MODULE` and `CHROME_PATH` if needed. Use `SB_LOCAL_URL` for a served build.
+- Node: `node tests/smoke.test.cjs`, `node tests/brief-builder.test.cjs`, `node tests/brief-classify.test.cjs`, `node tests/assessments.test.cjs`, `node tests/css-guard.test.cjs`, `node tests/deploy.test.cjs`. The last check of the smoke test compares the source stamp in `js/version.js`; it passes only on a stamped build.
+- Chrome (Playwright): `tests/*.browser.cjs` — product-depth, quick-demo, package-flow, followup, brief-builder, round4, i18n-leftovers, show-clicks (presentation by mouse and touch) and show-tabs (presentation with other tabs and with storage blocked). Set `PW_MODULE` (path to `playwright` or `playwright-core`), `CHROME_PATH` and `SB_LOCAL_URL` (the served build).
 
 See [business rules](docs/BUSINESS_RULES.md), [walkthroughs](docs/DEMO_SCENARIOS.md) and [defence review notes](DEFENSE-REVIEW.md).
 
-## Storage and preview
+## Deployment (Vercel, static only)
 
-Schema 7 archives older local data at `skillbridge_demo_before_schema_7_v1` before replacing the active dataset with current fictional examples. The current interface language carries over. Import and backup restore accept current-schema files.
+- `node tools/stamp.cjs --build` copies the site into `dist/`, stamps every script and stylesheet URL with `?v=<commit>` and writes `js/version.js`. The About page shows that revision.
+- There is no server code: no `api/` folder and no functions. `tests/deploy.test.cjs` guards this.
+- Headers (`vercel.json`): a Content-Security-Policy that allows only the site's own origin (`default-src 'self'`; scripts from files plus the SHA-256 of the one inline `<base>` script in `index.html`; styles may use `style` attributes; images also `data:`/`blob:`; no frames, no form posts elsewhere), `X-Frame-Options: DENY`, `nosniff`, a strict referrer policy and a permissions policy. **If you change the inline script in `index.html`, update its hash in `vercel.json`** (`tests/deploy.test.cjs` fails until you do).
+- Caching: `index.html` is `no-cache`; `js/` and `css/` are immutable for a year (their URLs carry the commit); fonts in `assets/fonts/` are immutable too, so a changed font file must get a new file name.
+- Loading: `js/loader.js` runs first and loads on demand what most visits do not need — the presentation (`show.js`), the brief engine, the Kazakh and English seed texts and the full test bank. When the browser is idle after the first load it fetches them into the cache, so they still open if the network drops later.
+- Fonts: Geologica, Golos Text and IBM Plex Mono 400, self-hosted (OFL). The latin files also carry ₸; `tools/fonts/tenge.py` rebuilds them from the latin and latin-ext files.
 
 Use the Vercel branch preview for review. Production is deployed from `main`.
 
-The build detects the optional official Freedom Pay · DEMO logo at `public/brand/freedom-logo.svg` or `public/brand/freedom-logo.png` (SVG first). It displays at 24 px tall. Use a transparent PNG at least 48 px tall and keep the original aspect ratio.
+## Storage
 
-## Presenter mode
+Schema 9 archives older local data under `skillbridge_demo_before_schema_9_v1` before replacing the active dataset with current fictional examples. The current interface language carries over. Import and backup restore accept current-schema files.
 
-Open the root URL to start on the landing page. Add `?fresh=1` to a presenter bookmark to reset the demo before each run. The in-app restart asks for confirmation and keeps the current interface language.
+## Presentation mode
 
-The landing packages include the market benchmarks from *Прайс v3* and illustrative work samples with the applicable acceptance checklist. In a customer order, **Documents** opens the printable demo invoice and, after acceptance, the act of completed work. The specialist workspace displays estimated hourly earnings based on the existing net payout and package effort.
+Open `/?show=1` or press «Показ за 5 минут» on the landing page: seven steps on one prepared order, each step sets the role, the page and the order state by itself. → / ← (or the rail buttons) move, N shows the presenter notes in a band under the rail (off by default, so a mirrored projector shows only the product), ✕ or «Завершить» on step 7 ends the tour. Steps 3 and 5 say on screen that the reserve and payout are the platform (month 7, not confirmed) and that in the manual pilot the client pays the performer after acceptance with the SkillBridge fee invoiced separately.
+
+The tour keeps the visitor's own demo data aside and gives it back in place when it ends — no reload, so ending works offline too. Another tab never gives the data back while a tour is alive in any tab (heartbeat, a "hidden" mark for background tabs and a BroadcastChannel answer); after the tour tab is closed, the next tab gives it back. Add `?fresh=1` to a bookmark to reset the demo before a run.

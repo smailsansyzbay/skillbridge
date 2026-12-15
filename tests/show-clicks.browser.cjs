@@ -24,7 +24,12 @@ const {chromium}=require(process.env.PW_MODULE||'playwright-core');
    await page.goto(base+'?demo=reset&lang='+lang);
    // The visitor's own data carries a mark; it must come back when the tour ends.
    await page.evaluate(()=>{const user=SBStorage.state().users.find(item=>item.id==='b2');user.name='Visitor mark';SBStorage.save();});
-   await page.goto(base+'?show=1&lang='+lang);
+   if(width===1920){
+    // From the landing button: the presentation code is loaded on that click (js/loader.js).
+    await page.goto(base+'?lang='+lang);
+    assert.equal(await page.evaluate(()=>!!window.SBShow),false,'show.js is not loaded on a normal visit');
+    await press(page.locator('button.show-start[data-show="start"]').filter({visible:true}).first());
+   }else await page.goto(base+'?show=1&lang='+lang);
    await page.locator('.show-bar').waitFor();
    assert.equal(await step(),1);
    if(!touch){

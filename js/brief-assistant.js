@@ -12,8 +12,6 @@ const money=value=>window.SBUI?.money?window.SBUI.money(value):value+' ₸';
 const loc=value=>window.SBUI?.loc?window.SBUI.loc(value):value?.ru||value;
 const service=sid=>window.SBData?.service(sid);
 const config=()=>window.SBModel.config;
-const API='api/brief';
-const ANALYZE_TIMEOUT=16000,COMPOSE_TIMEOUT=18000,HEALTH_TIMEOUT=3500;
 
 const examples=()=>[
  T('Привести в порядок прайс-лист на 120 позиций в Excel, добавить наценку 25 % и колонку с остатками','Excel-дегі 120 позициялық прайс-парақты ретке келтіру, 25 % үстеме баға мен қалдық бағанын қосу','Clean up a 120-item price list in Excel, add a 25% markup and a stock column'),
@@ -28,36 +26,7 @@ let open=false,lastFocus=null,timer=null,request=null,runId=0;
 /* Each analyse/compose run gets a token; Cancel, close and a new run invalidate older ones. */
 const stale=run=>run!==runId;
 function cancelRun(){runId++;if(request){request.cancelled=true;request.abort();}}
-const health={checked:0,ai:false,reason:'unchecked',model:null};
-const urlDemo=()=>/(?:^|[?&])ai=demo(?:&|$)/.test(location.search);
-const forcedDemo=()=>urlDemo()||health.forceDemo===true;
-const aiMode=()=>false;
 
-/* ---------- Network ---------- */
-async function call(payload,timeout){
- const controller=new AbortController();request=controller;
- const timeoutId=setTimeout(()=>controller.abort(),timeout);
- controller.cancelled=false;
- try{
-  const response=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload),signal:controller.signal,credentials:'same-origin',cache:'no-store'});
-  let data=null;try{data=await response.json();}catch{}
-  if(!response.ok||!data?.ok)return {error:data?.error||'provider_unavailable',retryAfter:data?.retryAfter};
-  return data;
- }catch(error){return {error:error?.name==='AbortError'?(controller.cancelled?'cancelled':'timeout'):'network'};}
- finally{clearTimeout(timeoutId);if(request===controller)request=null;}
-}
-async function checkHealth(force=false){
- if(!force&&Date.now()-health.checked<60000)return health;
- if(location.protocol==='file:'){Object.assign(health,{checked:Date.now(),ai:false,reason:'static'});return health;}
- const controller=new AbortController();const id=setTimeout(()=>controller.abort(),HEALTH_TIMEOUT);
- try{
-  const response=await fetch(API,{method:'GET',signal:controller.signal,cache:'no-store'});
-  const data=await response.json();
-  Object.assign(health,{checked:Date.now(),ai:data?.ai==='online',reason:data?.reason||'unknown',model:data?.model||null});
- }catch{Object.assign(health,{checked:Date.now(),ai:false,reason:'unreachable'});}
- finally{clearTimeout(id);}
- return health;
-}
 const errorText=code=>({
  pii_detected:T('Уберите из описания персональные данные: телефоны, e-mail, ИИН, номера карт и пароли.','Сипаттамадан дербес деректерді алып тастаңыз: телефон, e-mail, ЖСН, карта нөмірі және құпиясөз.','Remove personal data from the description: phone numbers, e-mails, IINs, card numbers and passwords.')
 })[code]||T('Не получилось. Попробуйте ещё раз.','Болмады. Қайталап көріңіз.','That did not work. Please try again.');
@@ -538,5 +507,5 @@ function init(){
 }
 if(typeof document!=='undefined'){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();}
 
-window.SBBriefAssistant={open:openBuilder,close,entryCard,isOpen:()=>open,checkHealth,state:()=>st};
+window.SBBriefAssistant={open:openBuilder,close,entryCard,isOpen:()=>open,state:()=>st};
 })();

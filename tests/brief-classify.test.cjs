@@ -1,7 +1,7 @@
 /* Brief assistant classifier and template brief quality on a corpus of realistic client phrasings.
    Run: node tests/brief-classify.test.cjs   (set BRIEF_CORPUS_VERBOSE=1 to print every row) */
 const assert=require('node:assert/strict');
-const {load}=require('../api/_lib/engine.cjs');
+const {load}=require('./lib/engine.cjs');
 const corpus=require('./brief-corpus.cjs');
 const {engine:E,brief:B}=load();
 

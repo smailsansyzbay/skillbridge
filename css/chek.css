@@ -1,22 +1,20 @@
 /* «Чек» — the one stylesheet of SkillBridge (stage 2a: every page; the old layers are gone, brief-builder.css stays for the brief assistant). Tokens, reset, components and the migrated pages.
    Fonts: Geologica (display), Golos Text (text), IBM Plex Mono (codes); OFL, self-hosted in assets/fonts with their licences. */
 
+/* Font files: the latin files also carry the tenge sign ₸ (U+20B8, copied from the same fonts' latin-ext files by
+   tools/fonts/tenge.py), so a price never pulls a latin-ext file. IBM Plex Mono has the 400 face only; weight 500 uses it. */
 @font-face{font-family:"Geologica";src:url("../assets/fonts/geologica-cyrillic-wght-normal.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:"Geologica";src:url("../assets/fonts/geologica-cyrillic-ext-wght-normal.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap;unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F}
-@font-face{font-family:"Geologica";src:url("../assets/fonts/geologica-latin-wght-normal.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:"Geologica";src:url("../assets/fonts/geologica-latin-ext-wght-normal.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Geologica";src:url("../assets/fonts/geologica-latin-tenge-wght-normal.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+20B8,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Geologica";src:url("../assets/fonts/geologica-latin-ext-wght-normal.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20B7,U+20B9-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:"Golos Text";src:url("../assets/fonts/golos-text-cyrillic-wght-normal.woff2") format("woff2");font-weight:400 900;font-style:normal;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:"Golos Text";src:url("../assets/fonts/golos-text-cyrillic-ext-wght-normal.woff2") format("woff2");font-weight:400 900;font-style:normal;font-display:swap;unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F}
-@font-face{font-family:"Golos Text";src:url("../assets/fonts/golos-text-latin-wght-normal.woff2") format("woff2");font-weight:400 900;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:"Golos Text";src:url("../assets/fonts/golos-text-latin-ext-wght-normal.woff2") format("woff2");font-weight:400 900;font-style:normal;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Golos Text";src:url("../assets/fonts/golos-text-latin-tenge-wght-normal.woff2") format("woff2");font-weight:400 900;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+20B8,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Golos Text";src:url("../assets/fonts/golos-text-latin-ext-wght-normal.woff2") format("woff2");font-weight:400 900;font-style:normal;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20B7,U+20B9-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:"IBM Plex Mono";src:url("../assets/fonts/ibm-plex-mono-cyrillic-400-normal.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:"IBM Plex Mono";src:url("../assets/fonts/ibm-plex-mono-cyrillic-ext-400-normal.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F}
-@font-face{font-family:"IBM Plex Mono";src:url("../assets/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:"IBM Plex Mono";src:url("../assets/fonts/ibm-plex-mono-latin-ext-400-normal.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:"IBM Plex Mono";src:url("../assets/fonts/ibm-plex-mono-cyrillic-500-normal.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-@font-face{font-family:"IBM Plex Mono";src:url("../assets/fonts/ibm-plex-mono-cyrillic-ext-500-normal.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap;unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F}
-@font-face{font-family:"IBM Plex Mono";src:url("../assets/fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:"IBM Plex Mono";src:url("../assets/fonts/ibm-plex-mono-latin-ext-500-normal.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"IBM Plex Mono";src:url("../assets/fonts/ibm-plex-mono-latin-tenge-400-normal.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+20B8,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"IBM Plex Mono";src:url("../assets/fonts/ibm-plex-mono-latin-ext-400-normal.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20B7,U+20B9-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 
 /* ===== 1. Tokens ===== */
 :root{
@@ -1155,7 +1153,7 @@ body.is-show .ck-group th{top:calc(var(--show-top) + var(--top-h))}
 .ck-rail-text{flex:1;min-width:0;display:flex;gap:12px;align-items:baseline;white-space:nowrap;overflow:hidden}
 .ck-rail-text strong{font-weight:600}
 .ck-rail-text>span{color:var(--rule);overflow:hidden;text-overflow:ellipsis;font-size:14px}
-.ck-rail-pilot{max-width:1264px;margin:0 auto;padding:0 32px 8px;font-size:13px;line-height:18px;color:var(--rule)}
+.ck-rail-pilot{max-width:1264px;margin:0 auto;padding:0 32px 8px;font-size:14px;line-height:20px;color:var(--rule)}
 .ck-rail-pilot b{color:var(--tape);font-weight:600}
 .ck-rail-dots{display:flex;gap:0}
 .ck-rail-dots button{width:24px;height:40px;position:relative}
@@ -1196,16 +1194,16 @@ body[data-show-stage="1"] [data-calc-out],body[data-show-stage="2"] [data-dash] 
 }
 @media (max-width:760px){
  html:has(body.is-show){--rail-h:56px}
- .ck-rail-in{height:56px}
+ .ck-rail-in{height:auto;min-height:56px;padding-top:4px;padding-bottom:4px}
  .ck-rail-keys button{min-width:44px;height:44px;padding:0 8px}
  /* phones: the step number moves into the title, which wraps (up to three lines) instead of being cut */
  .ck-rail-n{display:none}
  .ck-rail-n-inline{display:inline;font:500 12px/16px var(--f-mono);color:var(--rule)}
- .ck-rail-text strong{font-size:13px;line-height:16px;overflow-wrap:anywhere}
+ .ck-rail-text strong{font-size:14px;line-height:16px;overflow-wrap:anywhere}
  .ck-rail-pilot{font-size:12px;line-height:16px}
  .ck-rail-notes{max-height:40vh}
  .ck-rail-notes-in{grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:8px 16px 12px}
- .ck-rail-notes-in p{grid-column:1/-1;grid-row:2;font-size:15px;line-height:22px}
+ .ck-rail-notes-in p{grid-column:1/-1;grid-row:2;font-size:16px;line-height:22px}
  .ck-rail-notes-act{grid-column:2;grid-row:1}
  body.is-show .modal-overlay .modal{max-height:calc(100% - 12px)}
 }

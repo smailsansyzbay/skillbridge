@@ -1,6 +1,6 @@
 'use strict';
-/* Loads the same catalog, field definitions and Brief Builder engine that the browser uses,
-   so the server and the site can never disagree about services, fields or limits. */
+/* Loads the catalog, field definitions and template brief engine that the browser uses into Node,
+   so the tests check exactly the engine the site runs. */
 const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');

@@ -276,7 +276,7 @@ async function giveBackIfOrphaned(){
 }
 
 window.SBShow={start,next,prev,exit,active:()=>current()>=0,refresh};
-// show.js may arrive after the page has loaded (js/loader.js loads it only when a tour is wanted).
+// show.js arrives after the app has started: js/loader.js loads it only when a tour is wanted.
 function boot(){
  try{if(ssGet('sb-show-ended')){ssDel('sb-show-ended');window.scrollTo(0,0);}}catch(error){}
  const params=new URLSearchParams(location.search);
@@ -284,5 +284,6 @@ function boot(){
  else if(current()>=0){beat();try{steps()[current()].go();landed=where();}catch(error){console.error(error);}bar();}
  else{bar();giveBackIfOrphaned();}
 }
-if(document.readyState==='loading')window.addEventListener('DOMContentLoaded',()=>setTimeout(boot,0));else setTimeout(boot,0);
+// It runs after the app has started (the loader waits for that), so it can boot at once.
+if(document.readyState==='loading')window.addEventListener('DOMContentLoaded',()=>setTimeout(boot,0));else boot();
 })();
