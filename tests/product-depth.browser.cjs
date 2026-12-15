@@ -183,7 +183,7 @@ const {chromium}=require(process.env.PW_MODULE||'playwright-core');
    /* 7. Admin: the model panel shows session facts and takes the sales contacts. */
    await as('a1','finance');
    const panel=page.locator('[data-model-panel]');
-   assert.match(await panel.locator('thead th').nth(2).innerText(),/n=1/);
+   assert.match(await panel.locator('thead th').nth(2).innerText(),/· 1 (заказ|тапсырыс|order)( ·|$)/);
    await panel.locator('[name="contacts"]').fill('20');
    await panel.locator('[type="submit"]').click();
    await page.waitForFunction(()=>SBData.pilotFacts(()=>true).contacts===20);
