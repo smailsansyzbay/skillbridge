@@ -472,3 +472,38 @@ body.is-show .tabbar{display:none}
   .app-shell .order-move .order-controls .btn:not(.btn-primary),.app-shell .order-move .order-secondary .btn{min-height:40px;padding:0 12px;font-size:13.5px;flex:0 1 auto}
   .order-meta>span:nth-child(4){display:none}
 }
+
+/* order chat: the same bubbles as in Messages */
+.app-shell .chat-box{display:flex;flex-direction:column;gap:10px;padding:16px;background:#fbfbf7;border:1px solid var(--v2-line);border-radius:16px;max-height:420px;overflow-y:auto}
+.app-shell .chat-msg{align-self:flex-start;max-width:78%;background:#f0f2ec;border:0;border-radius:18px 18px 18px 6px;padding:10px 14px;box-shadow:none}
+.app-shell .chat-msg.mine{align-self:flex-end;background:var(--v2-forest);color:#fff;border-radius:18px 18px 6px 18px}
+.app-shell .chat-msg .by{font-size:12px;font-weight:650;color:var(--v2-forest-2);margin:0 0 2px}
+.app-shell .chat-msg.mine .by{display:none}
+.app-shell .chat-msg .when{font-size:11.5px;color:var(--v2-faint);margin-top:4px}
+.app-shell .chat-msg.mine .when{color:#b6cdbf;text-align:right}
+.app-shell .chat-msg.mine :is(div,p,span){color:inherit}
+.app-shell .chat-msg .contact-note{background:#fdf1dc;color:var(--v2-amber);border-radius:10px;padding:6px 8px;font-size:12px;margin:8px 0 0}
+.app-shell .chat-send{display:flex;gap:8px;margin-top:12px}
+.app-shell .chat-send input{flex:1;height:46px;border-radius:14px;border:1px solid var(--v2-line-2);padding:0 14px;font:inherit;font-size:15px;background:#fff}
+.app-shell .chat-send .btn{width:46px;height:46px;padding:0;border-radius:14px;justify-content:center}
+.app-shell .mine .inbox-message-text,.app-shell .mine .inbox-message-bubble *{color:#fff}
+.app-shell .mine .inbox-message-meta,.app-shell .mine .inbox-message-meta *{color:#b6cdbf}
+@media (max-width:760px){
+  .app-shell[data-route="messages"] .page-top{display:none}
+  .app-shell .inbox-layout{margin-top:-18px}
+  .app-shell .inbox-compose-bottom>:first-child{display:none}
+  .app-shell .chat-box{max-height:none}
+  .app-shell .chat-msg{max-width:86%}
+}
+
+/* ---------- Dialogs ---------- */
+.modal-overlay{background:rgba(12,32,26,.55);backdrop-filter:blur(3px)}
+.modal{border-radius:24px;border:0;box-shadow:0 40px 80px -30px rgba(8,24,19,.55)}
+.modal .modal-head{border-bottom:1px solid var(--v2-line)}
+.modal .modal-head h2{font-size:22px;font-weight:700;letter-spacing:-.025em}
+.modal .modal-head .btn-icon{border-radius:12px}
+.modal :is(input,select,textarea){border-radius:12px;border-color:var(--v2-line-2)}
+.modal :is(input,select,textarea):focus{border-color:var(--v2-forest-2);box-shadow:0 0 0 3px rgba(31,90,72,.14);outline:0}
+.modal .check-row{border-radius:12px}
+@media (max-width:640px){.modal,.modal.wide{border-radius:24px 24px 0 0}}
+@media (max-width:760px){.app-shell .inbox-page-top{display:none}.app-shell .inbox-layout{margin-top:-18px}}

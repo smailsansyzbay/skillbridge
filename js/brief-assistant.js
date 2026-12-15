@@ -239,7 +239,7 @@ function notice(){
 function viewDescribe(){
  const count=String(st.text||'').length;
  return `<h3 class="bb-h" tabindex="-1">${esc(T('Опишите задачу своими словами','Тапсырманы өз сөзіңізбен сипаттаңыз','Describe your task in your own words'))}</h3>
- <p class="bb-lead">${esc(T('Помощник подберёт услугу из каталога, задаст до четырёх уточняющих вопросов и предложит измеримые критерии приёмки. Цену всегда определяет каталог SkillBridge.','Көмекші каталогтан қызметті таңдап, төрт нақтылаушы сұраққа дейін қояды және өлшенетін қабылдау өлшемдерін ұсынады. Бағаны әрқашан SkillBridge каталогы анықтайды.','The assistant matches a catalog service, asks up to four short questions and proposes measurable acceptance criteria. The SkillBridge catalog always sets the price.'))}</p>
+ <p class="bb-lead">${esc(T('Помощник подберёт услугу из каталога, задаст до четырёх уточняющих вопросов и предложит измеримые критерии приёмки. Цену предлагает исполнитель внутри диапазона размера.','Көмекші каталогтан қызметті таңдап, төрт нақтылаушы сұраққа дейін қояды және өлшенетін қабылдау өлшемдерін ұсынады. Бағаны орындаушы өлшем диапазоны ішінде ұсынады.','The assistant matches a catalog service, asks up to four short questions and proposes measurable acceptance criteria. The performer offers the price within the size range.'))}</p>
  ${notice()}
  <div class="bb-prompt ${st.error?'has-error':''}">
   <label class="sr-only" for="bb-text">${esc(T('Описание задачи','Тапсырма сипаттамасы','Task description'))}</label>
@@ -298,7 +298,7 @@ function viewOutside(){
  return `<div class="bb-outside"><span class="bb-outside-icon">${ico('alert')}</span>
  <h3 class="bb-h" tabindex="-1">${esc(T('Это вне каталога SkillBridge','Бұл SkillBridge каталогынан тыс','This is outside the SkillBridge catalog'))}</h3>
  <p class="bb-lead">${esc(st.outside||'')}</p>
- <p class="bb-muted">${esc(T('Мы не создаём заказ, который платформа не сможет честно выполнить. Измените описание или посмотрите каталог.','Платформа адал орындай алмайтын тапсырысты жасамаймыз. Сипаттаманы өзгертіңіз немесе каталогты қараңыз.','We do not create an order the platform cannot honestly deliver. Change the description or browse the catalog.'))}</p>
+ <p class="bb-muted">${esc(T('Такую задачу мы не берём: честно выполнить её на платформе не получится. Измените описание или загляните в каталог.','Платформа адал орындай алмайтын тапсырысты жасамаймыз. Сипаттаманы өзгертіңіз немесе каталогты қараңыз.','We do not take this task: the platform cannot deliver it honestly. Change the description or browse the catalog.'))}</p>
  ${window.SBUI?.exclusions?window.SBUI.exclusions():''}</div>`;
 }
 function criteriaPlatform(){
