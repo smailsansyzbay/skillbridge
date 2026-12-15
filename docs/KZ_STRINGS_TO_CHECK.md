@@ -89,3 +89,24 @@ New Kazakh strings: `js/ui.js` (first-steps card `journey`, landing calculator, 
 New or rewritten Kazakh strings: `js/ui.js` — `orderMove` (the strip at the top of the order page: «Сіздің кезегіңіз», «Күтеміз», «Қорытынды» and every sentence under them), `pilotNotes`, rules `windows`, `checklist`, `failure`, `refund`, `contacts`, `repeat`, `price`, the refund policy, failure statuses, test states, the finance rows; `js/app.js` — `doneText` (confirmations), `invalidText` (validation), the dispute dialog, the order form labels; `js/messages.js` — `disputeOpenedPerformer`, `failureAutoRefundPerformer`, `orderDeclinedByCompany`, `practicalApproved`, `practicalDeclined`, `personalDataInBrief`, `disputeCriterion`.
 
 «Тапсырыс беруші» was replaced by «клиент» in every Kazakh string by script, with case endings from a table (клиентке, клиенттің, клиентті, клиенттен, клиентпен, клиентте, клиенттер): check the endings in context.
+
+## Round 5 (15 Dec 2026, T-16)
+
+New Kazakh strings: `js/ui.js` — `eventNames` and `eventName` (about 35 history lines), `agenda` (dashboard block «Сіздің әрекетіңізді күтеді», «Басқаларды күтеміз»), `openQuestions` (block «Әзірге нені білмейміз» on the About page), `seedChat` (four demo chat messages); `js/app.js` — revision dialog note and title, page description.
+
+| Russian | Kazakh used |
+|---|---|
+| требует вашего действия | сіздің әрекетіңізді күтеді |
+| сейчас от вас ничего не требуется | қазір сізден ештеңе талап етілмейді |
+| ждём других | басқаларды күтеміз |
+| чего мы пока не знаем | әзірге нені білмейміз |
+| честно о модели | модель туралы ашық |
+| порог не пройден | шек өтілмейді |
+| риск неоплаты | төленбеу тәуекелі |
+| исполнитель прислал отклик | орындаушы өтінім жіберді |
+| отозвал отклик | өтінімін қайтарып алды |
+| расчёт по заказу | тапсырыс бойынша есеп айырысу |
+| выплата запланирована | төлем жоспарланды |
+| заказ опубликован: ждём отклики | тапсырыс жарияланды: өтінімдерді күтеміз |
+| оценка (рейтинг), was «баға» | бағалау |
+| новое требование оформляется новым заказом | жаңа талап жаңа тапсырыс ретінде рәсімделеді |
