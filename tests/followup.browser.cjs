@@ -50,10 +50,16 @@ async function exercise(browser,width,number,exercise){
  const handoff=()=>click('continue-as');
  // B-10: the performer sends an offer, the client chooses and pays; the deadline runs from payment.
  const hire=async(id,price)=>{
-  await handoff();await click('apply');if(price)await fill('offerPrice',String(price));await field('signed').check();await submit();await state(id,'accepted_by_performer');
-  await handoff();await click('open-assign');await page.locator('.modal input[name="performerId"]').first().check();await submit();await state(id,'awaiting_payment');
+  await handoff();await click('apply');if(price)await fill('offerPrice',String(price));
+  // The performer agreement is asked once per profile; afterwards the sheet states that it was accepted.
+  if(await page.locator('.modal input[type="checkbox"][name="signed"]').count())await field('signed').check();else assert.equal(await page.locator('.modal [data-agreement-accepted]').count(),1);
+  await submit();await state(id,'accepted_by_performer');
+  await page.locator('.modal [data-offer-sent]').waitFor();await click('close-modal');
+  // "Выбрать" on the offer row opens the receipt sheet; choosing and the DEMO payment are confirmed there.
+  await handoff();await page.locator('.ck-offers [data-action="open-assign"][data-pick]').first().click();await page.locator('.modal form[data-form="pay"]').waitFor();
   const total=Number(await page.locator('.modal [data-customer-total]').getAttribute('data-customer-total'));
-  await field('representative').check();await field('checkout-consent').check();await submit();await state(id,'in_progress');
+  assert.ok(await page.locator('.modal form[data-form="pay"] input[type="checkbox"]').count()<=2);
+  await field('representative').check();if(await page.locator('.modal input[name="checkout-consent"]').count())await field('checkout-consent').check();await submit();await state(id,'in_progress');
   assert.equal((await ledger(id)).find(row=>row.type==='held').amount,total);
   return total;
  };
@@ -63,9 +69,12 @@ async function exercise(browser,width,number,exercise){
  const create=async ({custom=false,draft=false,category='excel',level='S'}={})=>{
   await route('b1','catalog/'+category);
   await click('start-order',custom?'[data-sid="custom"]':'[data-level="'+level+'"]');
+  // A catalog size opens the assistant; these flows use its manual path.
+  if(!custom){await page.locator('.bb-shell').waitFor();await page.locator('#bb-root [data-bb-manual]').click();await page.locator('.modal [data-form="create-order"]').waitFor();}
   await fill('title',orderInput.title);await fill('brief',orderInput.brief);
   for(const input of await page.locator('.modal input[type=number][required]:visible').all())await input.fill('1');
-  for(const flag of ['materialsReady','materialsRights','caseRules',...(custom?['scopeAccepted']:[])])await field(flag).check();
+  assert.ok(await page.locator('.modal [data-form="create-order"] input[type="checkbox"]').count()<=2,'at most two consents at publish');
+  for(const flag of ['caseRules','documents'])await field(flag).check();
   if(draft)return;
   await submit();
   await page.waitForURL(/#\/orders\//);

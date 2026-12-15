@@ -53,7 +53,8 @@ const services=cards.map(([id,icon,title,scopes])=>{
  const levels=Object.fromEntries(config.levels.map(level=>{
   const sample=launch[id]?.[level];
   const checks=sample?.checks||common;
-  const criteria=[scopes[level],...checks];
+  // The scope line describes the size (deliverable); the checklist holds only items that can be ticked.
+  const criteria=[...checks];
   return [level,{...config.packages[id][level],deliverable:scopes[level],pilotCase:sample?.number,
    criteria:tr(...['ru','kz','en'].map(lang=>criteria.map(item=>item[lang]))),
    criteriaMeta:criteria.map((_,index)=>({index,key:index===0||index===1}))}];

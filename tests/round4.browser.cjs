@@ -104,6 +104,20 @@ const {chromium}=require(process.env.PW_MODULE||'playwright-core');
    await as('orders/'+shared,'b2');
    await fits();
 
+   /* 6b. One order-id scheme on every screen: «Заказ SB-1002» / «SB-1002 тапсырысы» / «Order SB-1002»; no «№ 02», «#02», «Пример 06». */
+   {
+    const label={ru:/Заказ SB-\d{4}/,kk:/SB-\d{4} тапсырысы/i,en:/Order SB-\d{4}/}[lang];
+    const old=/№\s?\d{2}\b|#\d{2}\b|(?:Заказ|Тапсырыс|Order|Пример|Үлгі|Sample)\s\d{2}\b/;
+    for(const [target,uid] of [['dashboard','b2'],['orders','b2'],['notifications','b2'],['messages','b2'],['orders/'+shared,'b2'],['mytasks','s3'],['opportunities','s2'],['notifications','s3']]){
+     await as(target,uid);
+     const text=await page.evaluate(()=>document.querySelector('#app').innerText);
+     assert.doesNotMatch(text,old,'old order number on '+target+' ('+lang+')');
+     if(/orders|mytasks|dashboard|notifications/.test(target))assert.match(text,/SB-\d{4}/,'order id shown on '+target+' ('+lang+')');
+    }
+    await as('orders/'+shared,'b2');
+    assert.match(await page.locator('.ck-order-id').innerText(),new RegExp(label.source,'i'));
+   }
+
    /* 7. Data that passes the shape check but cannot be drawn: a recovery screen instead of a blank page. */
    await page.evaluate(()=>{const state=JSON.parse(localStorage.getItem('skillbridge_demo_v1'));state.notifications.push({id:'n-bad',userId:'b2',key:'offerReceived',params:{},createdAt:'nope',read:false});state.orders[0].createdAt='nope';localStorage.setItem('skillbridge_demo_v1',JSON.stringify(state));});
    await page.goto(base+'?lang='+lang+'&t='+Math.random()+'#/orders');
