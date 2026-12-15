@@ -246,7 +246,7 @@ function modalContent(){const m=state.modal;if(!m)return '';const uid=state.uid,
   const describe=({offer,person,record,standing})=>{
    const limit=window.SBData.repeatLimitReached(o.businessId,person.id,o.serviceId),busy=!window.SBData.canTake(person.id,o.id);
    const cells=[money(offer.price),term(`${offer.days} раб. дн.`,`${offer.days} жұм. күні`,offer.days===1?'1 day':`${offer.days} days`),String(window.SBData.accessLevel(person.id,o.serviceId)),String(record.accepted.length),percent(record.onTime),percent(record.firstPass),standing.rating===null?'—':'★ '+new Intl.NumberFormat(ui().numericLocale(),{minimumFractionDigits:1,maximumFractionDigits:1}).format(standing.rating)];
-   return `<label class="checkout-option offer-option offer-compare-row"><input type="radio" name="performerId" value="${esc(person.id)}" required ${limit||busy?'disabled':''}><span class="offer-main"><strong>${esc(person.name)}</strong><small>${esc(ui().loc(person.field)||'')}${limit?' · '+esc(window.SBMessages.render('repeatLimit')):busy?' · '+term('сейчас занят: лимит активных задач','қазір бос емес: белсенді тапсырмалар шегі','busy now: active-task limit'):''}</small>${record.recentMarks?`<small class="offer-mark" data-offer-mark>${term(`за ${config.failureMarkDays} дней: срыв срока или отказ — ${record.recentMarks}`,`${config.failureMarkDays} күнде: мерзімді бұзу немесе бас тарту — ${record.recentMarks}`,`in ${config.failureMarkDays} days: missed deadline or refusal — ${record.recentMarks}`)}</small>`:''}</span>${cells.map((value,index)=>`<span class="offer-cell${index<2?' is-key':''}" data-label="${esc(columns[index])}">${esc(value)}</span>`).join('')}</label>`;
+   return `<label class="checkout-option offer-option offer-compare-row"><input type="radio" name="performerId" value="${esc(person.id)}" required ${limit||busy?'disabled':''}><span class="offer-main"><strong>${esc(person.name)}</strong><small>${term('Тест этой категории пройден','Осы санаттың тесті тапсырылған','Passed the test of this category')}${limit?' · '+esc(window.SBMessages.render('repeatLimit')):busy?' · '+term('сейчас занят: лимит активных задач','қазір бос емес: белсенді тапсырмалар шегі','busy now: active-task limit'):''}</small>${record.recentMarks?`<small class="offer-mark" data-offer-mark>${term(`за ${config.failureMarkDays} дней: срыв срока или отказ — ${record.recentMarks}`,`${config.failureMarkDays} күнде: мерзімді бұзу немесе бас тарту — ${record.recentMarks}`,`in ${config.failureMarkDays} days: missed deadline or refusal — ${record.recentMarks}`)}</small>`:''}</span>${cells.map((value,index)=>`<span class="offer-cell${index<2?' is-key':''}" data-label="${esc(columns[index])}">${esc(value)}</span>`).join('')}</label>`;
   };
   const sorter=(key,label)=>`<button type="button" class="btn btn-sm ${sort===key?'btn-dark':'btn-line'}" data-action="sort-offers" data-oid="${esc(o.id)}" data-sort="${key}" aria-pressed="${sort===key}">${label}</button>`;
   body=`<div class="info">${esc(o.id)} · ${esc(ui().loc(service(o.serviceId)?.title))} · ${o.level} · ${ui().rangeLabel(o.level)}</div>
@@ -390,7 +390,13 @@ function restoreNavigation(event){
   navigate(entry.route,entry.orderId,entry.department);
  }finally{navigation.restoring=false;savePersona();}
 }
-function render(keepScroll=false){let scroll=window.scrollY;rememberNavigation();show();if(!keepScroll)window.scrollTo(0,0);else window.scrollTo(0,scroll);}
+let lastPaintKey='';
+function render(keepScroll=false){let scroll=window.scrollY;rememberNavigation();show();
+ // the enter animation plays only on a real change of page, never on an update in place
+ const key=state.route+'|'+(state.orderId||'')+'|'+(state.uid||''),main=document.querySelector('#content');
+ if(main&&key!==lastPaintKey&&!state.modal){main.classList.add('is-entering');setTimeout(()=>main.classList.remove('is-entering'),420);}
+ lastPaintKey=key;
+ if(!keepScroll)window.scrollTo(0,0);else window.scrollTo(0,scroll);}
 const roleRoutes={business:['rules','dashboard','catalog','customer-finance','orders','messages','notifications','profile','order-detail','faq','about'],performer:['rules','dashboard','opportunities','mytasks','screening','portfolio','earnings','messages','notifications','profile','order-detail','faq','about'],admin:['rules','dashboard','admin-orders','admin-performers','admin-screening','disputes','finance','messages','notifications','profile','order-detail','faq','about','data']};
 const demoActor=role=>{
  const actors=d().users.filter(user=>user.role===role&&user.demo);

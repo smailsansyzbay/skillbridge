@@ -310,7 +310,7 @@ function dashboardSkills(account){
  }).join('');
 }
 // The dashboard answers one question first: what needs me now. Built from the same rule as the strip on the order page.
-const stepChip=o=>{const step=SBData.stepWindow(o);if(!step||SBData.isSample(o))return '';const left=Date.parse(step.until)-Date.now();return `<span class="agenda-time${left>0?'':' is-over'}" title="${h(L('до','дейін','until')+' '+date(step.until))}">${h(timeLeft(left))}</span>`;};
+const stepChip=o=>{const step=SBData.stepWindow(o);if(!step||SBData.isSample(o))return '';const left=Date.parse(step.until)-Date.now();return `<span class="agenda-time${left>0?'':' is-over'}" title="${h(L('до','дейін','until')+' '+date(step.until))}">${h(windowLeft(step.until))}</span>`;};
 function agenda(orders){
  const open=orders.filter(o=>!SBData.isSample(o)).map(o=>({o,move:orderMove(o,'plain')})).filter(item=>item.move.kind!=='closed'&&item.move.text);
  const mine=open.filter(item=>item.move.kind==='mine'),waiting=open.filter(item=>item.move.kind==='waiting');
@@ -791,7 +791,8 @@ function deckTimeline(o){
  const closedAt=['refunded','cancelled'].includes(o.status)?(o.delivery?4:o.paidAt||o.demoPayment?3:o.chosenAt?2:1):-1;
  const current=closedAt>=0?closedAt:o.status==='disputed'?(o.delivery?4:3):stages.findIndex(([, ,states])=>states.includes(o.status));
  const finished=o.status==='completed'||customer&&settled(o.status);
- return `<ol class="defense-timeline" data-steps="${stages.length}" tabindex="0" aria-label="${h(L('Этапы заказа','Тапсырыс кезеңдері','Order steps'))}">${stages.map(([,label],index)=>`<li class="${index<current||finished?'reached done':index===current?(closedAt>=0?'reached stopped':'reached'):''}"${index===current&&!finished?' aria-current="step"':''}><span class="step-dot">${index<current||finished?'✓':index===current&&closedAt>=0?'×':index+1}</span><span class="step-label">${h(label)}</span></li>`).join('')}</ol>${current>=0?`<div class="mobile-stepper"><strong>${L(`Шаг ${current+1} из ${stages.length}`,`${stages.length} қадамның ${current+1}-і`,`Step ${current+1} of ${stages.length}`)} · ${h(stages[current][1])}</strong><progress value="${current+1}" max="${stages.length}" aria-label="${h(stages[current][1])}"></progress></div>`:''}`;
+ const endLabel=o.status==='refunded'?L('Возврат','Қайтару','Refund'):L('Отменён','Тоқтатылды','Cancelled');
+ return `<ol class="defense-timeline" data-steps="${stages.length}" tabindex="0" aria-label="${h(L('Этапы заказа','Тапсырыс кезеңдері','Order steps'))}">${stages.map(([,label],index)=>{const end=closedAt>=0&&index===stages.length-1;return `<li class="${end?'reached is-refund':index<current||finished?'reached done':index===current?(closedAt>=0?'reached stopped':'reached'):''}"${index===current&&!finished&&closedAt<0?' aria-current="step"':''}><span class="step-dot">${end?'↩':index<current||finished?'✓':index===current&&closedAt>=0?'×':index+1}</span><span class="step-label">${h(end?endLabel:label)}</span></li>`;}).join('')}</ol>${current>=0?`<div class="mobile-stepper"><strong>${L(`Шаг ${current+1} из ${stages.length}`,`${stages.length} қадамның ${current+1}-і`,`Step ${current+1} of ${stages.length}`)} · ${h(closedAt>=0?stages[current][1]+' → '+endLabel:stages[current][1])}</strong><progress value="${closedAt>=0?stages.length:current+1}" max="${stages.length}" aria-label="${h(stages[current][1])}"></progress></div>`:''}`;
 }
 function orderTracker(o){
  const sla=SBData.sla(o);
@@ -827,7 +828,7 @@ function scopeHistory(o){
 }
 function resultLink(delivery){
  const url=SBData.deliveryLink(delivery?.link);
- return url?`<p><a href="${h(url)}" target="_blank" rel="noopener noreferrer">${L('Открыть результат','Нәтижені ашу','Open deliverable')}</a></p>`:'';
+ return url?`<p><a class="result-link" href="${h(url)}" target="_blank" rel="noopener noreferrer">${L('Открыть результат','Нәтижені ашу','Open the result')}<span aria-hidden="true">↗</span><span class="sr-only">${L('(в новой вкладке)','(жаңа қойындыда)','(opens in a new tab)')}</span></a></p>`:'';
 }
 function deliveryAttachment(file){
  if(!file?.name)return '';
@@ -875,7 +876,10 @@ if(r==='admin'){
  if(o.status==='split_done')actions.push(action(L('Запланировать выплату','Төлемді жоспарлау','Schedule payout'),'schedule-payout'));
  if(o.status==='payout_pending')actions.push(action(t('releasePayout'),'release'));
 }
-const primary=actions.findIndex(markup=>/data-action="(?:open-assign|open-pay|start-work|open-submit|client-approve)"/.test(markup));
+// Withdrawing the publication consent is a rare, quiet action: it never leads the row.
+const consent=actions.findIndex(markup=>/data-action="withdraw-consent"/.test(markup));
+if(consent>=0){const [quiet]=actions.splice(consent,1);actions.push(quiet.replace('class="btn ','class="btn btn-ghost btn-sm '));}
+const primary=actions.findIndex(markup=>/data-action="(?:open-assign|open-pay|start-work|open-submit|client-approve|open-review|repeat-case)"/.test(markup));
 if(primary>=0){
  const [main]=actions.splice(primary,1);
  return `<div class="order-primary">${main}</div><div class="order-secondary">${actions.join('')}</div>`;
@@ -998,6 +1002,11 @@ const timeLeft=ms=>{
  const span=hours>=48?L(`${days} дн.`,`${days} күн`,`${days} days`):L(`${hours} ч`,`${hours} сағ`,`${hours} h`);
  return ms>0?L(`осталось ${span}`,`${span} қалды`,`${span} left`):L(`время вышло ${span} назад`,`уақыт ${span} бұрын бітті`,`time ran out ${span} ago`);
 };
+// Windows are set in working days, so the time left is printed in working days too; under two of them, in hours.
+const windowLeft=until=>{
+ const ms=Date.parse(until)-Date.now(),days=ms>0?SBData.workingDaysLeft(until):0;
+ return ms>0&&days>=2?L(`осталось ${days} раб. дн.`,`${days} жұмыс күні қалды`,`${days} working days left`):timeLeft(ms);
+};
 // Which window of the order runs now (T-10). Demo time moves only with real time or the admin "advance" button.
 function stepTimer(o){
  const step=SBData.stepWindow(o);
@@ -1005,7 +1014,7 @@ function stepTimer(o){
  const left=Date.parse(step.until)-Date.now(),w=config.stepWindows;
  const names={offers:L('Окно откликов','Өтінімдер терезесі','Offer window'),choose:L('Выбор исполнителя','Орындаушыны таңдау','Choosing a performer'),pay:L('Оплата после выбора','Таңдаудан кейінгі төлем','Payment after the choice'),work:L('Срок сдачи','Тапсыру мерзімі','Delivery deadline'),review:L('Приёмка по чек-листу','Чек-лист бойынша қабылдау','Acceptance by checklist'),failure:L('Выбор клиента: возврат или повторная публикация','Клиенттің таңдауы: қайтару немесе қайта жариялау','Client\'s choice: refund or re-posting'),dispute:L('Решение администратора по спору','Дау бойынша әкімші шешімі','Admin decision on the dispute')};
  const after={offers:L('после этого клиент продлевает окно или меняет задачу','содан кейін клиент терезені ұзартады немесе тапсырманы өзгертеді','then the client extends the window or changes the task'),choose:L('после этого клиент получает напоминание; исполнитель может отозвать отклик','содан кейін клиентке еске салынады; орындаушы өтінімін қайтарып ала алады','then the client is reminded; a performer may withdraw the offer'),pay:L('без оплаты выбор снимается, исполнитель свободен','төленбесе таңдау алынады, орындаушы бос','without payment the choice is released and the performer is free'),work:L('при срыве срока клиент выбирает возврат или повторную публикацию с приоритетом','мерзім бұзылса, клиент қайтаруды немесе басымдықпен қайта жариялауды таңдайды','if missed, the client chooses a refund or re-posting with priority'),review:L('молчание = принято','үнсіздік = қабылданды','silence means accepted'),failure:L('без выбора несданный заказ возвращается клиенту полностью','таңдау жасалмаса, тапсырылмаған тапсырыс клиентке толық қайтарылады','with no choice an undelivered order is refunded to the client in full'),dispute:L('решение по пунктам чек-листа','шешім чек-лист тармақтары бойынша','the decision follows the checklist items')};
- return `<div class="step-timer ${left>0?'':'is-over'}" data-step-timer="${step.kind}"><span class="step-timer-icon">${ico('clock')}</span><div><strong>${h(names[step.kind])} · ${h(timeLeft(left))}</strong><p>${L('до','дейін','until')} ${h(date(step.until))} — ${h(after[step.kind])}</p>${o.lateDelivery&&step.kind==='review'?`<p class="late-note" data-late-delivery>${L('Результат сдан после срока: отметка записана в паспорт исполнителя. Вы можете принять его по чек-листу либо выбрать возврат или повторную публикацию.','Нәтиже мерзімнен кейін тапсырылды: белгі орындаушы паспортына жазылды. Оны чек-лист бойынша қабылдай аласыз не қайтаруды немесе қайта жариялауды таңдай аласыз.','The result was delivered after the deadline: the mark is recorded in the performer passport. You may accept it by the checklist or choose the refund or re-posting.')}</p>`:''}</div></div>`;
+ return `<div class="step-timer ${left>0?'':'is-over'}" data-step-timer="${step.kind}"><span class="step-timer-icon">${ico('clock')}</span><div><strong>${h(names[step.kind])} · ${h(windowLeft(step.until))}</strong><p>${L('до','дейін','until')} ${h(date(step.until))} — ${h(after[step.kind])}</p>${o.lateDelivery&&step.kind==='review'?`<p class="late-note" data-late-delivery>${L('Результат сдан после срока: отметка записана в паспорт исполнителя. Вы можете принять его по чек-листу либо выбрать возврат или повторную публикацию.','Нәтиже мерзімнен кейін тапсырылды: белгі орындаушы паспортына жазылды. Оны чек-лист бойынша қабылдай аласыз не қайтаруды немесе қайта жариялауды таңдай аласыз.','The result was delivered after the deadline: the mark is recorded in the performer passport. You may accept it by the checklist or choose the refund or re-posting.')}</p>`:''}</div></div>`;
 }
 // One bar for the whole client price: the fee, the withholdings and the amount on the performer's card.
 function moneyTrail(pricing){

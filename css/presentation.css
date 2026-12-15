@@ -1024,3 +1024,75 @@ body{background:radial-gradient(ellipse at 5% 10%,#e2efd6 0,transparent 45%),rad
 
 /* Round 5 — the rules-map link matches the other navigation items */
 .toplinks a { font-size: 13px; padding: 12px 2px; }
+
+/* ===== Round 5 — motion system: three durations, one easing ===== */
+:root{--m-1:120ms;--m-2:180ms;--m-3:240ms;--m-ease:cubic-bezier(.2,.8,.2,1)}
+@keyframes sb-rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes sb-pop{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes sb-sheet{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+@keyframes sb-fade{from{opacity:0}to{opacity:1}}
+@keyframes sb-tick{0%{transform:scale(.6)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+#content.is-entering>*{animation:sb-rise var(--m-2) var(--m-ease) both}
+#content.is-entering>*:nth-child(2){animation-delay:30ms}
+#content.is-entering>*:nth-child(3){animation-delay:60ms}
+#content.is-entering>*:nth-child(n+4){animation-delay:90ms}
+.modal-overlay{animation:sb-fade 160ms linear both}
+.modal{animation:sb-pop var(--m-3) var(--m-ease) both}
+.btn:active:not(:disabled){transform:scale(.98)}
+@media (prefers-reduced-motion:reduce){
+  #content.is-entering>*,.modal,.modal-overlay{animation:none!important}
+  .btn:active:not(:disabled){transform:none}
+}
+
+/* ===== Round 5 — defects from the design review ===== */
+/* strip headline no longer collapses to one word per line beside a long caption */
+@media (min-width:901px){.order-move{grid-template-columns:minmax(280px,1fr) fit-content(56%)}}
+.order-move .order-controls>.caption,.order-move .order-secondary>.caption{max-width:52ch}
+/* "why" pill and rule link on phones */
+@media (max-width:640px){
+  .rule-link{display:inline-flex;position:relative;padding:4px 10px;white-space:nowrap}
+  .rule-link::after{content:"";position:absolute;inset:-10px -6px}
+  .rule-where{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0;white-space:nowrap}
+}
+/* dialog forms: breathing room between fields, one label size */
+.modal form>:is(.field,.info,fieldset,.caption)+:is(.field,.info,fieldset){margin-top:14px}
+.modal .field>label,.modal label.field{font-size:13px;font-weight:600}
+.modal label.field>:is(input,select,textarea){font-size:15px;font-weight:400}
+/* checkout consent reads as one sentence */
+.checkout-consent{align-items:flex-start;gap:12px;line-height:1.5}
+.checkout-consent input{margin:2px 0 0;flex:none}
+.checkout-consent>div{min-width:0}
+.checkout-policy{display:inline;min-height:0;padding:0;white-space:normal;text-align:left}
+@media (max-width:640px){.checkout-policy{line-height:2}}
+/* client criteria keep their line breaks */
+.order-main-section dd{white-space:pre-line}
+/* contrast: the legacy blue-grey muted colour was below 4.5:1 */
+:root{--muted:#436157}
+.tier-total,.catalog-breadcrumb :is(a,strong),.catalog-results-head span,.order-form-intro p,.requirement-list span,.passport-head .eyebrow,.passport-state.is-ready,.finance-page p.warn,section.surface>p.warn,.inbox-segment,.inbox-thread-person,.inbox-thread-bottom span,.inbox-head-info span,.inbox-open-order span,.inbox-feed-empty p,.inbox-compose-bottom span,.inbox-compose-foot span,.inbox-save-status{color:#436157;opacity:1}
+.inbox-segment.selected{color:var(--sb-primary)}
+.footer-admin{color:#4b6652;opacity:1}
+/* tap targets on phones */
+@media (max-width:760px){
+  .topnav .brand{min-height:44px}
+  .landing-menu>summary,.lang-switch{min-width:44px;min-height:44px}
+  .header-demo{min-height:44px;display:inline-flex;align-items:center}
+  .journey-link{display:inline-flex;align-items:center;min-height:44px}
+  .department-tabs a{min-height:44px;display:inline-flex;align-items:center}
+  .model-contacts input{min-height:44px}
+  .history-button:disabled{display:none}
+  .app-header .header-left .header-title{display:block;font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:none}
+}
+/* stat tile with an empty caption keeps the height of its neighbours */
+.stat .bottomline:empty::before{content:"\00a0"}
+/* a refunded or cancelled order ends its line of steps */
+.defense-timeline li.is-refund .step-dot{background:#c98a5a;color:#fff;border-color:#c98a5a}
+.defense-timeline li[aria-current="step"] .step-dot{animation:sb-tick var(--m-3) var(--m-ease) both}
+@media (prefers-reduced-motion:reduce){.defense-timeline li[aria-current="step"] .step-dot{animation:none}}
+/* the delivered result is the thing to open: it looks like a button */
+.result-link{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--sb-primary);border-radius:10px;font-weight:700;color:var(--sb-primary);text-decoration:none;transition:background-color var(--m-1) linear}
+.result-link:hover{background:#eaf2e8}
+/* file inputs: a button in the site's style instead of the browser's own */
+.modal input[type=file]{width:100%;font-size:13px}
+.modal input[type=file]::file-selector-button{font:600 13px var(--deck-detail);color:var(--sb-primary);background:#fff;border:1px solid var(--deck-line);border-radius:8px;padding:8px 12px;margin-right:10px;cursor:pointer}
+/* the action row of a long dialog stays in reach on desktop too */
+@media (min-width:641px){.modal .modal-footer{position:sticky;bottom:0;z-index:2;background:#fcfdf9;padding:12px 0;border-top:1px solid var(--deck-line)}}

@@ -31,6 +31,18 @@ function notify(uid,key,params,type='info'){
  if(unique&&st().notifications.some(n=>n.userId===uid&&n.key===key&&n.params?.orderId===params?.orderId))return;st().notifications.unshift({id:id('nt'),userId:uid,type,key,params,createdAt:now(),read:false});}
 function notifyAdmin(key,params){st().users.filter(x=>x.role==='admin').forEach(x=>notify(x.id,key,params));}
 const calendarDeadline=(hours,from=Date.now())=>new Date(from+hours*3600000).toISOString();
+// Working days from now to a moment, on the same calendar as workingDeadline: the days after today up to and including the last day.
+function workingDaysLeft(until,from=Date.now()){
+ const settings=st().settings,holidays=new Set(settings.nonWorkingDates||[]);
+ const formatter=new Intl.DateTimeFormat('en-CA',{timeZone:settings.timezone||'Asia/Almaty',year:'numeric',month:'2-digit',day:'2-digit'});
+ const keyOf=value=>{const parts=Object.fromEntries(formatter.formatToParts(value).map(part=>[part.type,part.value]));return parts.year+'-'+parts.month+'-'+parts.day;};
+ const working=key=>{const day=new Date(key+'T00:00:00Z').getUTCDay();return day!==0&&day!==6&&!holidays.has(key);};
+ const end=keyOf(new Date(until));let key=keyOf(new Date(from)),count=0;
+ if(key>=end)return 0;
+ const cursor=new Date(key+'T00:00:00Z');
+ for(let guard=0;guard<400&&key<end;guard++){cursor.setUTCDate(cursor.getUTCDate()+1);key=cursor.toISOString().slice(0,10);if(working(key))count++;}
+ return count;
+}
 function workingDeadline(days,from=Date.now()){
  const settings=st().settings;
  const formatter=new Intl.DateTimeFormat('en-CA',{timeZone:settings.timezone||'Asia/Almaty',year:'numeric',month:'2-digit',day:'2-digit'});
@@ -905,5 +917,5 @@ function stats(uid){
   complete:orders.filter(o=>o.status==='completed').length,pending:orders.filter(o=>['qa_review','client_review','disputed'].includes(o.status)).length,
   unread:data.notifications.filter(x=>x.userId===uid&&!x.read).length,payouts:total('performer_net_payout'),commissions:total('platform_commission')};
 }
-window.SBData={failureSince,failureUntil,lateChoiceOpen,extensionOpen,withdrawOffer,refuse,requestExtension,extendOffers,stepWindow,failureKind,categoryRecord,levelProgress,submitLevelAssignment,reviewLevelAssignment,levelAssignments,assignmentSize,hasContacts,pilotFacts,setPilotContacts,deadlineChoice,deadlineMissed,choose,offers,applied,repeatCount,repeatLimitReached,accessLevel,requiredAccessLevel,canTake,canReplace,deliveryFileKind,deliveryLink,isSample,isWorkSample,inPilotSession,acceptDemoContract,submitDemoDelivery,acceptDemoDelivery,operations,responsible,calendarDeadline,drafts,saveDraft,duplicateDraft,deleteDraft,convertDraft,askClarification,answerClarification,respondToDispute,decideScope,reviewBrief,analytics,disputeReasons,withdrawConsent,canApprove,canPay,decideApproval,companyKey,answerDeadline,sla,customerRevisions,requestQaCall,reviewPractical,performerStanding,canSeeCase,quote,chargeQuote,criteriaFor,sendQuote,answerQuote,decline,split,schedulePayout,processDue,user,service,order,hasRole,visible,qualification,share,commission,priceFor,createOrder,pay,cancel,apply,start,submit,revision,accept,dispute,resolve,release,review,message,unreadMessages,markThreadRead,test,updateProfile,markRead,markAllRead,changeLanguage,getPortfolio,stats,id,workingDeadline};
+window.SBData={failureSince,failureUntil,lateChoiceOpen,extensionOpen,withdrawOffer,refuse,requestExtension,extendOffers,stepWindow,failureKind,categoryRecord,levelProgress,submitLevelAssignment,reviewLevelAssignment,levelAssignments,assignmentSize,hasContacts,pilotFacts,setPilotContacts,deadlineChoice,deadlineMissed,choose,offers,applied,repeatCount,repeatLimitReached,accessLevel,requiredAccessLevel,canTake,canReplace,deliveryFileKind,deliveryLink,isSample,isWorkSample,inPilotSession,acceptDemoContract,submitDemoDelivery,acceptDemoDelivery,operations,responsible,calendarDeadline,drafts,saveDraft,duplicateDraft,deleteDraft,convertDraft,askClarification,answerClarification,respondToDispute,decideScope,reviewBrief,analytics,disputeReasons,withdrawConsent,canApprove,canPay,decideApproval,companyKey,answerDeadline,sla,customerRevisions,requestQaCall,reviewPractical,performerStanding,canSeeCase,quote,chargeQuote,criteriaFor,sendQuote,answerQuote,decline,split,schedulePayout,processDue,user,service,order,hasRole,visible,qualification,share,commission,priceFor,createOrder,pay,cancel,apply,start,submit,revision,accept,dispute,resolve,release,review,message,unreadMessages,markThreadRead,test,updateProfile,markRead,markAllRead,changeLanguage,getPortfolio,stats,id,workingDeadline,workingDaysLeft};
 })();
