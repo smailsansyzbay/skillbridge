@@ -980,3 +980,6 @@ a.header-demo.is-wide b{display:inline-grid;place-items:center;padding:4px 9px;b
 .model-track i.is-gate{background:#143d32;width:3px;top:-5px;height:22px}
 .money-seg,.money-trail-bar>span,.calc-bar>span{transition:flex-grow .3s ease,width .3s ease}
 @media(prefers-reduced-motion:reduce){.money-seg,.money-trail-bar>span,.calc-bar>span{transition:none}}
+
+.bell-dot{position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:#e47b57;box-shadow:0 0 0 2px #f7f5ef}
+body{background:radial-gradient(ellipse at 5% 10%,#e2efd6 0,transparent 45%),radial-gradient(ellipse at 95% 65%,#deefd7 0,transparent 45%),#f5f0e9;background-attachment:fixed}

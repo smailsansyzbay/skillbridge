@@ -83,3 +83,9 @@ New Kazakh strings: `js/ui.js` (first-steps card `journey`, landing calculator, 
 | на пилоте | пилотта |
 | три основания возврата | қайтарудың үш негізі |
 | куда уходит каждый тенге | әр теңге қайда кетеді |
+
+## Round 4 (15 Dec 2026, T-15)
+
+New or rewritten Kazakh strings: `js/ui.js` — `orderMove` (the strip at the top of the order page: «Сіздің кезегіңіз», «Күтеміз», «Қорытынды» and every sentence under them), `pilotNotes`, rules `windows`, `checklist`, `failure`, `refund`, `contacts`, `repeat`, `price`, the refund policy, failure statuses, test states, the finance rows; `js/app.js` — `doneText` (confirmations), `invalidText` (validation), the dispute dialog, the order form labels; `js/messages.js` — `disputeOpenedPerformer`, `failureAutoRefundPerformer`, `orderDeclinedByCompany`, `practicalApproved`, `practicalDeclined`, `personalDataInBrief`, `disputeCriterion`.
+
+«Тапсырыс беруші» was replaced by «клиент» in every Kazakh string by script, with case endings from a table (клиентке, клиенттің, клиентті, клиенттен, клиентпен, клиентте, клиенттер): check the endings in context.
