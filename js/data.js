@@ -232,7 +232,7 @@ function sendQuote(actor,oid,level){return mutate(()=>{
  const checks={
   ru:['Результат и объём соответствуют индивидуальному брифу','Формат и источники соответствуют договорённости','Файлы или ссылки доступны клиенту'],
   kz:['Нәтиже мен көлем жеке брифке сәйкес','Пішім мен дереккөздер келісімге сәйкес','Файлдар немесе сілтемелер клиентке қолжетімді'],
-  en:['Result and scope match the custom brief','Format and sources match the agreement','Files or links are accessible to the customer']
+  en:['Result and scope match the custom brief','Format and sources match the agreement','Files or links are accessible to the client']
  };
  const own=o.clientCriteria||[];
  for(const language of Object.keys(checks))checks[language]=[...checks[language],...own];

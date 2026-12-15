@@ -92,7 +92,7 @@ function modalContent(){const m=state.modal;if(!m)return '';const uid=state.uid,
  case 'account':{
   title=term('Демо: выберите вымышленный профиль — регистрации нет','Демо: ойдан шығарылған профильді таңдаңыз — тіркелу жоқ','Demo: pick a fictional profile — no sign-up');wide=true;
   const roles=m.role?[m.role]:['business','performer','admin'];
-  const items=accounts=>accounts.map(user=>`<button type="button" class="select-account" data-action="switch-account" data-uid="${esc(user.id)}"><span class="avatar">${esc(ui().displayName(user).slice(0,2))}</span><span class="name"><strong>${esc(ui().displayName(user))}</strong><small>${esc([ui().loc(user.companyLabel)||user.company||ui().loc(user.field),ui().personaDetails(user),ui().loc(user.bio)].filter(Boolean).join(' · '))}</small></span><span aria-hidden="true">→</span></button>`).join('');
+  const items=accounts=>accounts.map(user=>`<button type="button" class="select-account" data-action="switch-account" data-uid="${esc(user.id)}"><span class="avatar">${esc(ui().displayName(user).slice(0,2))}</span><span class="name"><strong>${esc(ui().displayName(user))}</strong><small>${esc([ui().loc(user.companyLabel)||user.company||ui().loc(user.field),ui().personaDetails(user),user.id==='a1'&&user.bio==='Демо-оператор платформы.'?term('Демо-оператор платформы.','Платформаның демо операторы.','Demo operator of the platform.'):ui().loc(user.bio)].filter(Boolean).join(' · '))}</small></span><span aria-hidden="true">→</span></button>`).join('');
   body=`<div class="demo-account-groups">${roles.map(role=>{
    const accounts=d().users.filter(user=>user.role===role);
    const support=accounts.filter(user=>['demo-employee','demo-approver','demo-dana-director'].includes(user.id));
