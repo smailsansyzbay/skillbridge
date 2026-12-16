@@ -1,5 +1,5 @@
 {
-  "meta": {"appName": "SkillBridge", "schemaVersion": 9, "demoMode": true, "example": true},
+  "meta": {"appName": "SkillBridge", "schemaVersion": 10, "demoMode": true, "example": true},
   "settings": {"language": "ru"},
   "users": [
     {"id": "p-example", "role": "performer", "name": "Меруерт К.", "company": "", "field": "Электронные таблицы", "bio": "Работаю с табличными данными.", "skills": [], "available": true, "selfEmployed": true, "demo": true}

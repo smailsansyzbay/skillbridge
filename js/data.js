@@ -914,7 +914,7 @@ function analytics(scope=()=>true){
   cash:{held:ledger('held'),refunded:ledger('demo_refund'),gross:ledger('split_performer_gross'),net:ledger('performer_net_payout')}
  };
 }
-// Model v10 assumptions next to what the site has measured (H7). Contacts are entered by hand: sales are personal (F-17).
+// Team model assumptions next to what the site has measured (H7). Contacts are entered by hand: sales are personal (F-17).
 function pilotFacts(scope=()=>true){
  const data=st(),orders=data.orders.filter(o=>!isSample(o)&&scope(o)),paid=orders.filter(o=>(o.demoPayment||o.status==='refunded'&&o.financialSnapshot)&&!o.cancelledBeforeStart);
  const divide=(n,d)=>d?n/d:null,a=config.modelAssumptions;
@@ -927,9 +927,10 @@ function pilotFacts(scope=()=>true){
  return {sample:paid.length,cancelledBeforeStart:orders.filter(o=>o.cancelledBeforeStart).length,mix,averageOrder:divide(paid.reduce((sum,o)=>sum+quote(o).clientTotal,0),paid.length),
   disputes:divide(disputed.length,paid.length),refunds:divide(refunded.length,paid.length),
   ordersPerClient:divide(paid.length,companies.size),payingClients:companies.size,contacts,
-  // The model prices every order at the midpoint of its range; bidding below it lowers the contribution (doc. 32).
+  // Team model: every order costs the fixed package price; the share stays 1 unless a size ever has a range.
   priceToMidpoint:divide(paid.reduce((sum,o)=>{const [low,high]=config.ranges[o.level]||[];return sum+(low?quote(o).clientTotal/((low+high)/2):1);},0),paid.length),
-  payingPerContacts:contacts?companies.size/contacts*a.contacts:null,contribution};
+  // The team model has no contact funnel, so the fact is the share of paying clients among the contacts entered.
+  payingPerContacts:contacts?companies.size/contacts*(a.contacts||1):null,contribution};
 }
 function setPilotContacts(actor,value){return mutate(()=>{
  requireThat(hasRole(actor,'admin'),'insufficientPermissions');
