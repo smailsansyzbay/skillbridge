@@ -27,25 +27,30 @@ const {chromium}=require(process.env.PW_MODULE||'playwright-core');
    await page.goto(base+'?demo=reset&lang='+lang);
    await page.waitForFunction(()=>window.SBData&&document.querySelector('#app')?.children.length>0);
 
-   /* 1. An order with one offer: the strip tells the client to choose, and holds the button. */
+   /* 1. A new order: the strip tells the client to pay the package price (team model: pay first), and holds the button. */
    const id=await page.evaluate(()=>{
     const o=SBData.createOrder('b1',{serviceId:'excel',level:'S',title:'Сводная таблица остатков',brief:'Нужна таблица остатков на один лист по вымышленным данным склада.',
      briefDetails:{acceptance:'50 строк без дубликатов\nФайл XLSX'},structuredBrief:{purpose:'Остатки',sheets:'1',sources:'1',input:'CSV',output:'XLSX',formulas:'SUM',cleaning:'Дубликаты',missing:'Отметить',deliverable:'XLSX'},
      materialsReady:true,materialsRights:true,caseRules:true});
-    SBData.apply('s2',o.id,true,{price:7000,days:2});return o.id;
+    return o.id;
    });
    await as('orders/'+id,'b1');
    const strip=page.locator('[data-order-move]');
    assert.equal(await strip.getAttribute('data-order-move'),'mine');
-   assert.ok(await strip.locator('[data-action="open-assign"]').count()>=1,'the main action sits in the strip');
-   assert.ok(await strip.locator('[data-step-timer]').count()===1,'the timer sits in the strip');
-   await fits();
+   assert.ok(await strip.locator('[data-action="open-pay"]').count()>=1,'the main action sits in the strip');
+      await fits();
    // Tablet and phone: no column of the order page collapses.
    const widths=await page.evaluate(()=>[...document.querySelectorAll('.order-layout>*')].filter(node=>node.offsetParent).map(node=>Math.round(node.getBoundingClientRect().width)));
    assert.ok(widths.length&&widths.every(value=>value>=Math.min(300,width-60)),'order columns keep their width: '+widths.join(','));
 
-   /* 2. Paid order: work starts at once; the performer sees the move, the client waits. */
-   await page.evaluate(id=>{SBData.choose('b1',id,'s2');SBData.pay('b1',id,'card',true);},id);
+   /* 2. Paid order: the admin assigns a student, work starts at once; the student sees the move, the client waits. */
+   await page.evaluate(id=>SBData.pay('b1',id,'card',true),id);
+   await as('orders/'+id,'b1');
+   assert.equal(await strip.getAttribute('data-order-move'),'waiting');
+   await as('orders/'+id,'a1');
+   assert.equal(await strip.getAttribute('data-order-move'),'mine');
+   assert.ok(await strip.locator('[data-action="open-assign"]').count()>=1);
+   await page.evaluate(id=>SBData.assign('a1',id,'s2'),id);
    await as('orders/'+id,'b1');
    assert.equal(await strip.getAttribute('data-order-move'),'waiting');
    assert.equal(await page.locator('[data-action="cancel-before-start"],[data-action="start-work"]').count(),0);
@@ -65,15 +70,21 @@ const {chromium}=require(process.env.PW_MODULE||'playwright-core');
    assert.ok(await page.locator('.modal [aria-invalid="true"]').count()>=1);
    await page.locator('.modal [data-action="close-modal"]').first().click();
 
-   /* 4. A refusal: lists and the strip say that the client chooses; the performer of a refunded order sees no payout. */
+   /* 4. A refusal goes back to the platform (the client waits, the admin assigns another student); a missed deadline is the client's move: a full refund. */
    await page.evaluate(id=>SBData.refuse('s2',id,'Не смогу выполнить задачу в срок.'),id);
+   await as('orders/'+id,'b1');
+   assert.equal(await strip.getAttribute('data-order-move'),'waiting');
+   assert.equal(await strip.locator('[data-action="deadline-refund"]').count(),0);
+   await as('orders/'+id,'a1');
+   assert.equal(await strip.getAttribute('data-order-move'),'mine');
+   await page.evaluate(id=>{SBData.assign('a1',id,'s6');SBData.order(id).deadline=new Date(Date.now()-3600000).toISOString();SBStorage.save();},id);
    await as('orders','b1');
-   assert.ok(await page.locator('[data-failure-status="refusal"]').count()>=1,'the list shows the failure');
+   assert.ok(await page.locator('[data-failure-status="deadline"]').count()>=1,'the list shows the failure');
    await as('orders/'+id,'b1');
    assert.equal(await strip.getAttribute('data-order-move'),'mine');
    assert.ok(await strip.locator('[data-action="deadline-refund"]').count()===1);
    await page.evaluate(id=>SBData.deadlineChoice('b1',id,'refund'),id);
-   await as('orders/'+id,'s2');
+   await as('orders/'+id,'s6');
    assert.equal(await strip.getAttribute('data-order-move'),'closed');
    assert.match(await page.locator('[data-payout-figure]').innerText(),/^0/);
 
@@ -83,11 +94,11 @@ const {chromium}=require(process.env.PW_MODULE||'playwright-core');
    const shared=await page.evaluate(()=>{
     const o=SBData.createOrder('b2',{serviceId:'excel',level:'S',title:'Прайс-лист для сайта',brief:'Нужен прайс-лист на один лист по вымышленным данным магазина.',briefDetails:{},
      structuredBrief:{purpose:'Прайс',sheets:'1',sources:'1',input:'CSV',output:'XLSX',formulas:'SUM',cleaning:'Дубликаты',missing:'Отметить',deliverable:'XLSX'},materialsReady:true,materialsRights:true,caseRules:true});
-    SBData.apply('s2',o.id,true,{price:6000,days:2});return o.id;
+    return o.id;
    });
    await second.goto(base+'?lang='+lang);await second.waitForFunction(()=>window.SBData);
    await as('orders/'+shared,'s2',second);
-   await page.evaluate(id=>{SBData.choose('b2',id,'s2');SBData.pay('b2',id,'card',true);},shared);
+   await page.evaluate(id=>{SBData.pay('b2',id,'card',true);SBData.assign('a1',id,'s2');},shared);
    // Chrome delivers another tab's write within a moment; a person acts later than that. The second tab was opened before
    // the payment and never reloaded: its own action must not roll the payment back.
    const stored=(tab,test)=>tab.waitForFunction(([id,test])=>{const o=JSON.parse(localStorage.getItem('skillbridge_demo_v1')).orders.find(item=>item.id===id);return test==='paid'?o.status==='in_progress':true;},[shared,test]);

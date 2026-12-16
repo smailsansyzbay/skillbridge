@@ -14,26 +14,25 @@ const fields={
   ['deliverable','Ожидаемый результат','Күтілетін нәтиже','Expected deliverable']
  ],
  information:[
-  ['topic','Тема поиска','Іздеу тақырыбы','Research topic'],
-  ['records','Число записей','Жазба саны','Number of records','number'],
-  ['fields','Число полей','Өріс саны','Number of fields','number'],
-  ['topics','Число тем','Тақырып саны','Number of topics','number'],
+  ['topic','Кого ищем: сфера и тип компаний','Кімді іздейміз: компаниялар саласы мен түрі','Who we look for: sector and type of companies'],
+  ['records','Число компаний в базе','Базадағы компания саны','Number of companies in the base','number'],
   ['region','География','География','Geographic scope'],
-  ['sources','Публичные источники','Ашық дереккөздер','Accepted public sources'],
-  ['languages','Языки','Тілдер','Languages'],
-  ['links','Требования к ссылкам','Сілтемелерге қойылатын талаптар','Source link requirements'],
+  ['fields','Данные по каждой компании','Әр компания бойынша деректер','Data for each company'],
+  ['segments','Сегменты','Сегменттер','Segments'],
+  ['sources','Открытые источники','Ашық дереккөздер','Accepted open sources'],
   ['output','Формат результата','Нәтиже пішімі','Output format'],
-  ['exclude','Критерии исключения','Алып тастау шарттары','Exclusion criteria']
+  ['exclude','Кого не включать','Кімді қоспау керек','Who to leave out']
  ],
  content:[
-  ['objective','Вопрос, на который отвечает отчёт','Есеп жауап беретін сұрақ','Question the report answers'],
-  ['formats','Тип отчёта','Есеп түрі','Report type'],
-  ['count','Число обезличенных выгрузок','Иесіздендірілген жүктеме саны','Number of anonymised exports','number'],
-  ['period','Период','Кезең','Period'],
-  ['metrics','Показатели','Көрсеткіштер','Metrics'],
-  ['source','Источник данных','Дерек көзі','Data source'],
-  ['output','Формат результата','Нәтиже пішімі','Output format'],
-  ['exclude','Данные, которые нельзя передавать','Беруге болмайтын деректер','Data that must not be shared']
+  ['kind','Что написать: посты, контент-план или КП','Не жазу керек: жарияланымдар, контент-жоспар немесе КҰ','What to write: posts, a content plan or a proposal'],
+  ['posts','Постов или объявлений','Жарияланым не хабарландыру саны','Posts or ads','number'],
+  ['topics','Тем в контент-плане','Контент-жоспардағы тақырып саны','Topics in the content plan','number'],
+  ['pages','Страниц коммерческого предложения','Коммерциялық ұсыныс беттері','Pages of the commercial proposal','number'],
+  ['product','О каком продукте или услуге','Қандай өнім не қызмет туралы','Product or service'],
+  ['audience','Для кого','Кімге арналған','Audience'],
+  ['channel','Где опубликуют','Қайда жарияланады','Where it is published'],
+  ['language','Язык','Тіл','Language'],
+  ['output','Формат результата','Нәтиже пішімі','Output format']
  ],
  prices:[
   ['category','Категория товаров или услуг','Тауар немесе қызмет санаты','Product or service category'],
@@ -61,7 +60,7 @@ const fields={
 const limits=Object.fromEntries(Object.entries(window.SBModel.config.packages).map(([id,tiers])=>[
  id,Object.fromEntries(Object.entries(tiers).map(([level,tier])=>[level,tier.limits]))
 ]));
-const required=(id,key)=>({excel:['sheets'],information:['records','fields'],content:['count'],prices:['count','sources'],catalog:['count']})[id]?.includes(key);
+const required=(id,key)=>({excel:['sheets'],information:['records'],content:['kind'],prices:['count','sources'],catalog:['count']})[id]?.includes(key);
 function validate(serviceId,level,custom,values){
  const definitions=fields[serviceId]||[];
  const brief=Object.fromEntries(definitions.map(([key])=>[key,String(values?.[key]??'').trim()]));

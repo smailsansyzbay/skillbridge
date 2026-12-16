@@ -4,29 +4,32 @@
 @font-face{font-family:"SB Label";src:url("../assets/fonts/sb-label.woff2") format("woff2");font-weight:100 900;font-display:swap}
 
 :root{
-  /* Deck palette */
-  --b-forest:#143d32;     /* primary, headings, dark panels */
-  --b-ink:#17251e;        /* body text */
-  --b-deep:#0e2a22;       /* darkest panel */
-  --b-muted:#5f7168;      /* secondary text, labels */
-  --b-muted-2:#4f6359;
-  --b-sage:#9db5a7;
-  --b-mint-line:#c5d9ca;
-  --b-line:#d2ddd5;
-  --b-mint:#e3ede5;       /* soft panels */
-  --b-mint-2:#eef6ee;
-  --b-paper:#f4f5f0;
-  --b-card:#ffffff;
-  --b-lime:#c4f06c;       /* the one accent */
-  --b-lime-soft:#eef7d9;
-  --b-green:#1b7a4b;      /* positive */
+  /* Team deck palette (brief 64): indigo, cream, orange. Token names kept from the visual pass. */
+  --b-forest:#2d2b9d;     /* indigo: primary, dark panels */
+  --b-ink:#1a194a;        /* headings */
+  --b-body:#3c3a6a;       /* body text */
+  --b-deep:#15143f;       /* darkest panel */
+  --b-muted:#5755b0;      /* secondary text */
+  --b-muted-2:#3c3a6a;
+  --b-sage:#9e9cd6;
+  --b-mint-line:#8e8bdf;  /* lines */
+  --b-line:#c7c5ef;
+  --b-mint:#e6e5f7;       /* lavender: soft panels */
+  --b-mint-2:#efeef9;
+  --b-paper:#f6f3ed;      /* cream */
+  --b-card:#fcfbf8;
+  --b-orange:#f1701b;     /* accent: big figures, fills */
+  --b-lime:#fe9951;       /* accent on indigo and under dark text */
+  --b-lime-soft:#fdede3;
+  --b-accent-text:#b74f0b;/* accent text on light */
+  --b-green:#1b7a4b;      /* positive (status) */
   --b-green-soft:#dcefe2;
-  --b-red:#a8442b;        /* terracotta: warnings, refunds */
-  --b-red-soft:#f5e0d9;
+  --b-red:#b3261e;        /* errors, refunds */
+  --b-red-soft:#f6dcda;
   --b-amber:#a86400;
   --b-amber-ink:#6b4300;
   --b-amber-soft:#f6e7c8;
-  --b-grid:rgba(20,61,50,.06);
+  --b-grid:rgba(45,43,157,.06);
 
   /* Deck type */
   --b-mono:"SB Sans","JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
@@ -38,7 +41,7 @@
 }
 
 /* ---------- Type: the deck's mono, tightened the way the deck tightens it ---------- */
-html body,html body.workspace-active,body.workspace-active .modal{font-family:var(--b-mono);letter-spacing:-.02em;word-spacing:-.12em;font-feature-settings:normal;font-variant-ligatures:none;color:var(--b-ink)}
+html body,html body.workspace-active,body.workspace-active .modal{font-family:var(--b-mono);letter-spacing:-.02em;word-spacing:-.12em;font-feature-settings:normal;font-variant-ligatures:none;color:var(--b-body)}
 button,input,select,textarea{letter-spacing:inherit;word-spacing:inherit}
 :is(h1,h2,h3,h4),.app-shell :is(h1,h2,h3,h4),.modal :is(h1,h2,h3,h4){font-family:var(--b-mono);font-weight:600;letter-spacing:-.04em;word-spacing:-.2em}
 .landing-hero h1,.hero-left h1{font-weight:600;letter-spacing:-.05em;word-spacing:-.22em}
@@ -54,7 +57,7 @@ em{word-spacing:0}
 
 /* The catalog's "work we do not take" list reads as the same pill as on the landing page */
 :is(.department-grid,.catalog-task-grid,.work-examples)~details{margin:18px 0 6px}
-:is(.department-grid,.catalog-task-grid,.work-examples)~details>summary{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border:1px solid rgba(20,61,50,.18);border-radius:999px;font-weight:600;color:var(--b-forest);list-style:none;background:var(--b-card)}
+:is(.department-grid,.catalog-task-grid,.work-examples)~details>summary{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border:1px solid rgba(45,43,157,.18);border-radius:999px;font-weight:600;color:var(--b-forest);list-style:none;background:var(--b-card)}
 :is(.department-grid,.catalog-task-grid,.work-examples)~details>summary::-webkit-details-marker{display:none}
 :is(.department-grid,.catalog-task-grid,.work-examples)~details>summary::after{content:"+";font-weight:400}
 :is(.department-grid,.catalog-task-grid,.work-examples)~details[open]>summary::after{content:"−"}
@@ -79,3 +82,6 @@ body.workspace-active .app-shell .main-area{background-color:var(--b-paper);back
   .order-tab{flex:1 0 auto;padding:0 12px;font-size:13px}
   .order-tabs{max-width:none}
 }
+
+/* Team palette: the time and ticks inside the client's own (indigo) message bubble stay light */
+body .app-shell .mine .inbox-message-bubble :is(.inbox-message-meta,.inbox-message-meta time,.inbox-message-meta span,.inbox-message-author){color:#d4d3f4!important}

@@ -7,10 +7,13 @@ const {chromium}=require(process.env.PW_MODULE||'playwright-core');
 
 const scenarios=[
  {lang:'ru',text:'Найти 20 поставщиков упаковки в Алматы и собрать их цены, минимальную партию и доставку',sid:'prices'},
- {lang:'ru',text:'Собрать цены на 80 товаров у 3 конкурентов на Kaspi',sid:'information'},
+ // Team catalog: competitor prices belong to «Цены поставщиков и конкурентов», reports to «Таблицы и прайсы».
+ {lang:'ru',text:'Собрать цены на 80 товаров у 3 конкурентов на Kaspi',sid:'prices'},
  {lang:'en',text:'Build a monthly sales summary in Excel: 2 sheets and 3 charts',sid:'excel',level:'M'},
- {lang:'kz',text:'Сату және жарнама бойынша 3 жүктемеден есеп дайындау керек',sid:'content'},
- {lang:'ru',text:'Заполнить 25 карточек товаров для интернет-магазина на русском и казахском',sid:'catalog',level:'M'}
+ {lang:'kz',text:'Сату және жарнама бойынша 3 жүктемеден есеп дайындау керек',sid:'excel'},
+ {lang:'ru',text:'Найти 50 потенциальных клиентов: кофейни Алматы с контактами',sid:'information',level:'M'},
+ {lang:'ru',text:'Написать 3 поста для Instagram о новой коллекции',sid:'content',level:'S'},
+ {lang:'ru',text:'Заполнить 25 карточек товаров для интернет-магазина на русском и казахском',sid:'catalog',level:'L'}
 ];
 
 (async()=>{
@@ -88,11 +91,11 @@ const scenarios=[
     const scope=await page.evaluate(()=>{const st=SBBriefAssistant.state();return SBData.service(st.sid).levels[st.level].deliverable;});
     const order=await publish();
     assert.equal(order.serviceId,scenario.sid);
-    assert.equal(order.status,'open_for_performers');
+    assert.equal(order.status,'awaiting_payment','team model: the client pays the package next');
     assert.ok(order.acceptances.some(a=>a.doc==='offer')&&order.acceptances.some(a=>a.doc==='case-rules'),'consents recorded on the order');
     assert.equal(order.materials?.kind,'link');assert.equal(order.materials.value,'https://example.com/skillbridge-demo/source.xlsx');
     for(const lang of ['ru','kz','en'])assert.notEqual(order.checklist[lang][0],scope[lang],'the size scope line is not a checklist item');
-    assert.equal(order.price,null,'the assistant never sets the price');
+    assert.equal(order.price,await page.evaluate(level=>SBModel.config.packagePrice[level],order.level),'the price is the fixed package price');
     assert.match(await page.locator('#toast-root').innerText(),new RegExp(order.id));
    }
 
@@ -109,6 +112,7 @@ const scenarios=[
    await next();
    assert.equal(await page.locator('#bb-root .bb-notice.is-error').count(),1,'blocks a scope that does not fit');
    await page.locator('#bb-root [data-bb-pick-level]').click();
+   // Team catalog: S holds up to 30 items; M (quotes of up to 10 suppliers) sets no item count, so 80 items from 3 suppliers is M.
    assert.equal((await page.evaluate(()=>window.SBBriefAssistant.state())).level,'M');
    await next();
    await page.waitForFunction(()=>!document.querySelector('.bb-shell'));
@@ -117,7 +121,7 @@ const scenarios=[
    assert.ok(order.clientCriteria.some(item=>item.includes('без пустых строк')));
    assert.equal(order.briefAssist.edited,true);
    assert.equal(order.briefAssist.mode,'demo');
-   assert.equal(order.price,null,'the price comes from the chosen offer');assert.equal(order.status,'open_for_performers');
+   assert.equal(order.price,await page.evaluate(level=>SBModel.config.packagePrice[level],order.level),'the price is the fixed package price');assert.equal(order.status,'awaiting_payment');
 
    /* 3. Out-of-scope work is refused honestly, with no way to the order form. */
    await begin('ru','Подготовить налоговую декларацию для ТОО за прошлый год');

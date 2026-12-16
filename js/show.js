@@ -19,15 +19,16 @@ function past(client,performer,price,rating){
   title:T('Прайс-лист: очистка и формулы','Прайс-парақ: тазалау және формулалар','Price list: cleanup and formulas'),
   brief:T('Привести прайс-лист к одному формату и проверить формулы итогов.','Прайс-парақты бір форматқа келтіріп, қорытынды формулаларын тексеру.','Bring the price list to one format and check the total formulas.'),
   materialsReady:true,materialsRights:true,caseRules:true,structuredBrief:{sheets:'1'}});
- api().apply(performer,o.id,true,{price,days:2});api().choose(client,o.id,performer);api().pay(client,o.id,'card',true);
- api().submit(performer,o.id,{text:T('Прайс-лист приведён к одному формату, формулы проверены.','Прайс-парақ бір форматқа келтірілді, формулалар тексерілді.','The price list is in one format and the formulas are checked.'),link:'https://example.com/skillbridge-demo-result'});
+ api().pay(client,o.id,'card',true);api().assign(ADMIN,o.id,performer);
+ api().submit(performer,o.id,{text:T('Прайс-лист приведён к одному формату, формулы проверены.','Прайс-парақ бір форматқа келтірілді, формулалар тексерілді.','The price list is in one format and the formulas are checked.'),link:'https://example.com/skillbridge-demo/price'});
+ api().qaDecision(ADMIN,o.id,true,'');
  api().acceptDemoDelivery(client,o.id,api().criteriaFor(api().order(o.id)).ru.map(()=>true));settle(o.id);
  try{api().review(client,o.id,rating,T('Сделано по чек-листу и в срок.','Чек-лист бойынша және мерзімінде орындалды.','Done by the checklist and on time.'),true);}catch(error){console.error(error);}
 }
 const order=()=>{try{return api().order(ssGet(OID));}catch(error){return null;}};
 
 // The order moves forward only: each stage is applied once, in the same way a user would do it.
-const stages=['offers','paid','delivered','accepted','closed'];
+const stages=['created','paid','assigned','delivered','accepted','closed'];
 function seed(){
  // The visitor's own demo data is kept aside and comes back when the tour ends.
  try{if(localStorage.getItem(BACKUP)===null)localStorage.setItem(BACKUP,localStorage.getItem(STORE)||'');}catch(error){}
@@ -36,17 +37,15 @@ function seed(){
  let snapshot=null;try{snapshot=localStorage.getItem(SNAP);}catch(error){}
  app().reset();
  try{if(snapshot===null)localStorage.removeItem(SNAP);else localStorage.setItem(SNAP,snapshot);}catch(error){}
+ // Earlier accepted tasks, so the admin's list of students has a history to compare.
+ past(HISTORY[0],PERFORMER,PRICE,5);past(HISTORY[1],PERFORMER,PRICE,5);past(HISTORY[0],OTHER,PRICE,4);
  const o=api().createOrder(CLIENT,{pilotSession:app().pilotSession(),serviceId:'excel',level:'S',
   title:T('Сводная таблица остатков по трём складам','Үш қойма бойынша қалдықтардың жиынтық кестесі','Stock summary table for three warehouses'),
-  brief:T('Есть три выгрузки остатков из учётной системы. Нужна одна таблица: товар, остаток по каждому складу и общий итог.','Есеп жүйесінен үш қойманың қалдықтары жүктелген. Бір кесте керек: тауар, әр қойма бойынша қалдық және жалпы қорытынды.','We have three stock exports from the accounting system. We need one table: item, stock in each warehouse and the grand total.'),
+  brief:T('Есть три выгрузки остатков из учётной системы. Нужна одна таблица: товар, остаток по каждому складу и общий итог.','Есеп жүйесінен үш қойманың қалдықтары жүктелген. Бір кесте керек: тауар, әр қоймадағы қалдық және жалпы қорытынды.','There are three stock exports from the accounting system. We need one table: product, stock in each warehouse and the overall total.'),
   materialsReady:true,materialsRights:true,caseRules:true,structuredBrief:{sheets:'1'},
   briefDetails:{acceptance:T('Итог по каждому складу\nФайл XLSX, один лист','Әр қойма бойынша қорытынды\nXLSX файлы, бір парақ','A total for every warehouse\nXLSX file, one sheet')}});
- // Earlier accepted tasks, so the comparison of offers has a history to compare.
- past(HISTORY[0],PERFORMER,8000,5);past(HISTORY[1],PERFORMER,9000,5);past(HISTORY[0],OTHER,6500,4);
- api().apply(PERFORMER,o.id,true,{price:PRICE,days:2});
- api().apply(OTHER,o.id,true,{price:9000,days:1});
- // The prepared history is old news: performers start the tour without a pile of unread notifications.
- [PERFORMER,OTHER].forEach(uid=>{try{api().markAllRead(uid);}catch(error){}});
+ // The prepared history is old news: nobody starts the tour with a pile of unread notifications.
+ [PERFORMER,OTHER,ADMIN].forEach(uid=>{try{api().markAllRead(uid);}catch(error){}});
  ssSet(OID,o.id);
  return o.id;
 }
@@ -54,14 +53,16 @@ function reach(stage){
  let o=order();if(!o){seed();o=order();}
  const want=stages.indexOf(stage),id=o.id,status=()=>api().order(id).status;
  const done={
-  paid:()=>!['open_for_performers','accepted_by_performer','awaiting_payment','approval_pending'].includes(status()),
-  delivered:()=>!!api().order(id).delivery,
+  paid:()=>!['awaiting_payment','approval_pending'].includes(status()),
+  assigned:()=>!!api().order(id).performerId,
+  delivered:()=>!!api().order(id).delivery&&status()!=='qa_review',
   accepted:()=>!!api().order(id).acceptedAt||['approved','split_done','payout_pending','completed'].includes(status()),
   closed:()=>status()==='completed'
  };
  const step={
-  paid:()=>{if(status()==='accepted_by_performer')api().choose(CLIENT,id,PERFORMER);if(status()==='awaiting_payment')api().pay(CLIENT,id,'card',true);},
-  delivered:()=>api().submit(api().order(id).performerId||PERFORMER,id,{text:T('Таблица готова: три склада сведены на одном листе, итоги проверены по исходным выгрузкам.','Кесте дайын: үш қойма бір параққа жиналды, қорытындылар бастапқы деректермен тексерілді.','The table is ready: three warehouses on one sheet, totals checked against the source exports.'),link:'https://example.com/skillbridge-demo-result'}),
+  paid:()=>api().pay(CLIENT,id,'card',true),
+  assigned:()=>api().assign(ADMIN,id,PERFORMER),
+  delivered:()=>{if(!api().order(id).delivery)api().submit(api().order(id).performerId||PERFORMER,id,{text:T('Таблица готова: три склада сведены на одном листе, итоги проверены по исходным выгрузкам.','Кесте дайын: үш қойма бір парақта біріктірілді, қорытындылар бастапқы жүктемелермен тексерілді.','The table is ready: three warehouses on one sheet, totals checked against the source exports.'),link:'https://example.com/skillbridge-demo/stock'});if(status()==='qa_review')api().qaDecision(ADMIN,id,true,'');},
   accepted:()=>api().acceptDemoDelivery(CLIENT,id,api().criteriaFor(api().order(id)).ru.map(()=>true)),
   closed:()=>settle(id)
  };
@@ -69,7 +70,7 @@ function reach(stage){
  return id;
 }
 
-// Notes for steps 3–6 follow the offer actually chosen, so the spoken numbers match the screen.
+// Notes follow the package price of the order, so the spoken numbers match the screen.
 const chosenPrice=()=>{const o=order();if(o?.price)return o.price;return PRICE;};
 const q=()=>window.SBModel.calculate(chosenPrice());
 const fmt=n=>new Intl.NumberFormat(lang()==='en'?'en-US':'ru-RU').format(Math.round(n)).replace(/[ \u202f]/g,'\u00a0');
@@ -77,40 +78,39 @@ const fmt=n=>new Intl.NumberFormat(lang()==='en'?'en-US':'ru-RU').format(Math.ro
 const whole=text=>String(text).replace(/(\d) (?=\d{3}(?!\d))/g,'$1\u00a0').replace(/(\d) (?=[₸%])/g,'$1\u00a0');
 const who=()=>{const o=order();const id=o?.performerId||PERFORMER;return (window.SBI18n?.displayName?.(api().user(id))||'').split(' ')[0];};
 const steps=()=>[
- {title:T('Одна цена и сумма на карту','Бір баға және картаға түсетін сома','One price and the amount on the card'),
-  say:T('Клиент видит полную цену, исполнитель — сумму на карту.','Клиент толық бағаны, орындаушы картаға түсетін соманы көреді.','The client sees the full price; the performer sees the amount on the card.'),
-  note:T('Малому бизнесу некогда искать исполнителя на мелкую цифровую задачу, а студенту нужен заработок и опыт. Клиент платит одну цену, сбор SkillBridge 19,05 % уже внутри. Из 15 000 ₸ исполнителю на карту 9 125 ₸; удержания по договору 3 018 ₸ видны заранее.','Шағын бизнеске ұсақ цифрлық тапсырмаға орындаушы іздеуге уақыт жоқ, ал студентке табыс пен тәжірибе керек. Клиент бір баға төлейді, SkillBridge алымы 19,05 % ішінде. 15 000 ₸-ден орындаушының картасына 9 125 ₸; шарт бойынша ұстап қалулар 3 018 ₸ алдын ала көрінеді.','Small businesses have no time to find someone for a small digital task, and students need income and experience. The client pays one price with the 19.05% SkillBridge fee inside. Out of 15,000 ₸ the performer gets 9,125 ₸ on the card; the 3,018 ₸ of contract withholdings are shown in advance.'),
+ {title:T('Одна цена пакета: 80 / 20','Бір пакет бағасы: 80 / 20','One package price: 80 / 20'),
+  say:T('Клиент видит цену пакета, студент — свои 80%.','Клиент пакет бағасын, студент — өзінің 80% үлесін көреді.','The client sees the package price; the student sees their 80%.'),
+  note:T(`Малому бизнесу некогда искать исполнителя на мелкую цифровую задачу, а студенту нужен заработок и опыт. Цена пакета фиксированная: S 7 500 ₸, M 12 500 ₸, L 35 000 ₸. Из 12 500 ₸ студент получает 10 000 ₸ (80%), SkillBridge — 2 500 ₸ (20%); сверху клиент ничего не платит.`,`Шағын бизнеске ұсақ цифрлық тапсырмаға орындаушы іздеуге уақыт жоқ, ал студентке табыс пен тәжірибе керек. Пакет бағасы тұрақты: S 7 500 ₸, M 12 500 ₸, L 35 000 ₸. 12 500 ₸-ден студент 10 000 ₸ (80%), SkillBridge 2 500 ₸ (20%) алады; клиент үстіне ештеңе төлемейді.`,`A small business has no time to find someone for a small digital task, and a student needs income and experience. The package price is fixed: S 7,500 ₸, M 12,500 ₸, L 35,000 ₸. Out of 12,500 ₸ the student receives 10,000 ₸ (80%) and SkillBridge 2,500 ₸ (20%); the client pays nothing on top.`),
   go:()=>{app().leave();app().navigate('landing');focusOn('#calc');}},
- {title:T('Клиент: что требует решения','Клиент: не шешім күтеді','Client: what needs a decision'),
-  say:T('Бриф опубликован, пришли два отклика.','Бриф жарияланды, екі өтінім келді.','The brief is posted and two offers came in.'),
-  note:T('Кабинет отвечает на один вопрос: что нужно от меня сейчас. Клиент описал задачу, помощник собрал бриф с чек-листом, пришли два отклика.','Кабинет бір сұраққа жауап береді: қазір менен не керек. Клиент тапсырманы сипаттады, көмекші чек-лист бар бриф жинады, екі өтінім келді.','The workspace answers one question: what is needed from me now. The client described the task, the assistant built a brief with a checklist, and two offers came in.'),
-  go:()=>{reach('offers');app().choose(CLIENT,{route:'dashboard'});}},
- {title:T('Выбор исполнителя','Орындаушыны таңдау','Choosing a performer'),
-  say:T('Сравните цену, срок и историю. Выберите отклик и оплатите (DEMO).','Баға, мерзім және тарих. Жолды таңдап, төлеңіз (DEMO).','Compare price, deadline and history. Pick an offer and pay (DEMO).'),
-  pilot:T('<b>Так — на платформе:</b> резерв оплаты с 7-го месяца плана, не подтверждён. <b>В ручном пилоте</b> клиент платит исполнителю после приёмки, сбор SkillBridge — отдельным счётом.','<b>Бұл — платформада:</b> төлем резерві жоспардың 7-айынан, расталмаған. <b>Қолмен жүргізілетін пилотта</b> клиент орындаушыға қабылдаудан кейін төлейді, SkillBridge алымы — бөлек шотпен.','<b>This is the platform:</b> payment reserve from month 7 of the plan, not confirmed. <b>In the manual pilot</b> the client pays the performer after acceptance; the SkillBridge fee is invoiced separately.'),
-  note:T(`Клиент сравнивает отклики: цена, срок, принятые задачи, оценка. Строка ${who()} за ${fmt(chosenPrice())} ₸ уже отмечена — нажмите «Выбрать», затем «Подтвердить DEMO-оплату». Это симуляция: сайт денег не принимает. На пилоте клиент платит исполнителю после приёмки, наш сбор — отдельным счётом.`,`Клиент өтінімдерді салыстырады: баға, мерзім, қабылданған тапсырмалар, рейтинг. ${who()} жолы (${fmt(chosenPrice())} ₸) белгіленген — «Таңдау», содан кейін «DEMO төлемді растау» басыңыз. Бұл симуляция: сайт ақша қабылдамайды. Пилотта клиент орындаушыға қабылдаудан кейін төлейді, біздің алым — бөлек шотпен.`,`The client compares offers: price, deadline, accepted tasks, rating. The row for ${who()} at ${fmt(chosenPrice())} ₸ is already selected: press Choose, then Confirm DEMO payment. It is a simulation; the site takes no money. In the pilot the client pays the performer after acceptance and our fee is invoiced separately.`),
-  go:()=>{const id=reach('offers');app().setOrderTab('task',id);app().choose(CLIENT,{route:'order-detail',oid:id});if(api().order(id).status==='accepted_by_performer'){app().open('assign',{oid:id});preselect();}}},
- {title:T('Исполнитель: сколько придёт на карту','Орындаушы: картаға қанша түседі','Performer: what reaches the card'),
-  say:T('Исполнитель заранее видит, что удержат и сколько придёт.','Орындаушы не ұсталатынын және қанша түсетінін алдын ала көреді.','The performer sees in advance what is withheld and what arrives.'),
-  note:T(`Исполнитель видит выплату до начала работы: из ${fmt(q().clientTotal)} ₸ на карту ${fmt(q().performerNet)} ₸; удержания по договору ГПХ — ${fmt(q().socialPayment)} ₸, сбор SkillBridge — ${fmt(q().commission)} ₸. С исполнителя комиссии нет.`,`Орындаушы өзіне төленетін соманы жұмыс басталғанға дейін көреді: ${fmt(q().clientTotal)} ₸-ден картаға ${fmt(q().performerNet)} ₸; азаматтық-құқықтық шарт бойынша ұстап қалулар — ${fmt(q().socialPayment)} ₸, SkillBridge алымы — ${fmt(q().commission)} ₸. Орындаушыдан комиссия алынбайды.`,`The performer sees the payout before starting: ${fmt(q().performerNet)} ₸ to the card out of ${fmt(q().clientTotal)} ₸; civil-contract withholdings ${fmt(q().socialPayment)} ₸, SkillBridge fee ${fmt(q().commission)} ₸. No commission from the performer.`),
-  go:()=>{const id=reach('paid');app().setOrderTab(innerWidth<=760?'money':'task',id);app().choose(api().order(id).performerId||PERFORMER,{route:'order-detail',oid:id});focusOn(innerWidth<=760?'.order-tabs':'.order-payment-section');}},
- {title:T('Приёмка открывает выплату','Қабылдау төлемақыны ашады','Acceptance opens the payout'),
-  say:T('Отметьте все пункты — выплата откроется.','Барлық тармақты белгілеңіз — төлемақы ашылады.','Tick every item and the payout opens.'),
-  pilot:T('<b>Выплата из резерва — это платформа</b> (с 7-го месяца плана, не подтверждено). <b>В ручном пилоте</b> клиент платит исполнителю после приёмки, сбор SkillBridge — отдельным счётом.','<b>Резервтен төлеу — платформада</b> (жоспардың 7-айынан, расталмаған). <b>Қолмен жүргізілетін пилотта</b> клиент орындаушыға қабылдаудан кейін төлейді, SkillBridge алымы — бөлек шотпен.','<b>Payout from the reserve is the platform</b> (from month 7 of the plan, not confirmed). <b>In the manual pilot</b> the client pays the performer after acceptance; the SkillBridge fee is invoiced separately.'),
-  note:T('Приёмка — по чек-листу из брифа. Пока не отмечены все пункты, кнопка «Принять» закрыта. Невыполненный пункт — одна бесплатная доработка; если и после неё не выполнено, решает администратор. Мы гарантируем процесс, а не вкус.','Қабылдау — брифтегі чек-лист бойынша. Барлық тармақ белгіленбейінше «Қабылдау» батырмасы жабық. Орындалмаған тармақ — бір тегін түзету; одан кейін де орындалмаса, әкімші шешеді. Біз талғамға емес, процеске кепілдік береміз.','Acceptance follows the checklist from the brief. Until every item is ticked, Accept stays closed. An unmet item gets one free revision; if it is still unmet, the admin decides. We guarantee the process, not taste.'),
+ {title:T('Клиент: бриф и оплата','Клиент: бриф және төлем','Client: brief and payment'),
+  say:T('Бриф собран, цена пакета известна. Оплатите (DEMO).','Бриф жиналды, пакет бағасы белгілі. Төлеңіз (DEMO).','The brief is ready and the package price is known. Pay (DEMO).'),
+  pilot:T('<b>Так — на платформе:</b> оплата картой через Freedom Pay удерживается до приёмки и делится 80 / 20; провайдер это пока не подтвердил.','<b>Бұл — платформада:</b> Freedom Pay арқылы картамен төлем қабылдағанға дейін ұсталып, 80 / 20 бөлінеді; провайдер мұны әзірге растаған жоқ.','<b>This is the platform:</b> the card payment through Freedom Pay is held until acceptance and split 80 / 20; the provider has not confirmed this yet.'),
+  note:T(`Клиент описал задачу, помощник собрал бриф с чек-листом и показал пакет S — ${fmt(chosenPrice())} ₸. Исполнителя искать не нужно: клиент оплачивает пакет, деньги удерживаются до приёмки. Нажмите «Подтвердить DEMO-оплату» — это симуляция, сайт денег не принимает.`,`Клиент тапсырманы сипаттады, көмекші чек-лисі бар бриф жинап, S пакетін көрсетті — ${fmt(chosenPrice())} ₸. Орындаушы іздеудің қажеті жоқ: клиент пакетті төлейді, ақша қабылдағанға дейін ұсталады. «DEMO төлемді растау» батырмасын басыңыз — бұл симуляция, сайт ақша қабылдамайды.`,`The client described the task; the assistant built a brief with a checklist and showed package S at ${fmt(chosenPrice())} ₸. There is no performer to search for: the client pays for the package and the money is held until acceptance. Press "Confirm DEMO payment": it is simulated and the site takes no money.`),
+  go:()=>{const id=reach('created');app().setOrderTab('task',id);app().choose(CLIENT,{route:'order-detail',oid:id});if(api().order(id).status==='awaiting_payment')app().open('pay',{oid:id});}},
+ {title:T('Платформа назначает студента','Платформа студентті тағайындайды','The platform assigns a student'),
+  say:T('Администратор выбирает студента со сданным тестом категории.','Әкімші санат тестін тапсырған студентті таңдайды.','The admin picks a student who passed the category test.'),
+  note:T(`Студента подбирает платформа по навыку: в списке — только сдавшие тест категории, с принятыми задачами, сроками и оценкой. ${who()} уже отмечен — нажмите «Назначить». С этого момента идёт срок пакета.`,`Студентті платформа дағды бойынша іріктейді: тізімде — тек санат тестін тапсырғандар, қабылданған тапсырмалары, мерзімдері мен бағасымен. ${who()} белгіленген — «Тағайындау» батырмасын басыңыз. Осы сәттен пакет мерзімі басталады.`,`The platform matches a student by skill: the list holds only students who passed the category test, with their accepted tasks, deadlines and rating. ${who()} is already selected: press "Assign". The package deadline runs from now.`),
+  go:()=>{const id=reach('paid');app().setOrderTab('task',id);app().choose(ADMIN,{route:'order-detail',oid:id});if(!api().order(id).performerId){app().open('assign',{oid:id,pick:PERFORMER});}}},
+ {title:T('Студент: сколько он получит','Студент: қанша алады','Student: what they receive'),
+  say:T('Студент заранее видит свою выплату — 80% цены пакета.','Студент өз төлемін алдын ала көреді — пакет бағасының 80%.','The student sees the payout in advance: 80% of the package price.'),
+  note:T(`Студент видит выплату до начала работы: из ${fmt(q().clientTotal)} ₸ он получит ${fmt(q().performerNet)} ₸ (80%), комиссия SkillBridge — ${fmt(q().commission)} ₸ (20%). Он работает как самозанятый: 4% соцплатежей удерживает платформа.`,`Студент өз төлемін жұмыс басталғанға дейін көреді: ${fmt(q().clientTotal)} ₸-ден ${fmt(q().performerNet)} ₸ алады (80%), SkillBridge комиссиясы — ${fmt(q().commission)} ₸ (20%). Ол өзін-өзі жұмыспен қамтыған ретінде жұмыс істейді: 4% әлеуметтік төлемді платформа ұстайды.`,`The student sees the payout before starting: out of ${fmt(q().clientTotal)} ₸ they receive ${fmt(q().performerNet)} ₸ (80%); the SkillBridge commission is ${fmt(q().commission)} ₸ (20%). They work as self-employed: the platform withholds the 4% social payments.`),
+  go:()=>{const id=reach('assigned');app().setOrderTab(innerWidth<=760?'money':'task',id);app().choose(api().order(id).performerId||PERFORMER,{route:'order-detail',oid:id});focusOn(innerWidth<=760?'.order-tabs':'.order-payment-section');}},
+ {title:T('Проверка командой и приёмка','Команда тексеруі және қабылдау','Team check and acceptance'),
+  say:T('Команда проверила результат. Отметьте все пункты — выплата откроется.','Команда нәтижені тексерді. Барлық тармақты белгілеңіз — төлемақы ашылады.','The team checked the result. Tick every item and the payout opens.'),
+  pilot:T('<b>Выплата после приёмки — это платформа:</b> деньги, удержанные через Freedom Pay, делятся 80 / 20 (провайдер это пока не подтвердил).','<b>Қабылдаудан кейінгі төлем — платформада:</b> Freedom Pay арқылы ұсталған ақша 80 / 20 бөлінеді (провайдер мұны әзірге растаған жоқ).','<b>The payout after acceptance is the platform:</b> the money held through Freedom Pay is split 80 / 20 (the provider has not confirmed this yet).'),
+  note:T('Каждый результат сначала проверяет команда, затем клиент принимает его по чек-листу из брифа. Пока не отмечены все пункты, кнопка «Принять» закрыта. Невыполненный пункт — одна бесплатная доработка; сорванный срок или провал проверки — полный возврат.','Әр нәтижені алдымен команда тексереді, содан кейін клиент оны брифтегі чек-лист бойынша қабылдайды. Барлық тармақ белгіленбейінше «Қабылдау» батырмасы жабық. Орындалмаған тармақ — бір тегін түзету; мерзім бұзылса не тексерістен өтпесе — толық қайтару.','The team checks every result first; then the client accepts it by the brief checklist. Until every item is ticked the "Accept" button stays closed. An unmet item gets one free revision; a missed deadline or a failed check means a full refund.'),
   go:()=>{const id=reach('delivered');app().setOrderTab('task',id);app().choose(CLIENT,{route:'order-detail',oid:id});if(api().order(id).status==='client_review')app().open('acceptance',{oid:id});}},
  {title:T('Чек закрытого заказа','Жабылған тапсырыстың чегі','Receipt of the closed order'),
   say:T('Куда ушли деньги клиента. Всё — DEMO.','Клиент ақшасы қайда кетті. Бәрі — DEMO.','Where the client\'s money went. All of it is DEMO.'),
-  note:T(`Чек закрытого заказа: ${fmt(q().clientTotal)} ₸ = ${fmt(q().commission)} сбор + ${fmt(q().socialPayment)} удержания + ${fmt(q().performerNet)} на карту. Договор и акт готовит SkillBridge, подписывает клиент.`,`Жабылған тапсырыс чегі: ${fmt(q().clientTotal)} ₸ = ${fmt(q().commission)} алым + ${fmt(q().socialPayment)} ұстап қалулар + ${fmt(q().performerNet)} картаға. Шарт пен актіні SkillBridge дайындайды, клиент қол қояды.`,`Receipt of the closed order: ${fmt(q().clientTotal)} ₸ = ${fmt(q().commission)} fee + ${fmt(q().socialPayment)} withholdings + ${fmt(q().performerNet)} to the card. SkillBridge prepares the contract and the act; the client signs.`),
+  note:T(`Чек закрытого заказа: ${fmt(q().clientTotal)} ₸ = ${fmt(q().commission)} комиссия SkillBridge (20%) + ${fmt(q().performerNet)} студенту (80%). Клиент получает договор, акт и счёт от платформы.`,`Жабылған тапсырыс чегі: ${fmt(q().clientTotal)} ₸ = ${fmt(q().commission)} SkillBridge комиссиясы (20%) + ${fmt(q().performerNet)} студентке (80%). Клиент платформадан шарт, акт және шот алады.`,`Receipt of the closed order: ${fmt(q().clientTotal)} ₸ = ${fmt(q().commission)} SkillBridge commission (20%) + ${fmt(q().performerNet)} to the student (80%). The client receives a contract, an act and an invoice from the platform.`),
   go:()=>{const id=reach('closed');app().setOrderTab('task',id);app().choose(CLIENT,{route:'order-detail',oid:id});if(innerWidth<=640)focusOn('[data-order-receipt]');}},
  {title:T('Чего мы пока не знаем','Әзірге нені білмейміз','What we do not know yet'),
   say:T('Четыре открытых вопроса и что измерит пилот.','Төрт ашық сұрақ және пилот нені өлшейді.','Four open questions and what the pilot measures.'),
-  note:T('Честно о недоказанном: оплаченных заказов пока нет. Заказ S за 7 500 ₸ оставляет платформе 890 ₸, за 5 000 ₸ — только 512 ₸. Порог клиента — 20 129 ₸, базовые допущения дают 9 738 ₸. Пилот: 10 клиентов, 15 заказов, 2 месяца; платформу строим, только если порог выполнен и пересчёт даёт NPV не ниже нуля.','Дәлелденбегені туралы адал: төленген тапсырыс әзірге жоқ. 7 500 ₸ S тапсырысы платформаға 890 ₸, 5 000 ₸ — тек 512 ₸ қалдырады. Клиент шегі — 20 129 ₸, базалық болжамдар 9 738 ₸ береді. Пилот: 10 клиент, 15 тапсырыс, 2 ай; платформаны шек орындалып, қайта есеп NPV-ді нөлден төмен көрсетпесе ғана саламыз.','Honest about what is unproven: no paid orders yet. An S order at 7,500 ₸ leaves the platform 890 ₸, at 5,000 ₸ only 512 ₸. The client threshold is 20,129 ₸; the base assumptions give 9,738 ₸. Pilot: 10 clients, 15 orders, 2 months; we build the platform only if the gate is met and a re-run gives NPV of at least zero.'),
+  note:T('Честно о недоказанном: оплаченных заказов пока нет. По модели команды средний заказ — 15 682 ₸, платформе с него остаётся 2 109 ₸; безубыточность — 345 заказов в месяц, окупаемость — 23-й месяц. Пилот: 10 бизнесов, 15 заказов, 2 месяца.','Дәлелденбегені туралы адал: төленген тапсырыс әзірге жоқ. Команда моделі бойынша орташа тапсырыс — 15 682 ₸, одан платформаға 2 109 ₸ қалады; шығынсыздық — айына 345 тапсырыс, өтелу — 23-ші ай. Пилот: 10 бизнес, 15 тапсырыс, 2 ай.','Honest about what is not proven: there are no paid orders yet. In the team model the average order is 15,682 ₸ and leaves the platform 2,109 ₸; break-even is 345 orders a month and payback comes in month 23. Pilot: 10 businesses, 15 orders, 2 months.'),
   go:()=>{app().leave();app().navigate('about');focusOn('[data-open-questions]');}}
 ];
-function preselect(){requestAnimationFrame(()=>{const radio=document.querySelector(`.modal input[name="performerId"][value="${PERFORMER}"]`);if(radio&&!document.querySelector('.modal input[name="performerId"]:checked')){radio.checked=true;radio.dispatchEvent(new Event('change',{bubbles:true}));}});}
 // In the tour the two demo consent boxes of the payment dialog are ticked for the presenter; everything stays DEMO.
-new MutationObserver(()=>{if(current()!==2)return;for(const name of ['representative','checkout-consent']){const box=document.querySelector(`.modal form[data-form="pay"] input[name="${name}"]`);if(box&&!box.checked&&!box.dataset.showTicked){box.checked=true;box.dataset.showTicked='1';box.dispatchEvent(new Event('change',{bubbles:true}));}}}).observe(document.documentElement,{childList:true,subtree:true});
+new MutationObserver(()=>{if(current()!==1)return;for(const name of ['representative','checkout-consent']){const box=document.querySelector(`.modal form[data-form="pay"] input[name="${name}"]`);if(box&&!box.checked&&!box.dataset.showTicked){box.checked=true;box.dataset.showTicked='1';box.dispatchEvent(new Event('change',{bubbles:true}));}}}).observe(document.documentElement,{childList:true,subtree:true});
 function focusOn(selector){requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelector(selector)?.scrollIntoView({block:'start'})));}
 
 const NOTES='sb-show-notes';
@@ -175,15 +175,19 @@ function exit(){
 }
 
 // When the presenter finishes a step by hand (pays, accepts), the tour moves on by itself.
-function follow(){
- const index=current(),o=order();if(index<0||!o||document.querySelector('.modal'))return;
- const paid=!['open_for_performers','accepted_by_performer','awaiting_payment','approval_pending'].includes(o.status);
+function follow(tries=0){
+ // A dialog can still be closing after its form was sent: look again a little later, a few times.
+ const index=current(),o=order();if(index<0||!o)return;
+ if(document.querySelector('.modal')){if(tries<6)setTimeout(()=>follow(tries+1),150);return;}
+ // Team flow: paying on step 2 leads to the assignment (step 3); the assignment leads to the student's payout (step 4).
+ const paid=!['awaiting_payment','approval_pending'].includes(o.status),assigned=!!o.performerId;
  const accepted=!!o.acceptedAt||['approved','split_done','payout_pending','completed'].includes(o.status);
- if(index===2&&paid)goTo(3,false);
+ if(index===1&&paid)goTo(2,false);
+ else if(index===2&&assigned)goTo(3,false);
  else if(index===4&&accepted)goTo(5,false);
 }
-document.addEventListener('click',()=>{if(current()>=0)setTimeout(follow,60);});
-document.addEventListener('submit',()=>{if(current()>=0)setTimeout(follow,60);});
+document.addEventListener('click',()=>{if(current()>=0)setTimeout(()=>follow(4),60);});
+document.addEventListener('submit',()=>{if(current()>=0)setTimeout(()=>follow(0),60);});
 document.addEventListener('click',event=>{
  // Only the bar's own step buttons jump; nothing else on the page carries data-show-step.
  const dot=event.target.closest?.('#show-root button[data-show-step]');
