@@ -1,16 +1,14 @@
 {
   "buildCommand": "node tools/stamp.cjs --build",
   "outputDirectory": "dist",
-  "functions": {
-    "api/brief.js": {
-      "maxDuration": 30,
-      "includeFiles": "js/{model,catalog,brief,brief-engine}.js"
-    }
-  },
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'sha256-g5rlyBZzX+3NeHB+zWj4bnXbxkXhtO58VGZbRNhDNvQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; manifest-src 'self'"
+        },
         {
           "key": "X-Content-Type-Options",
           "value": "nosniff"
@@ -30,7 +28,7 @@
       ]
     },
     {
-      "source": "/((?!assets/|css/|js/|data/|public/|api/).*)",
+      "source": "/((?!assets/|css/|js/|data/|public/).*)",
       "headers": [
         {
           "key": "Cache-Control",
@@ -46,11 +44,33 @@
           "value": "public, max-age=31536000, immutable"
         }
       ]
+    },
+    {
+      "source": "/assets/fonts/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/assets/(favicon.svg|.*\\.svg|.*\\.png)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
     }
   ],
   "rewrites": [
     {
-      "source": "/((?!assets/|css/|js/|data/|public/|api/).*)",
+      "source": "/(orders|catalog)/(css|js|assets)/(.*)",
+      "destination": "/$2/$3"
+    },
+    {
+      "source": "/((?!assets/|css/|js/|data/|public/).*)",
       "destination": "/index.html"
     }
   ]

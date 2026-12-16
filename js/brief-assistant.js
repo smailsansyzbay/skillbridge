@@ -29,8 +29,6 @@ let open=false,lastFocus=null,timer=null,runId=0;
 const stale=run=>run!==runId;
 function cancelRun(){runId++;}
 /* Template mode only: kept for callers that ask whether a model is online. */
-const health={checked:0,ai:false,reason:'template',model:null};
-function checkHealth(){return Promise.resolve(health);}
 const maxCriteria=()=>config().clientCriteria?.max||6;
 const errorText=code=>({
  pii_detected:T('Уберите из описания персональные данные: телефоны, e-mail, ИИН, номера карт и пароли.','Сипаттамадан дербес деректерді алып тастаңыз: телефон, e-mail, ЖСН, карта нөмірі және құпиясөз.','Remove personal data from the description: phone numbers, e-mails, IINs, card numbers and passwords.')
@@ -584,5 +582,5 @@ function init(){
 }
 if(typeof document!=='undefined'){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();}
 
-window.SBBriefAssistant={open:openBuilder,close,entryCard,isOpen:()=>open,checkHealth,state:()=>st};
+window.SBBriefAssistant={open:openBuilder,close,entryCard,isOpen:()=>open,state:()=>st};
 })();

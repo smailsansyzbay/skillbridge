@@ -319,7 +319,7 @@ function modalContent(){const m=state.modal;if(!m)return '';const uid=state.uid,
   const o=getOrder(m.oid);title=term('Сдать результат','Нәтижені тапсыру','Deliver the result');wide=true;
   body=`<div class="info">${esc(ui().orderDisplayId(o.id))} · ${esc(ui().orderTitle(o))}</div><form data-form="submit-work"><input type="hidden" name="oid" value="${esc(o.id)}">${textarea('changes',term('Что изменилось','Не өзгерді','Change summary'),o.quickDemo?term('DEMO: данные очищены, добавлены 3 диаграммы.','DEMO: деректер тазартылды, 3 диаграмма қосылды.','DEMO: cleaned data, 3 charts added.'):'','maxlength="1000"')}${textarea('text',term('Описание и результаты','Сипаттама және нәтиже'),o.quickDemo?term('DEMO: месячная сводка продаж с формулами SUM и 3 диаграммами.','DEMO: SUM формулалары және 3 диаграммасы бар айлық сату есебі.','DEMO delivery: monthly sales summary with SUM formulas and 3 charts.'):'','required minlength="12" maxlength="16000" placeholder="'+esc(term('Укажите выполненные действия и результат, используйте только демонстрационные данные.','Жасалған әрекеттер мен нәтижені жазыңыз.'))+'"')}
  ${formField('result-link',term('Ссылка на результат','Нәтиже сілтемесі','Result link'),'','url','maxlength="2048"')}
- ${o.quickDemo?`<p class="info">${term('Для тестового сценария приложен образец CSV.','Сынақ сценарийіне CSV үлгісі тіркелді.','A sample CSV is attached for this test scenario.')}</p>`:''}<div class="field span2"><label>${term('Демо-вложение','Демо тіркеме')}</label><input name="file" type="file" accept=".txt,.csv,.md,.tsv,.xlsx,.xls,.pdf,.docx,.pptx,.png,.jpg,.jpeg" aria-describedby="result-file-hint"><small class="hint" id="result-file-hint">${term('Файлы TXT, CSV, TSV и MD до 128 КБ можно скачать. У Excel, PDF, Word, PowerPoint и изображений сохраняются только сведения о файле — чтобы результат можно было скачать, добавьте ссылку.','128 КБ-қа дейінгі TXT, CSV, TSV және MD файлдарын жүктеп алуға болады. Excel, PDF, Word, PowerPoint және суреттер үшін файл туралы ақпарат қана сақталады. Жүктеп алу үшін сілтеме қосыңыз.','TXT, CSV, TSV and MD files up to 128 KB can be downloaded. For Excel, PDF, Word, PowerPoint and images only the file details are kept, so add a link to make the result downloadable.')}</small></div>${actions(term('Сдать на приёмку','Қабылдауға тапсыру','Submit for acceptance'))}</form>`;break;
+ ${o.quickDemo?`<p class="info">${term('Для тестового сценария приложен образец CSV.','Сынақ сценарийіне CSV үлгісі тіркелді.','A sample CSV is attached for this test scenario.')}</p>`:''}<div class="field span2"><label for="result-file">${term('Демо-вложение','Демо тіркеме','Demo attachment')}</label><input id="result-file" name="file" type="file" accept=".txt,.csv,.md,.tsv,.xlsx,.xls,.pdf,.docx,.pptx,.png,.jpg,.jpeg" aria-describedby="result-file-hint"><small class="hint" id="result-file-hint">${term('Файлы TXT, CSV, TSV и MD до 128 КБ можно скачать. У Excel, PDF, Word, PowerPoint и изображений сохраняются только сведения о файле — чтобы результат можно было скачать, добавьте ссылку.','128 КБ-қа дейінгі TXT, CSV, TSV және MD файлдарын жүктеп алуға болады. Excel, PDF, Word, PowerPoint және суреттер үшін файл туралы ақпарат қана сақталады. Жүктеп алу үшін сілтеме қосыңыз.','TXT, CSV, TSV and MD files up to 128 KB can be downloaded. For Excel, PDF, Word, PowerPoint and images only the file details are kept, so add a link to make the result downloadable.')}</small></div>${actions(term('Сдать на приёмку','Қабылдауға тапсыру','Submit for acceptance'))}</form>`;break;
  }
  case 'revision':{
   const criteria=ui().loc(window.SBData.criteriaFor(getOrder(m.oid)));
@@ -383,7 +383,7 @@ function persistDraft(form,file){
  return draft;
 }
 function show(){const root=$('#app');if(!root)return;try{paint(root);}catch(error){console.error(error);root.innerHTML='<div class="boot boot-error" role="alert"><p>SkillBridge · DEMO</p><p>'+esc(term('Сохранённые демо-данные не удалось открыть.','Сақталған демо деректерді ашу мүмкін болмады.','The saved demo data could not be opened.'))+'</p><a class="btn btn-primary" href="?demo=reset">'+esc(term('Сбросить демо-данные','Демо деректерді қалпына келтіру','Reset the demo data'))+'</a></div>';}}
-function paint(root){if(!state.modal&&!state.mobile)queueMicrotask(overlayClosed);document.documentElement.lang=({ru:'ru',kz:'kk',en:'en'})[d().settings.language];let markup='';if(state.route==='not-found'){markup=ui().notFound();}else if(state.restricted){const {role}=state.restricted;markup=ui().shell(ui().restrictedRoute(role,demoActor(role)));}else if(!state.uid&&['faq','about','rules'].includes(state.route)){markup=ui().publicPage(state.route);}else if(state.route==='landing'||!state.uid){markup=ui().landing();}else{markup=ui().shell(ui().renderContent());}root.innerHTML=markup+(state.modal?modalContent():'');root.querySelectorAll('form[data-form]').forEach(form=>{form.noValidate=true;});{const meta=document.querySelector('meta[name="description"]');if(meta)meta.setAttribute('content',term('SkillBridge — демо-прототип: небольшие цифровые задачи для компаний Алматы, размеры S, M и L, приёмка по чек-листу. Оплаты и документы — симуляция.','SkillBridge — демо-прототип: Алматы компанияларына арналған шағын цифрлық тапсырмалар, S, M және L өлшемдері, чек-лист бойынша қабылдау. Төлемдер мен құжаттар — симуляция.','SkillBridge — demo prototype: small digital tasks for Almaty companies in sizes S, M and L, accepted by checklist. Payments and documents are simulated.'));const skip=document.querySelector('.skip-link');if(skip)skip.textContent=term('К содержанию','Мазмұнға өту','Skip to content');const pill=root.querySelector('a.header-demo');if(pill)pill.setAttribute('aria-label',term('Демо-прототип: без оплат и документов','Демо-прототип: төлем мен құжат жоқ','Demo prototype: no payments or documents'));}restoreDraftForm();showBrandImages(root);if(state.modal?.type==='order'){const form=root.querySelector('[data-form="create-order"]');if(form)refreshOrderTier(form);}document.body.classList.toggle('modal-active',!!state.modal);document.body.classList.toggle('workspace-active',state.route!=='landing'&&!!state.uid);if(state.route==='messages')requestAnimationFrame(scrollInbox);{const heading=state.route==='landing'||!state.uid&&!['faq','about','rules'].includes(state.route)?'':(root.querySelector('.page-top h1, .app-header .header-title, main h1')?.textContent||'').trim();document.title=(heading?heading+' · ':'')+term('SkillBridge — демо-прототип','SkillBridge — демо-прототип','SkillBridge — demo prototype');}if(!state.modal)paintedModal=null;if(state.modal){const focus=root.querySelector('.modal :is(input:not([type=hidden]):not([type=checkbox]):not([type=radio]),select,textarea)')||root.querySelector('.modal :is(button,input:not([type=hidden]))');if(focus)focus.focus({preventScroll:true});if(paintedModal!==state.modal.type){const box=root.querySelector('.modal');if(box)box.scrollTop=0;}paintedModal=state.modal.type;}else if(returnFocus){const target=document.querySelector(returnFocus);returnFocus=null;if(target)target.focus({preventScroll:true});}}
+function paint(root){if(!state.modal&&!state.mobile)queueMicrotask(overlayClosed);document.documentElement.lang=({ru:'ru',kz:'kk',en:'en'})[d().settings.language];let markup='';if(state.route==='not-found'){markup=ui().notFound();}else if(state.restricted){const {role}=state.restricted;markup=ui().shell(ui().restrictedRoute(role,demoActor(role)));}else if(!state.uid&&['faq','about','rules'].includes(state.route)){markup=ui().publicPage(state.route);}else if(state.route==='landing'||!state.uid){markup=ui().landing();}else{markup=ui().shell(ui().renderContent());}root.innerHTML=markup+(state.modal?modalContent():'');root.querySelectorAll('form[data-form]').forEach(form=>{form.noValidate=true;});{const meta=document.querySelector('meta[name="description"]');if(meta)meta.setAttribute('content',term('SkillBridge — демо-прототип: небольшие цифровые задачи для компаний Алматы, размеры S, M и L, приёмка по чек-листу. Оплаты и документы — симуляция.','SkillBridge — демо-прототип: Алматы компанияларына арналған шағын цифрлық тапсырмалар, S, M және L өлшемдері, чек-лист бойынша қабылдау. Төлемдер мен құжаттар — симуляция.','SkillBridge — demo prototype: small digital tasks for Almaty companies in sizes S, M and L, accepted by checklist. Payments and documents are simulated.'));const skip=document.querySelector('.skip-link');if(skip)skip.textContent=term('К содержанию','Мазмұнға өту','Skip to content');const pill=root.querySelector('a.header-demo');if(pill)pill.setAttribute('aria-label',term('Демо-прототип: без оплат и документов','Демо-прототип: төлем мен құжат жоқ','Demo prototype: no payments or documents'));}restoreDraftForm();if(state.modal?.type==='order'){const form=root.querySelector('[data-form="create-order"]');if(form)refreshOrderTier(form);}document.body.classList.toggle('modal-active',!!state.modal);document.body.classList.toggle('workspace-active',state.route!=='landing'&&!!state.uid);if(state.route==='messages')requestAnimationFrame(scrollInbox);{const heading=state.route==='landing'||!state.uid&&!['faq','about','rules'].includes(state.route)?'':(root.querySelector('.page-top h1, .app-header .header-title, main h1')?.textContent||'').trim();document.title=(heading?heading+' · ':'')+term('SkillBridge — демо-прототип','SkillBridge — демо-прототип','SkillBridge — demo prototype');}if(!state.modal)paintedModal=null;if(state.modal){const focus=(state.modal.type==='test'&&root.querySelector('.modal form[data-form="skill-test"] input[type=radio]'))||root.querySelector('.modal :is(input:not([type=hidden]):not([type=checkbox]):not([type=radio]),select,textarea)')||root.querySelector('.modal :is(button,input:not([type=hidden]))');if(focus)focus.focus({preventScroll:true});if(paintedModal!==state.modal.type){const box=root.querySelector('.modal');if(box)box.scrollTop=0;}paintedModal=state.modal.type;}else if(returnFocus){const target=document.querySelector(returnFocus);returnFocus=null;if(target)target.focus({preventScroll:true});}}
 const navigation={index:0,latest:0,restoring:false};
 try{navigation.latest=Number(sessionStorage.getItem('sb-route-latest'))||0;}catch{}
 const routes=new Set('rules landing dashboard catalog customer-finance orders messages notifications profile order-detail faq about opportunities mytasks screening portfolio earnings admin-orders admin-performers admin-screening disputes finance data'.split(' '));
@@ -487,7 +487,7 @@ function dirty(){
  if(!form)return false;
  return [...form.querySelectorAll('textarea,input[type=text],input[type=number],input[type=url]')].some(field=>field.value.trim()!==(field.defaultValue||'').trim());
 }
-function close(){paintedModal=null;state.modal=null;returnFocus=pendingFocus;pendingFocus=null;render(true);}
+function close(){paintedModal=null;state.modal=null;returnFocus=pendingFocus;pendingFocus=null;render(true);requestAnimationFrame(()=>{const active=document.activeElement;if(!active||active===document.body)focusMain();});}
 // Closing by the cross, the backdrop or Escape: typed text is not dropped without a question.
 function dismiss(){
  if(state.modal&&dirty()&&!window.confirm(term('Закрыть окно? Введённый текст не сохранится.','Терезені жабу керек пе? Енгізілген мәтін сақталмайды.','Close the dialog? The text you entered will not be saved.')))return;
@@ -653,7 +653,7 @@ async function submitForm(form,submitter){const fd=new FormData(form,submitter),
    return;
   }
   const file=await prepareFile(fd.get('source') instanceof File&&fd.get('source').size?fd.get('source'):null)||window.SBData.drafts(uid).find(item=>item.id===modal?.draftId)?.file;
-  const o=window.SBData.createOrder(uid,{pilotSession,quickDemo:modal?.quickDemo,draftId:modal?.draftId,serviceId:val('sid'),repeatId:val('repeatId'),preferredPerformer:state.modal?.preferredPerformer,custom:val('custom')==='yes',level:val('level')||'M',materialsReady:fd.has('caseRules'),materialsRights:fd.has('caseRules'),caseRules:fd.has('caseRules'),documentsAccepted:true,scopeAccepted:val('custom')==='yes'&&fd.has('caseRules'),title:val('title'),brief:val('brief'),briefDetails:Object.fromEntries(['goal','audience','deliverables','materials','acceptance'].map(key=>[key,val(key)])),structuredBrief:Object.fromEntries([...fd.entries()].filter(([key])=>key.startsWith('scope-')).map(([key,value])=>[key.slice(6),value])),notes:val('notes'),inputFile:file});state.modal=null;state.orderId=o.id;state.route='order-detail';render();success(term(`${ui().orderDisplayId(o.id)} опубликован. Что дальше — видно на странице заказа.`,`${ui().orderDisplayId(o.id)} жарияланды. Келесі қадам тапсырыс бетінде көрсетілген.`,`${ui().orderDisplayId(o.id)} is published. The order page shows the next step.`));return;
+  const o=window.SBData.createOrder(uid,{pilotSession,quickDemo:modal?.quickDemo,draftId:modal?.draftId,serviceId:val('sid'),repeatId:val('repeatId'),preferredPerformer:state.modal?.preferredPerformer,custom:val('custom')==='yes',level:val('level')||'M',materialsReady:fd.has('caseRules'),materialsRights:fd.has('caseRules'),caseRules:fd.has('caseRules'),documentsAccepted:true,scopeAccepted:val('custom')==='yes'&&fd.has('caseRules'),title:val('title'),brief:val('brief'),briefDetails:Object.fromEntries(['goal','audience','deliverables','materials','acceptance'].map(key=>[key,val(key)])),structuredBrief:Object.fromEntries([...fd.entries()].filter(([key])=>key.startsWith('scope-')).map(([key,value])=>[key.slice(6),value])),notes:val('notes'),inputFile:file});state.modal=null;state.orderId=o.id;state.route='order-detail';render();focusMain();success(term(`${ui().orderDisplayId(o.id)} опубликован. Что дальше — видно на странице заказа.`,`${ui().orderDisplayId(o.id)} жарияланды. Келесі қадам тапсырыс бетінде көрсетілген.`,`${ui().orderDisplayId(o.id)} is published. The order page shows the next step.`));return;
  }
  case 'pay':{
   // The performer is chosen only when the DEMO payment is confirmed; a corporate employee chooses and sends for approval.
@@ -666,7 +666,7 @@ async function submitForm(form,submitter){const fd=new FormData(form,submitter),
   }
   if(!fd.has('representative')||form.querySelector('[name="checkout-consent"]')&&!fd.has('checkout-consent'))throw Error(window.SBMessages.render('acceptTerms'));
   o=window.SBData.pay(uid,o.id,val('provider'),fd.has('representative'));
-  state.modal=null;returnFocus=null;pendingFocus=null;state.route='order-detail';state.orderId=o.id;render();window.scrollTo?.({top:0});
+  state.modal=null;returnFocus=null;pendingFocus=null;state.route='order-detail';state.orderId=o.id;render();window.scrollTo?.({top:0});focusMain();
   success(term(`DEMO-оплата подтверждена: ${ui().money(o.price)}. Работа началась, срок — ${ui().dueText(o.deadline)}.`,`DEMO төлем расталды: ${ui().money(o.price)}. Жұмыс басталды, мерзімі — ${ui().dueText(o.deadline)}.`,`DEMO payment confirmed: ${ui().money(o.price)}. Work has started; the deadline is ${ui().dueDate(o.deadline)}.`));
   return;
  }
@@ -788,19 +788,17 @@ function validate(form){
   (field.closest('.check-row,.field,label,fieldset')||field).insertAdjacentElement(field.closest('.check-row,.field,label,fieldset')?'beforeend':'afterend',note);
  }
  const first=bad[0];first.closest('details')?.setAttribute('open','');
- first.focus({preventScroll:true});first.scrollIntoView({block:'center',behavior:'smooth'});
+ first.focus({preventScroll:true});first.scrollIntoView({block:'center',behavior:smooth()});
  return false;
 }
 // An error note goes away as soon as its field becomes valid.
+// Scrolling animates only when the visitor has not asked the system for reduced motion.
+const smooth=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
+// Filter selects send their form on change (a delegated listener: the page carries no inline handlers, so the CSP needs none).
+document.addEventListener('change',event=>{if(event.target?.matches?.('select[data-autosubmit]'))event.target.form?.requestSubmit();});
 for(const type of ['input','change'])document.addEventListener(type,event=>{const field=event.target;if(!field?.matches?.('[aria-invalid="true"]')||!field.checkValidity?.())return;field.removeAttribute('aria-invalid');const holder=field.closest('.check-row,.field,label,fieldset,.checkout-consent,.checkout-methods');holder?.querySelectorAll('.field-error').forEach(node=>node.remove());if(field.type==='radio')field.closest('fieldset')?.querySelectorAll('[aria-invalid]').forEach(node=>node.removeAttribute('aria-invalid'));});
-// The full test bank (125 KB) is loaded only when a performer opens a test.
-// It is also fetched once the browser is idle, so the first test opens without a pause.
-window.addEventListener('load',()=>{const later=window.requestIdleCallback||(fn=>setTimeout(fn,2000));later(()=>loadTestBank(),{timeout:4000});});
-let testBankLoading=null;
-function loadTestBank(){
- if(window.SBTestBankFull)return Promise.resolve();
- return testBankLoading??=new Promise(resolve=>{const tag=document.createElement('script');tag.src='js/assessments.js?v='+encodeURIComponent(window.SBVersion?.revision||'');tag.onload=()=>{window.SBTestBankFull=true;resolve();};tag.onerror=()=>{testBankLoading=null;resolve();};document.head.append(tag);});
-}
+// The full test bank (125 KB) is loaded only when a performer opens a test (js/loader.js; it warms the browser cache when idle).
+function loadTestBank(){return window.SBLoader?window.SBLoader.load('tests').catch(error=>console.error(error)):Promise.resolve();}
 async function clicked(el){const action=el.dataset.action,oid=el.dataset.oid,sid=el.dataset.sid,target=el.dataset.target;
  try{
  switch(action){
@@ -809,10 +807,10 @@ async function clicked(el){const action=el.dataset.action,oid=el.dataset.oid,sid
  case 'navigate':navigate(el.dataset.route||'dashboard');if(el.dataset.seg){state.filters={...state.filters,status:el.dataset.seg};render(true);}break;
  case 'open-order':navigate('order-detail',oid);break;
  case 'order-tab':state.orderTab={oid:state.orderId,tab:el.dataset.tab};render(true);document.querySelector('.order-tabs')?.scrollIntoView({block:window.matchMedia('(max-width:760px)').matches?'start':'nearest'});document.querySelector(`.order-tab[data-tab="${el.dataset.tab}"]`)?.focus({preventScroll:true});if(el.dataset.tab==='chat'){const box=document.getElementById('chat-box');if(box)box.scrollTop=box.scrollHeight;}break;
- case 'inbox-thread':state.inbox.threadId=oid;state.inbox.filter='all';state.inbox.mobileChat=true;window.SBData.markThreadRead(state.uid,oid);render(true);scrollInbox();if(window.matchMedia('(max-width:760px)').matches)requestAnimationFrame(()=>$('.inbox-layout')?.scrollIntoView({behavior:'smooth',block:'start'}));break;
+ case 'inbox-thread':state.inbox.threadId=oid;state.inbox.filter='all';state.inbox.mobileChat=true;window.SBData.markThreadRead(state.uid,oid);render(true);scrollInbox();if(window.matchMedia('(max-width:760px)').matches)requestAnimationFrame(()=>$('.inbox-layout')?.scrollIntoView({behavior:smooth(),block:'start'}));break;
  case 'inbox-back':state.inbox.mobileChat=false;render(true);break;
  case 'inbox-filter':state.inbox.filter=el.dataset.filter==='unread'?'unread':'all';state.inbox.mobileChat=false;render(true);break;
- case 'scroll-to':{if(state.route!=='landing'){navigate('landing');}requestAnimationFrame(()=>{const t=document.getElementById(target);if(t)t.scrollIntoView({behavior:'smooth',block:'start'});});break;}
+ case 'scroll-to':{if(state.route!=='landing'){navigate('landing');}requestAnimationFrame(()=>{const t=document.getElementById(target);if(t)t.scrollIntoView({behavior:smooth(),block:'start'});});break;}
  case 'menu':state.mobile=!state.mobile;if(state.mobile)overlayOpened();render(true);break;
  case 'language':if(!['ru','kz','en'].includes(el.dataset.language))break;{
   // A dialog with typed text survives the change of language: the fields are filled again by name.
@@ -984,13 +982,6 @@ function checkScope(form){
  }
  first?.focus({preventScroll:true});first?.scrollIntoView({block:'center'});return false;
 }
-function showBrandImages(root){
- for(const badge of root.querySelectorAll('.payment-brand-badge')){
-  const image=badge.querySelector('img');
-  image.addEventListener('load',()=>{badge.hidden=false;},{once:true});
-  if(image.complete&&image.naturalWidth)badge.hidden=false;
- }
-}
 function initialize(){
  // A presentation in another tab keeps the visitor's data aside; this tab keeps showing its own until the presentation ends.
  let showNoticeShown=false;
@@ -1120,5 +1111,6 @@ function initialize(){
   if(e.target.matches('[data-inbox-composer]')&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(e.target.value.trim())e.target.form?.requestSubmit();}
  });
 }
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initialize);else initialize();
+// js/loader.js may still be fetching a part the first screen needs (the seed texts for ҚАЗ and EN).
+{const run=()=>{initialize();window.SBLoader?.started();};const go=()=>{if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();};(window.SBLoader?.ready||Promise.resolve()).then(go,go);}
 })();

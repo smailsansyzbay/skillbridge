@@ -615,3 +615,7 @@ body.is-show [data-action="show-start"],body.is-show .show-start{display:none!im
 #bb-root .check-row{display:flex;align-items:flex-start;gap:10px;padding:12px;border-radius:12px;background:#f5f8fa;margin:7px 0;font-size:12.5px;line-height:1.5;cursor:pointer}
 #bb-root .check-row input{flex:none;width:18px;height:18px;margin:2px 0 0;accent-color:var(--teal)}
 #bb-root .bb-q .bb-chips{margin-top:8px}
+/* Classic port 2: the platform/pilot line of tour steps 3 and 5, in the bar's own colours and sizes */
+.show-pilot{grid-column:1/-1;order:1;margin:0;font-size:13px;line-height:1.35;color:#c5d6cb}
+.show-pilot b{color:#eef5ea}
+@media (max-width:760px){.show-pilot{order:0;font-size:12px}}
