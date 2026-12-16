@@ -10,7 +10,7 @@ const scenarios=[
  {lang:'ru',text:'Собрать цены на 80 товаров у 3 конкурентов на Kaspi',sid:'information'},
  {lang:'en',text:'Build a monthly sales summary in Excel: 2 sheets and 3 charts',sid:'excel',level:'M'},
  {lang:'kz',text:'Сату және жарнама бойынша 3 жүктемеден есеп дайындау керек',sid:'content'},
- {lang:'ru',text:'Заполнить 25 карточек товаров для интернет-магазина на русском и казахском',sid:'catalog',level:'M'}
+ {lang:'ru',text:'Заполнить 25 карточек товаров для интернет-магазина на русском и казахском',sid:'catalog',level:'L'}
 ];
 
 (async()=>{
@@ -109,7 +109,7 @@ const scenarios=[
    await next();
    assert.equal(await page.locator('#bb-root .bb-notice.is-error').count(),1,'blocks a scope that does not fit');
    await page.locator('#bb-root [data-bb-pick-level]').click();
-   assert.equal((await page.evaluate(()=>window.SBBriefAssistant.state())).level,'M');
+   assert.equal((await page.evaluate(()=>window.SBBriefAssistant.state())).level,'L');
    await next();
    await page.waitForFunction(()=>!document.querySelector('.bb-shell'));
    const order=await page.evaluate(()=>window.SBStorage.state().orders[0]);

@@ -32,7 +32,7 @@ async function exercise(browser,width,number,exercise){
  const fixture=(stage='open',extra={})=>page.evaluate(({stage,input})=>{
   const api=SBData,o=api.createOrder('b1',input);
   if(stage==='open')return o.id;
-  api.apply('s2',o.id,true,{price:7500,days:3});
+  api.apply('s2',o.id,true,{price:SBModel.config.packagePrice[o.level],days:SBModel.config.offerDaysMax[o.level]});
   if(stage==='offers')return o.id;
   api.choose('b1',o.id,'s2');
   if(stage==='awaiting_payment')return o.id;
@@ -94,7 +94,8 @@ async function exercise(browser,width,number,exercise){
 
 const cases={
  '8 revision and Excel attachment':async({page,fixture,open,click,fill,submit,state,order,handoff,field,review,accept})=>{
-  const id=await fixture('client_review');const original=(await order(id)).deadline;
+  // An M order: the S deadline (24 hours) is shorter than the two working days a revision gets.
+  const id=await fixture('client_review',{level:'M'});const original=(await order(id)).deadline;
   await open('b1',id);await click('open-revision');
   await fill('reason',explanation);await fill('expected','Добавить итоговую строку.');
   await submit();await state(id,'revision_requested');
@@ -138,7 +139,7 @@ const cases={
   const before=await totals();
   const id=await create({custom:true});await state(id,'quote_pending');await handoff();await click('send-quote');await field('level').selectOption('M');await submit();
   await state(id,'quote_sent');await handoff();await click('quote-decision','[data-accept="yes"]');await state(id,'open_for_performers');
-  assert.equal((await order(id)).level,'M');assert.equal((await order(id)).price,null);assert.equal(await hire(id,12000),12000);
+  assert.equal((await order(id)).level,'M');assert.equal((await order(id)).price,null);assert.equal(await hire(id,12500),12500);
   await handoff();
   await click('open-submit');await fill('text',explanation);await field('result-link').fill('https://example.com/deliverable');await submit();
   await review(id);await accept(id);await payout(id);
@@ -245,7 +246,7 @@ const cases={
   await click('save-json');
   const file=await download;
   const json=await fs.readFile(await file.path(),'utf8');
-  assert.equal(JSON.parse(json).meta.schemaVersion,9);
+  assert.equal(JSON.parse(json).meta.schemaVersion,10);
   await route(null,'');
   await click('reset-defense');await click('confirm-action');
   assert.equal(await page.evaluate(id=>SBStorage.state().orders.some(order=>order.id===id),id),false);
@@ -267,15 +268,15 @@ const cases={
   const fee=async()=>{await route('a1','finance');return Number((await page.locator('[data-finance-total="commission"] strong').innerText()).replace(/\D/g,''));};
   const before=await fee();
   const id=await create({category:'catalog',level:'M'});
-  await state(id,'open_for_performers');assert.equal(await hire(id),15000);
+  await state(id,'open_for_performers');assert.equal(await hire(id),12500);
   await handoff();
   await click('open-submit');await fill('text',explanation);await field('result-link').fill('https://example.com/catalog');await submit();
   await review(id);await accept(id);await payout(id);
   const q=(await order(id)).financialSnapshot.amounts;
-  assert.deepEqual([q.clientTotal,q.performerGross,q.performerNet,q.commission],[15000,12143,9125,2857]);
+  assert.deepEqual([q.clientTotal,q.performerGross,q.performerNet,q.commission],[12500,10000,10000,2500]);
   const recorded=await ledger(id);
   assert.equal(recorded.find(row=>row.type==='platform_contribution').amount,q.contribution);
-  assert.equal(await fee()-before,2857);
+  assert.equal(await fee()-before,2500);
  },
 
 };

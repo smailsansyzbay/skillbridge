@@ -68,14 +68,14 @@ const {chromium} = require(process.env.PW_MODULE || 'playwright-core');
    assert.equal(await page.locator('.contract-preview').isVisible(),true);
    // The performer agreement is asked once per profile, inside the offer dialog.
    assert.equal(await page.locator('.modal input[name="signed"][type="checkbox"]').isVisible(),true);
-   // Promise 19: the net amount and every withholding are visible before applying and follow the offered price.
-   await field('offerPrice').fill('8000');
-   await page.waitForFunction(()=>/4[\s\u00a0\u202f,]?867/.test(document.querySelector('[data-offer-net]').textContent));
-   assert.equal(await page.locator('[data-offer-net] .metric-line').count(),7);
+   // Promise 19 (team model): the package price, the 20% commission and the student's 80% are visible before applying.
+   await field('offerPrice').fill('7500');
+   await page.waitForFunction(()=>/6[\s\u00a0\u202f,]?000/.test(document.querySelector('[data-offer-net]').textContent));
+   assert.equal(await page.locator('[data-offer-net] .metric-line').count(),3);
    await field('offerPrice').fill('12000'); await field('offerDays').fill('2');
    await field('signed').check(); await submit();
    assert.equal(await page.evaluate(id=>SBData.order(id).status,oid),'open_for_performers');
-   await field('offerPrice').fill('8000');
+   await field('offerPrice').fill('7500'); await field('offerDays').fill('1');
    await submit(); await status('accepted_by_performer');
    // A clear confirmation instead of "Saved": who sees the offer, the price, the amount to the card, where it lives now.
    await page.locator('.modal [data-offer-sent]').waitFor();
@@ -87,7 +87,7 @@ const {chromium} = require(process.env.PW_MODULE || 'playwright-core');
    await page.locator('.modal input[name="performerId"]').first().check();
    // «Выбрать» opens one pay dialog; the performer is chosen only when the DEMO payment is confirmed.
    await submit(); await page.locator('.modal form[data-form="pay"]').waitFor();
-   assert.equal(await page.locator('.modal [data-customer-total]').getAttribute('data-customer-total'),'8000');
+   assert.equal(await page.locator('.modal [data-customer-total]').getAttribute('data-customer-total'),'7500');
    // The documents were accepted at publish: the pay dialog asks only for the representative step.
    assert.equal(await page.locator('.modal input[name="checkout-consent"]').count(),0);
    await submit();
@@ -115,7 +115,7 @@ const {chromium} = require(process.env.PW_MODULE || 'playwright-core');
     const ledger=SBStorage.state().ledger.find(entry=>entry.orderId===id&&entry.type==='platform_contribution');
     return [q.clientTotal,q.performerGross,q.performerNet,q.commission,Math.round(ledger?.amount)];
    },oid);
-   assert.deepEqual(amounts,[8000,6476,4867,1524,1134]);
+   assert.deepEqual(amounts,[7500,6000,6000,1500,1046]);
    await click('history-back');
    await page.waitForFunction(()=>SBApp.uid()==='b1');
    await page.goForward();

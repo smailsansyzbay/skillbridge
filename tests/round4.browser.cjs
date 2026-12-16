@@ -32,7 +32,7 @@ const {chromium}=require(process.env.PW_MODULE||'playwright-core');
     const o=SBData.createOrder('b1',{serviceId:'excel',level:'S',title:'Сводная таблица остатков',brief:'Нужна таблица остатков на один лист по вымышленным данным склада.',
      briefDetails:{acceptance:'50 строк без дубликатов\nФайл XLSX'},structuredBrief:{purpose:'Остатки',sheets:'1',sources:'1',input:'CSV',output:'XLSX',formulas:'SUM',cleaning:'Дубликаты',missing:'Отметить',deliverable:'XLSX'},
      materialsReady:true,materialsRights:true,caseRules:true});
-    SBData.apply('s2',o.id,true,{price:7000,days:2});return o.id;
+    SBData.apply('s2',o.id,true,{price:7500,days:1});return o.id;
    });
    await as('orders/'+id,'b1');
    const strip=page.locator('[data-order-move]');
@@ -83,7 +83,7 @@ const {chromium}=require(process.env.PW_MODULE||'playwright-core');
    const shared=await page.evaluate(()=>{
     const o=SBData.createOrder('b2',{serviceId:'excel',level:'S',title:'Прайс-лист для сайта',brief:'Нужен прайс-лист на один лист по вымышленным данным магазина.',briefDetails:{},
      structuredBrief:{purpose:'Прайс',sheets:'1',sources:'1',input:'CSV',output:'XLSX',formulas:'SUM',cleaning:'Дубликаты',missing:'Отметить',deliverable:'XLSX'},materialsReady:true,materialsRights:true,caseRules:true});
-    SBData.apply('s2',o.id,true,{price:6000,days:2});return o.id;
+    SBData.apply('s2',o.id,true,{price:7500,days:1});return o.id;
    });
    await second.goto(base+'?lang='+lang);await second.waitForFunction(()=>window.SBData);
    await as('orders/'+shared,'s2',second);

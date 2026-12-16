@@ -82,3 +82,6 @@ body.workspace-active .app-shell .main-area{background-color:var(--b-paper);back
   .order-tab{flex:1 0 auto;padding:0 12px;font-size:13px}
   .order-tabs{max-width:none}
 }
+
+/* Team palette: the time and ticks inside the client's own (indigo) message bubble stay light */
+body .app-shell .mine .inbox-message-bubble :is(.inbox-message-meta,.inbox-message-meta time,.inbox-message-meta span,.inbox-message-author){color:#d4d3f4!important}

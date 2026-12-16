@@ -52,7 +52,7 @@ const {chromium}=require(process.env.PW_MODULE||'playwright-core');
    assert.equal(await step(),2,'a click on the page must not advance the tour');
    await press(page.locator('[data-show="next"]'));await waitStep(3);
    // Steps 3 and 5 say on screen what is the platform and what the manual pilot is.
-   assert.match(await page.locator('.show-pilot').innerText(),lang==='en'?/platform[\s\S]*manual pilot/i:/платформ[\s\S]*ручном пилоте/i,'platform / pilot line on step 3');
+   assert.match(await page.locator('.show-pilot').innerText(),lang==='en'?/platform[\s\S]*Freedom Pay/i:/платформ[\s\S]*Freedom Pay/i,'platform / pilot line on step 3');
 
    // Step 3 opens the comparison dialog with the first offer marked. Choose the second offer (Arman, 9 000 ₸),
    // press «Выбрать» and pay in the dialog that follows.
@@ -67,7 +67,7 @@ const {chromium}=require(process.env.PW_MODULE||'playwright-core');
    await press(page.locator('.modal form[data-form="assign"] [type="submit"]'));
    const pay=page.locator('.modal form[data-form="pay"] [type="submit"]');
    await pay.waitFor();await page.waitForTimeout(500);
-   assert.ok(digits(await page.locator('.modal').innerText()).includes('9000'),'the pay dialog shows the chosen price');
+   assert.ok(digits(await page.locator('.modal').innerText()).includes('7500'),'the pay dialog shows the chosen price');
    // The action is reachable without scrolling the dialog (sticky footer of the production modal).
    await onScreen(pay,'the pay button');
    for(const consent of await page.locator('.modal form[data-form="pay"] input[type="checkbox"]').all())if(!(await consent.isChecked()))await press(consent);
@@ -78,7 +78,7 @@ const {chromium}=require(process.env.PW_MODULE||'playwright-core');
    if(!(await page.locator('.show-note').isVisible()))await press(page.locator('.show-notes-toggle'));
    await page.locator('.show-note').waitFor();
    const noteText=await page.locator('.show-note p').innerText(),note=digits(noteText);
-   assert.ok(note.includes('9000')&&note.includes('5475'),'step 4 notes show the chosen offer (9 000 → 5 475): '+note.slice(0,160));
+   assert.ok(note.includes('7500')&&note.includes('6000'),'step 4 notes show the chosen offer (7 500 → 6 000): '+note.slice(0,160));
    assert.doesNotMatch(noteText,/\d \d{3}|\d [₸%]/,'numbers in the notes are glued with non-breaking spaces');
    await page.waitForTimeout(300);
    // The block the step talks about starts on screen, above the bar with its notes.
@@ -89,7 +89,7 @@ const {chromium}=require(process.env.PW_MODULE||'playwright-core');
 
    // Step 5: tick the checklist in the acceptance dialog, then accept.
    await press(page.locator('[data-show="next"]'));await waitStep(5);
-   assert.match(await page.locator('.show-pilot').innerText(),lang==='en'?/platform[\s\S]*manual pilot/i:/платформ[\s\S]*ручном пилоте/i,'platform / pilot line on step 5');
+   assert.match(await page.locator('.show-pilot').innerText(),lang==='en'?/platform[\s\S]*Freedom Pay/i:/платформ[\s\S]*Freedom Pay/i,'platform / pilot line on step 5');
    const ticks=page.locator('.modal form[data-form="acceptance"] input[data-accept-check]');
    await ticks.first().waitFor();await page.waitForTimeout(500);
    const n=await ticks.count();
@@ -99,7 +99,7 @@ const {chromium}=require(process.env.PW_MODULE||'playwright-core');
    await onScreen(accept,'the accept button');
    await press(accept);
    await waitStep(6);
-   assert.ok(digits(await page.locator('[data-order-receipt]').first().innerText()).includes('9000'),'the receipt shows the chosen price');
+   assert.ok(digits(await page.locator('[data-order-receipt]').first().innerText()).includes('7500'),'the receipt shows the chosen price');
 
    // Step 7, back to 6, then leave with the network gone: ✕ on the desktop runs, «Завершить» on 7 on the phone run.
    await press(page.locator('[data-show="next"]'));await waitStep(7);

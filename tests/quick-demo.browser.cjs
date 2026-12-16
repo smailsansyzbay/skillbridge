@@ -33,7 +33,7 @@ const {chromium}=require(process.env.PW_MODULE||'playwright-core');
    await page.waitForFunction(id=>SBData.order(id).status==='accepted_by_performer',id);
    await click('continue-as');await click('open-assign');
    await page.locator('.modal input[name="performerId"]').first().check();await submit();
-   assert.equal(await page.locator('.modal [data-customer-total]').getAttribute('data-customer-total'),'15000');
+   assert.equal(await page.locator('.modal [data-customer-total]').getAttribute('data-customer-total'),'12500');
    assert.ok(await page.locator('.modal form[data-form="pay"] input[type="checkbox"]').count()<=2,'at most two consents when paying');
    await check('representative');await checkIfAsked('checkout-consent');await submit();
    await page.waitForFunction(id=>SBData.order(id).status==='in_progress',id);

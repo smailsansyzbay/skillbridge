@@ -28,9 +28,9 @@ const {chromium}=require(process.env.PW_MODULE||'playwright-core');
 
    /* 0. Landing calculator: the same numbers as the model; first-steps card for a client and a performer. */
    await page.locator('[data-calc-price]').fill('15000');await page.waitForTimeout(350);
-   assert.match((await page.locator('[data-calc-out]').innerText()).replace(/[\s,\u00a0\u202f]/g,''),/2857.*3018.*9125/s);
-   await page.locator('[data-calc-price]').fill('5000');await page.waitForTimeout(350);
-   assert.match((await page.locator('[data-calc-out]').innerText()).replace(/[\s,\u00a0\u202f]/g,''),/952.*3042/s);
+   assert.match((await page.locator('[data-calc-out]').innerText()).replace(/[\s,\u00a0\u202f]/g,''),/3000.*12000/s);
+   await page.locator('[data-calc-price]').fill('7500');await page.waitForTimeout(350);
+   assert.match((await page.locator('[data-calc-out]').innerText()).replace(/[\s,\u00a0\u202f]/g,''),/1500.*6000/s);
    await fits();
    // Kamila (s6) is new: category test passed, first offer sent, nothing accepted yet. Veterans with a history see no card.
    await as('s6','dashboard');
@@ -86,7 +86,7 @@ const {chromium}=require(process.env.PW_MODULE||'playwright-core');
 
    /* 4. An S order: two offers, comparison with sorting, the client chooses, the performer withdraws, the client chooses again. */
    const id=await page.evaluate(()=>SBData.createOrder('b1',{pilotSession:sessionStorage.getItem('sb-pilot-session'),serviceId:'excel',level:'S',title:'Сверка продаж за ноябрь',brief:'Сверьте суммы продаж в таблице и отметьте дубликаты и пропуски.',materialsReady:true,materialsRights:true,caseRules:true,structuredBrief:{sheets:'1'},briefDetails:{acceptance:'50 строк без дубликатов\nИтог по каждому месяцу'}}).id);
-   await page.evaluate(id=>{SBData.apply('s1',id,true,{price:8000,days:2});SBData.apply('s2',id,true,{price:6500,days:1});},id);
+   await page.evaluate(id=>{SBData.apply('s1',id,true,{price:7500,days:1});SBData.apply('s2',id,true,{price:7500,days:1});},id);
    await as('b1','orders/'+id);
    assert.equal(await page.locator('[data-step-timer]').getAttribute('data-step-timer'),'choose');
    await click('open-assign');
@@ -94,7 +94,8 @@ const {chromium}=require(process.env.PW_MODULE||'playwright-core');
    assert.equal(await firstName(),'Arman','offers keep the order of arrival until the client sorts them');
    await click('sort-offers','[data-sort="price"]');
    await page.locator('.modal [data-sort="price"][aria-pressed="true"]').waitFor();
-   assert.equal(await firstName(),'Aruzhan Tulegenova');
+   // Team model: both offers carry the package price and deadline, so sorting by price keeps the order of arrival.
+   assert.equal(await firstName(),'Arman');
    assert.equal(await page.locator('.modal .offer-compare-row').first().locator('.offer-cell').count(),7);
    await fits();
    await click('sort-offers','[data-sort="rating"]');
@@ -105,7 +106,7 @@ const {chromium}=require(process.env.PW_MODULE||'playwright-core');
    await page.locator('.modal form[data-form="pay"] input[name="pick"][value="s1"]').waitFor({state:'attached'});
    assert.ok(await page.locator('.modal [data-receipt-pay]').isVisible());
    assert.ok(await page.locator('.modal form[data-form="pay"] input[type="checkbox"]').count()<=2,'at most two consents in the pay dialog');
-   assert.match(await page.locator('.modal [data-receipt-pay]').innerText(),/8\D?000\D?₸/);
+   assert.match(await page.locator('.modal [data-receipt-pay]').innerText(),/7\D?500\D?₸/);
    assert.match(await page.locator('.modal form[data-form="pay"] [type="submit"]').innerText(),/DEMO/);
    assert.equal(await page.evaluate(id=>SBData.order(id).status,id),'accepted_by_performer');
    await click('close-modal');
@@ -165,7 +166,7 @@ const {chromium}=require(process.env.PW_MODULE||'playwright-core');
    await page.locator('[data-acceptance-record]').waitFor();
 
    /* 6. Refusal after payment gives the client the refund or re-posting choice. */
-   const second=await page.evaluate(()=>{const o=SBData.createOrder('b2',{pilotSession:sessionStorage.getItem('sb-pilot-session'),serviceId:'excel',level:'S',title:'Проверка формул в отчёте',brief:'Проверьте формулы в таблице и исправьте ошибки расчёта.',materialsReady:true,materialsRights:true,caseRules:true,structuredBrief:{sheets:'1'}});SBData.apply('s1',o.id,true,{price:7000,days:2});SBData.choose('b2',o.id,'s1');SBData.pay('b2',o.id,'card',true);return o.id;});
+   const second=await page.evaluate(()=>{const o=SBData.createOrder('b2',{pilotSession:sessionStorage.getItem('sb-pilot-session'),serviceId:'excel',level:'S',title:'Проверка формул в отчёте',brief:'Проверьте формулы в таблице и исправьте ошибки расчёта.',materialsReady:true,materialsRights:true,caseRules:true,structuredBrief:{sheets:'1'}});SBData.apply('s1',o.id,true,{price:7500,days:1});SBData.choose('b2',o.id,'s1');SBData.pay('b2',o.id,'card',true);return o.id;});
    await as('s1','orders/'+second);
    await page.evaluate(()=>document.querySelectorAll('.trouble-menu').forEach(menu=>menu.open=true));
    await click('open-refuse');
