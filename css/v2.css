@@ -609,3 +609,13 @@ body.is-show [data-action="show-start"],body.is-show .show-start{display:none!im
 #bb-root .bb-criteria textarea{width:100%;border:1.5px solid var(--bb-line,#dfe6dc);border-radius:12px;background:#fff;padding:9px 12px;font:inherit;font-size:14px;line-height:1.4;color:inherit;resize:vertical;min-height:44px;field-sizing:content}
 #bb-root .bb-criteria textarea:focus{border-color:var(--v2-forest-2);box-shadow:0 0 0 3px rgba(198,243,107,.5);outline:0}
 #bb-root .bb-criteria.is-editable li.is-edited textarea{border-color:#b9dc8a}
+/* ===== Classic port: new functions in the production style (existing values only) ===== */
+.chat-send,.inbox-compose-form{flex-wrap:wrap}
+.chat-send .chat-error,.inbox-compose-form .chat-error{flex-basis:100%;order:9;margin:2px 0 0}
+#bb-root .check-row{display:flex;align-items:flex-start;gap:10px;padding:12px;border-radius:12px;background:#f5f8fa;margin:7px 0;font-size:12.5px;line-height:1.5;cursor:pointer}
+#bb-root .check-row input{flex:none;width:18px;height:18px;margin:2px 0 0;accent-color:var(--teal)}
+#bb-root .bb-q .bb-chips{margin-top:8px}
+/* Classic port 2: the platform/pilot line of tour steps 3 and 5, in the bar's own colours and sizes */
+.show-pilot{grid-column:1/-1;order:1;margin:0;font-size:13px;line-height:1.35;color:#c5d6cb}
+.show-pilot b{color:#eef5ea}
+@media (max-width:760px){.show-pilot{order:0;font-size:12px}}

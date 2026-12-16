@@ -16,7 +16,7 @@ const {chromium} = require(process.env.PW_MODULE || 'playwright-core');
    page.on('pageerror',error=>errors.push(error.message));
    page.on('console',message=>{if(message.type()==='error')errors.push(message.text());});
    page.on('dialog',async dialog=>{errors.push(dialog.type());await dialog.dismiss();});
-   const click=(action,extra='')=>page.locator(`[data-action="${action}"]${extra}`).first().click();
+   const click=(action,extra='')=>page.locator(`[data-action="${action}"]${extra}`).filter({visible:true}).first().click();
    const field=name=>page.locator(`.modal [name="${name}"]`);
    const submit=()=>page.locator('.modal [type="submit"]').click();
    const noOverflow=async()=>assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
@@ -31,6 +31,10 @@ const {chromium} = require(process.env.PW_MODULE || 'playwright-core');
    await page.locator('#content [data-route="catalog"]').first().click();
    await click('open-department','[data-department="excel"]');
    await click('start-order','[data-level="S"]');
+   // One flow: the catalog size opens «Новая задача» (the assistant); the manual form is its «Заполнить вручную» path.
+   await page.locator('.bb-shell.is-describe').waitFor();
+   await page.locator('#bb-root [data-bb-manual]').click();
+   await page.locator('.modal [data-form="create-order"]').waitFor();
    assert.match(await page.locator('[data-order-tier-price]').innerText(),/^S/);
    assert.equal(await field('scope-charts').isVisible(),false);
    await field('level').filter({visible:true}).evaluateAll(radios=>radios.find(r=>r.value==='L').click());
@@ -40,7 +44,8 @@ const {chromium} = require(process.env.PW_MODULE || 'playwright-core');
    await field('scope-sheets').fill('2');
    await page.locator('.modal .scope-more > summary').click();
    await field('scope-sources').fill('1');
-   for(const flag of ['materialsReady','materialsRights','caseRules'])await field(flag).check();
+   assert.equal(await page.locator('.modal [data-form="create-order"] input[type="checkbox"]').count(),1,'one consent at publish: documents were accepted once with the profile');
+   await field('caseRules').check();
    await submit();
    assert.equal(await field('scope-sheets').getAttribute('aria-invalid'),'true');
    assert.match(await page.locator('[data-scope-key="sheets"] .scope-error').innerText(),/1/);
@@ -61,6 +66,8 @@ const {chromium} = require(process.env.PW_MODULE || 'playwright-core');
    assert.equal(await page.evaluate(()=>SBApp.uid()),'b1');
    await handoff(); await click('apply');
    assert.equal(await page.locator('.contract-preview').isVisible(),true);
+   // The performer agreement is asked once per profile, inside the offer dialog.
+   assert.equal(await page.locator('.modal input[name="signed"][type="checkbox"]').isVisible(),true);
    // Promise 19: the net amount and every withholding are visible before applying and follow the offered price.
    await field('offerPrice').fill('8000');
    await page.waitForFunction(()=>/4[\s\u00a0\u202f,]?867/.test(document.querySelector('[data-offer-net]').textContent));
@@ -70,13 +77,21 @@ const {chromium} = require(process.env.PW_MODULE || 'playwright-core');
    assert.equal(await page.evaluate(id=>SBData.order(id).status,oid),'open_for_performers');
    await field('offerPrice').fill('8000');
    await submit(); await status('accepted_by_performer');
+   // A clear confirmation instead of "Saved": who sees the offer, the price, the amount to the card, where it lives now.
+   await page.locator('.modal [data-offer-sent]').waitFor();
+   assert.match(await page.locator('.modal [data-offer-sent]').innerText(),new RegExp(oid));
+   await page.locator('.modal [data-route="mytasks"]').click();
+   await page.locator('[data-my-offers] [data-my-offer="'+oid+'"]').waitFor();
+   await page.goto(base+'?lang='+lang+'#/orders/'+oid);await status('accepted_by_performer');
    await handoff(); await click('open-assign');
    await page.locator('.modal input[name="performerId"]').first().check();
-   await submit(); await status('awaiting_payment');
+   // «Выбрать» opens one pay dialog; the performer is chosen only when the DEMO payment is confirmed.
+   await submit(); await page.locator('.modal form[data-form="pay"]').waitFor();
    assert.equal(await page.locator('.modal [data-customer-total]').getAttribute('data-customer-total'),'8000');
-   await field('checkout-consent').check();
+   // The documents were accepted at publish: the pay dialog asks only for the representative step.
+   assert.equal(await page.locator('.modal input[name="checkout-consent"]').count(),0);
    await submit();
-   assert.equal(await page.evaluate(id=>SBData.order(id).status,oid),'awaiting_payment');
+   assert.equal(await page.evaluate(id=>SBData.order(id).status,oid),'accepted_by_performer');
    await field('representative').check();
    await submit(); await status('in_progress');
    await handoff(); await status('in_progress');
@@ -91,9 +106,10 @@ const {chromium} = require(process.env.PW_MODULE || 'playwright-core');
    const artifact=lang==='kk'?'#content a[download="result.txt"]':'#content a[href="https://example.com/"]';
    assert.ok(await page.locator(artifact).first().isVisible());
    await click('client-approve');for(const box of await page.locator('.modal [data-accept-check]').all())await box.check();await page.locator('.modal [data-accept-submit]').click(); await status('approved');
-   await handoff(); await click('split-case'); await status('split_done');
-   await click('schedule-payout'); await status('payout_pending');
-   await click('release'); await click('confirm-action'); await status('completed');
+   // Admin closes the order in two clicks: one button, one confirmation that names the amounts.
+   await handoff(); await click('settle-order');
+   assert.match((await page.locator('.modal').innerText()).replace(/[\s\u00a0\u202f,]/g,''),/DEMO/);
+   await click('confirm-action'); await status('completed');
    const amounts=await page.evaluate(id=>{
     const order=SBData.order(id),q=SBData.quote(order);
     const ledger=SBStorage.state().ledger.find(entry=>entry.orderId===id&&entry.type==='platform_contribution');
