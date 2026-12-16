@@ -27,14 +27,15 @@ const {chromium}=require(process.env.PW_MODULE||'playwright-core');
    await page.waitForFunction(()=>window.SBData&&document.querySelector('#app')?.children.length>0);
 
    /* 0. Landing calculator: the same numbers as the model; first-steps card for a client and a performer. */
-   await page.locator('[data-calc-price]').fill('15000');await page.waitForTimeout(350);
-   assert.match((await page.locator('[data-calc-out]').innerText()).replace(/[\s,\u00a0\u202f]/g,''),/3000.*12000/s);
-   await page.locator('[data-calc-price]').fill('7500');await page.waitForTimeout(350);
+   assert.deepEqual(await page.locator('[data-calc-price]').evaluate(el=>[el.min,el.max,el.step,el.value]),['0','2','1','1'],'three stops: S, M, L');
+   await page.locator('[data-calc-price]').fill('2');await page.waitForTimeout(350);
+   assert.match((await page.locator('[data-calc-out]').innerText()).replace(/[\s,\u00a0\u202f]/g,''),/35000.*7000.*28000/s);
+   await page.locator('[data-calc-price]').fill('0');await page.waitForTimeout(350);
    assert.match((await page.locator('[data-calc-out]').innerText()).replace(/[\s,\u00a0\u202f]/g,''),/1500.*6000/s);
    await fits();
-   // Kamila (s6) is new: category test passed, first offer sent, nothing accepted yet. Veterans with a history see no card.
+   // Kamila (s6) is new: category test passed, nothing assigned yet. Veterans with a history see no card.
    await as('s6','dashboard');
-   assert.equal(await page.locator('[data-journey] li').count(),4);
+   assert.equal(await page.locator('[data-journey] li').count(),3);
    await as('s2','dashboard');
    assert.equal(await page.locator('[data-journey]').count(),0);
    await as('b1','dashboard');
@@ -54,83 +55,51 @@ const {chromium}=require(process.env.PW_MODULE||'playwright-core');
    await click('rule-step','[data-step="0"]');
    await fits();
 
-   /* 2. Passport: level 1 in spreadsheets with a path to level 2; the M task is locked. */
+   /* 2. Passport: no access levels — a passed category test opens S, M and L (slide 83); students do not browse orders. */
    await as('s1','profile');
    assert.equal(await page.locator('[data-level-card="excel"]').getAttribute('data-level'),'1');
-   assert.equal(await page.locator('[data-level-card="excel"] .level-meter').count(),3);
+   assert.match(await page.locator('[data-level-card="excel"]').innerText(),/S, M, L/);
+   assert.equal(await page.locator('.level-meter').count(),0);
    await fits();
-   // The seeded market has an open spreadsheet task of size M: Arman (level 1) sees it locked.
-   const lockedId=await page.evaluate(()=>SBStorage.state().orders.find(o=>o.serviceId==='excel'&&o.level==='M'&&['open_for_performers','accepted_by_performer'].includes(o.status)).id);
    await as('s1','opportunities');
-   assert.ok(await page.locator('[data-locked-task="'+lockedId+'"]').isVisible());
-   assert.equal(await page.evaluate(id=>SBData.canSeeCase(SBData.order(id),'s1'),lockedId),false);
+   assert.equal(await page.locator('[data-action="apply"]').count(),0);
+   assert.equal(await page.locator('[data-locked-task]').count(),0);
    await fits();
 
-   /* 3. Level assignment: the performer submits, the admin checks every item, level 2 opens the M task. */
+   /* 3. Rules map from the passport. */
    await as('s1','profile');
-   await click('open-level-assignment','[data-sid="excel"]');
-   await page.locator('.modal [name="answer"]').fill('Соберу три листа в одну таблицу, проверю формулы, добавлю итоговый блок и три вывода с числами.');
-   await page.locator('.modal [type="submit"]').click();
-   await page.locator('[data-level-pending]').waitFor();
-   await as('a1','admin-screening');
-   await click('open-level-review');
-   for(const box of await page.locator('.modal .accept-item input').all())await box.check();
-   await fits();
-   await page.locator('.modal [name="decision"][value="approve"]').click();
-   await page.waitForFunction(()=>SBData.accessLevel('s1','excel')===2);
-   await as('s1','opportunities');
-   assert.equal(await page.locator('[data-locked-task="'+lockedId+'"]').count(),0);
-   await as('s1','profile');
-   await click('open-rule');
-   await page.locator('[data-rule-card="levels"].is-focus').waitFor();
+   if(await page.locator('[data-action="open-rule"]').count()){await click('open-rule');await page.locator('[data-rule-card].is-focus').waitFor();}
 
-   /* 4. An S order: two offers, comparison with sorting, the client chooses, the performer withdraws, the client chooses again. */
-   const id=await page.evaluate(()=>SBData.createOrder('b1',{pilotSession:sessionStorage.getItem('sb-pilot-session'),serviceId:'excel',level:'S',title:'Сверка продаж за ноябрь',brief:'Сверьте суммы продаж в таблице и отметьте дубликаты и пропуски.',materialsReady:true,materialsRights:true,caseRules:true,structuredBrief:{sheets:'1'},briefDetails:{acceptance:'50 строк без дубликатов\nИтог по каждому месяцу'}}).id);
-   await page.evaluate(id=>{SBData.apply('s1',id,true,{price:7500,days:1});SBData.apply('s2',id,true,{price:7500,days:1});},id);
+   /* 4. An S order: the client pays first, the admin assigns a tested student (sorted by rating), the deadline runs from the assignment. */
+   const id=await page.evaluate(()=>SBData.createOrder('b1',{pilotSession:sessionStorage.getItem('sb-pilot-session'),serviceId:'excel',level:'S',title:'Сверка продаж за ноябрь',brief:'Сверьте суммы продаж в таблице и отметьте дубликаты.',materialsReady:true,materialsRights:true,caseRules:true,briefDetails:{acceptance:'Дубликаты выделены цветом\nИтог по каждой неделе'}}).id);
    await as('b1','orders/'+id);
-   assert.equal(await page.locator('[data-step-timer]').getAttribute('data-step-timer'),'choose');
-   await click('open-assign');
-   const firstName=()=>page.locator('.modal .offer-compare-row strong').first().innerText();
-   assert.equal(await firstName(),'Arman','offers keep the order of arrival until the client sorts them');
-   await click('sort-offers','[data-sort="price"]');
-   await page.locator('.modal [data-sort="price"][aria-pressed="true"]').waitFor();
-   // Team model: both offers carry the package price and deadline, so sorting by price keeps the order of arrival.
-   assert.equal(await firstName(),'Arman');
-   assert.equal(await page.locator('.modal .offer-compare-row').first().locator('.offer-cell').count(),7);
-   await fits();
-   await click('sort-offers','[data-sort="rating"]');
-   await page.locator('.modal [data-sort="rating"][aria-pressed="true"]').waitFor();
-   await page.locator('.modal input[name="performerId"][value="s1"]').check();
-   await page.locator('.modal [type="submit"]').click();
-   // "Выбрать" opens one pay dialog: the money split, at most two consents and "Подтвердить DEMO-оплату"; nothing is chosen until it is confirmed.
-   await page.locator('.modal form[data-form="pay"] input[name="pick"][value="s1"]').waitFor({state:'attached'});
+   await status(id,'awaiting_payment');
+   await click('open-pay');
    assert.ok(await page.locator('.modal [data-receipt-pay]').isVisible());
    assert.ok(await page.locator('.modal form[data-form="pay"] input[type="checkbox"]').count()<=2,'at most two consents in the pay dialog');
    assert.match(await page.locator('.modal [data-receipt-pay]').innerText(),/7\D?500\D?₸/);
    assert.match(await page.locator('.modal form[data-form="pay"] [type="submit"]').innerText(),/DEMO/);
-   assert.equal(await page.evaluate(id=>SBData.order(id).status,id),'accepted_by_performer');
-   await click('close-modal');
-   // A chosen but unpaid performer can still withdraw (the client chose; the payment window runs).
-   await page.evaluate(id=>SBData.choose('b1',id,'s1'),id);
-   await status(id,'awaiting_payment');
-   await as('s1','orders/'+id);
-   await click('withdraw-offer');await click('confirm-action');
-   await status(id,'accepted_by_performer');
-   assert.equal(await page.evaluate(id=>SBData.order(id).performerId,id),null);
-   await as('b1','orders/'+id);
-   await click('open-assign');
-   await page.locator('.modal input[name="performerId"][value="s2"]').check();
-   await page.locator('.modal [type="submit"]').click();
-   await page.locator('.modal form[data-form="pay"]').waitFor();
-   assert.ok(await page.locator('.modal form[data-form="pay"] input[type="checkbox"]').count()<=2,'at most two consents in the pay dialog');
    await page.locator('.modal [name="representative"]').check();
    if(await page.locator('.modal [name="checkout-consent"]').count())await page.locator('.modal [name="checkout-consent"]').check();
    await page.locator('.modal form[data-form="pay"] [type="submit"]').click();
+   await status(id,'open_for_performers');
+   assert.equal(await page.locator('[data-action="open-assign"]').count(),0,'the client does not choose the student');
+   await as('a1','orders/'+id);
+   await click('open-assign');
+   assert.ok(await page.locator('.modal .offer-compare-row').count()>=2);
+   assert.equal(await page.locator('.modal .offer-compare-row').first().locator('.offer-cell').count(),4);
+   await click('sort-offers','[data-sort="rating"]');
+   await page.locator('.modal [data-sort="rating"][aria-pressed="true"]').waitFor();
+   await fits();
+   await page.locator('.modal input[name="performerId"][value="s2"]').check();
+   await page.locator('.modal [type="submit"]').click();
    await status(id,'in_progress');
+   assert.equal(await page.evaluate(id=>{const o=SBData.order(id);return o.deadline===SBData.workingDeadline(1,Date.parse(o.chosenAt));},id),true,'the deadline runs from the assignment');
+   await as('b1','orders/'+id);
    if(!await page.locator('#content [data-money-trail]').first().isVisible())await page.locator('.order-tab[data-tab="money"]').click();
    assert.ok(await page.locator('#content [data-money-trail]').first().isVisible());
    assert.equal(await page.locator('[data-step-timer]').getAttribute('data-step-timer'),'work');
-   assert.equal(await page.locator('[data-action="cancel-before-start"]').count(),0);
+   assert.equal(await page.locator('[data-action="cancel-order"]').count(),0,'a paid order is not cancelled');
    await fits();
 
    /* 5. Work, a message with contacts, delivery; acceptance needs every checklist item. */
@@ -144,6 +113,13 @@ const {chromium}=require(process.env.PW_MODULE||'playwright-core');
    await page.locator('form[data-form="message"] [type="submit"]').click();
    await page.locator('[data-contact-note]').waitFor();
    await page.evaluate(id=>SBData.submit('s2',id,{text:'Таблица сверена, дубликаты отмечены.',link:'https://example.com/result'}),id);
+   await status(id,'qa_review');
+   await as('b1','orders/'+id);
+   assert.equal(await page.locator('[data-action="client-approve"]').count(),0,'nothing to accept before the team check');
+   await as('a1','orders/'+id);
+   assert.equal(await page.locator('[data-step-timer]').getAttribute('data-step-timer'),'qa');
+   await click('open-qa');await page.locator('.modal select[name="decision"]').selectOption('pass');await page.locator('.modal [type="submit"]').click();
+   await status(id,'client_review');
    await as('b1','orders/'+id);
    await click('client-approve');
    assert.equal(await page.locator('.modal .accept-item .own-criterion').count(),2,'the client criteria are checklist items');
@@ -165,24 +141,27 @@ const {chromium}=require(process.env.PW_MODULE||'playwright-core');
    await status(id,'approved');
    await page.locator('[data-acceptance-record]').waitFor();
 
-   /* 6. Refusal after payment gives the client the refund or re-posting choice. */
-   const second=await page.evaluate(()=>{const o=SBData.createOrder('b2',{pilotSession:sessionStorage.getItem('sb-pilot-session'),serviceId:'excel',level:'S',title:'Проверка формул в отчёте',brief:'Проверьте формулы в таблице и исправьте ошибки расчёта.',materialsReady:true,materialsRights:true,caseRules:true,structuredBrief:{sheets:'1'}});SBData.apply('s1',o.id,true,{price:7500,days:1});SBData.choose('b2',o.id,'s1');SBData.pay('b2',o.id,'card',true);return o.id;});
+   /* 6. A refusal sends the order back to the platform, which assigns another student; the payment stays held (slide 41). */
+   const second=await page.evaluate(()=>{const o=SBData.createOrder('b2',{pilotSession:sessionStorage.getItem('sb-pilot-session'),serviceId:'excel',level:'S',title:'Проверка формул в отчёте',brief:'Проверьте формулы в таблице и исправьте ошибки.',materialsReady:true,materialsRights:true,caseRules:true});SBData.pay('b2',o.id,'card',true);SBData.assign('a1',o.id,'s1');return o.id;});
    await as('s1','orders/'+second);
    await page.evaluate(()=>document.querySelectorAll('.trouble-menu').forEach(menu=>menu.open=true));
    await click('open-refuse');
    await page.locator('.modal [name="reason"]').fill('Заболел и не смогу выполнить задачу в срок.');
    await page.locator('.modal [type="submit"]').click();
-   await page.locator('[data-refused]').waitFor();
-   await as('b2','orders/'+second);
-   assert.equal(await page.locator('[data-deadline-missed]').getAttribute('data-deadline-missed'),'refusal');
-   await click('deadline-republish');await click('confirm-action');
    await status(second,'open_for_performers');
-   assert.equal(await page.evaluate(()=>SBData.categoryRecord('s1','excel').clean),false);
+   assert.equal(await page.evaluate(id=>SBData.order(id).performerId,second),null);
+   await as('b2','orders/'+second);
+   assert.equal(await page.locator('[data-action="deadline-republish"]').count(),0);
+   assert.equal(await page.locator('[data-action="open-pay"]').count(),0,'the payment stays held');
+   await as('a1','orders/'+second);
+   await click('open-assign');
+   assert.equal(await page.locator('.modal input[name="performerId"][value="s1"]').count(),0,'the student who refused is not offered again');
+   await click('close-modal');
 
-   /* 7. Admin: the model panel shows session facts and takes the sales contacts. */
+   /* 7. Admin: the model panel shows session facts (two paid orders: the accepted one and the reassigned one) and takes the sales contacts. */
    await as('a1','finance');
    const panel=page.locator('[data-model-panel]');
-   assert.match(await panel.locator('thead th').nth(2).innerText(),/· 1 (заказ|тапсырыс|order)( ·|$)/);
+   assert.match(await panel.locator('thead th').nth(2).innerText(),/· 2 (заказа|тапсырыс|orders)( ·|$)/);
    await panel.locator('[name="contacts"]').fill('20');
    await panel.locator('[type="submit"]').click();
    await page.waitForFunction(()=>SBData.pilotFacts(()=>true).contacts===20);

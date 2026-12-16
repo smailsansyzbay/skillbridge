@@ -175,15 +175,19 @@ function exit(){
 }
 
 // When the presenter finishes a step by hand (pays, accepts), the tour moves on by itself.
-function follow(){
- const index=current(),o=order();if(index<0||!o||document.querySelector('.modal'))return;
- const paid=!['open_for_performers','accepted_by_performer','awaiting_payment','approval_pending'].includes(o.status);
+function follow(tries=0){
+ // A dialog can still be closing after its form was sent: look again a little later, a few times.
+ const index=current(),o=order();if(index<0||!o)return;
+ if(document.querySelector('.modal')){if(tries<6)setTimeout(()=>follow(tries+1),150);return;}
+ // Team flow: paying on step 2 leads to the assignment (step 3); the assignment leads to the student's payout (step 4).
+ const paid=!['awaiting_payment','approval_pending'].includes(o.status),assigned=!!o.performerId;
  const accepted=!!o.acceptedAt||['approved','split_done','payout_pending','completed'].includes(o.status);
- if(index===2&&paid)goTo(3,false);
+ if(index===1&&paid)goTo(2,false);
+ else if(index===2&&assigned)goTo(3,false);
  else if(index===4&&accepted)goTo(5,false);
 }
-document.addEventListener('click',()=>{if(current()>=0)setTimeout(follow,60);});
-document.addEventListener('submit',()=>{if(current()>=0)setTimeout(follow,60);});
+document.addEventListener('click',()=>{if(current()>=0)setTimeout(()=>follow(4),60);});
+document.addEventListener('submit',()=>{if(current()>=0)setTimeout(()=>follow(0),60);});
 document.addEventListener('click',event=>{
  // Only the bar's own step buttons jump; nothing else on the page carries data-show-step.
  const dot=event.target.closest?.('#show-root button[data-show-step]');

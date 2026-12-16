@@ -1,6 +1,6 @@
-// Presentation mode driven by the mouse and by touch, as a presenter really does it: the bar's buttons, choosing the second
-// offer, paying in the dialog, ticking the checklist, back and exit. Guards against clicks being swallowed by the tour,
-// against the pay button falling below a 768 px screen, and checks that the notes follow the chosen offer.
+// Presentation mode driven by the mouse and by touch, as a presenter really does it: the bar's buttons, paying in the
+// dialog, assigning another student, ticking the checklist, back and exit. Guards against clicks being swallowed by the
+// tour, against the pay and assign buttons falling below a 768 px screen, and checks that the notes keep the package numbers.
 const assert=require('node:assert/strict');
 const path=require('node:path');
 const {pathToFileURL}=require('node:url');
@@ -50,35 +50,35 @@ const {chromium}=require(process.env.PW_MODULE||'playwright-core');
    // A click anywhere else on the page does not move the tour.
    await page.mouse.click(Math.round(width/2),Math.round(height/3));await page.waitForTimeout(400);
    assert.equal(await step(),2,'a click on the page must not advance the tour');
-   await press(page.locator('[data-show="next"]'));await waitStep(3);
-   // Steps 3 and 5 say on screen what is the platform and what the manual pilot is.
-   assert.match(await page.locator('.show-pilot').innerText(),lang==='en'?/platform[\s\S]*Freedom Pay/i:/платформ[\s\S]*Freedom Pay/i,'platform / pilot line on step 3');
-
-   // Step 3 opens the comparison dialog with the first offer marked. Choose the second offer (Arman, 9 000 ₸),
-   // press «Выбрать» and pay in the dialog that follows.
-   const other=page.locator('.modal label.offer-compare-row').filter({has:page.locator('input[name="performerId"][value="s1"]')});
-   await other.waitFor();
-   await page.waitForTimeout(500); // the dialog's opening animation
-   const sheet=await page.locator('.modal').boundingBox(),bar=await page.locator('.show-bar').boundingBox();
-   assert.ok(sheet.y+sheet.height<=bar.y+1,'the dialog ends above the tour bar, so the tour controls stay usable ('+width+')');
-   await press(other);
-   assert.ok(await page.locator('.modal input[name="performerId"][value="s1"]').isChecked(),'the second offer is selected');
-   assert.equal(await step(),3,'choosing an offer keeps the tour on step 3');
-   await press(page.locator('.modal form[data-form="assign"] [type="submit"]'));
+   // Step 2: the client pays the package price in the dialog; the tour says on screen what is the platform.
+   assert.match(await page.locator('.show-pilot').innerText(),lang==='en'?/platform[\s\S]*Freedom Pay/i:/платформ[\s\S]*Freedom Pay/i,'platform / pilot line on step 2');
    const pay=page.locator('.modal form[data-form="pay"] [type="submit"]');
    await pay.waitFor();await page.waitForTimeout(500);
-   assert.ok(digits(await page.locator('.modal').innerText()).includes('7500'),'the pay dialog shows the chosen price');
+   const sheet=await page.locator('.modal').boundingBox(),bar=await page.locator('.show-bar').boundingBox();
+   assert.ok(sheet.y+sheet.height<=bar.y+1,'the dialog ends above the tour bar, so the tour controls stay usable ('+width+')');
+   assert.ok(digits(await page.locator('.modal').innerText()).includes('7500'),'the pay dialog shows the package price');
    // The action is reachable without scrolling the dialog (sticky footer of the production modal).
    await onScreen(pay,'the pay button');
    for(const consent of await page.locator('.modal form[data-form="pay"] input[type="checkbox"]').all())if(!(await consent.isChecked()))await press(consent);
-   assert.equal(await step(),3,'ticking the consents keeps the tour on step 3');
+   assert.equal(await step(),2,'ticking the consents keeps the tour on step 2');
    await press(pay);
+   await waitStep(3);
+   // Step 3: the admin assigns a student; the list holds the students who passed the test, the presenter's pick is marked.
+   const other=page.locator('.modal label.offer-compare-row').filter({has:page.locator('input[name="performerId"][value="s1"]')});
+   await other.waitFor();
+   await page.waitForTimeout(500); // the dialog's opening animation
+   await press(other);
+   assert.ok(await page.locator('.modal input[name="performerId"][value="s1"]').isChecked(),'the second student is selected');
+   assert.equal(await step(),3,'choosing a student keeps the tour on step 3');
+   const assign=page.locator('.modal form[data-form="assign"] [type="submit"]');
+   await onScreen(assign,'the assign button');
+   await press(assign);
    await waitStep(4);
-   // The notes follow the chosen offer and keep their numbers whole.
+   // The notes follow the package price and keep their numbers whole.
    if(!(await page.locator('.show-note').isVisible()))await press(page.locator('.show-notes-toggle'));
    await page.locator('.show-note').waitFor();
    const noteText=await page.locator('.show-note p').innerText(),note=digits(noteText);
-   assert.ok(note.includes('7500')&&note.includes('6000'),'step 4 notes show the chosen offer (7 500 → 6 000): '+note.slice(0,160));
+   assert.ok(note.includes('7500')&&note.includes('6000'),'step 4 notes show the package (7 500 → 6 000): '+note.slice(0,160));
    assert.doesNotMatch(noteText,/\d \d{3}|\d [₸%]/,'numbers in the notes are glued with non-breaking spaces');
    await page.waitForTimeout(300);
    // The block the step talks about starts on screen, above the bar with its notes.
@@ -99,7 +99,7 @@ const {chromium}=require(process.env.PW_MODULE||'playwright-core');
    await onScreen(accept,'the accept button');
    await press(accept);
    await waitStep(6);
-   assert.ok(digits(await page.locator('[data-order-receipt]').first().innerText()).includes('7500'),'the receipt shows the chosen price');
+   assert.ok(digits(await page.locator('[data-order-receipt]').first().innerText()).includes('7500'),'the receipt shows the package price');
 
    // Step 7, back to 6, then leave with the network gone: ✕ on the desktop runs, «Завершить» on 7 on the phone run.
    await press(page.locator('[data-show="next"]'));await waitStep(7);

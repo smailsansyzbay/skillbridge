@@ -445,7 +445,7 @@ note('s4','clientCorrection',{orderId:argued.o.id,reason:argued.o.customerRevisi
 /* ---- Result waiting for acceptance by the client ---- */
 const review=story('h27',{client:'b5',service:'excel',level:'S',title:R('Отчёт по продажам за ноябрь из выгрузки Kaspi','Kaspi жүктемесі бойынша қараша айының сату есебі','November sales report from a Kaspi export'),
  brief:'Обезличенная выгрузка продаж за ноябрь. Отчёт по тому же шаблону, что в октябре: выручка по неделям и по группам товаров.',scope:excel('Как шли продажи в ноябре',1,{input:'Выгрузка Kaspi без данных покупателей'}),created:day(-3,10)});
-review.offer('s4',0.4,1,day(-3,12)).choose('s4',day(-3,15)).pay(day(-2,10)).deliver(day(-1,9),result.report[0],result.report[1]);
+review.offer('s6',0.4,1,day(-3,12)).choose('s6',day(-3,15)).pay(day(-2,10)).deliver(day(-1,9),result.report[0],result.report[1]);
 note('b5','deliverySubmitted',{orderId:review.o.id},day(-1,9),false);
 
 /* ---- Free revision by one checklist item: the performer fixes it ---- */
@@ -513,7 +513,7 @@ chat(argued.o,'a1','Спор принят. Решение по пункту че
 chat(missed.o,'b6','Дияс, срок по карточкам уже прошёл. Когда они будут готовы?',Date.parse(missed.o.deadline)+14*HOUR<NOW?Date.parse(missed.o.deadline)+14*HOUR:ago(0.5),[]);
 
 chat(orders.find(o=>o.id==='h23'),'b3','Спасибо, отчёт показали учредителям.',Date.parse(orders.find(o=>o.id==='h23').acceptedAt)+2*HOUR,['s2']);
-chat(review.o,'s4','Отчёт загрузила. Неделя 18–24 ноября самая сильная, это в выводах.',day(-1,9,5),[]);
+chat(review.o,'s6','Отчёт загрузила. Неделя 18–24 ноября самая сильная, это в выводах.',day(-1,9,5),[]);
 
 /* ---- Ids in the order the briefs were posted; the newest first, as the product stores them ---- */
 orders.sort((a,b)=>Date.parse(a.createdAt)-Date.parse(b.createdAt));
@@ -531,8 +531,8 @@ messages.sort((a,b)=>Date.parse(a.createdAt)-Date.parse(b.createdAt));
 for(const item of notifications)if(!item.read&&Date.parse(item.createdAt)<day(-1,0)&&item.userId!=='a1')item.read=true;
 
 window.SBSeed={
- schemaVersion:10,
- meta:{appName:'SkillBridge',schemaVersion:10,personaSeedVersion:2,demoMode:true,createdAt:iso(NOW),lastModified:iso(NOW)},
+ schemaVersion:11,
+ meta:{appName:'SkillBridge',schemaVersion:11,personaSeedVersion:2,demoMode:true,createdAt:iso(NOW),lastModified:iso(NOW)},
  settings:{language:'ru',currency:'KZT',timezone:TZ,nonWorkingDates,model:config},
  users,services:[],orders,applications,skillTests,messages,reviews,notifications,ledger,activityLog,levelAssignments,drafts:[],profileConsent:[]
 };

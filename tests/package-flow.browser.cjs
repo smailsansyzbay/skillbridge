@@ -58,49 +58,39 @@ const {chromium} = require(process.env.PW_MODULE || 'playwright-core');
     await noOverflow();
    };
    const handoff=()=>click('continue-as');
-   // B-10: the brief is published for offers; there is no payment before the client chooses.
-   await status('open_for_performers');
-   assert.equal(await page.locator('[data-action="open-pay"]').count(),0);
-   await page.reload(); await status('open_for_performers');
+   // Team model (slide 13): the client pays the package price first; nobody bids on the order.
+   await status('awaiting_payment');
+   await page.reload(); await status('awaiting_payment');
    assert.match(page.url(),new RegExp('#/orders/'+oid+'$'));
    assert.equal(await page.evaluate(()=>SBApp.uid()),'b1');
-   await handoff(); await click('apply');
-   assert.equal(await page.locator('.contract-preview').isVisible(),true);
-   // The performer agreement is asked once per profile, inside the offer dialog.
-   assert.equal(await page.locator('.modal input[name="signed"][type="checkbox"]').isVisible(),true);
-   // Promise 19 (team model): the package price, the 20% commission and the student's 80% are visible before applying.
-   await field('offerPrice').fill('7500');
-   await page.waitForFunction(()=>/6[\s\u00a0\u202f,]?000/.test(document.querySelector('[data-offer-net]').textContent));
-   assert.equal(await page.locator('[data-offer-net] .metric-line').count(),3);
-   await field('offerPrice').fill('12000'); await field('offerDays').fill('2');
-   await field('signed').check(); await submit();
-   assert.equal(await page.evaluate(id=>SBData.order(id).status,oid),'open_for_performers');
-   await field('offerPrice').fill('7500'); await field('offerDays').fill('1');
-   await submit(); await status('accepted_by_performer');
-   // A clear confirmation instead of "Saved": who sees the offer, the price, the amount to the card, where it lives now.
-   await page.locator('.modal [data-offer-sent]').waitFor();
-   assert.match(await page.locator('.modal [data-offer-sent]').innerText(),new RegExp(oid));
-   await page.locator('.modal [data-route="mytasks"]').click();
-   await page.locator('[data-my-offers] [data-my-offer="'+oid+'"]').waitFor();
-   await page.goto(base+'?lang='+lang+'#/orders/'+oid);await status('accepted_by_performer');
-   await handoff(); await click('open-assign');
-   await page.locator('.modal input[name="performerId"]').first().check();
-   // «Выбрать» opens one pay dialog; the performer is chosen only when the DEMO payment is confirmed.
-   await submit(); await page.locator('.modal form[data-form="pay"]').waitFor();
+   assert.equal(await page.locator('[data-action="apply"]').count(),0);
+   await click('open-pay'); await page.locator('.modal form[data-form="pay"]').waitFor();
    assert.equal(await page.locator('.modal [data-customer-total]').getAttribute('data-customer-total'),'7500');
    // The documents were accepted at publish: the pay dialog asks only for the representative step.
    assert.equal(await page.locator('.modal input[name="checkout-consent"]').count(),0);
    await submit();
-   assert.equal(await page.evaluate(id=>SBData.order(id).status,oid),'accepted_by_performer');
+   assert.equal(await page.evaluate(id=>SBData.order(id).status,oid),'awaiting_payment');
    await field('representative').check();
+   await submit(); await status('open_for_performers');
+   assert.equal(await page.evaluate(id=>SBData.order(id).performerId,oid),null);
+   // The platform assigns a student who passed the category test (slides 13, 24); the deadline runs from the assignment.
+   await handoff(); await click('open-assign');
+   assert.ok(await page.locator('.modal input[name="performerId"]').count()>=1);
+   await page.locator('.modal input[name="performerId"][value="s2"]').check();
    await submit(); await status('in_progress');
+   assert.equal(await page.evaluate(id=>SBData.order(id).performerId,oid),'s2');
    await handoff(); await status('in_progress');
+   assert.equal(await page.evaluate(()=>SBApp.uid()),'s2');
    await click('open-submit');
    await field('text').fill('DEMO: a fictional table checked for duplicate entries.');
    await submit();
    assert.equal(await page.evaluate(id=>SBData.order(id).status,oid),'in_progress');
    if(lang==='kk')await field('file').setInputFiles({name:'result.csv',mimeType:'text/csv',buffer:Buffer.from('Month,Sales\nJanuary,120000')});
    else await field('result-link').fill('https://example.com/');
+   // The team checks every result before it goes to the client (slide 24, sheet «Assumptions»).
+   await submit(); await status('qa_review');
+   await handoff(); await click('open-qa');
+   await page.locator('.modal select[name="decision"]').selectOption('pass');
    await submit(); await status('client_review');
    await handoff();
    const artifact=lang==='kk'?'#content a[download="result.txt"]':'#content a[href="https://example.com/"]';

@@ -903,8 +903,8 @@ function analytics(scope=()=>true){
  const performers=data.users.filter(u=>u.role==='performer');
  const observed=paid.filter(o=>o.qaAttemptCount>0);
  const dated=completed.filter(o=>Number.isFinite(Date.parse(o.delivery?.at))&&Number.isFinite(Date.parse(o.deadline)));
- const offered=data.notifications.filter(n=>n.key==='eligibleCase'&&orderIds.has(n.params?.orderId));
- const acceptance=offered.filter(n=>data.applications.some(a=>a.orderId===n.params.orderId&&a.performerId===n.userId)).length;
+ // Assignments the student kept, against every assignment including those the student refused (slide 41: replacing a student).
+ const kept=orders.filter(o=>o.performerId&&o.chosenAt).length,refused=orders.reduce((n,o)=>n+(o.refusals?.length||0),0);
  const divide=(n,d)=>d?n/d:null;
  const sum=(orders,key)=>orders.reduce((total,o)=>total+quote(o)[key],0);
  const ledger=(type)=>data.ledger.filter(row=>row.type===type&&orderIds.has(row.orderId)).reduce((total,row)=>total+row.amount,0);
@@ -915,7 +915,7 @@ function analytics(scope=()=>true){
   byCategory:data.services.map(service=>[service.id,paid.filter(o=>o.serviceId===service.id).length]),
   registeredPerformers:performers.length,qualified:performers.filter(u=>data.services.some(s=>qualification(u.id,s.id))).length,
   available:performers.filter(u=>u.available).length,active:performers.filter(u=>orders.some(o=>o.performerId===u.id&&!['completed','cancelled','refunded'].includes(o.status))).length,
-  casesPerPerformer:divide(completed.length,performers.length),acceptanceRate:divide(acceptance,offered.length),
+  casesPerPerformer:divide(completed.length,performers.length),acceptanceRate:divide(kept,kept+refused),refusals:refused,
   onTime:divide(dated.filter(o=>Date.parse(o.delivery.at)<=Date.parse(o.deadline)).length,dated.length),onTimeSample:dated.length,
   qaFirstPass:divide(observed.filter(o=>o.deliveryVersions?.[0]?.qa?.passed).length,observed.filter(o=>o.deliveryVersions?.[0]?.qa).length),
   corrections:divide(observed.filter(o=>o.internalCorrectionCount>0).length,observed.length),

@@ -83,7 +83,7 @@ const dictionary={
  briefLength:["Опишите задание минимум 25 символами.", "Тапсырманы кемінде 25 таңбамен сипаттаңыз.", "Describe the task in at least 25 characters."],
  acceptTerms:["Подтвердите условия заказа и права на материалы.", "Тапсырыс шарттарын қабылдап, материалдарға құқығыңызды растаңыз.", "Confirm the order terms and your rights to the materials."],
  acceptScope:["Подтвердите, что задачи нет в списке «Что мы не берём».", "Тапсырыс қабылданбайтын жұмыстар тізіміне кірмейтінін растаңыз.", "Confirm the task is not on the \"Work we do not take\" list."],
- invalidLevel:["Выберите допустимый уровень.", "Жарамды деңгейді таңдаңыз.", "Invalid level."],
+ invalidLevel:["Выберите размер пакета из каталога: S, M или L.", "Каталогтан пакет өлшемін таңдаңыз: S, M немесе L.", "Choose a package size from the catalog: S, M or L."],
  deadlineRange:["Срок в рабочих днях — не дольше срока пакета: S — 1 день (24 часа), M — до 3, L — до 5.", "Мерзім жұмыс күнімен — пакет мерзімінен аспайды: S — 1 күн (24 сағат), M — 3-ке дейін, L — 5-ке дейін.", "Deadline in working days, no longer than the package deadline: S 1 day (24 hours), M up to 3, L up to 5."],
  offerPriceRange:["Цена отклика — фиксированная цена пакета: S 7 500 ₸, M 12 500 ₸, L 35 000 ₸.", "Өтінім бағасы — пакеттің тұрақты бағасы: S 7 500 ₸, M 12 500 ₸, L 35 000 ₸.", "The offer price is the fixed package price: S 7,500 ₸, M 12,500 ₸, L 35,000 ₸."],
  deadlineChoiceUnavailable:["Клиент выбирает, только когда срок оплаченной задачи уже прошёл.", "Таңдау төленген тапсырманың мерзімі өткенде клиентке қолжетімді.", "The client can choose only after the deadline of a paid task has passed."],

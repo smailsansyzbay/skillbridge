@@ -29,18 +29,17 @@ async function exercise(browser,width,number,exercise){
  const open=(uid,oid)=>route(uid,'orders/'+oid);
  const order=id=>page.evaluate(id=>SBData.order(id),id);
  const ledger=id=>page.evaluate(id=>SBStorage.state().ledger.filter(row=>row.orderId===id),id);
+ // Team model: create → the client pays → the admin assigns a tested student → the student submits → the team checks → client review.
  const fixture=(stage='open',extra={})=>page.evaluate(({stage,input})=>{
   const api=SBData,o=api.createOrder('b1',input);
-  if(stage==='open')return o.id;
-  api.apply('s2',o.id,true,{price:SBModel.config.packagePrice[o.level],days:SBModel.config.offerDaysMax[o.level]});
-  if(stage==='offers')return o.id;
-  api.choose('b1',o.id,'s2');
-  if(stage==='awaiting_payment')return o.id;
+  if(stage==='open'||stage==='awaiting_payment')return o.id;
   api.pay('b1',o.id,'card',true);
-  if(stage==='confirmed')return o.id;
-  api.start('s2',o.id);
-  if(stage==='in_progress')return o.id;
+  if(stage==='paid')return o.id;
+  api.assign('a1',o.id,'s2');
+  if(stage==='confirmed'||stage==='in_progress')return o.id;
   api.submit('s2',o.id,{text:'Демо: таблица сверена и подготовлена.',link:'https://example.com/result'});
+  if(stage==='qa_review')return o.id;
+  api.qaDecision('a1',o.id,true,'');
   return o.id;
  },{stage,input:{...orderInput,...extra}});
  const state=async(id,status)=>{
@@ -48,25 +47,25 @@ async function exercise(browser,width,number,exercise){
   await widthCheck();
  };
  const handoff=()=>click('continue-as');
- // B-10: the performer sends an offer, the client chooses and pays; the deadline runs from payment.
- const hire=async(id,price)=>{
-  await handoff();await click('apply');if(price)await fill('offerPrice',String(price));
-  // The performer agreement is asked once per profile; afterwards the dialog states that it was accepted.
-  if(await page.locator('.modal input[type="checkbox"][name="signed"]').count())await field('signed').check();else assert.equal(await page.locator('.modal [data-agreement-accepted]').count(),1);
-  await submit();await state(id,'accepted_by_performer');
-  await page.locator('.modal [data-offer-sent]').waitFor();await click('close-modal');
-  // "Выбрать" in the comparison opens the pay dialog; choosing and the DEMO payment are confirmed there.
-  await handoff();await click('open-assign');await page.locator('.modal input[name="performerId"]').first().check();await submit();await page.locator('.modal form[data-form="pay"]').waitFor();
-  assert.equal(await page.evaluate(id=>SBData.order(id).status,id),'accepted_by_performer','nothing is chosen before the DEMO payment');
+ // Team model (slides 13, 24): the client pays the package price, then the admin assigns a student who passed the test.
+ const hire=async id=>{
+  await click('open-pay');await page.locator('.modal form[data-form="pay"]').waitFor();
   const total=Number(await page.locator('.modal [data-customer-total]').getAttribute('data-customer-total'));
   assert.ok(await page.locator('.modal form[data-form="pay"] input[type="checkbox"]').count()<=2,'at most two consents on the pay dialog');
-  await field('representative').check();if(await page.locator('.modal input[name="checkout-consent"]').count())await field('checkout-consent').check();await submit();await state(id,'in_progress');
+  await field('representative').check();if(await page.locator('.modal input[name="checkout-consent"]').count())await field('checkout-consent').check();await submit();await state(id,'open_for_performers');
   assert.equal((await ledger(id)).find(row=>row.type==='held').amount,total);
+  assert.equal((await order(id)).performerId,null,'nobody is assigned before the admin decides');
+  await handoff();await click('open-assign');
+  const pick=await page.locator('.modal input[name="performerId"]').first().getAttribute('value');
+  assert.equal(await page.evaluate(([id,pick])=>SBData.qualification(pick,SBData.order(id).serviceId),[id,pick]),true,'only students who passed the category test are offered');
+  await page.locator('.modal input[name="performerId"]').first().check();await submit();await state(id,'in_progress');
+  assert.equal((await order(id)).performerId,pick);
   return total;
  };
  const accept=async id=>{await click('client-approve');for(const box of await page.locator('.modal [data-accept-check]').all())await box.check();await page.locator('.modal [data-accept-submit]').click();await state(id,'approved');};
  const payout=async id=>{await handoff();await click('settle-order');await click('confirm-action');await state(id,'completed');};
- const review=async id=>{await state(id,'client_review');await handoff();};
+ // The team checks each result before release (sheet «Assumptions»); then the client reviews it.
+ const review=async id=>{await state(id,'qa_review');await handoff();await click('open-qa');await page.locator('.modal select[name="decision"]').selectOption('pass');await submit();await state(id,'client_review');await handoff();};
  const create=async ({custom=false,draft=false,category='excel',level='S'}={})=>{
   await route('b1','catalog/'+category);
   await click('start-order',custom?'[data-sid="custom"]':'[data-level="'+level+'"]');
@@ -113,7 +112,7 @@ const cases={
  '9 dispute refund and payout':async({page,fixture,open,click,fill,submit,state,handoff,route,order,field,ledger})=>{
   for(const resolution of ['refund','accept']){
    const id=await fixture('client_review');
-   await page.evaluate(id=>{SBData.revision('b1',id,'Пункт чек-листа не выполнен в результате.',{classification:'in_scope',criterion:0,expected:'Как в брифе заказа.'});SBData.submit('s2',id,{text:'Демо: исправленная версия таблицы.',link:'https://example.com/result2'});},id);
+   await page.evaluate(id=>{SBData.revision('b1',id,'Пункт чек-листа не выполнен в результате.',{classification:'in_scope',criterion:0,expected:'Как в брифе заказа.'});SBData.submit('s2',id,{text:'Демо: исправленная версия таблицы.',link:'https://example.com/result2'});SBData.qaDecision('a1',id,true,'');},id);
    await open('b1',id);assert.ok(await page.locator('[data-dispute-item]').count()===0);await click('open-dispute');assert.ok(await page.locator('.modal [data-dispute-item]').isVisible());
    await fill('reason',explanation);await submit();await state(id,'disputed');
    await handoff();await route('a1','disputes');await click('open-resolve','[data-oid="'+id+'"]');
@@ -138,8 +137,8 @@ const cases={
   const totals=async()=>{await route('a1','finance');const read=async key=>Number((await page.locator('[data-finance-total="'+key+'"] strong').textContent()).replace(/\D/g,''));return [await read('clientTotal'),await read('performerNet')];};
   const before=await totals();
   const id=await create({custom:true});await state(id,'quote_pending');await handoff();await click('send-quote');await field('level').selectOption('M');await submit();
-  await state(id,'quote_sent');await handoff();await click('quote-decision','[data-accept="yes"]');await state(id,'open_for_performers');
-  assert.equal((await order(id)).level,'M');assert.equal((await order(id)).price,null);assert.equal(await hire(id,12500),12500);
+  await state(id,'quote_sent');await handoff();await click('quote-decision','[data-accept="yes"]');await state(id,'awaiting_payment');
+  assert.equal((await order(id)).level,'M');assert.equal((await order(id)).price,12500,'the size chosen by the admin keeps the package price');assert.equal(await hire(id),12500);
   await handoff();
   await click('open-submit');await fill('text',explanation);await field('result-link').fill('https://example.com/deliverable');await submit();
   await review(id);await accept(id);await payout(id);
@@ -186,7 +185,7 @@ const cases={
   await create({draft:true});await click('save-draft');await page.reload();await click('resume-draft');
   assert.equal(await field('title').inputValue(),orderInput.title);
   assert.equal(await field('brief').inputValue(),orderInput.brief);
-  await submit();await page.waitForURL(/#\/orders\//);await state(page.url().split('/').at(-1),'open_for_performers');
+  await submit();await page.waitForURL(/#\/orders\//);await state(page.url().split('/').at(-1),'awaiting_payment');
  },
  '16 workspaces, profile and data':async({page,fixture,route,click,field,fill,submit,order,widthCheck})=>{
   const id=await fixture('client_review');
@@ -246,7 +245,7 @@ const cases={
   await click('save-json');
   const file=await download;
   const json=await fs.readFile(await file.path(),'utf8');
-  assert.equal(JSON.parse(json).meta.schemaVersion,10);
+  assert.equal(JSON.parse(json).meta.schemaVersion,11);
   await route(null,'');
   await click('reset-defense');await click('confirm-action');
   assert.equal(await page.evaluate(id=>SBStorage.state().orders.some(order=>order.id===id),id),false);
@@ -268,7 +267,7 @@ const cases={
   const fee=async()=>{await route('a1','finance');return Number((await page.locator('[data-finance-total="commission"] strong').innerText()).replace(/\D/g,''));};
   const before=await fee();
   const id=await create({category:'catalog',level:'M'});
-  await state(id,'open_for_performers');assert.equal(await hire(id),12500);
+  await state(id,'awaiting_payment');assert.equal(await hire(id),12500);
   await handoff();
   await click('open-submit');await fill('text',explanation);await field('result-link').fill('https://example.com/catalog');await submit();
   await review(id);await accept(id);await payout(id);
