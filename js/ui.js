@@ -404,7 +404,9 @@ function specialistProfile(uid){
 const russianCount=new Intl.PluralRules('ru');
 const exclusionUnits={
  sheets:['листа','листов','парақтан','sheet','sheets'],
- records:['записи','записей','жазбадан','record','records'],
+ records:['компании','компаний','компаниядан','company','companies'],
+ posts:['поста или объявления','постов или объявлений','жарияланымнан','post or ad','posts or ads'],
+ pages:['страницы','страниц','беттен','page','pages'],
  fields:['поля','полей','өрістен','field','fields'],
  topics:['темы','тем','тақырыптан','topic','topics'],
  sources:['источника','источников','дереккөзден','source','sources'],
@@ -415,16 +417,19 @@ const exclusionUnits={
 };
 function tierExclusions(id,level){
  const limits=config.packages[id][level].limits;
+ if(config.packages[id][level].available===false)return L('Пакета нет в каталоге команды','Пакет команда каталогында жоқ','The package is not in the team catalog');
  const over=Object.entries(limits).map(([key,max])=>{
   if(max===0&&key==='charts')return L('диаграммы','диаграммалар','charts');
+  if(max===0&&key==='topics')return L('контент-план','контент-жоспар','a content plan');
+  if(max===0&&key==='pages')return L('коммерческое предложение','коммерциялық ұсыныс','a commercial proposal');
   const unit=key==='count'?(id==='content'&&level==='S'?'banner':id):key;
   const [ruOne,ruMany,kk,enOne,enMany]=exclusionUnits[unit];
   return L(`больше ${max} ${russianCount.select(max)==='one'?ruOne:ruMany}`,`${max} ${kk} артық`,`more than ${max} ${max===1?enOne:enMany}`);
  });
  const restricted={
   excel:L('лицензируемая бухгалтерия','лицензияланатын бухгалтерия','licensed accounting'),
-  information:L('закрытые источники и персональные данные','жабық дереккөздер және жеке деректер','private sources and personal data'),
-  content:L('публикация и доступ к аккаунтам','жариялау және аккаунттарға кіру','publication and account access'),
+  information:L('закрытые источники и личные данные частных лиц','жабық дереккөздер және жеке тұлғалардың дербес деректері','private sources and personal data of individuals'),
+  content:L('дизайн, публикация и доступ к аккаунтам','дизайн, жариялау және аккаунттарға кіру','design, publication and account access'),
   prices:L('доступ к закрытым источникам','жабық дереккөздерге кіру','access to non-public sources'),
   catalog:L('доступ к аккаунтам и публикация','аккаунттарға кіру және жариялау','account access and publication')
  };
@@ -453,7 +458,7 @@ function performerEffort(){return '';}
 function tierCards(service,interactive){
  const sizes={S:L('Малая задача','Шағын тапсырма','Small task'),M:L('Обычная задача','Қалыпты тапсырма','Regular task'),L:L('Большая задача','Үлкен тапсырма','Large task')};
  return `<div class="service-grid tier-grid">${Object.entries(service.levels).map(([level,tier])=>
-  `<article class="catalog-task-card tier-card"><div class="tier-heading"><h3 class="tag tier-pill">${level}</h3></div><p class="tier-price"><strong>${rangeLabel(level)}</strong></p><p class="tier-total">${h(sizes[level])} · ${h(deadlineGuide(level))}</p><h4>${L('Что вы получите','Не аласыз','What you get')}</h4><ul><li>${h(loc(tier.deliverable))}</li></ul><h4>${L('Что не входит','Не кірмейді','What is excluded')}</h4><ul><li>${h(tierExclusions(service.id,level))}</li></ul>${interactive?btn(t('orderNow')+' · '+level,interactive==='landing'?'landing-order':'start-order',{args:`data-sid="${h(service.id)}" data-level="${level}"`}):''}</article>`).join('')}</div>`;
+  `<article class="catalog-task-card tier-card"><div class="tier-heading"><h3 class="tag tier-pill">${level}</h3></div><p class="tier-price"><strong>${rangeLabel(level)}</strong></p><p class="tier-total">${h(sizes[level])} · ${h(deadlineGuide(level))}</p><h4>${L('Что вы получите','Не аласыз','What you get')}</h4><ul><li>${h(loc(tier.deliverable))}</li></ul><h4>${L('Что не входит','Не кірмейді','What is excluded')}</h4><ul><li>${h(tierExclusions(service.id,level))}</li></ul>${interactive&&tier.available!==false?btn(t('orderNow')+' · '+level,interactive==='landing'?'landing-order':'start-order',{args:`data-sid="${h(service.id)}" data-level="${level}"`}):''}</article>`).join('')}</div>`;
 }
 function catalogCount(categories,packages,selected=false){
  const count=packages+' '+L(packages%10===1&&packages%100!==11?'пакет':packages%10>=2&&packages%10<=4&&(packages%100<12||packages%100>14)?'пакета':'пакетов','пакет',packages===1?'package':'packages');

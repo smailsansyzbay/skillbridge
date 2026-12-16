@@ -3,30 +3,33 @@
 
 // Team financial model (60-month model, three scenarios, v4; decision of Smail, 16 Dec 2026): sheets «Assumptions»,
 // «Task catalog», «Cost per task», «Break-even». Fixed package prices, no ranges and no bidding: S 7,500, M 12,500, L 35,000 ₸.
-// Category ids are internal: prices = supplier prices, excel = spreadsheets and price lists, catalog = product cards,
-// information = competitor prices (data only), content = sales and ad reports (pilot; not in the team catalog).
-// The functions of the site stay as they were: an offer still carries a price, which can only be the package price.
+// Category ids are internal: prices = supplier and competitor prices, excel = spreadsheets, price lists and report tables,
+// catalog = product cards, information = bases of potential clients or suppliers, content = texts (ad copy, a content
+// plan, a commercial proposal). Five task types of the SME survey, as in the team catalog.
 const packagePrice={S:7500,M:12500,L:35000};
 const ranges={S:[packagePrice.S,packagePrice.S],M:[packagePrice.M,packagePrice.M],L:[packagePrice.L,packagePrice.L]};
 const tier=(level,limits)=>({price:packagePrice[level],range:ranges[level],limits});
-// Volumes follow the team's task catalog (18 tasks): S up to 30 items from 5 sources, L from 50 items and 10 sources, so M is
-// taken as up to 50 items and 10 sources (an inference from S and L, not a number of the team). content keeps the site's limits.
+// Volumes follow the team's task catalog (sheet «Task catalog», 18 tasks). prices: S checks 5 suppliers or competitors,
+// up to 30 items; M compares 10 suppliers' quotes or 5 competitors (the number of items is not set by the team); L collects
+// prices of 10+ competitors × 50+ items. information: bases of 20, 50 and 150 potential clients or suppliers.
+// content (texts): S ad copy, 3 posts or 1 ad; M a monthly content plan (12 topics) or a 1–2 page commercial proposal;
+// the team catalog has no L text task, so content L is not offered (its limits never fit; a larger task is a custom order).
 const packages={
- prices:{S:tier('S',{count:30,sources:5}),M:tier('M',{count:50,sources:10}),L:tier('L',{})},
+ prices:{S:tier('S',{count:30,sources:5}),M:tier('M',{sources:10}),L:tier('L',{})},
  excel:{S:tier('S',{sheets:1,charts:0}),M:tier('M',{sheets:3}),L:tier('L',{})},
  catalog:{S:tier('S',{count:5}),M:tier('M',{count:15}),L:tier('L',{count:40})},
- information:{S:tier('S',{records:30,fields:5,topics:1}),M:tier('M',{records:50,fields:10}),L:tier('L',{})},
- content:{S:tier('S',{count:1}),M:tier('M',{count:5}),L:tier('L',{count:12})}
+ information:{S:tier('S',{records:20}),M:tier('M',{records:50}),L:tier('L',{records:150})},
+ content:{S:tier('S',{posts:3,topics:0,pages:0}),M:tier('M',{posts:12,topics:12,pages:2}),L:{...tier('L',{posts:-1}),available:false}}
 };
 const config={
  modelVersion:'team model v4, 16 Dec 2026',
  levels:['S','M','L'],packages,ranges,packagePrice,
- coreCategories:['prices','excel','catalog','information'],pilotCategories:['content'],
+ coreCategories:['prices','excel','catalog','information','content'],pilotCategories:[],
  popularCategories:['prices','excel','catalog'],
- // Categories with analysis are open from access level 2 (B-07, B-08). Not in the team model; kept as a function.
- categoryMinAccessLevel:{prices:1,excel:1,catalog:1,information:2,content:2},
+ // Team model: no access levels; a passed category test opens S, M and L.
+ categoryMinAccessLevel:{prices:1,excel:1,catalog:1,information:1,content:1},
  accessLevels:{1:['S'],2:['S','M'],3:['S','M','L']},
- ndaCategories:['content'],
+ ndaCategories:[],
  // Platform commission: 20% of the package price; the student receives 80%. The client pays nothing on top.
  serviceFeeRate:0.2,performerShare:0.8,minOrderPrice:packagePrice.S,
  // Students work as self-employed (OKED 82990); the platform withholds their 4% social payments from their 80%.

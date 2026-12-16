@@ -144,7 +144,8 @@ function convertDraft(actor,draftId,input){
 function createOrder(actor,input){return mutate(()=>{requireThat(hasRole(actor,'business'),'createCustomerOnly');requireThat(service(input.serviceId),'serviceMissing');const title=String(input.title||'').trim(),brief=String(input.brief||'').trim();requireThat(title.length>=5&&title.length<=130,'titleLength');requireThat(brief.length>=25&&brief.length<=3500,'briefLength');requireThat(input.materialsRights===true&&input.caseRules===true,'acceptTerms');const custom=input.custom===true;
 requireThat(!custom||input.scopeAccepted===true,'acceptScope');
 const level=input.level||'M';
-requireThat(service(input.serviceId).levels[level],'invalidLevel');
+// content L is not in the team catalog (available:false): a larger text is a custom order.
+requireThat(service(input.serviceId).levels[level]&&(custom||service(input.serviceId).levels[level].available!==false),'invalidLevel');
 requireThat(!input.structuredBrief||input.materialsReady===true,'materialsNotReady');
 const result=input.structuredBrief&&window.SBBrief.validate(input.serviceId,level,custom,input.structuredBrief);
 if(result?.error==='structuredBriefRequired')throw Error(window.SBMessages.render('structuredBriefRequired'));
@@ -237,7 +238,7 @@ function reviewBrief(actor,oid,approved,reason){return mutate(()=>{
 });}
 function sendQuote(actor,oid,level){return mutate(()=>{
  const o=order(oid);requireThat(hasRole(actor,'admin')&&o.status==='quote_pending','quoteUnavailable');
- requireThat(!!service(o.serviceId).levels[level],'invalidQuote');
+ requireThat(!!service(o.serviceId).levels[level]&&service(o.serviceId).levels[level].available!==false,'invalidQuote');
  const checks={
   ru:['Весь объём из брифа сдан: позиции, листы или карточки — столько, сколько указано','Файл в формате из брифа открывается без ошибок','Ссылка на результат открывается без запроса доступа'],
   kz:['Брифтегі бүкіл көлем тапсырылды: позициялар, парақтар не карточкалар — көрсетілген санда','Бриф пішіміндегі файл қатесіз ашылады','Нәтиже сілтемесі рұқсат сұратпай ашылады'],
