@@ -5,7 +5,7 @@
 (function(){
 'use strict';
 const {config,calculate}=window.SBModel;
-const NOW=Date.now(),HOUR=3600e3;
+const NOW=Date.now(),HOUR=3600e3,HALF_HOUR=HOUR/2;
 const TZ='Asia/Almaty';
 // Official public holidays of Kazakhstan inside the demo window and the pilot window (transfers of days off are not included).
 const nonWorkingDates=['2026-10-25','2026-12-16','2027-01-01','2027-01-02','2027-01-07','2027-03-08','2027-03-21','2027-03-22','2027-03-23'];
@@ -154,30 +154,17 @@ const seedMaterials={
 function story(key,{client,service,level,title,brief,scope,created,notes=''}){
  const o={id:key,serviceId:service,custom:false,level,reviewWarning:false,materialsReady:true,clientCriteria:[],seedCriteria:clientChecks[key]||[],materials:seedMaterials[key]||null,
   acceptances:[{doc:'materials',version:1,at:iso(created)},{doc:'case-rules',version:1,at:iso(created)}],
-  price:null,targetWorkingDays:null,businessId:client,performerId:null,title,brief,briefDetails:{},structuredBrief:scope,notes,inputFile:null,
-  status:'open_for_performers',demoPayment:false,internalCorrectionCount:0,customerRevisionCount:0,qaAttemptCount:0,deliveryVersion:0,deliveryVersions:[],
+  price:config.packagePrice[level],targetWorkingDays:config.offerDaysMax[level],businessId:client,performerId:null,title,brief,briefDetails:{},structuredBrief:scope,notes,inputFile:null,
+  status:'awaiting_payment',demoPayment:false,internalCorrectionCount:0,customerRevisionCount:0,qaAttemptCount:0,deliveryVersion:0,deliveryVersions:[],
   deadline:null,createdAt:iso(created),updatedAt:iso(created),delivery:null,qa:null,review:null,demoPayout:false,dispute:null,
-  openedAt:iso(created),offersUntil:iso(after(created,config.stepWindows.offersDays[level])),noOffersNotified:false,chooseReminded:false};
+  openedAt:null};
+ if(approverOf[client]){o.status='approval_pending';o.approval={companyId:user(client).companyMembership.companyId,requestedAt:iso(created),decision:'pending',amount:calculate(o.price).clientTotal};}
  orders.push(o);
  log(o,client,'Created draft order',created,null);
  const step={o,
-  offer(performerId,share,days,at){
-   const price=priceAt(level,share);
-   applications.push({id:uid('app'),orderId:o.id,performerId,price,days,signedAt:iso(at),createdAt:iso(at)});
-   const previous=o.status;o.status='accepted_by_performer';log(o,performerId,'Performer sent an offer',at,previous);
-   return step;
-  },
-  choose(performerId,at){
-   const offer=applications.find(item=>item.orderId===o.id&&item.performerId===performerId);
-   Object.assign(o,{performerId,price:offer.price,targetWorkingDays:offer.days,performerSignedAt:offer.signedAt,chosenAt:iso(at),payUntil:iso(after(at,config.stepWindows.payDays))});
-   const previous=o.status,approver=approverOf[client];
-   if(approver){
-    o.status='approval_pending';
-    o.approval={companyId:user(client).companyMembership.companyId,requestedAt:iso(at),decision:'pending',amount:calculate(o.price).clientTotal};
-   }else o.status='awaiting_payment';
-   log(o,client,`Client chose ${user(performerId).name}`,at,previous);
-   return step;
-  },
+  // Team model: no offers. The seed keeps the calls of the story; the platform assigns the student after the payment.
+  offer(){return step;},
+  choose(performerId,at){o.plannedPerformer=performerId;o.plannedAt=at;return step;},
   approve(at){
    const previous=o.status;
    Object.assign(o.approval,{decision:'approved',decidedAt:iso(at),approverId:approverOf[client]});
@@ -185,24 +172,36 @@ function story(key,{client,service,level,title,brief,scope,created,notes=''}){
    return step;
   },
   pay(at,provider='card'){
-   const amounts=calculate(o.price),deadline=after(at,o.targetWorkingDays),previous=o.status;
-   Object.assign(o,{demoPaymentProvider:provider,demoPayment:true,customerSignedAt:iso(at),paidAt:iso(at),confirmedAt:iso(at),status:'in_progress',startedAt:iso(at),
-    deadline:iso(deadline),originalDeadline:iso(deadline),representativeAppointedAt:iso(at),payerId:o.approval?o.approval.approverId:client,
-    financialSnapshot:{version:config.modelVersion,provider,amounts}});
-   delete o.payUntil;
+   const amounts=calculate(o.price),previous=o.status;
+   Object.assign(o,{demoPaymentProvider:provider,demoPayment:true,customerSignedAt:iso(at),paidAt:iso(at),confirmedAt:iso(at),status:'open_for_performers',openedAt:iso(at),
+    representativeAppointedAt:iso(at),payerId:o.approval?o.approval.approverId:client,financialSnapshot:{version:config.modelVersion,provider,amounts}});
    if(provider==='invoice')o.demoInvoice='DEMO-INV-'+o.id;
    book(o,'held',amounts.clientTotal,at);book(o,'provider_card_fee',amounts.cardFee,at);
    log(o,o.payerId,provider==='invoice'?'Invoice DEMO: payment held':'Card DEMO: payment held',at,previous);
+   if(o.plannedPerformer)step.assign(o.plannedPerformer,at+HALF_HOUR);
+   delete o.plannedPerformer;delete o.plannedAt;
    return step;
   },
-  deliver(at,text,link){
+  // The admin assigns a student who passed the category test; the package deadline runs from here.
+  assign(performerId,at){
+   const deadline=after(at,o.targetWorkingDays),previous=o.status;
+   Object.assign(o,{performerId,chosenAt:iso(at),performerSignedAt:iso(at),assignedBy:'a1',status:'in_progress',startedAt:iso(at),deadline:iso(deadline),originalDeadline:o.originalDeadline||iso(deadline)});
+   log(o,'a1',`Admin assigned ${user(performerId).name}`,at,previous);
+   return step;
+  },
+  deliver(at,text,link,hold=false){
    if(o.delivery)o.delivery.superseded=true;
    o.deliveryVersion+=1;
    o.delivery={text,link:link||'',file:null,at:iso(at),by:o.performerId,version:o.deliveryVersion,changeSummary:'',customerVisible:true,superseded:false};
    o.deliveryVersions.push(o.delivery);o.qa=null;
-   const previous=o.status;o.status='client_review';
-   o.autoAcceptAt=iso(after(at,config.autoAcceptWorkingDays));o.reminderAt=iso(after(at,config.autoAcceptWorkingDays-1));o.reminded=false;
-   log(o,o.performerId,`Submitted version ${o.deliveryVersion} for acceptance`,at,previous);
+   let previous=o.status;o.status='qa_review';o.delivery.customerVisible=false;
+   log(o,o.performerId,`Submitted version ${o.deliveryVersion} for the team check`,at,previous);
+   if(hold)return step;
+   const checked=at+HOUR;
+   o.qa={passed:true,reason:'',at:iso(checked),by:'a1',version:o.deliveryVersion};(o.qaHistory??=[]).push({...o.qa});
+   o.delivery.customerVisible=true;previous=o.status;o.status='client_review';
+   o.autoAcceptAt=iso(after(checked,config.autoAcceptWorkingDays));o.reminderAt=iso(after(checked,config.autoAcceptWorkingDays-1));o.reminded=false;
+   log(o,'a1','QA passed: result released to the client',checked,previous);
    return step;
   },
   revise(at,criterion,reason,expected){
@@ -249,9 +248,9 @@ function story(key,{client,service,level,title,brief,scope,created,notes=''}){
    return step;
   },
   respond(at,text){o.dispute.response={text,performerId:o.performerId,at:iso(at)};log(o,o.performerId,'Performer responded to dispute',at,o.status);return step;},
-  refuse(at,reason){o.refusal={performerId:o.performerId,reason,at:iso(at)};log(o,o.performerId,'Performer refused the task',at,o.status,reason);return step;},
+  refuse(at,reason){const previous=o.status,who=o.performerId;(o.refusals??=[]).push({performerId:who,reason,at:iso(at)});(o.declinedBy??=[]).push(who);Object.assign(o,{performerId:null,performerSignedAt:null,chosenAt:null,startedAt:undefined,deadline:null,status:'open_for_performers'});log(o,who,'Performer refused the task',at,previous,reason);return step;},
   refund(at){
-   const previous=o.status,kind=o.refusal?'refusal':'deadline';
+   const previous=o.status,kind='deadline';
    o.status='refunded';o.deadlineOutcome={choice:'refund',at:iso(at),performerId:o.performerId,kind,auto:false};
    book(o,'demo_refund',o.financialSnapshot.amounts.clientTotal,at);
    log(o,client,'Deadline missed: full refund chosen by the client',at,previous);
@@ -303,17 +302,13 @@ function assignment(userId,serviceId,level,answer,submitted,reviewed){
  levelAssignments.push(item);
 }
 test('s2','excel',day(-36,15),6,'Сначала уберу дубликаты по артикулу, пропуски отмечу цветом и спрошу у клиента, итоги проверю формулой.');
-assignment('s2','excel',2,'Свела три листа продаж в одну таблицу, добавила итоговый блок по месяцам и три вывода с цифрами.',day(-34,18),day(-33,12));
 test('s1','catalog',day(-35,11),6,'Сверю каждую карточку с прайсом клиента, пустые поля отмечу и запрошу, лишних товаров не добавлю.');
-assignment('s1','catalog',2,'Подготовил 30 карточек по образцу: название, характеристики, описание, отметил 4 товара без цены.',day(-33,19),day(-32,11));
 test('s3','prices',day(-33,16),6,'Соберу цены по ссылкам с датой сбора, несопоставимые позиции отмечу отдельно.');
-test('s3','information',day(-33,17),5,'Возьму только публичные источники, к каждой строке приложу ссылку, пропуски отмечу.');
-test('s4','content',day(-29,12),6,'Работаю только с обезличенной выгрузкой, проверю периоды и единицы, итог сведу по шаблону.');
-assignment('s4','content',2,'По трём обезличенным выгрузкам сделала отчёт по рекламе: расходы, клики, заявки по неделям и три вывода.',day(-27,20),day(-26,11));
+test('s3','information',day(-33,17),5,'Возьму контакты компаний только из открытых источников, к каждой строке приложу ссылку, повторы уберу.');
+test('s4','content',day(-29,12),6,'Цены и факты возьму только из брифа, спорные обещания согласую с клиентом, сдам в редактируемом файле.');
+test('s4','excel',day(-28,15),6,'Работаю только с обезличенной выгрузкой, проверю периоды и единицы, итог сведу по шаблону.');
 test('s5','catalog',day(-24,14),5,'Описания буду писать по данным клиента, без выдуманных характеристик, пустое отмечу.');
-assignment('s3','information',2,'Собрал 40 позиций у 5 конкурентов: цены, акции, условия доставки, к каждой строке ссылка и дата.',day(-20,19),day(-19,12));
 test('s5','excel',day(-18,13),5,'Проверю формат дат и сумм, дубликаты отмечу, итог сверю с исходной суммой.');
-assignment('s5','catalog',2,'Подготовил 20 карточек мебели: размеры, материал, описание до 300 знаков, отметил 2 позиции без фото.',day(-17,21),day(-16,12));
 test('s6','excel',day(-9,15),6,'Сначала сделаю копию исходного файла, дубликаты отмечу, а не удалю, итоговые суммы сверю.');
 test('s1','excel',day(-6,18),5,'Приведу даты и суммы к одному формату, дубликаты отмечу, итог сверю с исходным файлом.');
 
@@ -322,14 +317,16 @@ const R=(ru,kz,en)=>tr(ru,kz,en);
 const excel=(purpose,sheets,extra={})=>({purpose,sheets:String(sheets),sources:'1',input:'XLSX',output:'XLSX',...extra});
 const prices=(category,count,sources,extra={})=>({category,count:String(count),sources:String(sources),region:'Алматы',currency:'KZT',...extra});
 const catalog=(count,extra={})=>({count:String(count),language:'русский',output:'XLSX для загрузки',...extra});
-const content=(objective,count,extra={})=>({objective,count:String(count),output:'XLSX и 1 страница выводов',exclude:'ФИО и телефоны покупателей',...extra});
-const information=(topic,records,fields,extra={})=>({topic,records:String(records),fields:String(fields),region:'Алматы',output:'XLSX со ссылками',...extra});
+const content=(kind,posts,extra={})=>({kind,posts:String(posts),language:'русский',output:'DOCX',...extra});
+const information=(topic,records,extra={})=>({topic,records:String(records),region:'Алматы',output:'XLSX со ссылками',...extra});
 const result={
  excel:['Таблица готова: дубликаты отмечены, итоги сверены с исходными файлами.','https://example.com/skillbridge-demo/table'],
  prices:['Цены собраны с датой и ссылкой по каждой позиции, несопоставимые отмечены.','https://example.com/skillbridge-demo/prices'],
  catalog:['Карточки готовы в шаблоне для загрузки, пустые поля отмечены отдельным списком.','https://example.com/skillbridge-demo/cards'],
- content:['Отчёт готов: сводная по неделям и выводы на одной странице. Выгрузки обезличены.','https://example.com/skillbridge-demo/report'],
- information:['Таблица конкурентов готова: у каждой строки ссылка и дата проверки.','https://example.com/skillbridge-demo/competitors']
+ report:['Отчёт готов: сводная по неделям и выводы на одной странице. Выгрузки обезличены.','https://example.com/skillbridge-demo/report'],
+ competitors:['Таблица конкурентов готова: у каждой строки ссылка и дата проверки.','https://example.com/skillbridge-demo/competitors'],
+ base:['База готова: у каждой компании ссылка на источник, повторов нет.','https://example.com/skillbridge-demo/base'],
+ texts:['Тексты готовы в документе: цены и факты из брифа.','https://example.com/skillbridge-demo/texts']
 };
 
 done('h01',{client:'demo-employee',service:'excel',level:'M',title:R('Свести остатки фурнитуры с двух складов','Екі қоймадағы фурнитура қалдықтарын біріктіру','Combine hardware stock from two warehouses'),
@@ -366,9 +363,9 @@ done('h10',{client:'b5',service:'excel',level:'M',title:R('Прайс на 600 �
 done('h11',{client:'demo-employee',service:'catalog',level:'M',title:R('Карточки 15 изделий из дерева для сайта','Сайтқа арналған 15 ағаш бұйымның карточкасы','Website cards for 15 wooden products'),
  brief:'15 изделий мастерской: столы, полки, табуреты. Нужны карточки для сайта с размерами и материалом.',scope:catalog(15,{attributes:'Размеры, порода дерева, покрытие'})},
  {performer:'s1',share:0.3,days:3,start:21,rating:5,result:result.catalog,review:R('Размеры и материалы сверены, без ошибок.','Өлшемдер мен материалдар тексерілген, қатесіз.','Sizes and materials checked, no errors.')});
-done('h12',{client:'b5',service:'content',level:'S',title:R('Отчёт по продажам за октябрь из выгрузки Kaspi','Kaspi жүктемесі бойынша қазан айының сату есебі','October sales report from a Kaspi export'),
- brief:'Одна обезличенная выгрузка продаж за октябрь. Нужен сводный отчёт по готовому шаблону: выручка по неделям и по группам товаров.',scope:content('Как шли продажи в октябре',1,{period:'Октябрь',source:'Выгрузка Kaspi без данных покупателей'})},
- {performer:'s4',share:0.4,days:1,start:20,rating:5,result:result.content,review:R('Понятный отчёт, сразу видно лучшие недели.','Түсінікті есеп, ең жақсы апталар бірден көрінеді.','A clear report; the best weeks stand out.')});
+done('h12',{client:'b5',service:'excel',level:'S',title:R('Отчёт по продажам за октябрь из выгрузки Kaspi','Kaspi жүктемесі бойынша қазан айының сату есебі','October sales report from a Kaspi export'),
+ brief:'Одна обезличенная выгрузка продаж за октябрь. Нужен сводный отчёт по готовому шаблону: выручка по неделям и по группам товаров.',scope:excel('Как шли продажи в октябре',1,{input:'Выгрузка Kaspi без данных покупателей'})},
+ {performer:'s4',share:0.4,days:1,start:20,rating:5,result:result.report,review:R('Понятный отчёт, сразу видно лучшие недели.','Түсінікті есеп, ең жақсы апталар бірден көрінеді.','A clear report; the best weeks stand out.')});
 done('h13',{client:'b6',service:'excel',level:'M',title:R('Учёт поставок цветов: сводная по неделям','Гүл жеткізілімдерінің есебі: апталар бойынша жиынтық','Flower deliveries: a weekly summary'),
  brief:'Накладные поставок за два месяца в одном файле. Нужна сводная по неделям: сорт, количество, сумма, списания.',scope:excel('Поставки и списания',3,{formulas:'Сводная по неделям',charts:'1'})},
  {performer:'s2',share:0.4,days:3,start:19,rating:4,result:result.excel,review:R('Хорошо, одну неделю пришлось пересобрать.','Жақсы, бір аптаны қайта жинауға тура келді.','Good; one week had to be rebuilt.'),
@@ -385,12 +382,12 @@ done('h16',{client:'b5',service:'catalog',level:'M',title:R('Карточки 15
 done('h17',{client:'demo-employee',service:'catalog',level:'S',title:R('Карточки 5 табуретов и полок','5 орындық пен сөренің карточкасы','Cards for 5 stools and shelves'),
  brief:'5 простых изделий. Нужны карточки для сайта: размеры, материал, короткое описание.',scope:catalog(5,{attributes:'Размеры, материал'})},
  {performer:'s5',share:0.4,days:1,start:15,rating:5,result:result.catalog,review:R('Аккуратно и в срок.','Ұқыпты және мерзімінде.','Neat and on time.')});
-done('h18',{client:'b3',service:'content',level:'M',title:R('Отчёт по рекламе курсов за октябрь: 3 выгрузки','Курстар жарнамасы бойынша қазан есебі: 3 жүктеме','October course ads report: 3 exports'),
- brief:'Три обезличенные выгрузки рекламных кабинетов за октябрь. Нужен отчёт: расходы, заявки, стоимость заявки и выводы.',scope:content('Какая реклама приводит учеников',3,{period:'Октябрь',metrics:'Расход, клики, заявки'})},
- {performer:'s4',share:0.3,days:3,start:14,rating:4,result:result.content,review:R('Полезные выводы, графики можно было проще.','Пайдалы қорытындылар, графиктерді қарапайымдау жасауға болатын еді.','Useful conclusions; the charts could have been simpler.')});
-done('h19',{client:'b6',service:'information',level:'S',title:R('Акции 5 цветочных магазинов района','Аудандағы 5 гүл дүкенінің акциялары','Promotions of 5 flower shops nearby'),
- brief:'Нужны текущие акции и цены на популярные букеты у 5 цветочных магазинов района по их сайтам и страницам.',scope:information('Акции цветочных магазинов',20,5,{topics:'1'})},
- {performer:'s3',share:0.4,days:1,start:13,rating:5,result:result.information,review:R('Теперь понятно, где мы дороже.','Енді қай жерде қымбатырақ екеніміз түсінікті.','Now we can see where we are pricier.')});
+done('h18',{client:'b3',service:'excel',level:'M',title:R('Отчёт по рекламе курсов за октябрь: 3 выгрузки','Курстар жарнамасы бойынша қазан есебі: 3 жүктеме','October course ads report: 3 exports'),
+ brief:'Три обезличенные выгрузки рекламных кабинетов за октябрь. Нужен отчёт: расходы, заявки, стоимость заявки и выводы.',scope:excel('Какая реклама приводит учеников',3,{sources:'3'})},
+ {performer:'s4',share:0.3,days:3,start:14,rating:4,result:result.report,review:R('Полезные выводы, графики можно было проще.','Пайдалы қорытындылар, графиктерді қарапайымдау жасауға болатын еді.','Useful conclusions; the charts could have been simpler.')});
+done('h19',{client:'b6',service:'prices',level:'S',title:R('Акции 5 цветочных магазинов района','Аудандағы 5 гүл дүкенінің акциялары','Promotions of 5 flower shops nearby'),
+ brief:'Нужны текущие акции и цены на популярные букеты у 5 цветочных магазинов района по их сайтам и страницам.',scope:prices('Акции цветочных магазинов',20,5)},
+ {performer:'s3',share:0.4,days:1,start:13,rating:5,result:result.competitors,review:R('Теперь понятно, где мы дороже.','Енді қай жерде қымбатырақ екеніміз түсінікті.','Now we can see where we are pricier.')});
 done('h21',{client:'b3',service:'catalog',level:'M',title:R('Карточки 15 курсов для сайта центра','Орталық сайтына 15 курстың карточкасы','Cards for 15 courses on the centre\'s website'),
  brief:'15 курсов центра. Нужны карточки для сайта: для кого курс, длительность, расписание, результат.',scope:catalog(15,{attributes:'Возраст, длительность, расписание'})},
  {performer:'s1',share:0.3,days:3,start:11,rating:5,result:result.catalog,review:R('Родители перестали спрашивать одно и то же.','Ата-аналар бір нәрсені қайта-қайта сұрауды қойды.','Parents stopped asking the same questions.')});
@@ -401,28 +398,30 @@ done('h23',{client:'b3',service:'excel',level:'L',title:R('Сводный отч
  brief:'Оплаты за сентябрь–ноябрь по всем группам. Нужен управленческий отчёт: связанные листы, сводная по группам, долги, три графика.',scope:excel('Оплаты за семестр',6,{sources:'3',formulas:'Сводные по группам и месяцам',charts:'3'})},
  {performer:'s2',share:0.3,days:5,start:9,rating:5,result:result.excel,review:R('Отчёт показали учредителям без правок.','Есепті құрылтайшыларға түзетусіз көрсеттік.','We showed the report to the founders without edits.')});
 
-/* ---- Refused after payment: the client chose a full refund (one of the two refund cases) ---- */
+/* ---- Refused after the assignment: the platform assigned another student (team model, slide 41) ---- */
 {
  const created=day(-12,11),s=story('h20',{client:'b5',service:'excel',level:'S',title:R('Сверить прайс поставщика масел: 50 строк','Май жеткізушісінің прайсын тексеру: 50 жол','Check an oil supplier\'s price list: 50 rows'),
   brief:'Прайс поставщика масел на 50 строк. Нужно сверить цены с прошлым месяцем и отметить изменения.',scope:excel('Изменения цен поставщика',1,{sources:'2'}),created});
  s.offer('s5',0.3,1,created+HOUR).choose('s5',created+3*HOUR).pay(created+4*HOUR);
  s.refuse(day(-11,10),'Заболел и не успею сдать в срок, извините.');
- s.refund(day(-11,12));
- note('b5','performerRefused',{orderId:s.o.id},day(-11,10));
+ s.assign('s2',day(-11,11));
+ const delivered=Date.parse(s.o.deadline)-3*HOUR;
+ s.deliver(delivered,result.excel[0],result.excel[1]).accept(delivered+5*HOUR).rate(delivered+6*HOUR,5,R('Сделали вовремя, хоть и со второй попытки.','Екінші әрекеттен болса да, уақытында жасады.','Done on time, even if on the second try.'));
+ s.settle(delivered+7*HOUR);s.payout(after(delivered+5*HOUR,1));
+ note('b5','performerReplaced',{orderId:s.o.id},day(-11,10));
  note('a1','performerRefused',{orderId:s.o.id},day(-11,10));
- note('s5','deadlineRefund',{orderId:s.o.id},day(-11,12));
 }
 
 /* ---- In the admin's payout queue: accepted yesterday ---- */
-const payoutDue=story('h24',{client:'b2',service:'information',level:'M',title:R('Конкуренты: 8 таможенных брокеров Алматы','Бәсекелестер: Алматыдағы 8 кеден брокері','Competitors: 8 customs brokers in Almaty'),
- brief:'Нужна таблица 8 таможенных брокеров Алматы: услуги, цены с сайтов, сроки, условия. К каждой строке ссылка.',scope:information('Таможенные брокеры',40,8),created:day(-6,10)});
+const payoutDue=story('h24',{client:'b2',service:'prices',level:'M',title:R('Конкуренты: 8 таможенных брокеров Алматы','Бәсекелестер: Алматыдағы 8 кеден брокері','Competitors: 8 customs brokers in Almaty'),
+ brief:'Нужна таблица 8 таможенных брокеров Алматы: услуги, цены с сайтов, сроки, условия. К каждой строке ссылка.',scope:prices('Таможенные брокеры',40,8),created:day(-6,10)});
 payoutDue.offer('s3',0.4,3,day(-6,12)).choose('s3',day(-6,15)).pay(day(-6,16),'invoice');
-payoutDue.deliver(day(-3,12),result.information[0],result.information[1]).accept(day(-1,11)).rate(day(-1,12),5,R('Полная картина рынка за три дня.','Үш күнде нарықтың толық көрінісі.','The full market picture in three days.'));
+payoutDue.deliver(day(-3,12),result.competitors[0],result.competitors[1]).accept(day(-1,11)).rate(day(-1,12),5,R('Полная картина рынка за три дня.','Үш күнде нарықтың толық көрінісі.','The full market picture in three days.'));
 note('a1','readyForPayout',{orderId:payoutDue.o.id},day(-1,11),false);
 note('s3','clientAccepted',{orderId:payoutDue.o.id},day(-1,11));
 note('s3','reviewReceived',{orderId:payoutDue.o.id},day(-1,12));
 
-/* ---- Missed deadline: the client chooses a refund or passing the task to another performer ---- */
+/* ---- Missed deadline: the client gets a full refund (team model) ---- */
 const missed=story('h25',{client:'b6',service:'catalog',level:'M',title:R('Карточки 15 букетов для сайта','Сайтқа арналған 15 гүл шоғының карточкасы','Website cards for 15 bouquets'),
  brief:'15 букетов новой коллекции. Нужны карточки для сайта: состав, размер, цена из прайса, повод.',scope:catalog(15,{attributes:'Состав, размер, повод'}),created:day(-5,10)});
 missed.offer('s5',0.3,3,day(-5,12)).choose('s5',day(-4,15)).pay(day(-4,18));
@@ -431,12 +430,12 @@ note('s5','deadlineApproaching',{orderId:missed.o.id},Date.parse(missed.o.deadli
 note('b6','performerFailed',{orderId:missed.o.id},Date.parse(missed.o.deadline)+60000,false);
 
 /* ---- Dispute after the free revision: waiting for the admin ---- */
-const argued=story('h26',{client:'b2',service:'content',level:'M',title:R('Отчёт по рекламе за ноябрь: 3 выгрузки','Қараша айының жарнама есебі: 3 жүктеме','November ads report: 3 exports'),
- brief:'Три обезличенные выгрузки рекламы за ноябрь (поиск, соцсети, 2ГИС). Нужен отчёт: расход, заявки, стоимость заявки по каналам и выводы.',scope:content('У какого канала ниже стоимость заявки',3,{period:'Ноябрь',metrics:'Расход, заявки, стоимость заявки'}),created:day(-5,11)});
+const argued=story('h26',{client:'b2',service:'excel',level:'M',title:R('Отчёт по рекламе за ноябрь: 3 выгрузки','Қараша айының жарнама есебі: 3 жүктеме','November ads report: 3 exports'),
+ brief:'Три обезличенные выгрузки рекламы за ноябрь (поиск, соцсети, 2ГИС). Нужен отчёт: расход, заявки, стоимость заявки по каналам и выводы.',scope:excel('У какого канала ниже стоимость заявки',3,{sources:'3'}),created:day(-5,11)});
 argued.offer('s4',0.4,2,day(-5,14)).choose('s4',day(-4,10)).pay(day(-4,12),'invoice');
-argued.deliver(day(-2,10),result.content[0],result.content[1]);
-argued.revise(day(-2,16),ownItem('content','M',0),'Нет стоимости заявки по 2ГИС, хотя выгрузка была.','Стоимость заявки по всем трём каналам.');
-argued.deliver(day(-1,11),'Добавила 2ГИС: в выгрузке нет заявок за 2 недели, посчитала по оставшимся.',result.content[1]);
+argued.deliver(day(-2,10),result.report[0],result.report[1]);
+argued.revise(day(-2,16),ownItem('excel','M',0),'Нет стоимости заявки по 2ГИС, хотя выгрузка была.','Стоимость заявки по всем трём каналам.');
+argued.deliver(day(-1,11),'Добавила 2ГИС: в выгрузке нет заявок за 2 недели, посчитала по оставшимся.',result.report[1]);
 argued.dispute(day(-1,16),'incomplete','По 2ГИС посчитано только за половину месяца, вывод по каналу неверный.');
 argued.respond(day(-1,18),'В выгрузке 2ГИС нет данных за 1–14 ноября, это отмечено в отчёте. Посчитала по тому, что передано.');
 note('a1','disputeOpened',{orderId:argued.o.id},day(-1,16),false);
@@ -444,9 +443,9 @@ note('s4','disputeOpenedPerformer',{orderId:argued.o.id},day(-1,16));
 note('s4','clientCorrection',{orderId:argued.o.id,reason:argued.o.customerRevision.reason},day(-2,16));
 
 /* ---- Result waiting for acceptance by the client ---- */
-const review=story('h27',{client:'b5',service:'content',level:'S',title:R('Отчёт по продажам за ноябрь из выгрузки Kaspi','Kaspi жүктемесі бойынша қараша айының сату есебі','November sales report from a Kaspi export'),
- brief:'Обезличенная выгрузка продаж за ноябрь. Отчёт по тому же шаблону, что в октябре: выручка по неделям и по группам товаров.',scope:content('Как шли продажи в ноябре',1,{period:'Ноябрь',source:'Выгрузка Kaspi без данных покупателей'}),created:day(-3,10)});
-review.offer('s4',0.4,1,day(-3,12)).choose('s4',day(-3,15)).pay(day(-2,10)).deliver(day(-1,9),result.content[0],result.content[1]);
+const review=story('h27',{client:'b5',service:'excel',level:'S',title:R('Отчёт по продажам за ноябрь из выгрузки Kaspi','Kaspi жүктемесі бойынша қараша айының сату есебі','November sales report from a Kaspi export'),
+ brief:'Обезличенная выгрузка продаж за ноябрь. Отчёт по тому же шаблону, что в октябре: выручка по неделям и по группам товаров.',scope:excel('Как шли продажи в ноябре',1,{input:'Выгрузка Kaspi без данных покупателей'}),created:day(-3,10)});
+review.offer('s4',0.4,1,day(-3,12)).choose('s4',day(-3,15)).pay(day(-2,10)).deliver(day(-1,9),result.report[0],result.report[1]);
 note('b5','deliverySubmitted',{orderId:review.o.id},day(-1,9),false);
 
 /* ---- Free revision by one checklist item: the performer fixes it ---- */
@@ -461,44 +460,41 @@ const dairy=story('h29',{client:'b1',service:'prices',level:'M',title:R('Све�
  brief:'Молоко, сливки, сыр и масло у трёх поставщиков кафе. Нужно сравнить цены по 40 позициям и показать, где выгоднее брать каждую.',scope:prices('Молочные продукты для кафе',40,3,{attributes:'Цена с НДС, фасовка, минимальная партия'}),created:day(-2,9,30)});
 dairy.offer('s3',0.3,3,day(-2,11)).choose('s3',day(-2,15)).pay(day(-2,16));
 note('b1','paymentConfirmed',{orderId:dairy.o.id},day(-2,16));
-note('s3','offerChosen',{orderId:dairy.o.id},day(-2,15));
 note('s3','assignmentConfirmed',{orderId:dairy.o.id,userId:'b1'},day(-2,16));
 
-/* ---- A newcomer chosen for her first task; the company director has to approve the purchase ---- */
+/* ---- An employee's order: the company director has to approve the purchase before it is paid ---- */
 const approval=story('h30',{client:'b3',service:'excel',level:'S',title:R('Журнал посещаемости за декабрь: одна таблица','Желтоқсандағы сабаққа қатысу журналы: бір кесте','December attendance log in one table'),
  brief:'Посещаемость шести групп ведётся в разных файлах. Нужна одна таблица на декабрь: ученик, группа, даты, пропуски.',scope:excel('Посещаемость за декабрь',1,{sources:'6',missing:'Отметить'}),created:day(-1,10)});
-approval.offer('s6',0.2,1,day(-1,12)).offer('s5',0.5,1,day(-1,14)).choose('s6',ago(2.5));
-note('s6','offerChosen',{orderId:approval.o.id},ago(2.5),false);
 note('demo-dana-director','approvalRequested',{orderId:approval.o.id},ago(2.5),false);
 
-/* ---- The market today: briefs with offers and one waiting for its first offer ---- */
+/* ---- Team catalog: a base of potential suppliers (accepted) and post texts waiting for the team check ---- */
+done('h36',{client:'b4',service:'information',level:'S',title:R('Список 20 оптовых поставщиков упаковки в Алматы','Алматыдағы 20 көтерме қаптама жеткізушісінің тізімі','A list of 20 packaging wholesalers in Almaty'),
+ brief:'Нужен список 20 оптовых поставщиков упаковки в Алматы: название, телефон или e-mail с сайта, ссылка на источник.',scope:information('Оптовые поставщики упаковки',20)},
+ {performer:'s3',share:0,days:1,start:8,rating:5,result:result.base,review:R('Три поставщика уже ответили на наш запрос.','Үш жеткізуші біздің сұрауымызға жауап берді.','Three suppliers have already answered our request.')});
+const posts=story('h37',{client:'b6',service:'content',level:'S',title:R('Три поста о новогодних букетах','Жаңа жылдық гүл шоқтары туралы үш жарияланым','Three posts about New Year bouquets'),
+ brief:'Нужны тексты трёх постов для Instagram о новогодних букетах: цены из прайса, доставка по Алматы, без слов «лучший» и «самый».',scope:content('Посты или объявление',3,{channel:'Instagram'}),created:day(-1,9)});
+posts.choose('s4',day(-1,9,30)).pay(day(-1,10)).deliver(ago(1.2),result.texts[0],result.texts[1],true);
+note('a1','qaReviewNeeded',{orderId:posts.o.id},ago(1.2),false);
+note('s4','assignmentConfirmed',{orderId:posts.o.id,userId:'b6'},day(-1,10,30));
+
+/* ---- Today: paid orders waiting for the platform to assign a student, and orders waiting for the payment ---- */
 const rates=story('h31',{client:'b2',service:'prices',level:'M',title:R('Тарифы 3 складов временного хранения','3 уақытша сақтау қоймасының тарифтері','Rates of 3 temporary storage warehouses'),
  brief:'Нужно собрать тарифы трёх складов временного хранения по 50 позициям услуг и свести их в одну таблицу для клиентов.',scope:prices('Складские услуги',50,3),created:day(-1,11)});
-rates.offer('s3',0.2,2,day(-1,15));
-note('b2','offerReceived',{orderId:rates.o.id},day(-1,15),false);
+rates.pay(day(-1,15),'invoice');
+note('a1','assignmentNeeded',{orderId:rates.o.id},day(-1,15),false);
 const cleanup=story('h32',{client:'b5',service:'excel',level:'S',title:R('Очистить прайс поставщика: 48 строк','Жеткізуші прайсын тазалау: 48 жол','Clean a supplier price list: 48 rows'),
  brief:'Прайс нового поставщика фильтров: 48 строк, цены текстом и с пробелами. Нужна чистая таблица с числами и артикулами.',scope:excel('Чистый прайс поставщика',1,{cleaning:'Цены в числа, лишние пробелы'}),created:ago(5)});
-cleanup.offer('s6',0.3,1,ago(3.5)).offer('s1',0.6,1,ago(2));
-note('b5','offerReceived',{orderId:cleanup.o.id},ago(3.5),false);
-note('b5','offerReceived',{orderId:cleanup.o.id},ago(2),false);
+
 const bouquets=story('h33',{client:'b6',service:'excel',level:'M',title:R('Себестоимость букетов: таблица на 3 листа','Гүл шоқтарының өзіндік құны: 3 парақтық кесте','Bouquet cost price: a 3-sheet table'),
  brief:'Нужна таблица себестоимости 15 букетов: цены цветов, упаковка, работа флориста, наценка. Три листа: справочник, расчёт, итог.',scope:excel('Себестоимость букетов',3,{formulas:'Себестоимость и наценка'}),created:ago(4)});
-bouquets.offer('s2',0.4,3,ago(1));
-note('b6','offerReceived',{orderId:bouquets.o.id},ago(1),false);
+bouquets.pay(ago(1));
+note('a1','assignmentNeeded',{orderId:bouquets.o.id},ago(1),false);
 const novelties=story('h34',{client:'b4',service:'catalog',level:'S',title:R('Описания 5 новинок для Instagram-магазина','Instagram-дүкен үшін 5 жаңа тауардың сипаттамасы','Descriptions of 5 new items for the Instagram shop'),
  brief:'5 новых изделий к праздникам. Нужны описания для постов: материал, размер, уход, по 300 знаков.',scope:catalog(5,{length:'до 300 знаков',output:'DOCX'}),created:ago(1.5)});
 const collection=story('h35',{client:'demo-employee',service:'catalog',level:'M',title:R('Карточки 15 изделий новой коллекции','Жаңа коллекциядағы 15 бұйымның карточкасы','Cards for 15 items of the new collection'),
  brief:'Новая коллекция: 15 столов и стеллажей. Нужны карточки для сайта по тому же шаблону, что в ноябре: размеры, порода дерева, покрытие.',scope:catalog(15,{attributes:'Размеры, порода дерева, покрытие'}),created:ago(6)});
-for(const o of [rates.o,cleanup.o,bouquets.o,novelties.o,collection.o])for(const performer of users.filter(account=>account.role==='performer'))
- if(user(performer.id).accessLevels[o.serviceId]>=Math.max(config.categoryMinAccessLevel[o.serviceId]||1,config.levels.indexOf(o.level)+1))note(performer.id,'eligibleCase',{orderId:o.id},Date.parse(o.openedAt),!['s5','s6'].includes(performer.id));
 
-/* ---- Levels earned by history, at the moment the rule was met ---- */
-const acceptedAt=key=>Date.parse(orders.find(o=>o.id===key).acceptedAt);
-grant('s3','prices',2,'history',acceptedAt('h09'));
-grant('s2','excel',3,'history',acceptedAt('h15'));
-grant('s1','catalog',3,'history',acceptedAt('h21'));
-// Alikhan asked for level 3 in prices by a practical assignment; the admin has not checked it yet.
-assignment('s3','prices',3,'Сравнил 300 позиций канцтоваров у 4 поставщиков: цены на одну дату, несопоставимые отмечены, рекомендации по закупке с экономией в процентах.',day(-1,20));
+
 // Kamila passed the price-comparison quiz; her practical answer waits for the admin.
 test('s6','prices',ago(6),6,'Возьму цены на одну дату, к каждой строке приложу ссылку, разные фасовки приведу к цене за единицу и отмечу.',false);
 
@@ -515,9 +511,7 @@ chat(argued.o,'s4','В выгрузке нет данных за 1–14 нояб
 chat(argued.o,'b2','Полной нет. Значит, вывод по 2ГИС делать нельзя.',day(-1,15,50),['s4']);
 chat(argued.o,'a1','Спор принят. Решение по пункту чек-листа — в течение 2 рабочих дней.',day(-1,16,30),['b2','s4']);
 chat(missed.o,'b6','Дияс, срок по карточкам уже прошёл. Когда они будут готовы?',Date.parse(missed.o.deadline)+14*HOUR<NOW?Date.parse(missed.o.deadline)+14*HOUR:ago(0.5),[]);
-chat(cleanup.o,'s6','Здравствуйте! В прайсе есть цены в рублях или все в тенге?',ago(3.4),['b5','s1']);
-chat(cleanup.o,'b5','Все в тенге. Артикулы оставьте как у поставщика.',ago(3),['s6','s1']);
-chat(approval.o,'b3','Камила, ждём согласования директора, обычно это до конца дня.',ago(2),['s6']);
+
 chat(orders.find(o=>o.id==='h23'),'b3','Спасибо, отчёт показали учредителям.',Date.parse(orders.find(o=>o.id==='h23').acceptedAt)+2*HOUR,['s2']);
 chat(review.o,'s4','Отчёт загрузила. Неделя 18–24 ноября самая сильная, это в выводах.',day(-1,9,5),[]);
 

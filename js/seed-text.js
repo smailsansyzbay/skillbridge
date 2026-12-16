@@ -6,6 +6,16 @@
 (function(){
 'use strict';
 window.SBSeedText={
+
+ // team catalog: client and supplier bases, texts (Kazakh: native speaker check pending)
+ 'Нужен список 20 оптовых поставщиков упаковки в Алматы: название, телефон или e-mail с сайта, ссылка на источник.':['Алматыдағы 20 көтерме қаптама жеткізушісінің тізімі керек: атауы, сайттағы телефон не e-mail, дереккөз сілтемесі.','We need a list of 20 packaging wholesalers in Almaty: name, phone or e-mail from the website, source link.'],
+ 'Оптовые поставщики упаковки':['Көтерме қаптама жеткізушілері','Packaging wholesalers'],
+ 'Нужны тексты трёх постов для Instagram о новогодних букетах: цены из прайса, доставка по Алматы, без слов «лучший» и «самый».':['Жаңа жылдық гүл шоқтары туралы Instagram-ға үш жарияланым мәтіні керек: бағалар прайстан, Алматы бойынша жеткізу, «ең үздік» және «ең» деген сөздерсіз.','We need texts of three Instagram posts about New Year bouquets: prices from the price list, delivery across Almaty, without the words “best” or “most”.'],
+ 'Посты или объявление':['Жарияланымдар немесе хабарландыру','Posts or an ad'],
+ 'База готова: у каждой компании ссылка на источник, повторов нет.':['База дайын: әр компанияның дереккөз сілтемесі бар, қайталау жоқ.','The base is ready: every company has a source link and there are no repeats.'],
+ 'Тексты готовы в документе: цены и факты из брифа.':['Мәтіндер құжатта дайын: бағалар мен деректер брифтен.','The texts are ready in a document: prices and facts from the brief.'],
+ 'Возьму контакты компаний только из открытых источников, к каждой строке приложу ссылку, повторы уберу.':['Компаниялардың байланыс деректерін тек ашық дереккөздерден аламын, әр жолға сілтеме қосамын, қайталауды алып тастаймын.','I will take company contacts only from open sources, add a link to every row and remove repeats.'],
+ 'Цены и факты возьму только из брифа, спорные обещания согласую с клиентом, сдам в редактируемом файле.':['Бағалар мен деректерді тек брифтен аламын, даулы уәделерді клиентпен келісемін, өңделетін файлда тапсырамын.','I will take prices and facts only from the brief, agree any doubtful promises with the client and deliver in an editable file.'],
  // people and companies
  'ТОО':['ЖШС','LLP'],
  'ИП':['ЖК','Sole trader'],

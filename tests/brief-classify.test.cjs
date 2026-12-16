@@ -30,7 +30,7 @@ for(const [text,expected] of corpus){
 assert.deepEqual(failures,[],'misclassified:\n'+failures.join('\n'));
 
 /* Result shape stays backward compatible: sid, outside, scores; alternatives is new and always an array. */
-for(const text of ['Сделать таблицу цен поставщиков','Заполнить 40 карточек товаров для Kaspi','Нужно 5 постов для Instagram','Помогите']){
+for(const text of ['Сделать таблицу цен поставщиков','Заполнить 40 карточек товаров для Kaspi','Нужно 5 постов для Instagram','Собрать базу 50 кофеен','Помогите']){
  const r=E.classify(text);
  assert.ok('sid' in r&&'outside' in r&&typeof r.scores==='object'&&Array.isArray(r.alternatives),text);
  assert.ok(['high','low','none'].includes(r.confidence),text);
@@ -40,7 +40,7 @@ const tie=E.classify('Сделать таблицу цен поставщико�
 assert.equal(tie.ambiguous,true);assert.equal(tie.sid,tie.alternatives[0]);
 assert.deepEqual(E.classify('Нужно разобраться с ценами').alternatives,E.classify('Нужно разобраться с ценами').alternatives,'deterministic');
 /* Mixed request: the in-scope part is kept, the creative part is reported as excluded. */
-const mixed=E.classify('Сделать прайс на 40 позиций и 5 постов для Instagram');
+const mixed=E.classify('Сделать прайс на 40 позиций и баннер для Instagram');
 assert.equal(mixed.sid,'excel');assert.deepEqual([...mixed.excluded],['content']);
 /* Outside reasons exist in three languages for every key the classifier returns. */
 for(const key of ['accounting','legal','access','academic','reviews','onsite','content','design','software'])for(const lang of ['ru','kz','en'])assert.ok(E.outsideReason(key,lang).length>20,key+' '+lang);
@@ -112,9 +112,12 @@ const cases=[
  ['prices','Найти 20 поставщиков упаковки в Алматы и собрать их цены, минимальную партию и доставку',[/минимальн/i,/доставк/i,/Алматы/]],
  ['catalog','Заполнить 25 карточек товаров для интернет-магазина на русском и казахском',[/25/,/русском и казахском|русск.*казах/i]],
  ['catalog','Загрузить 50 товаров на Kaspi: описания, характеристики, фото до 500 знаков',[/Kaspi/,/500/,/фото/i]],
- ['content','Отчёт по рекламе Instagram Ads: расход, клики, заявки за ноябрь',[/расход.*клики.*заявки/i,/ноябр/i]],
- ['content','Свести выгрузку заказов Kaspi за 3 месяца и показать динамику продаж',[/динамик/i]],
- ['information','Сравнить цены и акции на 40 товаров у 3 конкурентов на Kaspi',[/3 конкурент/i,/цена.*акци|цены.*акци/i]],
+ ['excel','Отчёт по рекламе Instagram Ads: расход, клики, заявки за ноябрь',[/расход.*клики.*заявки/i,/ноябр/i]],
+ ['excel','Свести выгрузку заказов Kaspi за 3 месяца и показать динамику продаж',[/динамик/i]],
+ ['prices','Сравнить цены и акции на 40 товаров у 3 конкурентов на Kaspi',[/3 конкурент/i,/цена.*акци|цены.*акци/i]],
+ ['information','Собрать базу 50 кофеен Алматы с контактами и сегментами',[/50 компани/,/Алматы/,/сегмент/]],
+ ['content','Составить контент-план на месяц для салона красоты',[/12 тем/]],
+ ['content','Подготовить коммерческое предложение на 2 страницы',[/2 страниц/]],
  ['excel','Перенести меню кафе в таблицу с ценами, 2 листа и 3 графика',[/2 листа/,/3 график/]],
  ['excel','Сделать прайс с наценкой 20% для оптовиков',[/20\s?%/]]
 ];
@@ -126,8 +129,8 @@ for(const [sid,text,patterns] of cases){
 const taste=compose('excel','Сделать красивый и качественный прайс на 40 позиций с наценкой 15%');
 assert.ok(vagueFree(taste.criteria)&&!taste.criteria.some(c=>/красив|качествен/i.test(c)));
 /* A mixed request keeps the in-scope part and states what is left out. */
-const mixedBrief=compose('excel','Сделать прайс на 40 позиций и 5 постов для Instagram');
-assert.ok(mixedBrief.assumptions.some(a=>/пост/i.test(a)),'excluded part is stated');
+const mixedBrief=compose('excel','Сделать прайс на 40 позиций и баннер для Instagram');
+assert.ok(mixedBrief.assumptions.some(a=>/баннер/i.test(a)),'excluded part is stated');
 /* Template mode never claims AI. */
 for(const sid of E.SERVICES)for(const lang of ['ru','kz','en']){
  const r=compose(sid,'Тестовая задача для проверки шаблона на 10 позиций',lang);

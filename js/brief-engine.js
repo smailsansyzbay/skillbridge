@@ -61,13 +61,13 @@ const signals={
   [RX('график|диаграм|chart'),1],
   [RX('отч[её]т|(?<W)report|(?<W)есеп(?!ке)'),3],
   [RX('выгрузк|экспорт|(?<W)export|жүктеме'),1.5],
-  [RX('выручк|продаж\\S* за|(?<W)sales(?W>)|revenue|түсім'),1.5],
+  [RX('выручк|продаж|продава|(?<W)sales(?W>)|revenue|түсім|(?<W)сату(?W>)'),1.5],
   [RX('дашборд|dashboard'),2],
   [RX('(?<W)(за|в) ((\\d+ )?(месяц|недел|квартал|полугоди|год)|прошл|'+MONTHS+')|monthly|per month|за период'),0.5]
  ],
  prices:[
   [RX('конкурент|бәсекелес|competitor|(?<W)rival'),4],
-  [RX('у других|други[ех] (продав|магазин|кофейн|салон|кафе|компан|пекар)|other (sellers|shops|stores|bakeries|cafes)|похож\\S* (товар|магазин|кофейн|салон)'),3],
+  [RX('у других|други[ех] (продав|магазин|кофейн|салон|кафе|компан|пекар)|other (sellers|shops|stores|bakeries|cafes)|похож\\S* (товар|магазин|кофейн|салон)'),4],
   [RX('соседн|рядом с нами|с нашими|с нашим|чем у нас|nearby (cafes|shops|bakeries|stores)|(?<W)vs (us|our)'),2.5],
   [RX('(?<W)рын(ок|ка|ке|ку)(?W>)|нарық|(?<W)market(?W>)'),1.5],
   [RX('мониторинг|monitor'),1],
@@ -117,6 +117,10 @@ const contextRules=[
  {re:RX('прайс\\S* (\\S+ )?(поставщик|дистрибьют)'),add:{prices:2}},
  // Writing one's own commercial proposal is a text task; collecting suppliers' proposals stays a price comparison.
  {re:RX('(состав|подготов|написа|сделат|оформ|разработ|prepare|write|draft|дайында|жаз)\\S* (\\S+ ){0,2}(коммерческ\\S* предложени|(?<W)кп(?W>)|commercial proposal|коммерциялық ұсыныс)'),add:{content:6}},
+ // Counting what ads brought (spend, leads, clicks, reach, payback) is a report table (Excel), not ad copy.
+ {re:RX('(реклам|жарнама|(?<W)ads?(?W>)|таргет|google ads|(?<W)пост)[^.]{0,60}(окупаем|(?<W)roi|romi|расход|потрат|заявк|клик|охват|сколько принес|принесла|конверси)|(окупаем|(?<W)roi|romi|потрат|сколько принес|принесла|охват)[^.]{0,60}(реклам|жарнама|(?<W)ads?(?W>)|таргет|(?<W)пост)'),add:{excel:4}},
+ // A marketplace sales export (Kaspi orders, sales) is a report table, not product cards.
+ {re:RX('(выгрузк|продаж|заказ\\S* kaspi|sales)[^.]{0,40}(kaspi|каспи|wildberries|ozon)|(kaspi|каспи|wildberries|ozon)[^.]{0,40}(выгрузк|продаж|sales)'),add:{excel:2}},
  // A report on sales or ads is a report table (Excel), not ad copy.
  {re:RX('(отч[её]т|(?<W)report|есеп)[^.]{0,40}(реклам|продаж|жарнама|sales|(?<W)ads?(?W>))|(реклам|продаж|жарнама|sales|(?<W)ads?(?W>))[^.]{0,40}(отч[её]т|(?<W)report|есеп)'),add:{excel:3}},
  // Contacts of suppliers without a price word: a supplier base.
@@ -132,6 +136,7 @@ const outside=[
  {key:'access',re:RX('доступ к (наш\\S* |мо\\S* )?(аккаунт|банк|кабинет|почт)|(войти|зайти|зайдите|войдите) в (наш\\S* |мо\\S* |ваш\\S* )?(аккаунт|кабинет|почт)|перевести деньги|access to (my |our )?(account|bank)|transfer money|аккаунтқа кіру|парол|(?<W)логин|құпиясөз|password|(?<W)login(?W>)')},
  {key:'reviews',re:RX('фейков|накрут|написать отзыв|отзывы от имени|(?<W)спам|жалған пікір|fake review|write reviews|(?<W)spam')},
  {key:'onsite',re:RX('(?<W)на месте(?W>)|в офисе|постоянн(ый|ого|ую) сотрудник|на полный день|вакансия|full[- ]time|on[- ]site|орнында|тұрақты қызметкер')},
+ {key:'content',re:RX('(вести|ведение|продвиж\\S*|раскрут\\S*) (наш\\S* |мо\\S* )?(instagram|инстаграм|соцсет|страниц|аккаунт|tiktok|тикток)|сторис|(?<W)stories(?W>)|(?<W)рилс|(?<W)reels(?W>)|(настро|запуст)\\S* (таргет\\S*|рекламу|рекламн)|таргетированн|снять (видео|ролик)|видеоролик|монтаж видео')},
  {key:'software',re:RX('(разработ|создать|сделать|написать|запрограммир|сверстать)\\S*\\s+(?:[\\p{L}-]+\\s+)?(?:telegram-|телеграм-|чат-)?(бот(а|ы|ов)?(?![\\p{L}])|сайт|лендинг|приложени|интернет-магазин)|чат-бот|мобильн\\S* приложени|написать (код|программ)|сайт жасау|(build|develop|make|create) (a |an )?(\\w+ )?(website|app|bot|landing page)(?![a-z])')}
 ];
 // Creative and design work: refused only when no data deliverable is named in the same request.
@@ -149,6 +154,7 @@ function outsideReason(key,lang){
   onsite:['Работа на месте и постоянные должности не входят в формат разовых задач.','Орнында жұмыс пен тұрақты қызметтер бір реттік тапсырмалар форматына кірмейді.','On-site work and ongoing roles are outside the one-off task format.'],
   content:['Баннеры, сторис, видео, таргет и ведение соцсетей не входят в каталог: SkillBridge берёт стандартные задачи — цены, таблицы, карточки товаров, базы клиентов и тексты (посты, контент-план, коммерческое предложение).','Баннерлер, сторис, бейне, таргет және әлеуметтік желіні жүргізу каталогқа кірмейді: SkillBridge стандартты тапсырмаларды алады — баға, кесте, тауар карточкалары, клиенттер базасы және мәтіндер (жарияланымдар, контент-жоспар, коммерциялық ұсыныс).','Banners, stories, video, targeting and running social media are not in the catalogue: SkillBridge takes standard tasks — prices, spreadsheets, product cards, client bases and texts (posts, a content plan, a commercial proposal).'],
   design:['Логотипы, фирменный стиль и другая дизайн-работа не входят в каталог: SkillBridge берёт стандартные задачи — цены, таблицы, карточки товаров, базы клиентов и тексты.','Логотип, фирмалық стиль және басқа дизайн жұмыстары каталогқа кірмейді: SkillBridge стандартты тапсырмаларды алады — баға, кесте, тауар карточкалары, клиенттер базасы және мәтіндер.','Logos, brand identity and other design work are not in the catalogue: SkillBridge takes standard tasks — prices, spreadsheets, product cards, client bases and texts.'],
+  smm:['Сторис, рилс, видео, таргет и ведение соцсетей не входят в каталог: SkillBridge пишет тексты (посты, контент-план, коммерческое предложение), но не ведёт аккаунты.','Сторис, рилс, бейне, таргет және әлеуметтік желіні жүргізу каталогқа кірмейді: SkillBridge мәтін жазады (жарияланымдар, контент-жоспар, коммерциялық ұсыныс), бірақ аккаунттарды жүргізбейді.','Stories, reels, video, targeting and running social media are not in the catalogue: SkillBridge writes texts (posts, a content plan, a commercial proposal) but does not run accounts.'],
   software:['Разработка сайтов, приложений и ботов пока не входит в каталог SkillBridge.','Сайт, қосымша және бот әзірлеу әзірге SkillBridge каталогына кірмейді.','Website, app and bot development is not in the SkillBridge catalog yet.']
  };
  const row=reasons[key]||reasons.software;
@@ -172,8 +178,8 @@ function classify(text){
   return sum+(tag==='marketplace'&&priceWord?0.5:weight);
  },0)]));
  for(const rule of contextRules)if(rule.re.test(value))for(const [id,add] of Object.entries(rule.add))scores[id]+=add;
- // Collecting prices on a marketplace or website without naming suppliers or competitors: whose prices is unclear.
- if(priceWord&&/(собра|мониторинг|сравн|проверить|узнать|collect|check|compare)/.test(value)&&/(kaspi|каспи|wildberries|ozon|озон|маркетплейс|marketplace|сайт|website)/.test(value)&&!/(конкурент|бәсекелес|competitor)/.test(value)&&!/(поставщик|жеткізуш|supplier|закуп)/.test(value)){scores.information+=2;scores.prices+=1.5;}
+ // Collecting prices on a marketplace or website: a price task (team catalog: price check, market price collection).
+ if(priceWord&&/(собра|мониторинг|сравн|проверить|узнать|collect|check|compare)/.test(value)&&/(kaspi|каспи|wildberries|ozon|озон|маркетплейс|marketplace|сайт|website)/.test(value))scores.prices+=2;
  const excluded=[];
  for(const rule of creative)if(rule.re.test(value)){
   if(!DATA_DELIVERABLE.test(value))return {...empty,scores,outside:rule.key};
@@ -329,13 +335,13 @@ function extract(sid,text,lang){
    set('cleaning',cleaning.join(', '));
    break;}
   case 'information':{
-   set('records',numberNear(text,'компани|клиент|контакт|запис|организац|магазин|кафе|ресторан|поставщик|оптовик|покупател|lead|лид|compan|client|customer|contact|record|supplier|компания|дүкен'));
+   set('records',numberNear(text,'компани|клиент|контакт|запис|организац|магазин|кафе|кофе|пекар|салон|аптек|ресторан|поставщик|оптовик|покупател|lead|лид|compan|client|customer|contact|record|supplier|компания|дүкен'));
    set('topic',topicOf(text));set('region',region);
    if(RX('сегмент|segment').test(low))set('segments',pick(lang,'по брифу клиента','клиент брифі бойынша','as in the client brief'));
    break;}
   case 'prices':{
    set('count',numberNear(text,ITEM_NOUNS+'|наименован|атау'));
-   set('sources',numberNear(text,'поставщик|дистрибьют|сайт|источник|магазин|маркетплейс|баз|компани|supplier|vendor|website|source|store|compan|жеткізуші|дереккөз'));
+   set('sources',numberNear(text,'конкурент|бәсекелес|competitor|поставщик|дистрибьют|сайт|источник|магазин|маркетплейс|баз|компани|кофе|салон|пекар|supplier|vendor|website|source|store|compan|bakeri|cafe|жеткізуші|дереккөз'));
    set('region',region);
    if(/₸|тенге|теңге|kzt|tenge/i.test(text))set('currency','KZT');
    const attrs=found(ATTRIBUTES,text,lang);
@@ -545,6 +551,10 @@ function composeDemo({sid,text,fields,extra,columns,lang}){
    if(charts)req(`${ruN(charts,'график','графика','графиков')} с подписями осей и легендой`,`Осьтері мен легендасы бар ${charts} диаграмма`,`${enN(charts,'chart','charts')} with axis labels and a legend`);
    if(RX('дубл|duplicate').test(low))req('Дубликатов нет: каждая позиция встречается один раз','Қайталанған жол жоқ: әр позиция бір рет кездеседі','No duplicates: every item appears once');
    if(RX('пуст\\S* ячейк|empty cell|blank cell').test(low))req('Пустых ячеек в обязательных колонках нет: пропуски помечены «нет данных»','Міндетті бағандарда бос ұяшық жоқ: олқылықтар «дерек жоқ» деп белгіленген','No empty cells in required columns: gaps are marked “no data”');
+   const metrics=found(METRICS,raw,lang),period=periodOf(raw,lang);
+   if(metrics.length)req(`Посчитаны показатели: ${metrics.join(', ')}`,`Көрсеткіштер есептелген: ${metrics.join(', ')}`,`These metrics are calculated: ${metrics.join(', ')}`);
+   if(period)req(`Период отчёта — ${period}: данных за другие даты нет`,`Есеп кезеңі — ${period}: басқа күндердің деректері жоқ`,`Report period: ${period}; no data from other dates`);
+   if(RX('динамик|trend|тренд|серпін').test(low))req('Динамика показана по периодам: таблица и график','Динамика кезеңдер бойынша көрсетілген: кесте және диаграмма','Trends are shown by period: a table and a chart');
    groupCriterion();
    if(!markup&&RX('формул|пересчита|посчита|себестоим|formula').test(low))req('Расчёты сделаны формулами: при изменении исходных данных итог пересчитывается','Есептер формуламен жасалған: бастапқы деректер өзгерсе, нәтиже қайта есептеледі','Calculations use formulas: changing the source data updates the result');
    tpl('Все формулы считаются без ошибок (#REF!, #DIV/0!, #VALUE!)','Барлық формулалар қатесіз есептеледі (#REF!, #DIV/0!, #VALUE!)','All formulas calculate without errors (#REF!, #DIV/0!, #VALUE!)');
@@ -561,8 +571,8 @@ function composeDemo({sid,text,fields,extra,columns,lang}){
    break;}
   case 'prices':{
    const count=Number(f.count||0),sources=Number(f.sources||0),currency=f.currency||'KZT';
-   const who=RX('поставщик|дистрибьют|жеткізуш|supplier|vendor|distributor|оптов\\S* баз').test(low)?'supplier':RX('компани|compan').test(low)?'company':RX('магазин|(?<W)store|(?<W)shop|дүкен').test(low)?'store':RX('сайт|website').test(low)?'site':'source';
-   const W={supplier:['поставщика','поставщиков','поставщику','поставщики','поставщик','жеткізушіден','жеткізуші','supplier','suppliers'],company:['компании','компаний','компании','компании','компания','компаниядан','компания','company','companies'],store:['магазина','магазинов','магазину','магазины','магазин','дүкеннен','дүкен','store','stores'],site:['сайта','сайтов','сайту','сайты','сайт','сайттан','сайт','website','websites'],source:['источника','источников','источнику','источники','источник','дереккөзден','дереккөз','source','sources']}[who];
+   const who=RX('конкурент|бәсекелес|competitor').test(low)?'competitor':RX('поставщик|дистрибьют|жеткізуш|supplier|vendor|distributor|оптов\\S* баз').test(low)?'supplier':RX('компани|compan').test(low)?'company':RX('магазин|(?<W)store|(?<W)shop|дүкен').test(low)?'store':RX('сайт|website').test(low)?'site':'source';
+   const W={competitor:['конкурента','конкурентов','конкуренту','конкуренты','конкурент','бәсекелестен','бәсекелес','competitor','competitors'],supplier:['поставщика','поставщиков','поставщику','поставщики','поставщик','жеткізушіден','жеткізуші','supplier','suppliers'],company:['компании','компаний','компании','компании','компания','компаниядан','компания','company','companies'],store:['магазина','магазинов','магазину','магазины','магазин','дүкеннен','дүкен','store','stores'],site:['сайта','сайтов','сайту','сайты','сайт','сайттан','сайт','website','websites'],source:['источника','источников','источнику','источники','источник','дереккөзден','дереккөз','source','sources']}[who];
    const gen=n=>plural(n,W[0],W[1],W[1]);
    const attrs=found(ATTRIBUTES,raw,lang);
    if(count||sources)req(
