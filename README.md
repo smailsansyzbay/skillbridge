@@ -2,7 +2,7 @@
 
 SkillBridge is a static, browser-local demo marketplace for small standard digital tasks between small companies in Almaty and tested performers. Choose a fictional client, performer or admin. Payments, payouts, documents and taxes in the app are simulations, labelled DEMO. The site collects no personal data and sends nothing anywhere: all demo data lives in the visitor's browser.
 
-The build shows the team financial model (60-month model, three scenarios, v4; since 16 Dec 2026). [The model config](js/model.js) is the source for the fixed package prices S 7,500 / M 12,500 / L 35,000 ₸, the 20% platform commission and the student's 80%, the team's tariffs and tax, scope guides and working-day rules. The order flow keeps its six steps: brief with an acceptance checklist, offers (the price is the package price), choice and simulated payment, work, acceptance by checklist, closing.
+The build shows the team financial model (60-month model, three scenarios, v4; since 16 Dec 2026). [The model config](js/model.js) is the source for the fixed package prices S 7,500 / M 12,500 / L 35,000 ₸, the 20% platform commission and the student's 80%, the team's tariffs and tax, scope guides and working-day rules. The order flow follows the team model in six steps: brief with an acceptance checklist and a package, simulated payment of the package price, the platform assigns a student who passed the category test, work, the team check and acceptance by checklist, closing with the 80 / 20 split. Five categories: supplier and competitor prices, spreadsheets and price lists, product cards, client and supplier bases, texts.
 
 ## Brief assistant
 
@@ -30,7 +30,7 @@ Use the Vercel branch preview for review. Production is deployed from `main`.
 
 ## Storage
 
-Schema 9 archives older local data under `skillbridge_demo_before_schema_9_v1` before replacing the active dataset with current fictional examples. The current interface language carries over. Import and backup restore accept current-schema files.
+Schema 11 (team flow: pay first, the platform assigns, the team checks) archives older local data under `skillbridge_demo_before_schema_11_v1` before replacing the active dataset with current fictional examples. The current interface language carries over. Import and backup restore accept current-schema files.
 
 ## Presentation mode
 
