@@ -693,6 +693,8 @@ a.btn,a.department-card,.department-tabs a { text-decoration: none; }
 }
 .offer-sort { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; font-size: 13px; color: #3c3a6a; }
 .offer-compare-head, .offer-compare .offer-compare-row { display: grid; grid-template-columns: minmax(150px,1.5fr) minmax(70px,1fr) minmax(84px,1.1fr) repeat(5,minmax(56px,.9fr)) 22px; gap: 10px; align-items: center; }
+/* Assignment list (team model): the student and four record columns, the same row design. */
+.offer-compare.is-assign .offer-compare-head, .offer-compare.is-assign .offer-compare-row { grid-template-columns: minmax(150px,1.6fr) repeat(4,minmax(64px,1fr)) 22px; }
 .offer-compare-head { padding: 0 16px; font-size: 11px; color: var(--deck-muted); line-height: 1.3; }
 .offer-compare-head span { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
 .offer-compare .offer-compare-row::after { margin-left: 0; justify-self: end; }
@@ -701,6 +703,7 @@ a.btn,a.department-card,.department-tabs a { text-decoration: none; }
 @media (max-width: 860px) {
  .offer-compare-head { display: none; }
  .offer-compare .offer-compare-row { grid-template-columns: minmax(0,1fr) minmax(0,1fr); row-gap: 6px; position: relative; }
+ .offer-compare.is-assign .offer-compare-row { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
  .offer-compare .offer-main { grid-column: 1 / -1; padding-inline-end: 32px; }
  .offer-compare .offer-compare-row::after { position: absolute; top: 14px; right: 14px; }
  .offer-cell { white-space: normal; min-width: 0; overflow-wrap: anywhere; }
