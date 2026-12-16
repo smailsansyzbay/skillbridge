@@ -8,7 +8,7 @@ It works **by templates** (`js/brief-engine.js`): keyword classification, field 
 
 1. **Describe.** Free text, 15–1,000 characters, checked by the privacy guard.
 2. **Clarify.** Up to two questions for required fields (`SBBrief.required`); a close call offers two category alternatives. Out-of-scope work (licensed accounting and legal work, account access, academic work, fake reviews, on-site roles, software development) stops here with no order.
-3. **Review.** Every field is editable. The size (S/M/L) comes from `SBBrief.validate`; price ranges come from `js/model.js`. Scope above every catalogue size becomes a custom quote.
+3. **Review.** Every field is editable. The size (S/M/L) comes from `SBBrief.validate`; the fixed package prices come from `js/model.js`. Scope above every catalogue size becomes a custom quote.
 4. **Publish.** One consent (the documents were accepted with the profile), then the order is created with the brief, its checklist and the materials.
 
 «Заполнить вручную» opens the manual order form prefilled with the typed text.
