@@ -2,7 +2,7 @@
 
 SkillBridge is a static, browser-local demo marketplace for small standard digital tasks between small companies in Almaty and tested performers. Choose a fictional client, performer or admin. Payments, payouts, documents and taxes in the app are simulations, labelled DEMO. The site collects no personal data and sends nothing anywhere: all demo data lives in the visitor's browser.
 
-The build follows financial model v10 (frozen 14 Dec 2026). [The model config](js/model.js) is the source for the S/M/L price ranges, the 19.05% SkillBridge fee inside the client price, the civil-law contract withholdings, scope guides and working-day rules. The price range is the total client payment; the performer offers a price inside it. The order flow has six steps: brief with an acceptance checklist, offers with price and deadline, choice and simulated payment, work, acceptance by checklist, payout, documents and review. See [business rules](docs/BUSINESS_RULES.md).
+The build shows the team financial model (60-month model, three scenarios, v4; since 16 Dec 2026). [The model config](js/model.js) is the source for the fixed package prices S 7,500 / M 12,500 / L 35,000 ₸, the 20% platform commission and the student's 80%, the team's tariffs and tax, scope guides and working-day rules. The order flow keeps its six steps: brief with an acceptance checklist, offers (the price is the package price), choice and simulated payment, work, acceptance by checklist, closing.
 
 ## Brief assistant
 

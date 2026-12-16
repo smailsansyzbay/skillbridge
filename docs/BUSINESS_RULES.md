@@ -1,32 +1,39 @@
 # SkillBridge business rules
 
-The prototype follows the decisions approved on 14–15 Dec 2026 (model v10). The catalogue and calculations share [the model config](../js/model.js).
+Since 16 Dec 2026 the prototype shows the numbers and rules of the team financial model (SkillBridge — 60-month model, three scenarios, v4; decision of Smail, project doc 64). Model v10 is no longer the source of figures. The catalogue and calculations share [the model config](../js/model.js). The functions of the site did not change: where the team model and a function differ, the function stays and the difference is listed below.
 
-- Catalogue: 4 core categories and 1 pilot category, named by business result. Three popular tasks are shown on the first page.
-- Price: preliminary ranges S 5,000–10,000 ₸, M 10,000–20,000 ₸, L 20,000–45,000 ₸. Minimum order 5,000 ₸. The performer offers a price inside the range. M always includes analysis and conclusions.
-- Money: one service fee of 19.05% inside the client price, paid by the client. No commission is taken from the performer.
-- Performer: civil-law contract with the client. Withholdings of 24.85% (pension 10%, medical insurance 2%, social contributions 5% of the amount after pension, income tax 10% of the remainder); rates to be verified. Example: 15,000 ₸ → 12,143 ₸ contract price → 9,125 ₸ on the card.
-- SkillBridge is an intermediary: it prepares the contract, the act, the withholding calculation and the data for form 200.00. The client confirms, files and remains the tax agent.
-- Guarantees: acceptance by the brief checklist within 3 working days, one free revision, a refund in two cases (B-11) — the performer does not deliver (misses the deadline or refuses a paid task), or the result fails the checklist after the revision; an admin settles disputes. SkillBridge's liability for its own errors is limited to the full order price (to be confirmed by a lawyer).
-- Performers: 18+, citizens of Kazakhstan or kandas (F-47), any city, access by a skill test per task category; access levels open S, then S and M, then S, M and L. Access is not paused by rating.
-- The site is a demo prototype: no payment provider is connected and no IINs, contracts or acts are collected. Payment reserve and guaranteed payout belong to the platform stage.
+- Packages: fixed prices S 7,500 ₸ (24 hours), M 12,500 ₸ (2–3 working days), L 35,000 ₸ (5 working days). No ranges and no bargaining. S — a first order and quick routine; M — a larger volume, comparison tables, reports; L — full catalogues, price collection, linked tables.
+- Catalogue: the team's 18 tasks mapped onto the site's categories (supplier prices, spreadsheets and price lists, product cards, competitor prices — data only). Marketing research with conclusions and bookkeeping are not offered. Sales and ad reports stay a pilot category of the site.
+- Money: platform commission 20% of the price; the student receives 80%. The client pays nothing on top. On the platform the card payment through Freedom Pay is held until acceptance and then split 80 / 20 (platform stage, not confirmed by the provider).
+- Performers: students 18+, self-employed (OKED 82990), a skill test per category. The platform withholds their 4% social payments from their 80%. The amount after the 4% is not shown until the team confirms the wording (the model and the slides show 6,000 / 10,000 / 28,000 ₸).
+- Documents: the client receives a contract, an act and an invoice from the platform (samples on the site).
+- Guarantees: one free revision; a missed deadline or a failed quality check means a full refund; acceptance by the brief checklist within 3 working days.
+- Unit economics (sheet «Cost per task», base scenario): acquiring 2.5% of the payment, payout 0.7% of the student's 80%, simplified tax 3% of the whole order, refunds on 3% of orders. Contribution per task after refunds: S 1,009 ₸, M 1,681 ₸, L 4,706 ₸; average order 15,682 ₸ leaves 2,109 ₸. Break-even with all costs: 345 orders and 182 clients a month; payback in month 23; NPV over 5 years at 25.75% — 21.6 M ₸; initial capital 3,811,536 ₸ (7 founders). Pilot: 2 months, 10 businesses, 15 orders; paid orders so far — 0.
+- The site is a demo prototype: no payment provider is connected and no IINs, contracts or acts are collected; personal data are to be stored on a server in Kazakhstan at the platform stage.
+
+### Where the team model and the site's functions differ (functions kept)
+
+- The site still collects offers and lets the client choose; in the team model the platform assigns the student. An offer carries a price, which can only be the package price; the performer confirms a deadline no longer than the package deadline.
+- Access levels (S → M → L), the limit of 3 orders of one pair in a category in 60 days, the NDA flag of the reports category and the level-2 start of the competitor and reports categories are site rules that the team model does not have.
+- The team catalogue has client and supplier bases, ad copy, a content plan and a commercial proposal; the site has no category for them, and the brief assistant still classifies by the site's categories.
+- The landing calculator is a slider: it also shows prices between the packages.
 
 ## Order flow (B-10)
 
 1. Brief with acceptance criteria; the task is posted without payment.
-2. Performers with the required access level send offers with a price inside the range and a deadline; questions before hiring go to the order chat.
-3. The client chooses an offer and confirms the simulated payment, appointing SkillBridge as authorised representative. Work starts at payment and the deadline runs from it.
+2. Performers with the required access level send offers: the price is the package price, they confirm the deadline; questions before hiring go to the order chat.
+3. The client chooses an offer and confirms the simulated payment, accepting the contract with SkillBridge. Work starts at payment and the deadline runs from it.
 4. Work.
 5. The result goes straight to the client: acceptance by the brief checklist within 3 working days, one free revision. After the revision a dispute on the same checklist item goes to the admin: payout or refund.
-6. Closing: payout (simulated), sample contract, acts and withholding calculation, rating, "hire again" (at most 3 orders of one pair in a category within 60 days).
+6. Closing: payout of 80% (simulated), sample contract, invoice and act from the platform, rating, "hire again" (at most 3 orders of one pair in a category within 60 days).
 
 If the deadline is missed or the performer refuses a paid task, the client has 2 working days to choose a full refund or re-posting the task with priority: the reserve returns to the client, the previous performer no longer sees the task, and performers see it first with a priority tag. A result delivered late may still be accepted by the checklist. With no choice, a delivered result goes to normal acceptance and an undelivered order is refunded in full.
 
-In the manual pilot the site takes no payment: the work deadline runs from the client's written confirmation of the chosen offer, the client pays the performer after acceptance and the fee is invoiced separately (T-13). The performer carries the risk of non-payment until the platform stage.
+The team model takes card payments through Freedom Pay with the money held until acceptance; on the demo site every payment is simulated.
 
 ## Product depth (chat 7, 15 Dec 2026: T-09 … T-15)
 
-Numbers in this section are pilot hypotheses kept in `js/model.js`; they are not part of financial model v10. T-15 revised T-10 … T-14 after five independent reviews (business, design, engineering, testing, product).
+Numbers in this section are pilot hypotheses kept in `js/model.js`; they are not part of the team financial model. T-15 revised T-10 … T-14 after five independent reviews (business, design, engineering, testing, product).
 
 - **Checklist (T-11, T-12; B-10, B-17).** The checklist of an order is the standard items of its size plus the client's own criteria: one per line, up to 6, 5–200 characters. A criterion with a word of taste and neither a number nor a result format is refused at posting. At acceptance the client ticks every item; the result is accepted only when all are ticked. An unticked item leads to the revision. Automatic acceptance after 3 working days is recorded as such.
 - **Revision and dispute (T-15).** The free revision names one checklist item and has its own deadline of 2 working days (never earlier than the current deadline). A dispute can be opened only after the revision and continues the same item; the admin decides within 2 working days: payout or refund; a partial payment only if both sides agree. A missed revision deadline is a missed deadline.
@@ -39,20 +46,20 @@ Numbers in this section are pilot hypotheses kept in `js/model.js`; they are not
 - **Repeat order (F-10, T-14).** At most 3 orders of a pair in a category in 60 days; a lawyer must confirm the number. The performer named in a repeat order sees it first for 12 hours and only when the performer's level opens that size.
 - **Contacts and personal data (T-11, T-15).** A chat message with a Kazakhstan mobile number, an e-mail, a profile link, a handle or an invitation to another channel is delivered with a note; nothing is blocked. The order form refuses a brief with a phone number, an IIN, an e-mail or a password, like the brief assistant.
 - **Pilot (T-13).** See the order flow above. The rules map shows for every rule how it runs in the pilot, including what the pilot cannot give: a payment guarantee, automatic acceptance, a refund.
-- **Pilot panel.** The admin finance page compares the base assumptions of model v10 with the facts of the demo session using the model formula, shows the price of orders against the midpoint of their range (the model prices every order at the midpoint) and the pilot gate against the base value. The unit-economics table ends with the workbook rows: lost on refunds, dispute time, left to the platform (890 / 2,022 / 4,618 ₸).
+- **Pilot panel.** The admin finance page compares the base scenario of the team model with the facts of the demo session, shows the price of orders against the package price and the payback against the target of month 24. The unit-economics table ends with the workbook rows: lost on refunds and left to the platform (1,009 / 1,681 / 4,706 ₸).
 - **Rules map.** `#/rules` is public: 17 rules, each with its decision code, the section of the site where it works, how it runs in the pilot and the reason; rules can be filtered by order step. Three states: works in the demo, mechanics work while the team writes the content, shown as a sample.
 - **Revision scope (T-16).** A revision is always inside the brief and names one checklist item. A new requirement is a new order; the revision form offers no other type.
 - **History (T-16).** Every history line names what happened and who did it in the interface language; the stored event keeps its action.
 - **Needs your action (T-16).** The dashboard of every role starts with the orders where it is that user's move, built from the same rule as the strip on the order page; the orders that wait for other parties are listed beside it.
-- **What the model does not know yet (T-16).** `#/about` shows four open questions with figures from model v10 and the pilot plan: the price inside the range (an S order at the 5,000 ₸ floor leaves 512 ₸ against 890 ₸ at the midpoint, same formula as the workbook rows), the client gate (20,129 ₸ needed, 9,738 ₸ on base assumptions), the assumed shares of disputes and refunds, and the non-payment risk carried by the performer in the pilot. Nothing in model v10 changes.
+- **What the model does not know yet (T-16).** `#/about` shows four open questions with figures from the team model and the pilot plan: whether clients pay the package prices, how often they return (1.9 orders a month, break-even 345 orders, payback in month 23), refunds (3% of orders, a pilot hypothesis) and how payment will work (Freedom Pay, not confirmed).
 - **Corporate purchase (T-16).** While a company order waits for approval or payment, the move belongs to the person who can approve and pay (the director); the employee who posted it sees it as waiting.
 - **Time left (T-16).** Step timers print working days on the same calendar as the deadlines (weekends and holidays skipped); on the last day they print hours.
-- **Acceptance (T-16).** The acceptance dialog ties the checklist to the payout: one segment per criterion beside the amount for the performer's card; the accept button unlocks when every item is ticked and the note spells out the split of the order's price. A closed order ends with its receipt (paid, fee, withholdings, to the card; for a refund: returned amount and 0 ₸ to the card). All figures are the order's own split by model v10, DEMO.
+- **Acceptance (T-16).** The acceptance dialog ties the checklist to the payout: one segment per criterion beside the amount for the performer's card; the accept button unlocks when every item is ticked and the note spells out the split of the order's price. A closed order ends with its receipt (paid, 20% commission, 80% to the student; for a refund: returned amount and 0 ₸ to the student). All figures are the order's own split by the team model, DEMO.
 - **Presentation mode (T-17).** `?show=1` or the "5-minute tour" button: one prepared order in seven steps (price and amount on the card, client dashboard, choice of an offer, performer's side, acceptance that opens the payout, receipt of the closed order, what we do not know yet). Each step sets the role, page and order state itself; paying or accepting by hand moves the tour on; any step opens from the bar. The visitor's own demo data is kept aside and restored on exit. All data is DEMO.
 - **Audience wording (R-12, R-13).** The client is defined by recurring small digital tasks; "Almaty firms of 2–50 staff" is where sales start. Performers: citizens of Kazakhstan and kandas 18+ who passed a test; main focus on students.
 - **Personal data in an order (T-17).** The refusal of phone numbers, IINs, e-mails, messenger links and passwords now covers every text field of the order form, including the task parameters.
-- **Performer before the choice (T-17).** After offering, the performer's order page shows the offered price and deadline and the payout computed from that price; without an offer it is labelled as an example for the middle of the range.
-- **Withholding lines.** The four lines are rounded separately as in model v10 (1,214 + 243 + 546 + 1,014 for a 15,000 ₸ order); the page shows the total withheld (3,018 ₸) and says that the lines can differ from it by 1–2 ₸.
+- **Performer before the choice (T-17).** After offering, the performer's order page shows the offered price and deadline and the payout computed from that price; without an offer it shows the payout for the package price.
+- **Payout lines (team model).** The payout is 80% of the package price; the 4% self-employed social payments are named without a sum until the team confirms the wording.
 - **Dialogs (T-17).** The action row of every dialog stays on screen while the body scrolls; a dialog opens at its top. A field with personal data is opened and marked even inside a folded section.
 - **Tour details (T-17).** A double click on Next moves one step; the kept data of the visitor returns on exit or on the next ordinary visit if the tab was closed mid-tour.
 - **Corporate purchase messages (T-17).** After choosing a performer an employee is told that the manager approves the purchase; a declined purchase is named as such on the order.
