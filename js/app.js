@@ -1091,6 +1091,8 @@ function initialize(){
   if(e.target.matches('[data-inbox-composer]')){const oid=e.target.closest('form')?.dataset.oid;if(oid)state.inbox.drafts[oid]=e.target.value;const count=$('#inbox-char-count');if(count)count.textContent=e.target.value.length+' / 1500';e.target.style.height='auto';e.target.style.height=Math.min(170,Math.max(68,e.target.scrollHeight))+'px';}
   if(e.target.matches('[data-inbox-search]')){const query=e.target.value,cursor=e.target.selectionStart;state.inbox.query=query;state.inbox.mobileChat=false;render(true);const next=$('[data-inbox-search]');if(next){next.focus({preventScroll:true});try{next.setSelectionRange(cursor,cursor);}catch(err){}}}
  });
+ /* Header menus: opening one closes the others, so two dropdowns never cover each other */
+ document.addEventListener('toggle',e=>{const d=e.target;const menus='details.landing-menu,details.language-picker,details.profile-menu';if(!(d instanceof HTMLDetailsElement)||!d.open||!d.matches(menus))return;document.querySelectorAll(menus).forEach(other=>{if(other!==d&&other.open)other.open=false;});},true);
  document.addEventListener('keydown',e=>{
   if(document.querySelector('#policy-dialog[open]'))return;
   if(e.key==='Escape'&&state.modal)dismiss();
