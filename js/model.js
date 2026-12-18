@@ -69,8 +69,8 @@ const config={
  clientCriteria:{max:6,minLength:5,maxLength:200},
  // Team model, base scenario (sheets «Assumptions», «Break-even», «Summary»). Read-only reference for the pilot panel.
  modelAssumptions:{mix:{S:0.18,M:0.64,L:0.18},averageOrder:15682,refunds:0.03,ordersPerClientMonth:1.9,
-  contribution:2109,breakEvenOrders:345,breakEvenClients:182,paybackMonth:23,npv:21.6e6,npvRate:0.2575,
-  initialCapital:3811536,founders:7,
+  contribution:1680,breakEvenOrders:433,breakEvenClients:228,paybackMonth:35,npv:7.3e6,npvRate:0.2575,
+  initialCapital:4061536,founders:7,
   // Kept for the existing panel functions; the team model has no dispute cost and no contact funnel.
   disputes:0,disputeAdminCost:0,payingPerContacts:null,contacts:null},
  exampleDate:{month:11,year:2026},
@@ -82,7 +82,7 @@ const config={
   prices:{level:'M',rows:[[450,480,460],[650,620,670],[320,350,340],[900,880,920],[1200,1150,1190]]},
   catalog:{level:'S',capacity:500}
  },
- launch:{clients:10,cases:15,onTime:80,rating:4,repeatOrders:5,repeatClients:3,months:2},
+ launch:{clients:55,cases:160,onTime:80,rating:4,repeatOrders:5,repeatClients:3,months:2},
  acceptance:{duplicates:0,formatRate:1,sampleRate:0.10,grammarErrors:0,exampleCharts:3}
 };
 function freeze(value){

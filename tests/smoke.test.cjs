@@ -63,8 +63,9 @@ for(const [level,price,ok] of [['S',7499,false],['S',7500,true],['S',7501,false]
  assert.ok(Math.abs(average-15681.82)<0.01*15682+1);          // Break-even: 15,682 with shares 18/64/18 (rounded)
  assert.equal(a.averageOrder,15682);
  assert.ok(Math.abs(weighted-2108.70)<40);                     // Break-even: 2,109 (shares 2/11, 7/11, 2/11 in the workbook)
- assert.equal(a.contribution,2109);
- assert.deepEqual([a.ordersPerClientMonth,a.refunds,a.breakEvenOrders,a.breakEvenClients,a.paybackMonth],[1.9,0.03,345,182,23]);
+ assert.equal(a.contribution,1680);                            // model v4.3, deck slide 54: left per order, average 1,680 ₸
+ assert.deepEqual([a.ordersPerClientMonth,a.refunds,a.breakEvenOrders,a.breakEvenClients,a.paybackMonth],[1.9,0.03,433,228,35]); // deck slides 33 and 127
+ assert.deepEqual([a.initialCapital,a.npv],[4061536,7.3e6]);                                                // deck slides 116 and 127
  assert.deepEqual([config.cardAcceptanceRate,config.payoutFeeRate,config.taxRate],[0.025,0.007,0.03]);
 }
 console.log('PASS: team model: fixed packages, 20% commission, the student 80%, tariffs and tax.');
