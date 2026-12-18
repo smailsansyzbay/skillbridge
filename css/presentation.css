@@ -1,9 +1,10 @@
 /* Type follows the defence deck: JetBrains Mono for headings, text, tables and numbers ("SB Sans" and the old family names now point to it),
    Geist Mono for small labels, Geist for secondary lines, EB Garamond italic for accents. Subsets cover Latin, Cyrillic, Kazakh and the tenge sign. */
-@font-face{font-family:"SB Sans";src:url("../assets/fonts/sb-mono.woff2") format("woff2");font-weight:100 800;font-display:swap}
-@font-face{font-family:Lato;src:url("../assets/fonts/sb-mono.woff2") format("woff2");font-weight:100 800;font-display:swap}
-@font-face{font-family:Inter;src:url("../assets/fonts/sb-mono.woff2") format("woff2");font-weight:100 800;font-display:swap}
-@font-face{font-family:Cabin;src:url("../assets/fonts/sb-mono.woff2") format("woff2");font-weight:100 800;font-display:swap}
+@font-face{font-family:"SB Sans";src:url("../assets/fonts/sb-sans.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"SB Symbols";src:url("../assets/fonts/sb-symbols.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+21A9,U+2500,U+26A0,U+2713,U+2715}
+@font-face{font-family:Lato;src:url("../assets/fonts/sb-sans.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Inter;src:url("../assets/fonts/sb-sans.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Cabin;src:url("../assets/fonts/sb-sans.woff2") format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"EB Garamond";src:url("../assets/fonts/sb-serif-italic.woff2") format("woff2");font-weight:400 800;font-style:italic;font-display:swap}
 
 :root {

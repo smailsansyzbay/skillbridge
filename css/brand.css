@@ -32,7 +32,7 @@
   --b-grid:rgba(45,43,157,.06);
 
   /* Deck type */
-  --b-mono:"SB Sans","JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --b-mono:"SB Sans","SB Symbols",Montserrat,"Segoe UI",Arial,sans-serif;
   --b-label:"SB Label","Geist Mono",ui-monospace,monospace;
   --b-serif:"EB Garamond",Georgia,serif;
 
@@ -40,20 +40,21 @@
   --deck-detail:var(--b-mono);
 }
 
-/* ---------- Type: the deck's mono, tightened the way the deck tightens it ---------- */
-html body,html body.workspace-active,body.workspace-active .modal{font-family:var(--b-mono);letter-spacing:-.02em;word-spacing:-.12em;font-feature-settings:normal;font-variant-ligatures:none;color:var(--b-body)}
+/* ---------- Type: Montserrat (chosen by Smail, 18 Dec 2026); token names kept from the mono pass ---------- */
+html body,html body.workspace-active,body.workspace-active .modal{font-family:var(--b-mono);letter-spacing:-.005em;word-spacing:normal;font-feature-settings:normal;font-variant-ligatures:common-ligatures;color:var(--b-body)}
 button,input,select,textarea{letter-spacing:inherit;word-spacing:inherit}
-:is(h1,h2,h3,h4),.app-shell :is(h1,h2,h3,h4),.modal :is(h1,h2,h3,h4){font-family:var(--b-mono);font-weight:600;letter-spacing:-.04em;word-spacing:-.2em}
-.landing-hero h1,.hero-left h1{font-weight:600;letter-spacing:-.05em;word-spacing:-.22em}
+:is(h1,h2,h3,h4),.app-shell :is(h1,h2,h3,h4),.modal :is(h1,h2,h3,h4){font-family:var(--b-mono);font-weight:600;letter-spacing:-.02em;word-spacing:normal}
+.landing-hero h1,.hero-left h1{font-weight:600;letter-spacing:-.03em;word-spacing:normal}
 :is(strong,b){font-weight:600}
 em{word-spacing:0}
+table,td,th{font-variant-numeric:tabular-nums}
 
 /* Labels: Geist Mono, as on the deck's tags and small captions */
 :is(.hero-kicker,.eyebrow,.bb-eyebrow,.bb-section h4,.money-trail figcaption span,.order-move-kicker,.dash-kicker,.note-day h2,.passport-kicker,.show-note b,.dispute-evidence dt,.order-id,.side-meta,.rule-code,.nav-count,.demo-tag,.header-demo b,.inbox-day-divider span){font-family:var(--b-label);letter-spacing:.06em;word-spacing:0}
 .tag,.app-shell .tag{font-family:var(--b-label);letter-spacing:.02em;word-spacing:0;font-weight:600}
 
 /* Big figures: tighter, like the deck's .num */
-:is(.dash-figure strong,.app-shell .payout-figure,.app-shell .stat .value,.app-shell .value,.service-price,.price-figure,.hero-left .split-figure strong){letter-spacing:-.045em;word-spacing:-.22em}
+:is(.dash-figure strong,.app-shell .payout-figure,.app-shell .stat .value,.app-shell .value,.service-price,.price-figure,.hero-left .split-figure strong){letter-spacing:-.025em;word-spacing:normal;font-variant-numeric:tabular-nums}
 
 /* The catalog's "work we do not take" list reads as the same pill as on the landing page */
 :is(.department-grid,.catalog-task-grid,.work-examples)~details{margin:18px 0 6px}
