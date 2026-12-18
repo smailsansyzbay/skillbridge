@@ -32,7 +32,7 @@
   --b-grid:rgba(45,43,157,.06);
 
   /* Deck type */
-  --b-mono:"SB Sans","JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --b-mono:"SB Sans","SB Symbols",Montserrat,"Segoe UI",Arial,sans-serif;
   --b-label:"SB Label","Geist Mono",ui-monospace,monospace;
   --b-serif:"EB Garamond",Georgia,serif;
 
@@ -40,20 +40,21 @@
   --deck-detail:var(--b-mono);
 }
 
-/* ---------- Type: the deck's mono, tightened the way the deck tightens it ---------- */
-html body,html body.workspace-active,body.workspace-active .modal{font-family:var(--b-mono);letter-spacing:-.02em;word-spacing:-.12em;font-feature-settings:normal;font-variant-ligatures:none;color:var(--b-body)}
+/* ---------- Type: Montserrat (chosen by Smail, 18 Dec 2026); token names kept from the mono pass ---------- */
+html body,html body.workspace-active,body.workspace-active .modal{font-family:var(--b-mono);letter-spacing:-.005em;word-spacing:normal;font-feature-settings:normal;font-variant-ligatures:common-ligatures;color:var(--b-body)}
 button,input,select,textarea{letter-spacing:inherit;word-spacing:inherit}
-:is(h1,h2,h3,h4),.app-shell :is(h1,h2,h3,h4),.modal :is(h1,h2,h3,h4){font-family:var(--b-mono);font-weight:600;letter-spacing:-.04em;word-spacing:-.2em}
-.landing-hero h1,.hero-left h1{font-weight:600;letter-spacing:-.05em;word-spacing:-.22em}
+:is(h1,h2,h3,h4),.app-shell :is(h1,h2,h3,h4),.modal :is(h1,h2,h3,h4){font-family:var(--b-mono);font-weight:600;letter-spacing:-.02em;word-spacing:normal}
+.landing-hero h1,.hero-left h1{font-weight:600;letter-spacing:-.03em;word-spacing:normal}
 :is(strong,b){font-weight:600}
 em{word-spacing:0}
+table,td,th{font-variant-numeric:tabular-nums}
 
 /* Labels: Geist Mono, as on the deck's tags and small captions */
 :is(.hero-kicker,.eyebrow,.bb-eyebrow,.bb-section h4,.money-trail figcaption span,.order-move-kicker,.dash-kicker,.note-day h2,.passport-kicker,.show-note b,.dispute-evidence dt,.order-id,.side-meta,.rule-code,.nav-count,.demo-tag,.header-demo b,.inbox-day-divider span){font-family:var(--b-label);letter-spacing:.06em;word-spacing:0}
 .tag,.app-shell .tag{font-family:var(--b-label);letter-spacing:.02em;word-spacing:0;font-weight:600}
 
 /* Big figures: tighter, like the deck's .num */
-:is(.dash-figure strong,.app-shell .payout-figure,.app-shell .stat .value,.app-shell .value,.service-price,.price-figure,.hero-left .split-figure strong){letter-spacing:-.045em;word-spacing:-.22em}
+:is(.dash-figure strong,.app-shell .payout-figure,.app-shell .stat .value,.app-shell .value,.service-price,.price-figure,.hero-left .split-figure strong){letter-spacing:-.025em;word-spacing:normal;font-variant-numeric:tabular-nums}
 
 /* The catalog's "work we do not take" list reads as the same pill as on the landing page */
 :is(.department-grid,.catalog-task-grid,.work-examples)~details{margin:18px 0 6px}
@@ -62,9 +63,13 @@ em{word-spacing:0}
 :is(.department-grid,.catalog-task-grid,.work-examples)~details>summary::after{content:"+";font-weight:400}
 :is(.department-grid,.catalog-task-grid,.work-examples)~details[open]>summary::after{content:"−"}
 
+/* Header DEMO badge and language switch: label font at every width; the badge sizes to its word */
+.app-shell .app-header :is(.header-demo,.header-demo *,.language-picker summary,.language-picker summary *){font-family:var(--b-label);letter-spacing:.04em;word-spacing:0}
+html body .app-shell .app-header .header-demo{width:auto;min-width:max-content;flex:none;justify-content:center}
+
 /* Phone header: the page name may take two lines instead of being cut */
 @media(max-width:820px){
-  .app-shell .app-header .header-left .header-title{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:clip;font-size:14px;line-height:1.15;letter-spacing:-.04em}
+  .app-shell .app-header .header-left .header-title{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:clip;font-size:13px;line-height:1.15;letter-spacing:-.025em}
   .toolbar select,.field select{font-size:13px;letter-spacing:-.03em}
 }
 
@@ -85,3 +90,41 @@ body.workspace-active .app-shell .main-area{background-color:var(--b-paper);back
 
 /* Team palette: the time and ticks inside the client's own (indigo) message bubble stay light */
 body .app-shell .mine .inbox-message-bubble :is(.inbox-message-meta,.inbox-message-meta time,.inbox-message-meta span,.inbox-message-author){color:#d4d3f4!important}
+
+/* Inbox: thread titles and participants wrap instead of being cut; the open conversation's title wraps under narrow heads. The one-line message preview keeps its ellipsis, as in any messenger. */
+.app-shell .inbox-thread-top{align-items:flex-start}
+.app-shell .inbox-thread-top strong{white-space:normal;display:block;overflow:visible;text-overflow:clip;line-height:1.3}
+.app-shell .inbox-thread-person{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.3}
+.app-shell .inbox-conversation-head{flex-wrap:wrap;row-gap:8px}
+.app-shell .inbox-head-info{min-width:min(100%,240px)}
+.app-shell .inbox-head-info :is(h2,span){white-space:normal;overflow:visible;text-overflow:clip}
+
+/* Dashboard agenda: the order line under each item wraps instead of being cut */
+.app-shell .agenda-text{min-width:0}
+.app-shell .agenda-text small{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+
+/* Search and message fields: the hint fits (smaller hint text; the typed text keeps 16 px on phones, so iOS does not zoom) */
+.app-shell :is(.catalog-search,.inbox-search,.ops-search,.chat-send,.inbox-compose-form) :is(input,textarea)::placeholder{font-size:min(13px,1em);letter-spacing:-.01em}
+.app-shell :is(.ops-search,.inbox-search) input::placeholder{font-size:12px}
+
+/* Admin filters on phones: one full-width row each, so the chosen option is not cut */
+@media(max-width:520px){
+  .app-shell :is(.ops-tools,.list-filter) .ops-select{flex:1 1 100%}
+}
+
+/* Narrowest phones: the page name in the header fits in two lines */
+@media(max-width:380px){
+  .app-shell .app-header .header-left .header-title{font-size:12px;letter-spacing:-.02em}
+  .show-keys button{padding:0 8px}
+  .show-keys .is-next{flex:1 0 auto;padding:0 10px}
+  .show-keys .show-notes-toggle{padding:0 6px;font-size:12px;flex:none}
+}
+
+/* Presentation bar: the line to say is shown whole, never cut mid-sentence */
+body.is-show .show-text span,.show-text span{display:block;-webkit-line-clamp:unset;overflow:visible}
+
+/* Short pages: the faint grid continues to the bottom of the window */
+body.workspace-active{background-color:var(--b-paper);background-image:linear-gradient(var(--b-grid) 1px,transparent 1px),linear-gradient(90deg,var(--b-grid) 1px,transparent 1px);background-size:40px 40px}
+body.workspace-active .app-shell{background-color:transparent}
+/* Closed drawer menu (tablet and phone): no shadow peeking at the left edge */
+@media(max-width:820px){.app-shell .sidebar:not(.open){box-shadow:none}}
